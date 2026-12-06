@@ -308,7 +308,7 @@ ${notes || t('لا توجد تفاصيل إضافية')}
             <span
               className="booking-field-label"
               id="booking-urgency-label"
-            >{t('توقيت الزيارة')}</span>
+            >{t('نوع الخدمة')}</span>
 
             <div
               className="urgency-choice"

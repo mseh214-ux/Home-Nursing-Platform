@@ -26,7 +26,7 @@ const en = {
   "اختر الخدمة المطلوبة": "Choose the service you need",
   "اطلب خدمتك التمريضية": "Request your nursing service",
   "الاسم بالكامل": "Full name",
-  "توقيت الزيارة": "Visit timing",
+  "نوع الخدمة": "Service type",
   "طارئ الآن": "Urgent now",
   "محتاج الخدمة دلوقتي": "I need care right away",
   "موعد مسبق": "Scheduled",
