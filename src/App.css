@@ -2294,3 +2294,15 @@ a {
   color: #a33;
   line-height: 1.7;
 }
+
+.location-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--teal-dark);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}

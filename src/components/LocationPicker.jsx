@@ -21,13 +21,13 @@ export default function LocationPicker({ position, onPick, onAddress }) {
 
   const [locating, setLocating] = useState(false)
   const [error, setError] = useState('')
-  const [ready, setReady] = useState(false)
+  const [showMap, setShowMap] = useState(Boolean(position))
 
   pickRef.current = onPick
   addrRef.current = onAddress
 
   useEffect(() => {
-    if (!holder.current || map.current) return
+    if (!showMap || !holder.current || map.current) return
 
     const start = position
       ? [position.lat, position.lng]
@@ -52,7 +52,6 @@ export default function LocationPicker({ position, onPick, onAddress }) {
     })
 
     map.current = m
-    setReady(true)
 
     return () => {
       m.remove()
@@ -60,7 +59,7 @@ export default function LocationPicker({ position, onPick, onAddress }) {
       marker.current = null
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [showMap])
 
   useEffect(() => {
     const m = map.current
@@ -124,6 +123,7 @@ export default function LocationPicker({ position, onPick, onAddress }) {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setLocating(false)
+        setShowMap(true)
         pickRef.current({
           lat: Number(pos.coords.latitude.toFixed(6)),
           lng: Number(pos.coords.longitude.toFixed(6)),
@@ -148,23 +148,35 @@ export default function LocationPicker({ position, onPick, onAddress }) {
           type="button"
           className="location-button"
           onClick={locate}
-          disabled={locating || !ready}
+          disabled={locating}
         >
           {locating ? 'بنجيب موقعك...' : '📍 استخدم موقعي الحالي'}
         </button>
+
+        {!showMap && (
+          <button
+            type="button"
+            className="location-link"
+            onClick={() => setShowMap(true)}
+          >
+            أو حدد مكانك على الخريطة
+          </button>
+        )}
 
         {position && (
           <span className="location-ok">تم تحديد الموقع ✓</span>
         )}
       </div>
 
-      <div className="location-map" ref={holder} />
+      {showMap && (
+        <>
+          <div className="location-map" ref={holder} />
 
-      <p className="location-hint">
-        {position
-          ? 'تقدر تسحب الدبوس أو تضغط على الخريطة لتظبيط المكان بالظبط.'
-          : 'اضغط على الخريطة لتحديد مكانك لو الزرار مش شغال.'}
-      </p>
+          <p className="location-hint">
+            تقدر تسحب الدبوس أو تضغط على الخريطة لتظبيط المكان بالظبط.
+          </p>
+        </>
+      )}
 
       {error && <p className="location-error">{error}</p>}
 
