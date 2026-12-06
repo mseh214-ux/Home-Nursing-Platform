@@ -2920,3 +2920,76 @@ a {
     height: 18px;
   }
 }
+
+/* mobile menu settings */
+
+.nav-settings {
+  display: none;
+}
+
+@media (max-width: 850px) {
+  .nav-settings {
+    display: grid;
+    gap: 10px;
+    width: 100%;
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    text-align: start;
+  }
+
+  .nav-settings-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+
+  .nav-setting {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: var(--surface-2);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.25s;
+  }
+
+  .nav-setting:hover {
+    border-color: var(--teal);
+  }
+
+  .nav-setting-icon {
+    display: inline-flex;
+    color: var(--accent);
+  }
+
+  .nav-setting-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .nav-setting-text {
+    flex: 1;
+    text-align: start;
+  }
+
+  .nav-setting-value {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .lang-toggle,
+  .theme-toggle {
+    display: none;
+  }
+}
