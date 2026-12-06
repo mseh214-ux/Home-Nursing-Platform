@@ -28,6 +28,17 @@ function MoonIcon() {
   )
 }
 
+function GearIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+        <circle cx="12" cy="12" r="3.1" />
+        <path d="M12 3.3l1.5 2.2 2.6-.7.6 2.7 2.5 1.2-1.2 2.4 1.2 2.4-2.5 1.2-.6 2.7-2.6-.7L12 20.7l-1.5-2.2-2.6.7-.6-2.7L4.8 15.3 6 12.9 4.8 10.5l2.5-1.2.6-2.7 2.6.7L12 3.3z" />
+      </g>
+    </svg>
+  )
+}
+
 function GlobeIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -43,6 +54,7 @@ function GlobeIcon() {
 function Navbar() {
   const { t, lang, setLang } = useLang()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const [dark, setDark] = useState(
     () => document.documentElement.getAttribute('data-theme') === 'dark'
   )
@@ -94,23 +106,40 @@ function Navbar() {
         <a href="#contact" onClick={closeMenu}>{t('تواصل معنا')}</a>
 
         <div className="nav-settings">
-          <span className="nav-settings-title">{t('الإعدادات')}</span>
-
-          <button type="button" className="nav-setting" onClick={toggleTheme}>
-            <span className="nav-setting-icon">{dark ? <SunIcon /> : <MoonIcon />}</span>
-            <span className="nav-setting-text">{t('المظهر')}</span>
-            <span className="nav-setting-value">{dark ? t('نهاري') : t('ليلي')}</span>
-          </button>
-
           <button
             type="button"
-            className="nav-setting"
-            onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}
+            className="nav-settings-toggle"
+            onClick={() => setSettingsOpen(!settingsOpen)}
+            aria-expanded={settingsOpen}
           >
-            <span className="nav-setting-icon"><GlobeIcon /></span>
-            <span className="nav-setting-text">{t('اللغة')}</span>
-            <span className="nav-setting-value">{lang === 'ar' ? 'العربية' : 'English'}</span>
+            <span className="nav-setting-icon"><GearIcon /></span>
+            <span className="nav-setting-text">{t('الإعدادات')}</span>
+            <span className={settingsOpen ? 'nav-chevron open' : 'nav-chevron'} aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
           </button>
+
+          {settingsOpen && (
+            <div className="nav-settings-panel">
+              <button type="button" className="nav-setting" onClick={toggleTheme}>
+                <span className="nav-setting-icon">{dark ? <SunIcon /> : <MoonIcon />}</span>
+                <span className="nav-setting-text">{t('المظهر')}</span>
+                <span className="nav-setting-value">{dark ? t('نهاري') : t('ليلي')}</span>
+              </button>
+
+              <button
+                type="button"
+                className="nav-setting"
+                onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}
+              >
+                <span className="nav-setting-icon"><GlobeIcon /></span>
+                <span className="nav-setting-text">{t('اللغة')}</span>
+                <span className="nav-setting-value">{lang === 'ar' ? 'العربية' : 'English'}</span>
+              </button>
+            </div>
+          )}
         </div>
       </nav>
 

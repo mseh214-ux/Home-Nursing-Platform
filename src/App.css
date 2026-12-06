@@ -2929,8 +2929,7 @@ a {
 
 @media (max-width: 850px) {
   .nav-settings {
-    display: grid;
-    gap: 10px;
+    display: block;
     width: 100%;
     margin-top: 18px;
     padding-top: 18px;
@@ -2938,12 +2937,62 @@ a {
     text-align: start;
   }
 
-  .nav-settings-title {
-    font-size: 0.78rem;
+  .nav-settings-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: var(--surface-2);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 0.95rem;
     font-weight: 700;
-    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: 0.25s;
+  }
+
+  .nav-settings-toggle:hover {
+    border-color: var(--teal);
+  }
+
+  .nav-chevron {
+    display: inline-flex;
     color: var(--muted);
-    margin-bottom: 2px;
+    transition: transform 0.25s;
+  }
+
+  .nav-chevron.open {
+    transform: rotate(180deg);
+  }
+
+  .nav-chevron svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .nav-settings-panel {
+    display: grid;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    animation: navPanelIn 0.22s ease-out;
+  }
+
+  @keyframes navPanelIn {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
   .nav-setting {
