@@ -59,14 +59,76 @@ function buildReply(input, lang) {
 
   const chips = (list) => list
 
-  /* emergency comes first, before anything else */
-  if (has(q, ['اسعاف', 'طوارئ', 'خطر على الحياه', 'حاله حرجه', 'غيبوبه', 'نزيف شديد', 'ambulance', 'emergency'])) {
+  /* 1. anything that smells like an emergency goes to emergency services first */
+  if (
+    has(q, [
+      'اسعاف', 'طوارئ', 'خطر على الحياه', 'حاله حرجه', 'غيبوبه', 'نزيف', 'تشنج',
+      'جلطه', 'سكته', 'ضيق نفس', 'ضيق في التنفس', 'الم في الصدر', 'الم بالصدر',
+      'وجع في الصدر', 'فقدان وعي', 'اغماء', 'اختناق', 'تسمم', 'حروق', 'حراره عاليه',
+      'ambulance', 'emergency', 'chest pain', 'breathing', 'unconscious', 'seizure',
+      'stroke', 'bleeding', 'choking', 'poisoning',
+    ])
+  ) {
     return {
       text: ar
-        ? 'لو الحالة خطر على الحياة، اتصل بالإسعاف فورًا (123) قبل أي حاجة. خدمتنا للرعاية المنزلية مش بديل عن الإسعاف، وبعد ما تطمن على الحالة إحنا معاك.'
-        : 'If the situation is life-threatening, call an ambulance first (123). Our service is home care, not an emergency service. Once the person is safe, we are here for you.',
+        ? 'لو في أي علامة خطر زي ألم في الصدر، ضيق نفس، فقدان وعي، نزيف، أو تشنج: اتصل بالإسعاف 123 فورًا، وما تستناش رد من الشات.\nبعد ما الحالة تبقى آمنة، إحنا معاك في الرعاية المنزلية.'
+        : 'If there is any danger sign such as chest pain, trouble breathing, loss of consciousness, bleeding or a seizure: call an ambulance (123) right away and do not wait for this chat.\nOnce the person is safe, we are here for home care.',
       actions: [
         { label: ar ? 'اتصل بالإسعاف 123' : 'Call an ambulance 123', href: 'tel:123' },
+      ],
+    }
+  }
+
+  /* 2. no diagnosis, no prescriptions, no treatment instructions */
+  if (
+    has(q, [
+      'تشخيص', 'ايه المرض', 'عندي ايه', 'اعراض', 'علامات المرض',
+      'diagnose', 'diagnosis', 'symptom', 'what disease', 'what do i have',
+    ])
+  ) {
+    return {
+      text: ar
+        ? 'مش من دوري أقولك إيه المرض أو أعمل تشخيص، ده شغل الطبيب. لو في أعراض مقلقة، لازم كشف عند دكتور.\nأنا أقدر أساعدك في حاجة تانية: ممرض للقياسات أو الحقن الموصوفة أو الغيار في البيت.'
+        : 'I do not diagnose or tell you what the illness is, that is for a doctor. If you have worrying symptoms, please get examined.\nWhat I can help with is home nursing: vitals, prescribed injections, dressings.',
+      actions: [
+        { label: ar ? 'الخدمات' : 'Services', href: '#services' },
+        { label: ar ? 'كلّمنا على واتساب' : 'Message us on WhatsApp', href: WA_LINK(ar ? 'مرحبًا، عندي استفسار' : 'Hello, I have a question') },
+      ],
+    }
+  }
+
+  if (
+    has(q, [
+      'دواء', 'دوا', 'ادويه', 'جرعه', 'جرعات', 'مضاد حيوي', 'مسكن', 'مسكنات',
+      'بنادول', 'انسولين', 'حبوب', 'مرهم', 'روشته', 'وصفه',
+      'medicine', 'medication', 'drug', 'dose', 'dosage', 'antibiotic',
+      'painkiller', 'insulin', 'pill', 'prescription',
+    ])
+  ) {
+    return {
+      text: ar
+        ? 'مش بوصف أدوية ولا جرعات، والقرار ده للطبيب المعالج. اللي بنعمله إن الممرض ينفّذ الحقن والأدوية الموصوفة من طبيبك في البيت.\nلو معاك روشتة، ابعتلنا على واتساب ونشوف إزاي نساعد.'
+        : 'I do not prescribe medicines or doses, that is your doctor\'s decision. What we do is have a nurse give the injections and medicines your doctor prescribed, at home.\nIf you have a prescription, send it to us on WhatsApp.',
+      actions: [
+        { label: ar ? 'ابعت الروشتة على واتساب' : 'Send the prescription on WhatsApp', href: WA_LINK(ar ? 'مرحبًا، معايا روشتة وعايز ممرض' : 'Hello, I have a prescription and need a nurse') },
+      ],
+    }
+  }
+
+  /* 3. never promise a nurse or a confirmed booking */
+  if (
+    has(q, [
+      'متاح', 'متوفر', 'فاضي', 'تأكيد', 'اتأكد', 'مؤكد', 'تم الحجز', 'محجوز',
+      'available', 'availability', 'confirm', 'confirmed', 'is it booked',
+    ])
+  ) {
+    return {
+      text: ar
+        ? 'مش بقدر أأكدلك توفر ممرض أو إن الحجز تم من هنا. اللي بيحصل إن طلبك بيوصلنا على واتساب، وفريقنا بيكلمك لتأكيد التوفر والميعاد، وبعدها بس يبقى الحجز مؤكد.'
+        : 'I cannot confirm that a nurse is available or that a booking is done from here. Your request reaches us on WhatsApp, our team calls you to confirm availability and time, and only then is the booking confirmed.',
+      actions: [
+        { label: ar ? 'افتح صفحة الحجز' : 'Open the booking form', href: '#booking' },
+        { label: ar ? 'واتساب' : 'WhatsApp', href: WA_LINK(ar ? 'مرحبًا، عايز أتأكد من توفر ممرض' : 'Hello, I would like to check nurse availability') },
       ],
     }
   }
@@ -218,6 +280,20 @@ function buildReply(input, lang) {
     }
   }
 
+  if (
+    has(q, [
+      'علاج', 'طريقه العلاج', 'ازاي اعالج', 'اعمل ايه', 'اخد ايه', 'بيتعالج ازاي',
+      'treatment', 'how to treat', 'cure', 'what should i do',
+    ])
+  ) {
+    return {
+      text: ar
+        ? 'مش بقدّم تعليمات علاجية ولا خطوات علاج، أي قرار زي ده يرجع لطبيبك.\nاللي بنقدمه تمريض منزلي: حقن وأدوية موصوفة، قياسات، غيار جروح، وسحب تحاليل، ومتابعة بعد العمليات.'
+        : 'I do not give treatment instructions, that is for your doctor to decide.\nWhat we provide is home nursing: prescribed injections and medicines, vitals, wound dressings, blood samples and post-surgery follow-up.',
+      actions: [{ label: ar ? 'الخدمات' : 'Services', href: '#services' }],
+    }
+  }
+
   /* nothing matched */
   return {
     text: ar
@@ -261,8 +337,8 @@ function ChatBot() {
   const greeted = useRef(false)
 
   const welcome = ar
-    ? 'أهلًا بيك في Medcare أنا المساعد الآلي. اسألني عن الخدمات أو طريقة الحجز، ولو محتاج تفاصيل أكتر أحوّلك على واتساب.'
-    : 'Welcome to Medcare I am the automated assistant. Ask me about our services or how to book, and I will point you to WhatsApp if you need more detail.'
+    ? 'أهلًا بيك في Medcare، أنا المساعد الآلي. أقدر أجاوبك عن الخدمات وطريقة الحجز والمدة والتواصل.\nمش بديل عن الطبيب أو الإسعاف، ومش بوصف أدوية ولا بحدد تشخيص.'
+    : 'Welcome to Medcare, I am the automated assistant. I can answer about services, booking, durations and contact.\nI am not a substitute for a doctor or emergency services, and I do not prescribe medicines or diagnose.'
 
   const welcomeChips = ar
     ? ['الخدمات', 'إزاي أحجز؟', 'الأسعار', 'التواصل']
@@ -323,7 +399,7 @@ function ChatBot() {
             </div>
             <div className="chat-head-text">
               <strong>{ar ? 'مساعد Medcare' : 'Medcare assistant'}</strong>
-              <span>{ar ? 'ردود فورية على أسئلتك' : 'Instant answers to your questions'}</span>
+              <span>{ar ? 'ردود فورية • مش بديل عن الطبيب' : 'Instant answers • not a substitute for a doctor'}</span>
             </div>
 
             <div className="chat-head-actions">
