@@ -55,12 +55,12 @@ function Navbar() {
   const { t, lang, setLang } = useLang()
   const [menuOpen, setMenuOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [openRow, setOpenRow] = useState(null)
   const [dark, setDark] = useState(
     () => document.documentElement.getAttribute('data-theme') === 'dark'
   )
 
-  const toggleTheme = () => {
-    const next = !dark
+  const applyTheme = (next) => {
     setDark(next)
     document.documentElement.setAttribute('data-theme', next ? 'dark' : 'light')
     try {
@@ -69,6 +69,16 @@ function Navbar() {
       /* storage blocked, theme still applies for this visit */
     }
   }
+
+  const toggleTheme = () => applyTheme(!dark)
+
+  const Chevron = ({ open }) => (
+    <span className={open ? 'nav-chevron open' : 'nav-chevron'} aria-hidden="true">
+      <svg viewBox="0 0 24 24" focusable="false">
+        <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </span>
+  )
 
   const closeMenu = () => setMenuOpen(false)
 
@@ -123,21 +133,75 @@ function Navbar() {
 
           {settingsOpen && (
             <div className="nav-settings-panel">
-              <button type="button" className="nav-setting" onClick={toggleTheme}>
-                <span className="nav-setting-icon">{dark ? <SunIcon /> : <MoonIcon />}</span>
-                <span className="nav-setting-text">{t('المظهر')}</span>
-                <span className="nav-setting-value">{dark ? t('نهاري') : t('ليلي')}</span>
-              </button>
+              <div className="nav-setting-group">
+                <button
+                  type="button"
+                  className={openRow === 'theme' ? 'nav-setting open' : 'nav-setting'}
+                  onClick={() => setOpenRow(openRow === 'theme' ? null : 'theme')}
+                  aria-expanded={openRow === 'theme'}
+                >
+                  <span className="nav-setting-icon">{dark ? <SunIcon /> : <MoonIcon />}</span>
+                  <span className="nav-setting-text">{t('المظهر')}</span>
+                  <span className="nav-setting-value">{dark ? t('ليلي') : t('نهاري')}</span>
+                  <Chevron open={openRow === 'theme'} />
+                </button>
 
-              <button
-                type="button"
-                className="nav-setting"
-                onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}
-              >
-                <span className="nav-setting-icon"><GlobeIcon /></span>
-                <span className="nav-setting-text">{t('اللغة')}</span>
-                <span className="nav-setting-value">{lang === 'ar' ? 'العربية' : 'English'}</span>
-              </button>
+                {openRow === 'theme' && (
+                  <div className="nav-setting-options">
+                    <button
+                      type="button"
+                      className={dark ? 'nav-option' : 'nav-option active'}
+                      onClick={() => applyTheme(false)}
+                    >
+                      <span className="nav-option-dot" aria-hidden="true" />
+                      <span className="nav-option-text">{t('نهاري')}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={dark ? 'nav-option active' : 'nav-option'}
+                      onClick={() => applyTheme(true)}
+                    >
+                      <span className="nav-option-dot" aria-hidden="true" />
+                      <span className="nav-option-text">{t('ليلي')}</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div className="nav-setting-group">
+                <button
+                  type="button"
+                  className={openRow === 'lang' ? 'nav-setting open' : 'nav-setting'}
+                  onClick={() => setOpenRow(openRow === 'lang' ? null : 'lang')}
+                  aria-expanded={openRow === 'lang'}
+                >
+                  <span className="nav-setting-icon"><GlobeIcon /></span>
+                  <span className="nav-setting-text">{t('اللغة')}</span>
+                  <span className="nav-setting-value">{lang === 'ar' ? 'العربية' : 'English'}</span>
+                  <Chevron open={openRow === 'lang'} />
+                </button>
+
+                {openRow === 'lang' && (
+                  <div className="nav-setting-options">
+                    <button
+                      type="button"
+                      className={lang === 'ar' ? 'nav-option active' : 'nav-option'}
+                      onClick={() => setLang('ar')}
+                    >
+                      <span className="nav-option-dot" aria-hidden="true" />
+                      <span className="nav-option-text">العربية</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={lang === 'en' ? 'nav-option active' : 'nav-option'}
+                      onClick={() => setLang('en')}
+                    >
+                      <span className="nav-option-dot" aria-hidden="true" />
+                      <span className="nav-option-text">English</span>
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </div>
