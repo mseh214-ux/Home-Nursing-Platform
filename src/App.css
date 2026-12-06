@@ -1881,3 +1881,11 @@ a {
 .service-card h3 {
   margin-top: 0;
 }
+
+.service-price-num {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+  font-weight: 700;
+  margin-inline-end: 6px;
+}

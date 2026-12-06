@@ -37,8 +37,16 @@ function Services() {
               <p>{service.desc}</p>
 
               <span className="service-price">
-                <span className="service-price-value" dir="ltr">{service.price}</span>
-                {service.unit ? <span className="service-price-unit">/ {service.unit}</span> : null}
+                {/\d/.test(service.price) ? (
+                  <>
+                    <bdi className="service-price-num" dir="ltr">
+                      {service.price.replace(/\s*ج$/, '').replace('–', '-')}
+                    </bdi>
+                    <span className="service-price-unit">ج{service.unit ? ` / ${service.unit}` : ''}</span>
+                  </>
+                ) : (
+                  <span className="service-price-unit">{service.price}</span>
+                )}
               </span>
 
               <a href="#booking" className="service-link">
