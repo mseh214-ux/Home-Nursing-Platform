@@ -1,3 +1,5 @@
+import logo from '../assets/logo-medcare-light.png'
+
 function About() {
   return (
     <section className="about section" id="about">
@@ -57,11 +59,11 @@ function About() {
 
         <div className="about-box">
 
-          <div className="about-medical-icon">✚</div>
-
-          <h3>Home Nursing</h3>
-
-          <p>Professional Nursing Care</p>
+          <img
+            className="about-box-logo"
+            src={logo}
+            alt="Medcare Home Healthcare"
+          />
 
           <div className="about-divider"></div>
 
