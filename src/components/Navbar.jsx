@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import logo from '../assets/logo-medcare-horizontal.webp'
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -8,8 +9,18 @@ function Navbar() {
   return (
     <header className="navbar">
 
-      <a href="#home" className="logo" onClick={closeMenu}>
-        <span>✚</span> Home Nursing
+      <a
+        href="#home"
+        className="logo"
+        onClick={closeMenu}
+        aria-label="Medcare Home Healthcare - الرئيسية"
+      >
+        <img
+          src={logo}
+          alt="Medcare Home Healthcare - تمريض منزلي"
+          width="603"
+          height="168"
+        />
       </a>
 
       <button

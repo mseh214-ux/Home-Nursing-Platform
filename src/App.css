@@ -54,7 +54,7 @@ a {
 
 .navbar {
   min-height: 80px;
-  padding: 15px 7%;
+  padding: 12px 7%;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -66,14 +66,15 @@ a {
 }
 
 .logo {
-  font-size: 25px;
-  font-weight: bold;
-  color: #087f68;
+  display: flex;
+  align-items: center;
   direction: ltr;
 }
 
-.logo span {
-  color: #087f68;
+.logo img {
+  display: block;
+  height: 56px;
+  width: auto;
 }
 
 .nav-links {
@@ -444,6 +445,20 @@ a {
   color: #73d6b5;
 }
 
+.footer-logo {
+  display: inline-block;
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+}
+
+.footer-logo img {
+  display: block;
+  height: 74px;
+  width: auto;
+}
+
 .footer-bottom {
   text-align: center;
   border-top: 1px solid #49635d;
@@ -464,7 +479,7 @@ a {
   .nav-links {
     display: none;
     position: absolute;
-    top: 80px;
+    top: 100%;
     right: 0;
     width: 100%;
     background: white;
@@ -557,8 +572,8 @@ a {
     width: 100%;
   }
 
-  .logo {
-    font-size: 19px;
+  .logo img {
+    height: 46px;
   }
 
   .footer-container {
@@ -568,6 +583,10 @@ a {
 
   .footer {
     padding: 40px 6% 20px;
+  }
+
+  .footer-logo img {
+    height: 64px;
   }.emergency {
     padding: 40px 6%;
   }

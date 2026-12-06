@@ -1,10 +1,19 @@
+import logo from '../assets/logo-medcare.webp'
+
 function Footer() {
   return (
     <footer className="footer" id="contact">
       <div className="footer-container">
 
         <div>
-          <h2>Home Nursing</h2>
+          <div className="footer-logo">
+            <img
+              src={logo}
+              alt="Medcare Home Healthcare - تمريض منزلي"
+              width="345"
+              height="320"
+            />
+          </div>
           <p>
             خدمات تمريض منزلي على أيدي متخصصين،
             رعاية آمنة ومريحة لك ولأسرتك داخل منزلك.
