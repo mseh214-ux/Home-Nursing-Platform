@@ -1,4 +1,5 @@
 import './App.css'
+import { LangProvider, useLang } from './i18n'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import Services from './components/Services'
@@ -14,11 +15,25 @@ function App() {
  const isAdminPage = window.location.pathname.replace(/\/+$/, '') === '/admin'
 
   if (isAdminPage) {
-    return <Admin />
+    return (
+      <LangProvider>
+        <Admin />
+      </LangProvider>
+    )
   }
 
   return (
-    <div className="app" dir="rtl">
+    <LangProvider>
+      <Shell />
+    </LangProvider>
+  )
+}
+
+function Shell() {
+  const { lang } = useLang()
+
+  return (
+    <div className="app" dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang}>
       <Navbar />
       <Hero />
       <Services />

@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
+import { useLang } from '../i18n'
 
 function Reviews() {
+  const { t, lang } = useLang()
   const [reviews, setReviews] = useState(() => {
   const savedReviews = localStorage.getItem('homeNursingReviews')
 
@@ -45,33 +47,30 @@ const totalReviews = reviews.length
   }
 
   return (
-    <section className="reviews" id="reviews" dir="rtl">
+    <section className="reviews" id="reviews" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
       <div className="reviews-container">
 
         <div className="reviews-heading">
-          <span>آراء عملائنا</span>
-          <h2>شاركنا تجربتك معنا</h2>
-          <p>
-            رأيك يهمنا ويساعدنا على تقديم أفضل خدمات
-            الرعاية التمريضية المنزلية.
-          </p>
+          <span>{t('آراء عملائنا')}</span>
+          <h2>{t('شاركنا تجربتك معنا')}</h2>
+          <p>{t('رأيك يهمنا ويساعدنا على تقديم أفضل خدمات الرعاية التمريضية المنزلية.')}</p>
         </div>
 
         <div className="reviews-content">
 
           <form className="review-form" onSubmit={handleSubmit}>
-            <h3>⭐ قيّم الخدمة</h3>
+            <h3>{t('⭐ قيّم الخدمة')}</h3>
 
-            <label>اسم العميل</label>
+            <label>{t('اسم العميل')}</label>
             <input
               type="text"
-              placeholder="اكتب اسمك"
+              placeholder={t('اكتب اسمك')}
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
             />
 
-            <label>تقييمك للخدمة</label>
+            <label>{t('تقييمك للخدمة')}</label>
             <div className="rating-stars">
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
@@ -79,45 +78,40 @@ const totalReviews = reviews.length
                   type="button"
                   className={star <= rating ? 'active' : ''}
                   onClick={() => setRating(star)}
-                  aria-label={`تقييم ${star} نجوم`}
+                  aria-label={lang === 'ar' ? `تقييم ${star} نجوم` : `${star} out of 5 stars`}
                 >
                   ★
                 </button>
               ))}
             </div>
 
-            <label>اكتب تعليقك</label>
+            <label>{t('اكتب تعليقك')}</label>
             <textarea
-              placeholder="احكيلنا عن تجربتك..."
+              placeholder={t('احكيلنا عن تجربتك...')}
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               required
             />
 
-            <button type="submit" className="submit-review">
-              إرسال التقييم
-            </button>
+            <button type="submit" className="submit-review">{t('إرسال التقييم')}</button>
           </form>
 
           <div className="reviews-list">
             <div className="reviews-stats">
   <div className="stat-box">
     <h3>⭐ {averageRating} / 5</h3>
-    <p>متوسط التقييم</p>
+    <p>{t('متوسط التقييم')}</p>
   </div>
 
   <div className="stat-box">
     <h3>{totalReviews}</h3>
-    <p>إجمالي التقييمات</p>
+    <p>{t('إجمالي التقييمات')}</p>
   </div>
 </div>
-            <h3>تقييمات العملاء</h3>
+            <h3>{t('تقييمات العملاء')}</h3>
 
             {reviews.length === 0 ? (
-              <p className="no-reviews">
-                لا توجد تقييمات حتى الآن.
-                كن أول من يشارك تجربته معنا!
-              </p>
+              <p className="no-reviews">{t('لا توجد تقييمات حتى الآن. كن أول من يشارك تجربته معنا!')}</p>
             ) : (
              reviews.map((review) => (
   <div className="review-card" key={review.id}>
@@ -135,16 +129,14 @@ const totalReviews = reviews.length
       className="delete-review"
       onClick={() => {
         const confirmDelete = window.confirm(
-          'هل أنت متأكد من حذف هذا التقييم؟'
+          t('هل أنت متأكد من حذف هذا التقييم؟')
         )
 
         if (confirmDelete) {
           setReviews(reviews.filter((item) => item.id !== review.id))
         }
       }}
-    >
-      حذف التقييم
-    </button>
+    >{t('حذف التقييم')}</button>
   </div>
 ))
             )}

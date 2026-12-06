@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import { useLang } from '../i18n'
 
 const CAIRO = { lat: 30.0444, lng: 31.2357 }
 
@@ -12,6 +13,7 @@ const pinIcon = L.divIcon({
 })
 
 export default function LocationPicker({ position, onPick, onAddress }) {
+  const { t } = useLang()
   const holder = useRef(null)
   const map = useRef(null)
   const marker = useRef(null)
@@ -115,7 +117,7 @@ export default function LocationPicker({ position, onPick, onAddress }) {
 
   const locate = useCallback(() => {
     if (!navigator.geolocation) {
-      setError('جهازك أو المتصفح لا يدعم تحديد الموقع')
+      setError(t('جهازك أو المتصفح لا يدعم تحديد الموقع'))
       return
     }
     setLocating(true)
@@ -133,8 +135,8 @@ export default function LocationPicker({ position, onPick, onAddress }) {
         setLocating(false)
         setError(
           err.code === err.PERMISSION_DENIED
-            ? 'محتاج توافق على إذن الموقع من المتصفح، أو حدد مكانك على الخريطة بإيدك'
-            : 'معرفناش نجيب موقعك. حدد مكانك على الخريطة بالضغط عليها'
+            ? t('محتاج توافق على إذن الموقع من المتصفح، أو حدد مكانك على الخريطة بإيدك')
+            : t('معرفناش نجيب موقعك. حدد مكانك على الخريطة بالضغط عليها')
         )
       },
       { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
@@ -150,7 +152,7 @@ export default function LocationPicker({ position, onPick, onAddress }) {
           onClick={locate}
           disabled={locating}
         >
-          {locating ? 'بنجيب موقعك...' : '📍 استخدم موقعي الحالي'}
+          {locating ? t('بنجيب موقعك...') : t('📍 استخدم موقعي الحالي')}
         </button>
 
         {!showMap && (
@@ -158,13 +160,11 @@ export default function LocationPicker({ position, onPick, onAddress }) {
             type="button"
             className="location-link"
             onClick={() => setShowMap(true)}
-          >
-            أو حدد مكانك على الخريطة
-          </button>
+          >{t('أو حدد مكانك على الخريطة')}</button>
         )}
 
         {position && (
-          <span className="location-ok">تم تحديد الموقع ✓</span>
+          <span className="location-ok">{t('تم تحديد الموقع ✓')}</span>
         )}
       </div>
 
@@ -172,9 +172,7 @@ export default function LocationPicker({ position, onPick, onAddress }) {
         <>
           <div className="location-map" ref={holder} />
 
-          <p className="location-hint">
-            تقدر تسحب الدبوس أو تضغط على الخريطة لتظبيط المكان بالظبط.
-          </p>
+          <p className="location-hint">{t('تقدر تسحب الدبوس أو تضغط على الخريطة لتظبيط المكان بالظبط.')}</p>
         </>
       )}
 

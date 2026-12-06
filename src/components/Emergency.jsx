@@ -1,18 +1,16 @@
+import { useLang } from '../i18n'
+
 function Emergency() {
+  const { t } = useLang()
   return (
     <section className="emergency">
       <div>
-        <h2>تحتاج إلى خدمة تمريضية عاجلة؟</h2>
+        <h2>{t('تحتاج إلى خدمة تمريضية عاجلة؟')}</h2>
 
-        <p>
-          اطلب خدمة الحجز المستعجل للوصول إلى الخدمة
-          في أسرع وقت متاح.
-        </p>
+        <p>{t('اطلب خدمة الحجز المستعجل للوصول إلى الخدمة في أسرع وقت متاح.')}</p>
       </div>
 
-      <a href="#booking">
-        اطلب خدمة عاجلة
-      </a>
+      <a href="#booking">{t('اطلب خدمة عاجلة')}</a>
     </section>
   )
 }

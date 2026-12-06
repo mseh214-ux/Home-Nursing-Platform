@@ -1,57 +1,49 @@
 import logo from '../assets/logo-medcare-light.png'
+import { useLang } from '../i18n'
 
 function About() {
+  const { t } = useLang()
   return (
     <section className="about section" id="about">
 
       <div className="about-content">
 
-        <span className="about-tag">من نحن</span>
+        <span className="about-tag">{t('من نحن')}</span>
 
-        <h2>
-          رعاية صحية أقرب إليك،
-          <span> واهتمام يبدأ من منزلك</span>
+        <h2>{t('رعاية صحية أقرب إليك،')}<span>{t('واهتمام يبدأ من منزلك')}</span>
         </h2>
 
-        <p>
-          Home Nursing منصة متخصصة في توفير خدمات
-          التمريض المنزلي، نسعى من خلالها إلى تسهيل
-          حصول المرضى على الرعاية التمريضية المناسبة
-          داخل منازلهم، وتوفير تجربة أكثر راحة واهتمامًا
-          لهم ولأسرهم.
-        </p>
+        <p>{t('Home Nursing منصة متخصصة في توفير خدمات التمريض المنزلي، نسعى من خلالها إلى تسهيل حصول المرضى على الرعاية التمريضية المناسبة داخل منازلهم، وتوفير تجربة أكثر راحة واهتمامًا لهم ولأسرهم.')}</p>
 
         <div className="about-points">
 
           <div className="about-point">
             <span>✓</span>
             <div>
-              <h3>راحة المريض</h3>
-              <p>الحصول على الرعاية داخل المنزل.</p>
+              <h3>{t('راحة المريض')}</h3>
+              <p>{t('الحصول على الرعاية داخل المنزل.')}</p>
             </div>
           </div>
 
           <div className="about-point">
             <span>✓</span>
             <div>
-              <h3>اهتمام شخصي</h3>
-              <p>الاهتمام باحتياجات كل مريض.</p>
+              <h3>{t('اهتمام شخصي')}</h3>
+              <p>{t('الاهتمام باحتياجات كل مريض.')}</p>
             </div>
           </div>
 
           <div className="about-point">
             <span>✓</span>
             <div>
-              <h3>سهولة التواصل</h3>
-              <p>إمكانية طلب الخدمات والاستفسار عنها.</p>
+              <h3>{t('سهولة التواصل')}</h3>
+              <p>{t('إمكانية طلب الخدمات والاستفسار عنها.')}</p>
             </div>
           </div>
 
         </div>
 
-        <a href="#booking" className="main-button about-button">
-          اطلب خدمتك الآن ←
-        </a>
+        <a href="#booking" className="main-button about-button">{t('اطلب خدمتك الآن ←')}</a>
 
       </div>
 
@@ -67,15 +59,13 @@ function About() {
 
           <div className="about-divider"></div>
 
-          <span className="about-message">
-            لأن راحتك وصحتك تستحقان الاهتمام
-          </span>
+          <span className="about-message">{t('لأن راحتك وصحتك تستحقان الاهتمام')}</span>
 
         </div>
 
         <div className="about-small-card">
           <span>♥</span>
-          <strong>رعايتك تبدأ من المنزل</strong>
+          <strong>{t('رعايتك تبدأ من المنزل')}</strong>
         </div>
 
         <div className="about-circle"></div>

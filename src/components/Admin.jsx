@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase.js'
+import { useLang } from '../i18n'
 
 function Admin() {
+  const { t, lang } = useLang()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
@@ -13,7 +15,7 @@ function Admin() {
     setMessage('')
 
     if (!supabase) {
-      setMessage('تسجيل الدخول غير مهيأ حاليًا. تواصل مع مسؤول الموقع.')
+      setMessage(t('تسجيل الدخول غير مهيأ حاليًا. تواصل مع مسؤول الموقع.'))
       setLoading(false)
       return
     }
@@ -24,24 +26,24 @@ function Admin() {
     })
 
     if (error) {
-      setMessage('البريد الإلكتروني أو كلمة المرور غير صحيحة')
+      setMessage(t('البريد الإلكتروني أو كلمة المرور غير صحيحة'))
     } else {
-      setMessage('تم تسجيل الدخول بنجاح')
+      setMessage(t('تم تسجيل الدخول بنجاح'))
     }
 
     setLoading(false)
   }
 
   return (
-    <section className="admin-login" dir="rtl">
+    <section className="admin-login" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
       <div className="admin-login-box">
-        <h2>لوحة الإدارة</h2>
-        <p>تسجيل دخول المسؤول</p>
+        <h2>{t('لوحة الإدارة')}</h2>
+        <p>{t('تسجيل دخول المسؤول')}</p>
 
         <form onSubmit={handleLogin}>
           <input
             type="email"
-            placeholder="البريد الإلكتروني"
+            placeholder={t('البريد الإلكتروني')}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
@@ -49,14 +51,14 @@ function Admin() {
 
           <input
             type="password"
-            placeholder="كلمة المرور"
+            placeholder={t('كلمة المرور')}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
           />
 
           <button type="submit" disabled={loading}>
-            {loading ? 'جاري تسجيل الدخول...' : 'تسجيل الدخول'}
+            {loading ? t('جاري تسجيل الدخول...') : t('تسجيل الدخول')}
           </button>
         </form>
 

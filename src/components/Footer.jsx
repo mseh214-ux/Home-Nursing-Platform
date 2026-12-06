@@ -1,6 +1,8 @@
 import logo from '../assets/logo-medcare.webp'
+import { useLang } from '../i18n'
 
 function Footer() {
+  const { t } = useLang()
   return (
     <footer className="footer" id="contact">
       <div className="footer-container">
@@ -9,35 +11,30 @@ function Footer() {
           <div className="footer-logo">
             <img
               src={logo}
-              alt="Medcare Home Healthcare - تمريض منزلي"
+              alt={t('Medcare Home Healthcare - تمريض منزلي')}
               width="345"
               height="320"
             />
           </div>
-          <p>
-            خدمات تمريض منزلي على أيدي متخصصين،
-            رعاية آمنة ومريحة لك ولأسرتك داخل منزلك.
-          </p>
+          <p>{t('خدمات تمريض منزلي على أيدي متخصصين، رعاية آمنة ومريحة لك ولأسرتك داخل منزلك.')}</p>
         </div>
 
         <div>
-          <h3>روابط سريعة</h3>
-          <a href="#home">الرئيسية</a>
-          <a href="#services">خدماتنا</a>
-          <a href="#about">من نحن</a>
-          <a href="#booking">احجز الآن</a>
+          <h3>{t('روابط سريعة')}</h3>
+          <a href="#home">{t('الرئيسية')}</a>
+          <a href="#services">{t('خدماتنا')}</a>
+          <a href="#about">{t('من نحن')}</a>
+          <a href="#booking">{t('احجز الآن')}</a>
         </div>
 
         <div>
-          <h3>تواصل معنا</h3>
-          <p>
-            الهاتف: <a href="tel:+201021323348" dir="ltr">+20 102 132 3348</a>
+          <h3>{t('تواصل معنا')}</h3>
+          <p>{t('الهاتف:')}<a href="tel:+201021323348" dir="ltr">+20 102 132 3348</a>
+          </p>
+          <p>{t('واتساب:')}<a href="https://wa.me/201021323348" dir="ltr">+20 102 132 3348</a>
           </p>
           <p>
-            واتساب: <a href="https://wa.me/201021323348" dir="ltr">+20 102 132 3348</a>
-          </p>
-          <p>
-            البريد الإلكتروني:{' '}
+            {t('البريد الإلكتروني:')}{' '}
             <a href="mailto:Mseh214@gmail.com" dir="ltr">Mseh214@gmail.com</a>
           </p>
         </div>
@@ -45,7 +42,7 @@ function Footer() {
       </div>
 
       <div className="footer-bottom">
-        <p>© 2026 Home Nursing. جميع الحقوق محفوظة.</p>
+        <p>{t('© 2026 Home Nursing. جميع الحقوق محفوظة.')}</p>
       </div>
     </footer>
   )

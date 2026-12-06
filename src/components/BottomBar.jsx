@@ -1,14 +1,15 @@
+import { useLang } from '../i18n'
+
 const PHONE_NUMBER = '+201021323348'
 const WHATSAPP_NUMBER = '201021323348'
-const WHATSAPP_MESSAGE = 'مرحبًا، أرغب في حجز خدمة تمريض منزلي.'
-
-const whatsappURL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-  WHATSAPP_MESSAGE,
-)}`
-
 function BottomBar() {
+  const { t } = useLang()
+
+  const whatsappURL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+    t('مرحبًا، أرغب في حجز خدمة تمريض منزلي.'),
+  )}`
   return (
-    <nav className="bottom-bar" aria-label="تواصل سريع">
+    <nav className="bottom-bar" aria-label={t('تواصل سريع')}>
       <a href={`tel:${PHONE_NUMBER}`} className="bottom-bar-btn bottom-bar-call">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path
@@ -16,7 +17,7 @@ function BottomBar() {
             fill="currentColor"
           />
         </svg>
-        <span>اتصل الآن</span>
+        <span>{t('اتصل الآن')}</span>
       </a>
 
       <a
@@ -31,7 +32,7 @@ function BottomBar() {
             fill="currentColor"
           />
         </svg>
-        <span>احجز عبر واتساب</span>
+        <span>{t('احجز عبر واتساب')}</span>
       </a>
     </nav>
   )

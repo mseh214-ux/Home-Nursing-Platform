@@ -2616,3 +2616,53 @@ a {
 .services .service-card .service-link span {
   font-size: 17px;
 }
+
+/* =========================
+   LANGUAGE TOGGLE
+========================= */
+
+.lang-toggle {
+  flex: none;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 10px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--navy);
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.lang-toggle:hover {
+  border-color: var(--teal-dark);
+  color: var(--teal-dark);
+}
+
+@media (max-width: 850px) {
+  .lang-toggle {
+    min-width: 40px;
+    height: 42px;
+    padding: 0 8px;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .lang-toggle {
+    min-width: 36px;
+    height: 38px;
+    padding: 0 6px;
+    font-size: 0.82rem;
+  }
+}
+
+/* arrows point the reading direction */
+.app[dir="ltr"] .main-button span,
+.app[dir="ltr"] .service-link span {
+  display: inline-block;
+  transform: scaleX(-1);
+}

@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import logo from '../assets/logo-medcare-horizontal.webp'
+import { useLang } from '../i18n'
 
 const PHONE_NUMBER = '+201021323348'
 
 function Navbar() {
+  const { t, lang, setLang } = useLang()
   const [menuOpen, setMenuOpen] = useState(false)
 
   const closeMenu = () => setMenuOpen(false)
@@ -15,11 +17,11 @@ function Navbar() {
         href="#home"
         className="logo"
         onClick={closeMenu}
-        aria-label="Medcare Home Healthcare - الرئيسية"
+        aria-label={t('Medcare Home Healthcare - الرئيسية')}
       >
         <img
           src={logo}
-          alt="Medcare Home Healthcare - تمريض منزلي"
+          alt={t('Medcare Home Healthcare - تمريض منزلي')}
           width="603"
           height="168"
         />
@@ -29,34 +31,33 @@ function Navbar() {
         type="button"
         className="menu-toggle"
         onClick={() => setMenuOpen(!menuOpen)}
-        aria-label={menuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
+        aria-label={menuOpen ? t('إغلاق القائمة') : t('فتح القائمة')}
         aria-expanded={menuOpen}
       >
         {menuOpen ? '✕' : '☰'}
       </button>
 
       <nav className={menuOpen ? 'nav-links active' : 'nav-links'}>
-        <a href="#home" onClick={closeMenu}>الرئيسية</a>
-        <a href="#services" onClick={closeMenu}>خدماتنا</a>
-        <a href="#about" onClick={closeMenu}>من نحن</a>
-        <a href="#contact" onClick={closeMenu}>تواصل معنا</a>
+        <a href="#home" onClick={closeMenu}>{t('الرئيسية')}</a>
+        <a href="#services" onClick={closeMenu}>{t('خدماتنا')}</a>
+        <a href="#about" onClick={closeMenu}>{t('من نحن')}</a>
+        <a href="#contact" onClick={closeMenu}>{t('تواصل معنا')}</a>
       </nav>
 
       <div className="nav-actions">
+
 
         <a
           href="#booking"
           className="nav-button"
           onClick={closeMenu}
-        >
-          احجز الآن
-        </a>
+        >{t('احجز الآن')}</a>
 
         <a
           href={`tel:${PHONE_NUMBER}`}
           className="nav-call"
           onClick={closeMenu}
-          aria-label="اتصل بنا على 01021323348"
+          aria-label={t('اتصل بنا على 01021323348')}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path
@@ -64,9 +65,17 @@ function Navbar() {
               fill="currentColor"
             />
           </svg>
-          <span>اتصل بنا</span>
+          <span>{t('اتصل بنا')}</span>
         </a>
 
+        <button
+          type="button"
+          className="lang-toggle"
+          onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}
+          aria-label={lang === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'}
+        >
+          {lang === 'ar' ? 'EN' : 'ع'}
+        </button>
       </div>
 
     </header>

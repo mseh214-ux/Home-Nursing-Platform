@@ -1,19 +1,17 @@
 import { services } from '../data/services'
+import { useLang } from '../i18n'
 
 function Services() {
+  const { t } = useLang()
   return (
     <section className="services section" id="services">
 
       <div className="section-title">
-        <span className="services-tag">خدماتنا الطبية</span>
+        <span className="services-tag">{t('خدماتنا الطبية')}</span>
 
-        <h2>رعاية تمريضية متكاملة في منزلك</h2>
+        <h2>{t('رعاية تمريضية متكاملة في منزلك')}</h2>
 
-        <p>
-          نوفر مجموعة متنوعة من الخدمات التمريضية
-          لمساعدتك أنت وأسرتك على الحصول على الرعاية
-          الصحية المناسبة بكل راحة واهتمام.
-        </p>
+        <p>{t('نوفر مجموعة متنوعة من الخدمات التمريضية لمساعدتك أنت وأسرتك على الحصول على الرعاية الصحية المناسبة بكل راحة واهتمام.')}</p>
       </div>
 
       <div className="services-grid services-grid--flat">
@@ -29,13 +27,11 @@ function Services() {
               {String(service.id).padStart(2, '0')}
             </span>
 
-            <h3>{service.title}</h3>
+            <h3>{t(service.title)}</h3>
 
-            {service.desc && <p>{service.desc}</p>}
+            {service.desc && <p>{t(service.desc)}</p>}
 
-            <a href="#booking" className="service-link">
-              احجز هذه الخدمة
-              <span>←</span>
+            <a href="#booking" className="service-link">{t('احجز هذه الخدمة')}<span>←</span>
             </a>
 
           </article>
@@ -44,13 +40,9 @@ function Services() {
       </div>
 
       <div className="services-bottom">
-        <p>
-          هل تحتاج إلى خدمة تمريضية أخرى؟
-        </p>
+        <p>{t('هل تحتاج إلى خدمة تمريضية أخرى؟')}</p>
 
-        <a href="#booking">
-          تواصل معنا الآن
-        </a>
+        <a href="#booking">{t('تواصل معنا الآن')}</a>
       </div>
 
     </section>

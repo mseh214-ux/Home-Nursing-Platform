@@ -2,29 +2,32 @@ import { useState } from 'react'
 import { services } from '../data/services'
 import LocationPicker from './LocationPicker'
 import logo from '../assets/logo-medcare-light.png'
+import { useLang } from '../i18n'
+
+
+function Booking() {
+  const { t, lang } = useLang()
 
 const durationOptions = [
-  { value: 'زيارة 1 ساعة', label: 'زيارة 1 ساعة' },
-  { value: '6 ساعات', label: '6 ساعات' },
-  { value: '12 ساعة', label: '12 ساعة' },
-  { value: '24 ساعة', label: '24 ساعة' },
+  { value: t('زيارة 1 ساعة'), label: t('زيارة 1 ساعة') },
+  { value: t('6 ساعات'), label: t('6 ساعات') },
+  { value: t('12 ساعة'), label: t('12 ساعة') },
+  { value: t('24 ساعة'), label: t('24 ساعة') },
 ]
 
 const nurseOptions = [
-  { value: 'ممرض', label: 'ممرض' },
-  { value: 'ممرضة', label: 'ممرضة' },
+  { value: t('ممرض'), label: t('ممرض') },
+  { value: t('ممرضة'), label: t('ممرضة') },
   {
-    value: 'أي ممرض/ممرضة حسب التفرغ',
-    label: 'أي ممرض/ممرضة حسب التفرغ',
+    value: t('أي ممرض/ممرضة حسب التفرغ'),
+    label: t('أي ممرض/ممرضة حسب التفرغ'),
   },
 ]
-
-function Booking() {
 
   const WHATSAPP_NUMBER = '201021323348'
 
   const [loading, setLoading] = useState(false)
-  const [nurse, setNurse] = useState('أي ممرض/ممرضة حسب التفرغ')
+  const [nurse, setNurse] = useState(t('أي ممرض/ممرضة حسب التفرغ'))
   const [position, setPosition] = useState(null)
   const [duration, setDuration] = useState('')
   const [address, setAddress] = useState('')
@@ -51,20 +54,49 @@ function Booking() {
 
     setLoading(true)
 
-    const message = `طلب حجز خدمة تمريض منزلي
+    const L = {
+      ar: {
+        head: 'طلب حجز خدمة تمريض منزلي',
+        name: 'الاسم',
+        phone: 'رقم الهاتف',
+        service: 'الخدمة المطلوبة',
+        duration: 'مدة الخدمة',
+        nurse: 'نوع الممرض المطلوب',
+        address: 'العنوان',
+        map: 'الموقع على الخريطة',
+        date: 'التاريخ',
+        time: 'الوقت',
+        notes: 'تفاصيل إضافية',
+      },
+      en: {
+        head: 'Home nursing booking request',
+        name: 'Name',
+        phone: 'Phone',
+        service: 'Service',
+        duration: 'Duration',
+        nurse: 'Nurse type',
+        address: 'Address',
+        map: 'Location on map',
+        date: 'Date',
+        time: 'Time',
+        notes: 'Extra details',
+      },
+    }[lang === 'ar' ? 'ar' : 'en']
+
+    const message = `${L.head}
 ------------------------
 
-الاسم: ${name}
-رقم الهاتف: ${phone}
-الخدمة المطلوبة: ${service}
-مدة الخدمة: ${durationValue}
-نوع الممرض المطلوب: ${nurseChoice}
-العنوان: ${addressValue}
-${lat && lng ? `الموقع على الخريطة: https://maps.google.com/?q=${lat},${lng}` : ''}التاريخ: ${date}
-الوقت: ${time}
+${L.name}: ${name}
+${L.phone}: ${phone}
+${L.service}: ${service}
+${L.duration}: ${durationValue}
+${L.nurse}: ${nurseChoice}
+${L.address}: ${addressValue}
+${lat && lng ? `${L.map}: https://maps.google.com/?q=${lat},${lng}` : ''}${L.date}: ${date}
+${L.time}: ${time}
 
-تفاصيل إضافية:
-${notes || 'لا توجد تفاصيل إضافية'}
+${L.notes}:
+${notes || t('لا توجد تفاصيل إضافية')}
 `
 
     const whatsappURL =
@@ -77,13 +109,11 @@ ${notes || 'لا توجد تفاصيل إضافية'}
     <section className="booking section" id="booking">
 
       <div className="section-title">
-        <span>احجز الآن</span>
+        <span>{t('احجز الآن')}</span>
 
-        <h2>اطلب خدمتك التمريضية</h2>
+        <h2>{t('اطلب خدمتك التمريضية')}</h2>
 
-        <p>
-          املأ بياناتك وسنتواصل معك لتأكيد تفاصيل الخدمة
-        </p>
+        <p>{t('املأ بياناتك وسنتواصل معك لتأكيد تفاصيل الخدمة')}</p>
       </div>
 
       <div className="booking-container">
@@ -96,28 +126,18 @@ ${notes || 'لا توجد تفاصيل إضافية'}
             alt="Medcare Home Healthcare"
           />
 
-          <h3>نحن هنا لمساعدتك</h3>
+          <h3>{t('نحن هنا لمساعدتك')}</h3>
 
-          <p>
-            احصل على الرعاية التمريضية التي تحتاجها
-            داخل منزلك. أرسل طلبك وسنتواصل معك
-            لمناقشة التفاصيل وتأكيد الموعد.
-          </p>
+          <p>{t('احصل على الرعاية التمريضية التي تحتاجها داخل منزلك. أرسل طلبك وسنتواصل معك لمناقشة التفاصيل وتأكيد الموعد.')}</p>
 
           <div className="booking-info-item">
-            <span>✓</span>
-            سهولة طلب الخدمة
-          </div>
+            <span>✓</span>{t('سهولة طلب الخدمة')}</div>
 
           <div className="booking-info-item">
-            <span>✓</span>
-            تحديد الموعد المناسب
-          </div>
+            <span>✓</span>{t('تحديد الموعد المناسب')}</div>
 
           <div className="booking-info-item">
-            <span>✓</span>
-            تأكيد تفاصيل الطلب
-          </div>
+            <span>✓</span>{t('تأكيد تفاصيل الطلب')}</div>
 
         </div>
 
@@ -126,26 +146,22 @@ ${notes || 'لا توجد تفاصيل إضافية'}
           onSubmit={handleBooking}
         >
 
-          <h3>بيانات طلب الحجز</h3>
+          <h3>{t('بيانات طلب الحجز')}</h3>
 
           <div className="booking-field">
-            <label htmlFor="booking-name">
-              الاسم بالكامل
-            </label>
+            <label htmlFor="booking-name">{t('الاسم بالكامل')}</label>
 
             <input
               id="booking-name"
               type="text"
               name="name"
-              placeholder="اكتب اسمك بالكامل"
+              placeholder={t('اكتب اسمك بالكامل')}
               required
             />
           </div>
 
           <div className="booking-field">
-            <label htmlFor="booking-phone">
-              رقم الهاتف
-            </label>
+            <label htmlFor="booking-phone">{t('رقم الهاتف')}</label>
 
             <input
               id="booking-phone"
@@ -153,15 +169,13 @@ ${notes || 'لا توجد تفاصيل إضافية'}
               name="phone"
               placeholder="01xxxxxxxxx"
               pattern="01[0125][0-9]{8}"
-              title="اكتب رقم هاتف مصري صحيح مكون من 11 رقمًا"
+              title={t('اكتب رقم هاتف مصري صحيح مكون من 11 رقمًا')}
               required
             />
           </div>
 
           <div className="booking-field">
-            <label htmlFor="booking-service">
-              الخدمة المطلوبة
-            </label>
+            <label htmlFor="booking-service">{t('الخدمة المطلوبة')}</label>
 
             <select
               id="booking-service"
@@ -169,13 +183,11 @@ ${notes || 'لا توجد تفاصيل إضافية'}
               required
               defaultValue=""
             >
-              <option value="" disabled>
-                اختر الخدمة المطلوبة
-              </option>
+              <option value="" disabled>{t('اختر الخدمة المطلوبة')}</option>
 
               {services.map((service) => (
-                <option key={service.id} value={service.title}>
-                  {service.title}
+                <option key={service.id} value={t(service.title)}>
+                  {t(service.title)}
                 </option>
               ))}
 
@@ -186,9 +198,7 @@ ${notes || 'لا توجد تفاصيل إضافية'}
             <span
               className="booking-field-label"
               id="booking-duration-label"
-            >
-              مدة الخدمة
-            </span>
+            >{t('مدة الخدمة')}</span>
 
             <div
               className="nurse-choice duration-choice"
@@ -225,9 +235,7 @@ ${notes || 'لا توجد تفاصيل إضافية'}
             <span
               className="booking-field-label"
               id="booking-nurse-label"
-            >
-              نوع الممرض المطلوب
-            </span>
+            >{t('نوع الممرض المطلوب')}</span>
 
             <div
               className="nurse-choice"
@@ -261,15 +269,13 @@ ${notes || 'لا توجد تفاصيل إضافية'}
           </div>
 
           <div className="booking-field">
-            <label htmlFor="booking-address">
-              عنوان المريض
-            </label>
+            <label htmlFor="booking-address">{t('عنوان المريض')}</label>
 
             <input
               id="booking-address"
               type="text"
               name="address"
-              placeholder="المحافظة - المنطقة - العنوان بالتفصيل"
+              placeholder={t('المحافظة - المنطقة - العنوان بالتفصيل')}
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               required={!position}
@@ -277,9 +283,7 @@ ${notes || 'لا توجد تفاصيل إضافية'}
           </div>
 
           <div className="booking-field">
-            <span className="booking-field-label">
-              موقعك على الخريطة (اختياري، وبيسهّل على الممرض يوصلك)
-            </span>
+            <span className="booking-field-label">{t('موقعك على الخريطة (اختياري، وبيسهّل على الممرض يوصلك)')}</span>
 
             <LocationPicker
               position={position}
@@ -291,9 +295,7 @@ ${notes || 'لا توجد تفاصيل إضافية'}
           <div className="booking-row">
 
             <div className="booking-field">
-              <label htmlFor="booking-date">
-                تاريخ الخدمة
-              </label><input
+              <label htmlFor="booking-date">{t('تاريخ الخدمة')}</label><input
                 id="booking-date"
                 type="date"
                 name="date"
@@ -303,9 +305,7 @@ ${notes || 'لا توجد تفاصيل إضافية'}
             </div>
 
             <div className="booking-field">
-              <label htmlFor="booking-time">
-                الوقت المناسب
-              </label>
+              <label htmlFor="booking-time">{t('الوقت المناسب')}</label>
 
               <input
                 id="booking-time"
@@ -318,15 +318,13 @@ ${notes || 'لا توجد تفاصيل إضافية'}
           </div>
 
           <div className="booking-field">
-            <label htmlFor="booking-notes">
-              تفاصيل إضافية (اختياري)
-            </label>
+            <label htmlFor="booking-notes">{t('تفاصيل إضافية (اختياري)')}</label>
 
             <textarea
               id="booking-notes"
               name="notes"
               rows="4"
-              placeholder="اكتب أي تفاصيل إضافية عن الخدمة المطلوبة..."
+              placeholder={t('اكتب أي تفاصيل إضافية عن الخدمة المطلوبة...')}
             />
           </div>
 
@@ -336,15 +334,13 @@ ${notes || 'لا توجد تفاصيل إضافية'}
             disabled={loading}
           >
             {loading
-              ? 'جاري فتح واتساب...'
-              : 'إرسال طلب الحجز عبر واتساب'}
+              ? t('جاري فتح واتساب...')
+              : t('إرسال طلب الحجز عبر واتساب')}
 
             <span> ← </span>
           </button>
 
-          <p className="booking-note">
-            سيتم فتح واتساب لإرسال تفاصيل طلبك.
-          </p>
+          <p className="booking-note">{t('سيتم فتح واتساب لإرسال تفاصيل طلبك.')}</p>
 
         </form>
 

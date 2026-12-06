@@ -1,56 +1,39 @@
 import mark from '../assets/logo-mark.png'
+import { useLang } from '../i18n'
 
 function Hero() {
+  const { t } = useLang()
   return (
     <section className="hero" id="home">
 
       <div className="hero-content">
 
-        <span className="hero-tag">
-          ✚ رعايتك الصحية تبدأ من منزلك
-        </span>
+        <span className="hero-tag">{t('✚ رعايتك الصحية تبدأ من منزلك')}</span>
 
-        <h1>
-          صحتك وراحة بالك
-          <span> أولويتنا دائمًا</span>
+        <h1>{t('صحتك وراحة بالك')}<span>{t('أولويتنا دائمًا')}</span>
         </h1>
 
-        <p>
-          نوفر لك خدمات تمريضية منزلية متكاملة
-          على أيدي متخصصين، مع الاهتمام براحتك
-          وسلامتك وتقديم الرعاية التي تستحقها
-          أنت وأسرتك.
-        </p>
+        <p>{t('نوفر لك خدمات تمريضية منزلية متكاملة على أيدي متخصصين، مع الاهتمام براحتك وسلامتك وتقديم الرعاية التي تستحقها أنت وأسرتك.')}</p>
 
         <div className="hero-buttons">
 
-          <a href="#booking" className="main-button">
-            احجز خدمتك الآن
-            <span> ← </span>
+          <a href="#booking" className="main-button">{t('احجز خدمتك الآن')}<span> ← </span>
           </a>
 
-          <a href="#services" className="secondary-button">
-            اكتشف خدماتنا
-          </a>
+          <a href="#services" className="secondary-button">{t('اكتشف خدماتنا')}</a>
 
         </div>
 
         <div className="hero-features">
 
           <div className="hero-feature">
-            <span>✓</span>
-            رعاية منزلية
-          </div>
+            <span>✓</span>{t('رعاية منزلية')}</div>
 
           <div className="hero-feature">
-            <span>✓</span>
-            اهتمام بالمريض
-          </div>
+            <span>✓</span>{t('اهتمام بالمريض')}</div>
 
           <div className="hero-feature">
-            <span>✓</span>
-            خدمات تمريضية
-          </div>
+            <span>✓</span>{t('خدمات تمريضية')}</div>
 
         </div>
 
@@ -72,16 +55,16 @@ function Hero() {
           <div className="hero-float hero-float-a">
             <span className="hero-float-icon hero-float-icon--heart">♥</span>
             <div>
-              <strong>رعاية باهتمام</strong>
-              <small>في راحة بيتك</small>
+              <strong>{t('رعاية باهتمام')}</strong>
+              <small>{t('في راحة بيتك')}</small>
             </div>
           </div>
 
           <div className="hero-float hero-float-b">
             <span className="hero-float-icon hero-float-icon--check">✓</span>
             <div>
-              <strong>خدمة تمريض</strong>
-              <small>لحد باب البيت</small>
+              <strong>{t('خدمة تمريض')}</strong>
+              <small>{t('لحد باب البيت')}</small>
             </div>
           </div>
 
