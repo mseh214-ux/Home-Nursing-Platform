@@ -1,4 +1,4 @@
-import { services } from '../data/services'
+import { serviceGroups, priceNote } from '../data/services'
 
 function Services() {
   return (
@@ -16,32 +16,50 @@ function Services() {
         </p>
       </div>
 
-      <div className="services-grid">
+      <div className="service-groups">
 
-        {services.map((service, index) => (
-          <article className="service-card" key={index}>
+        {serviceGroups.map((group) => (
+          <div className="service-group" key={group.title}>
 
-            <div className="service-icon">
-              {service.icon}
+            <h3 className="service-group-title">{group.title}</h3>
+
+            <div className="services-grid">
+
+              {group.items.map((service) => (
+                <article className="service-card" key={service.id}>
+
+                  <div className="service-icon">
+                    {service.icon}
+                  </div>
+
+                  <span className="service-number">
+                    {String(service.id).padStart(2, '0')}
+                  </span>
+
+                  <h3>{service.title}</h3>
+
+                  <p>{service.desc}</p>
+
+                  <span className="service-price">
+                    {service.price}
+                    {service.unit ? <span> / {service.unit}</span> : null}
+                  </span>
+
+                  <a href="#booking" className="service-link">
+                    احجز هذه الخدمة
+                    <span>←</span>
+                  </a>
+
+                </article>
+              ))}
+
             </div>
-
-            <span className="service-number">
-              {String(index + 1).padStart(2, '0')}
-            </span>
-
-            <h3>{service.title}</h3>
-
-            <p>{service.desc}</p>
-
-            <a href="#booking" className="service-link">
-              احجز هذه الخدمة
-              <span>←</span>
-            </a>
-
-          </article>
+          </div>
         ))}
 
       </div>
+
+      <p className="services-note">{priceNote}</p>
 
       <div className="services-bottom">
         <p>
