@@ -1,4 +1,4 @@
-import logo from '../assets/logo-medcare-light.png'
+import mark from '../assets/logo-mark.png'
 
 function Hero() {
   return (
@@ -58,31 +58,34 @@ function Hero() {
 
       <div className="hero-visual">
 
-        <div className="hero-card">
+        <div className="hero-illustration">
+
+          <span className="hero-ring hero-ring-1"></span>
+          <span className="hero-ring hero-ring-2"></span>
 
           <img
-            className="hero-card-logo"
-            src={logo}
-            alt="Medcare Home Healthcare"
+            className="hero-mark"
+            src={mark}
+            alt="Medcare"
           />
 
-          <div className="hero-card-divider"></div>
-
-          <span>
-            رعاية صحية متكاملة تصلك أينما كنت
-          </span>
-
-        </div>
-
-        <div className="hero-floating-card">
-          <span>♥</span>
-          <div>
-            <strong>رعايتك تهمنا</strong>
-            <small>أنت وأسرتك في أيدٍ أمينة</small>
+          <div className="hero-float hero-float-a">
+            <span className="hero-float-icon hero-float-icon--heart">♥</span>
+            <div>
+              <strong>رعاية باهتمام</strong>
+              <small>في راحة بيتك</small>
+            </div>
           </div>
-        </div>
 
-        <div className="hero-decoration"></div>
+          <div className="hero-float hero-float-b">
+            <span className="hero-float-icon hero-float-icon--check">✓</span>
+            <div>
+              <strong>خدمة تمريض</strong>
+              <small>لحد باب البيت</small>
+            </div>
+          </div>
+
+        </div>
 
       </div>
 
