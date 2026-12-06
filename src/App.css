@@ -45,7 +45,8 @@ a {
 
 .app {
   width: 100%;
-  overflow: hidden;
+  /* clip (not hidden) so the sticky header keeps sticking to the viewport */
+  overflow-x: clip;
 }
 
 /* =========================
@@ -108,6 +109,37 @@ a {
 .main-button:hover {
   background: #075f54;
   transform: translateY(-2px);
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-call {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 8px;
+  background: #0c3a70;
+  color: white;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: 0.3s;
+}
+
+.nav-call:hover {
+  background: #082a52;
+  transform: translateY(-2px);
+}
+
+.nav-call svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex: none;
 }
 
 .menu-toggle {
@@ -467,13 +499,79 @@ a {
 }
 
 /* =========================
+   NARROW DESKTOP / LARGE TABLET
+   keep logo + links + both buttons on one line
+========================= */
+
+@media (min-width: 851px) and (max-width: 1100px) {
+  .navbar {
+    padding-inline: 4%;
+    gap: 12px;
+  }
+
+  .logo img {
+    height: 46px;
+  }
+
+  .nav-links {
+    gap: 16px;
+    font-size: 0.94rem;
+  }
+
+  .nav-actions {
+    gap: 8px;
+  }
+
+  .nav-button {
+    padding: 12px 16px;
+    font-size: 0.94rem;
+    white-space: nowrap;
+  }
+
+  .nav-call {
+    padding: 11px 14px;
+    font-size: 0.9rem;
+    gap: 6px;
+  }
+
+  .nav-call svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* =========================
    TABLET RESPONSIVE
 ========================= */
 
 @media (max-width: 850px) {
 
+  .navbar {
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .logo {
+    margin-inline-end: auto;
+  }
+
   .menu-toggle {
     display: block;
+  }
+
+  .nav-actions {
+    gap: 8px;
+  }
+
+  .nav-call {
+    padding: 10px 16px;
+    font-size: 0.92rem;
+    gap: 6px;
+  }
+
+  .nav-call svg {
+    width: 16px;
+    height: 16px;
   }
 
   .nav-links {
@@ -1968,4 +2066,108 @@ a {
   display: inline-block;
   font-weight: 700;
   margin-inline-end: 6px;
+}
+
+/* =========================
+   FIXED BOTTOM ACTION BAR
+========================= */
+
+.bottom-bar {
+  display: none;
+}
+
+@media (max-width: 850px) {
+  .bottom-bar {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 120;
+    display: flex;
+    gap: 10px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    background: #ffffff;
+    border-top: 1px solid #e5eeea;
+    box-shadow: 0 -6px 18px #0c3a7014;
+  }
+
+  .bottom-bar-btn {
+    flex: 1 1 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 12px 10px;
+    border-radius: 10px;
+    color: white;
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: 0.2s;
+  }
+
+  .bottom-bar-btn svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+    flex: none;
+  }
+
+  .bottom-bar-call {
+    background: #0c3a70;
+  }
+
+  .bottom-bar-wa {
+    background: #087f68;
+  }
+
+  .bottom-bar-call:active {
+    background: #082a52;
+  }
+
+  .bottom-bar-wa:active {
+    background: #075f54;
+  }
+
+  /* the fixed bar must never sit on top of the last of the footer */
+  .footer {
+    padding-bottom: calc(20px + 78px + env(safe-area-inset-bottom));
+  }
+
+  html {
+    scroll-padding-bottom: 86px;
+  }
+}
+
+@media (max-width: 380px) {
+  .logo img {
+    height: 38px;
+  }
+
+  .menu-toggle {
+    font-size: 22px;
+  }
+
+  .nav-call {
+    padding: 8px 10px;
+    font-size: 0.8rem;
+    gap: 4px;
+  }
+
+  .nav-call svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .bottom-bar-btn {
+    padding: 11px 6px;
+    font-size: 0.85rem;
+    gap: 6px;
+  }
+
+  .bottom-bar-btn svg {
+    width: 17px;
+    height: 17px;
+  }
 }

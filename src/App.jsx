@@ -8,6 +8,7 @@ import Emergency from './components/Emergency'
 import Footer from './components/Footer'
 import Reviews from './components/Reviews'
 import Admin from './components/Admin'
+import BottomBar from './components/BottomBar'
 
 function App() {
  const isAdminPage = window.location.pathname.replace(/\/+$/, '') === '/admin'
@@ -26,6 +27,7 @@ function App() {
       <Reviews />
       <Emergency />
       <Footer />
+      <BottomBar />
     </div>
   )
 }
