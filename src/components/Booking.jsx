@@ -5,6 +5,28 @@ import logo from '../assets/logo-medcare-light.png'
 import { useLang } from '../i18n'
 
 
+const UrgentIcon = () => (
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+    <path d="M13.5 2 5 13.2h5.4L10.5 22 19 10.8h-5.4z" fill="currentColor" />
+  </svg>
+)
+
+const ScheduledIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    width="20"
+    height="20"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    aria-hidden="true"
+  >
+    <rect x="3" y="5" width="18" height="16" rx="2.5" />
+    <path d="M8 3v4M16 3v4M3 10.5h18" />
+  </svg>
+)
+
 function Booking() {
   const { t, lang } = useLang()
 
@@ -30,6 +52,7 @@ const nurseOptions = [
   const [nurse, setNurse] = useState(t('أي ممرض/ممرضة حسب التفرغ'))
   const [position, setPosition] = useState(null)
   const [duration, setDuration] = useState('')
+  const [urgency, setUrgency] = useState('')
   const [address, setAddress] = useState('')
 
   function handleBooking(e) {
@@ -51,6 +74,7 @@ const nurseOptions = [
     const date = data.get('date')
     const time = data.get('time')
     const notes = data.get('notes')
+    const urgencyValue = data.get('urgency')
 
     setLoading(true)
 
@@ -60,6 +84,9 @@ const nurseOptions = [
         name: 'الاسم',
         phone: 'رقم الهاتف',
         service: 'الخدمة المطلوبة',
+        type: 'نوع الطلب',
+        urgent: 'طارئة',
+        scheduled: 'موعد مسبق',
         duration: 'مدة الخدمة',
         nurse: 'نوع الممرض المطلوب',
         address: 'العنوان',
@@ -73,6 +100,9 @@ const nurseOptions = [
         name: 'Name',
         phone: 'Phone',
         service: 'Service',
+        type: 'Request type',
+        urgent: 'Urgent',
+        scheduled: 'Scheduled appointment',
         duration: 'Duration',
         nurse: 'Nurse type',
         address: 'Address',
@@ -89,11 +119,12 @@ const nurseOptions = [
 ${L.name}: ${name}
 ${L.phone}: ${phone}
 ${L.service}: ${service}
+${L.type}: ${urgencyValue === 'scheduled' ? L.scheduled : L.urgent}
 ${L.duration}: ${durationValue}
 ${L.nurse}: ${nurseChoice}
 ${L.address}: ${addressValue}
-${lat && lng ? `${L.map}: https://maps.google.com/?q=${lat},${lng}` : ''}${L.date}: ${date}
-${L.time}: ${time}
+${lat && lng ? `${L.map}: https://maps.google.com/?q=${lat},${lng}` : ''}${urgencyValue === 'scheduled' ? `${L.date}: ${date}
+${L.time}: ${time}` : ''}
 
 ${L.notes}:
 ${notes || t('لا توجد تفاصيل إضافية')}
@@ -283,6 +314,54 @@ ${notes || t('لا توجد تفاصيل إضافية')}
           </div>
 
           <div className="booking-field">
+            <span
+              className="booking-field-label"
+              id="booking-urgency-label"
+            >{t('نوع الخدمة')}</span>
+
+            <div
+              className="urgency-choice"
+              role="radiogroup"
+              aria-labelledby="booking-urgency-label"
+            >
+              {[
+                { value: 'urgent', icon: <UrgentIcon />, label: t('طارئة') },
+                { value: 'scheduled', icon: <ScheduledIcon />, label: t('موعد مسبق') },
+              ].map((option) => (
+                <label
+                  key={option.value}
+                  className={
+                    urgency === option.value
+                      ? 'urgency-option selected'
+                      : 'urgency-option'
+                  }
+                >
+                  <span className="urgency-icon" aria-hidden="true">
+                    {option.icon}
+                  </span>
+
+                  <span className="nurse-option-text">
+                    {option.label}
+                  </span>
+
+                  <span className="urgency-check" aria-hidden="true">
+                    ✓
+                  </span>
+
+                  <input
+                    type="radio"
+                    name="urgency"
+                    value={option.value}
+                    checked={urgency === option.value}
+                    onChange={() => setUrgency(option.value)}
+                    required
+                  />
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div className="booking-field">
             <span className="booking-field-label">{t('موقعك على الخريطة (اختياري، وبيسهّل على الممرض يوصلك)')}</span>
 
             <LocationPicker
@@ -292,30 +371,32 @@ ${notes || t('لا توجد تفاصيل إضافية')}
             />
           </div>
 
-          <div className="booking-row">
+          {urgency === 'scheduled' && (
+            <div className="booking-row">
 
-            <div className="booking-field">
-              <label htmlFor="booking-date">{t('تاريخ الخدمة')}</label><input
-                id="booking-date"
-                type="date"
-                name="date"
-                min={new Date().toLocaleDateString('en-CA')}
-                required
-              />
+              <div className="booking-field">
+                <label htmlFor="booking-date">{t('تاريخ الخدمة')}</label><input
+                  id="booking-date"
+                  type="date"
+                  name="date"
+                  min={new Date().toLocaleDateString('en-CA')}
+                  required
+                />
+              </div>
+
+              <div className="booking-field">
+                <label htmlFor="booking-time">{t('الوقت المناسب')}</label>
+
+                <input
+                  id="booking-time"
+                  type="time"
+                  name="time"
+                  required
+                />
+              </div>
+
             </div>
-
-            <div className="booking-field">
-              <label htmlFor="booking-time">{t('الوقت المناسب')}</label>
-
-              <input
-                id="booking-time"
-                type="time"
-                name="time"
-                required
-              />
-            </div>
-
-          </div>
+          )}
 
           <div className="booking-field">
             <label htmlFor="booking-notes">{t('تفاصيل إضافية (اختياري)')}</label>
