@@ -12,6 +12,12 @@ function Admin() {
     setLoading(true)
     setMessage('')
 
+    if (!supabase) {
+      setMessage('تسجيل الدخول غير مهيأ حاليًا. تواصل مع مسؤول الموقع.')
+      setLoading(false)
+      return
+    }
+
     const { error } = await supabase.auth.signInWithPassword({
       email,
       password,

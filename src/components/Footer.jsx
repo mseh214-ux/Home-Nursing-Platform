@@ -6,30 +6,37 @@ function Footer() {
         <div>
           <h2>Home Nursing</h2>
           <p>
-            Professional home nursing services
-            to provide safe and comfortable care
-            for you and your family.
+            خدمات تمريض منزلي على أيدي متخصصين،
+            رعاية آمنة ومريحة لك ولأسرتك داخل منزلك.
           </p>
         </div>
 
         <div>
-          <h3>Quick Links</h3>
-          <a href="#">Home</a>
-          <a href="#services">Services</a>
-          <a href="#about">About Us</a>
-          <a href="#booking">Booking</a>
+          <h3>روابط سريعة</h3>
+          <a href="#home">الرئيسية</a>
+          <a href="#services">خدماتنا</a>
+          <a href="#about">من نحن</a>
+          <a href="#booking">احجز الآن</a>
         </div>
 
         <div>
-          <h3>Contact Us</h3>
-          <p>Phone: +20 100 000 0000</p>
-          <p>Email: info@homenursing.com</p>
+          <h3>تواصل معنا</h3>
+          <p>
+            الهاتف: <a href="tel:+201021323348" dir="ltr">+20 102 132 3348</a>
+          </p>
+          <p>
+            واتساب: <a href="https://wa.me/201021323348" dir="ltr">+20 102 132 3348</a>
+          </p>
+          <p>
+            البريد الإلكتروني:{' '}
+            <a href="mailto:Mseh214@gmail.com" dir="ltr">Mseh214@gmail.com</a>
+          </p>
         </div>
 
       </div>
 
       <div className="footer-bottom">
-        <p>© 2026 Home Nursing Platform. All rights reserved.</p>
+        <p>© 2026 Home Nursing. جميع الحقوق محفوظة.</p>
       </div>
     </footer>
   )
