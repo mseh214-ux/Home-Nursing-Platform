@@ -1,4 +1,4 @@
-import { serviceGroups, priceNote } from '../data/services'
+import { services, priceNote } from '../data/services'
 
 function Services() {
   return (
@@ -18,24 +18,22 @@ function Services() {
 
       <div className="services-grid services-grid--flat">
 
-        {serviceGroups.map((group) =>
-          group.items.map((service) => (
-            <article className="service-card" key={service.id}>
+        {services.map((service) => (
+          <article className="service-card" key={service.id}>
 
-              <div className="service-icon">
-                {service.icon}
-              </div>
+            <div className="service-icon">
+              {service.icon}
+            </div>
 
-              <span className="service-number">
-                {String(service.id).padStart(2, '0')}
-              </span>
+            <span className="service-number">
+              {String(service.id).padStart(2, '0')}
+            </span>
 
-              <span className="service-group-chip">{group.title}</span>
+            <h3>{service.title}</h3>
 
-              <h3>{service.title}</h3>
+            {service.desc && <p>{service.desc}</p>}
 
-              <p>{service.desc}</p>
-
+            {service.price && (
               <span className="service-price">
                 {/\d/.test(service.price) ? (
                   <>
@@ -48,15 +46,15 @@ function Services() {
                   <span className="service-price-unit">{service.price}</span>
                 )}
               </span>
+            )}
 
-              <a href="#booking" className="service-link">
-                احجز هذه الخدمة
-                <span>←</span>
-              </a>
+            <a href="#booking" className="service-link">
+              احجز هذه الخدمة
+              <span>←</span>
+            </a>
 
-            </article>
-          ))
-        )}
+          </article>
+        ))}
 
       </div>
 
