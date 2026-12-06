@@ -65,7 +65,6 @@ const nurseOptions = [
         type: 'نوع الطلب',
         urgent: 'طارئة',
         scheduled: 'موعد مسبق',
-        warn: 'تنبيه: الخدمة ليست بديلًا عن الإسعاف.',
         duration: 'مدة الخدمة',
         nurse: 'نوع الممرض المطلوب',
         address: 'العنوان',
@@ -82,7 +81,6 @@ const nurseOptions = [
         type: 'Request type',
         urgent: 'Urgent',
         scheduled: 'Scheduled appointment',
-        warn: 'Note: this service is not a substitute for emergency medical services.',
         duration: 'Duration',
         nurse: 'Nurse type',
         address: 'Address',
@@ -99,7 +97,7 @@ const nurseOptions = [
 ${L.name}: ${name}
 ${L.phone}: ${phone}
 ${L.service}: ${service}
-${L.type}: ${urgencyValue === 'scheduled' ? L.scheduled : L.urgent}${urgencyValue === 'scheduled' ? '' : `\n${L.warn}`}
+${L.type}: ${urgencyValue === 'scheduled' ? L.scheduled : L.urgent}
 ${L.duration}: ${durationValue}
 ${L.nurse}: ${nurseChoice}
 ${L.address}: ${addressValue}
