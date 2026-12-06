@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { services } from '../data/services'
 import LocationPicker from './LocationPicker'
+import logo from '../assets/logo-medcare-light.png'
 
 const durationOptions = [
   { value: 'زيارة 1 ساعة', label: 'زيارة 1 ساعة' },
@@ -89,7 +90,11 @@ ${notes || 'لا توجد تفاصيل إضافية'}
 
         <div className="booking-info">
 
-          <div className="booking-info-icon">✚</div>
+          <img
+            className="booking-info-logo"
+            src={logo}
+            alt="Medcare Home Healthcare"
+          />
 
           <h3>نحن هنا لمساعدتك</h3>
 

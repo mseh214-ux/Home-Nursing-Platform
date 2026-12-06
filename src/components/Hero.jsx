@@ -1,3 +1,5 @@
+import logo from '../assets/logo-medcare-light.png'
+
 function Hero() {
   return (
     <section className="hero" id="home">
@@ -58,11 +60,11 @@ function Hero() {
 
         <div className="hero-card">
 
-          <div className="medical-icon">✚</div>
-
-          <h2>Home Healthcare</h2>
-
-          <p>Professional Nursing Care</p>
+          <img
+            className="hero-card-logo"
+            src={logo}
+            alt="Medcare Home Healthcare"
+          />
 
           <div className="hero-card-divider"></div>
 
