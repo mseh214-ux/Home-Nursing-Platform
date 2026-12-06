@@ -3454,3 +3454,33 @@ a {
     font-size: 0.85rem;
   }
 }
+
+.chat-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+  flex: none;
+}
+
+.chat-head-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  transition: 0.18s;
+}
+
+.chat-head-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.chat-head-btn svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+}

@@ -25,6 +25,20 @@ function normalize(raw) {
 
 const has = (text, words) => words.some((w) => text.includes(normalize(w)))
 
+/* short words need a boundary, or "hi" would match inside "shift" */
+const hasWord = (text, words) =>
+  words.some((w) => new RegExp(`(^|\\s)${normalize(w)}(\\s|$)`).test(text))
+
+/* reply in the language the visitor actually wrote in */
+function detectLang(raw) {
+  const arabic = (raw.match(/[\u0600-\u06FF]/g) || []).length
+  const latin = (raw.match(/[A-Za-z]/g) || []).length
+  if (arabic === 0 && latin === 0) return 'ar'
+  return arabic >= latin ? 'ar' : 'en'
+}
+
+const STORAGE_KEY = 'medcare-chat'
+
 /* ---------- the knowledge base ---------- */
 const serviceKeywords = {
   1: ['حقن', 'ابره', 'ابر', 'وريد', 'محلول وريدي', 'injection', 'iv'],
@@ -57,7 +71,7 @@ function buildReply(input, lang) {
     }
   }
 
-  if (has(q, ['سلام', 'اهلا', 'هاي', 'هلا', 'مرحبا', 'ازيك', 'صباح', 'مساء', 'hello', 'hi ', 'hey'])) {
+  if (hasWord(q, ['سلام', 'اهلا', 'هاي', 'هلا', 'مرحبا', 'ازيك', 'صباح', 'مساء', 'hello', 'hi', 'hey'])) {
     return {
       text: ar
         ? 'أهلًا بيك في Medcare أنا المساعد الآلي، أقدر أجاوبك عن الخدمات وطريقة الحجز. تحب نبدأ بإيه؟'
@@ -79,7 +93,7 @@ function buildReply(input, lang) {
 
   /* a specific service */
   const matchedService = Object.entries(serviceKeywords).find(([, words]) => has(q, words))
-  if (matchedService && has(q, ['سعر', 'كام', 'تكلفه', 'price', 'cost'])) {
+  if (matchedService && has(q, ['سعر', 'كام', 'تكلفه', 'price', 'cost', 'how much', 'much'])) {
     const svc = serviceById(Number(matchedService[0]))
     return {
       text: ar
@@ -101,7 +115,7 @@ function buildReply(input, lang) {
     }
   }
 
-  if (has(q, ['سعر', 'اسعار', 'كام', 'تكلفه', 'فلوس', 'price', 'cost', 'fees'])) {
+  if (has(q, ['سعر', 'اسعار', 'كام', 'تكلفه', 'فلوس', 'بكام', 'price', 'prices', 'cost', 'fees', 'how much', 'much'])) {
     return {
       text: ar
         ? 'السعر بيتحدد حسب نوع الخدمة ومدة الزيارة (ساعة، ٦، ١٢، أو ٢٤ ساعة) والمنطقة، عشان كده مش منشور على الموقع. كلّمنا على واتساب وهنقولك السعر بالظبط من غير التزام.'
@@ -129,7 +143,7 @@ function buildReply(input, lang) {
     return {
       text:
         (ar ? 'دي الخدمات اللي بنقدمها في البيت:\n' : 'These are the services we provide at home:\n') +
-        services.map((s, i) => `${i + 1}. ${s.title}`).join('\n') +
+        services.map((s, i) => (ar ? `• ${s.title}` : `${i + 1}. ${s.title}`)).join('\n') +
         (ar ? '\nتحب تعرف تفاصيل خدمة معينة؟' : '\nWant details on any of them?'),
       actions: [
         { label: ar ? 'احجز الآن' : 'Book now', href: '#booking' },
@@ -138,7 +152,7 @@ function buildReply(input, lang) {
     }
   }
 
-  if (has(q, ['مده', 'كام ساعه', 'ساعات', 'duration', 'hours'])) {
+  if (has(q, ['مده', 'كام ساعه', 'ساعات', 'duration', 'hours', 'hour', 'shift'])) {
     return {
       text: ar
         ? 'المدد المتاحة: زيارة ساعة واحدة، ٦ ساعات، ١٢ ساعة، أو ٢٤ ساعة. تختارها في صفحة الحجز حسب احتياج الحالة.'
@@ -147,7 +161,7 @@ function buildReply(input, lang) {
     }
   }
 
-  if (has(q, ['ممرضه', 'ممرض', 'ست', 'راجل', 'nurse', 'male', 'female'])) {
+  if (has(q, ['ممرضه', 'ممرض', 'راجل', 'nurse', 'male', 'female']) || hasWord(q, ['ست'])) {
     return {
       text: ar
         ? 'ينفع تختار ممرض أو ممرضة، أو تسيبها "أي ممرض/ممرضة حسب التفرغ" وده أسرع في تلبية الطلب. الاختيار موجود في صفحة الحجز.'
@@ -234,7 +248,15 @@ function ChatBot() {
   const [open, setOpen] = useState(false)
   const [input, setInput] = useState('')
   const [typing, setTyping] = useState(false)
-  const [messages, setMessages] = useState([])
+  const [messages, setMessages] = useState(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '[]')
+      if (Array.isArray(saved) && saved.length) return saved
+    } catch (e) {
+      /* storage blocked or bad data, start fresh */
+    }
+    return []
+  })
   const bodyRef = useRef(null)
   const greeted = useRef(false)
 
@@ -247,9 +269,19 @@ function ChatBot() {
     : ['Services', 'How do I book?', 'Prices', 'Contact']
 
   useEffect(() => {
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages))
+    } catch (e) {
+      /* storage blocked, the chat still works for this page */
+    }
+  }, [messages])
+
+  useEffect(() => {
     if (open && !greeted.current) {
       greeted.current = true
-      setMessages([{ from: 'bot', text: welcome, chips: welcomeChips }])
+      setMessages((prev) =>
+        prev.length ? prev : [{ from: 'bot', text: welcome, chips: welcomeChips }],
+      )
     }
   }, [open])
 
@@ -263,7 +295,7 @@ function ChatBot() {
     setInput('')
     setMessages((prev) => [...prev, { from: 'user', text }])
     setTyping(true)
-    const reply = buildReply(text, lang)
+    const reply = buildReply(text, detectLang(text))
     window.setTimeout(() => {
       setTyping(false)
       setMessages((prev) => [...prev, { from: 'bot', ...reply }])
@@ -292,6 +324,43 @@ function ChatBot() {
             <div className="chat-head-text">
               <strong>{ar ? 'مساعد Medcare' : 'Medcare assistant'}</strong>
               <span>{ar ? 'ردود فورية على أسئلتك' : 'Instant answers to your questions'}</span>
+            </div>
+
+            <div className="chat-head-actions">
+              <a
+                className="chat-head-btn"
+                href={WA_LINK(ar ? 'مرحبًا، عايز أستفسر عن خدمة' : 'Hello, I would like to ask about a service')}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={ar ? 'تواصل على واتساب' : 'Contact on WhatsApp'}
+                title={ar ? 'واتساب' : 'WhatsApp'}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path
+                    d="M19.05 4.91A9.82 9.82 0 0 0 12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.91-7.02zm-7.01 15.24h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.11.82.83-3.04-.2-.31a8.18 8.18 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.82c0 4.54-3.7 8.23-8.24 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.11-.22-.17-.47-.29z"
+                    fill="currentColor"
+                  />
+                </svg>
+              </a>
+
+              <a
+                className="chat-head-btn"
+                href="#booking"
+                onClick={() => setOpen(false)}
+                aria-label={ar ? 'الانتقال للحجز' : 'Go to booking'}
+                title={ar ? 'احجز الآن' : 'Book now'}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path
+                    d="M7 2.5v2M17 2.5v2M3.5 9h17M5.5 4.5h13a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                  />
+                  <path d="M8 13h3v3H8z" fill="currentColor" />
+                </svg>
+              </a>
             </div>
           </div>
 
