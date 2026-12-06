@@ -1,4 +1,4 @@
-import { services, priceNote } from '../data/services'
+import { services } from '../data/services'
 
 function Services() {
   return (
@@ -33,21 +33,6 @@ function Services() {
 
             {service.desc && <p>{service.desc}</p>}
 
-            {service.price && (
-              <span className="service-price">
-                {/\d/.test(service.price) ? (
-                  <>
-                    <bdi className="service-price-num" dir="ltr">
-                      {service.price.replace(/\s*ج$/, '').replace('–', '-')}
-                    </bdi>
-                    <span className="service-price-unit">ج{service.unit ? ` / ${service.unit}` : ''}</span>
-                  </>
-                ) : (
-                  <span className="service-price-unit">{service.price}</span>
-                )}
-              </span>
-            )}
-
             <a href="#booking" className="service-link">
               احجز هذه الخدمة
               <span>←</span>
@@ -57,8 +42,6 @@ function Services() {
         ))}
 
       </div>
-
-      <p className="services-note">{priceNote}</p>
 
       <div className="services-bottom">
         <p>
