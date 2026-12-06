@@ -56,8 +56,6 @@ const en = {
   "اتصل الآن": "Call now",
   "احجز عبر واتساب": "Book on WhatsApp",
   "اطلب خدمة الحجز المستعجل للوصول إلى الخدمة في أسرع وقت متاح.": "Request urgent booking to get the service as soon as possible.",
-  "اطلب خدمة عاجلة": "Request urgent service",
-  "تحتاج إلى خدمة تمريضية عاجلة؟": "Need nursing care urgently?",
   "© 2026 Home Nursing. جميع الحقوق محفوظة.": "© 2026 Home Nursing. All rights reserved.",
   "الرئيسية": "Home",
   "الهاتف:": "Phone:",

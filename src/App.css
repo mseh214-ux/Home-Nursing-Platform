@@ -441,43 +441,6 @@ a {
 }
 
 /* =========================
-   EMERGENCY
-========================= */
-
-.emergency {
-  background: var(--navy);
-  color: white;
-  padding: 45px 8%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 25px;
-}
-
-.emergency h2 {
-  margin-bottom: 12px;
-}
-
-.emergency p {
-  line-height: 1.8;
-}
-
-.emergency a {
-  background: white;
-  color: var(--teal-dark);
-  padding: 15px 25px;
-  border-radius: 8px;
-  font-weight: bold;
-  white-space: nowrap;
-  transition: 0.3s;
-}
-
-.emergency a:hover {
-  background: var(--teal-tint);
-  transform: translateY(-2px);
-}
-
-/* =========================
    FOOTER
 ========================= */
 
@@ -670,11 +633,6 @@ a {
     text-align: center;
   }
 
-  .emergency {
-    flex-direction: column;
-    text-align: center;
-  }
-
   .footer-container {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -738,12 +696,6 @@ a {
 
   .footer-logo img {
     height: 64px;
-  }.emergency {
-    padding: 40px 6%;
-  }
-
-  .emergency a {
-    white-space: normal;
   }
 
   .booking-form {

@@ -5,7 +5,6 @@ import Hero from './components/Hero'
 import Services from './components/Services'
 import About from './components/About'
 import Booking from './components/Booking'
-import Emergency from './components/Emergency'
 import Footer from './components/Footer'
 import Reviews from './components/Reviews'
 import Admin from './components/Admin'
@@ -40,7 +39,6 @@ function Shell() {
       <About />
       <Booking />
       <Reviews />
-      <Emergency />
       <Footer />
       <BottomBar />
     </div>
