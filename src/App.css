@@ -2306,3 +2306,7 @@ a {
   text-decoration: underline;
   cursor: pointer;
 }
+
+.duration-choice {
+  grid-template-columns: repeat(2, 1fr);
+}

@@ -2,6 +2,13 @@ import { useState } from 'react'
 import { services } from '../data/services'
 import LocationPicker from './LocationPicker'
 
+const durationOptions = [
+  { value: 'زيارة 1 ساعة', label: 'زيارة 1 ساعة' },
+  { value: '6 ساعات', label: '6 ساعات' },
+  { value: '12 ساعة', label: '12 ساعة' },
+  { value: '24 ساعة', label: '24 ساعة' },
+]
+
 const nurseOptions = [
   { value: 'ممرض', label: 'ممرض' },
   { value: 'ممرضة', label: 'ممرضة' },
@@ -18,6 +25,7 @@ function Booking() {
   const [loading, setLoading] = useState(false)
   const [nurse, setNurse] = useState('أي ممرض/ممرضة حسب التفرغ')
   const [position, setPosition] = useState(null)
+  const [duration, setDuration] = useState('')
   const [address, setAddress] = useState('')
 
   function handleBooking(e) {
@@ -31,6 +39,7 @@ function Booking() {
     const name = data.get('name')
     const phone = data.get('phone')
     const service = data.get('service')
+    const durationValue = data.get('duration')
     const nurseChoice = data.get('nurse')
     const addressValue = data.get('address')
     const lat = data.get('lat')
@@ -47,6 +56,7 @@ function Booking() {
 الاسم: ${name}
 رقم الهاتف: ${phone}
 الخدمة المطلوبة: ${service}
+مدة الخدمة: ${durationValue}
 نوع الممرض المطلوب: ${nurseChoice}
 العنوان: ${addressValue}
 ${lat && lng ? `الموقع على الخريطة: https://maps.google.com/?q=${lat},${lng}` : ''}التاريخ: ${date}
@@ -165,6 +175,45 @@ ${notes || 'لا توجد تفاصيل إضافية'}
               ))}
 
             </select>
+          </div>
+
+          <div className="booking-field">
+            <span
+              className="booking-field-label"
+              id="booking-duration-label"
+            >
+              مدة الخدمة
+            </span>
+
+            <div
+              className="nurse-choice duration-choice"
+              role="radiogroup"
+              aria-labelledby="booking-duration-label"
+            >
+              {durationOptions.map((option) => (
+                <label
+                  key={option.value}
+                  className={
+                    duration === option.value
+                      ? 'nurse-option selected'
+                      : 'nurse-option'
+                  }
+                >
+                  <input
+                    type="radio"
+                    name="duration"
+                    value={option.value}
+                    checked={duration === option.value}
+                    onChange={() => setDuration(option.value)}
+                    required
+                  />
+
+                  <span className="nurse-option-text">
+                    {option.label}
+                  </span>
+                </label>
+              ))}
+            </div>
           </div>
 
           <div className="booking-field">
