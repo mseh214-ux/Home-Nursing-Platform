@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { services } from '../data/services'
+import LocationPicker from './LocationPicker'
 
 const nurseOptions = [
   { value: 'ممرض', label: 'ممرض' },
@@ -16,6 +17,8 @@ function Booking() {
 
   const [loading, setLoading] = useState(false)
   const [nurse, setNurse] = useState('أي ممرض/ممرضة حسب التفرغ')
+  const [position, setPosition] = useState(null)
+  const [address, setAddress] = useState('')
 
   function handleBooking(e) {
     e.preventDefault()
@@ -29,7 +32,9 @@ function Booking() {
     const phone = data.get('phone')
     const service = data.get('service')
     const nurseChoice = data.get('nurse')
-    const address = data.get('address')
+    const addressValue = data.get('address')
+    const lat = data.get('lat')
+    const lng = data.get('lng')
     const date = data.get('date')
     const time = data.get('time')
     const notes = data.get('notes')
@@ -43,8 +48,8 @@ function Booking() {
 رقم الهاتف: ${phone}
 الخدمة المطلوبة: ${service}
 نوع الممرض المطلوب: ${nurseChoice}
-العنوان: ${address}
-التاريخ: ${date}
+العنوان: ${addressValue}
+${lat && lng ? `الموقع على الخريطة: https://maps.google.com/?q=${lat},${lng}` : ''}التاريخ: ${date}
 الوقت: ${time}
 
 تفاصيل إضافية:
@@ -211,7 +216,21 @@ ${notes || 'لا توجد تفاصيل إضافية'}
               type="text"
               name="address"
               placeholder="المحافظة - المنطقة - العنوان بالتفصيل"
-              required
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              required={!position}
+            />
+          </div>
+
+          <div className="booking-field">
+            <span className="booking-field-label">
+              موقعك على الخريطة (اختياري، وبيسهّل على الممرض يوصلك)
+            </span>
+
+            <LocationPicker
+              position={position}
+              onPick={setPosition}
+              onAddress={setAddress}
             />
           </div>
 

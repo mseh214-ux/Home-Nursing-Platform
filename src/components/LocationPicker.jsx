@@ -1,0 +1,183 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import L from 'leaflet'
+import 'leaflet/dist/leaflet.css'
+
+const CAIRO = { lat: 30.0444, lng: 31.2357 }
+
+const pinIcon = L.divIcon({
+  className: 'map-pin',
+  html: '<span class="map-pin-dot"></span>',
+  iconSize: [26, 26],
+  iconAnchor: [13, 13],
+})
+
+export default function LocationPicker({ position, onPick, onAddress }) {
+  const holder = useRef(null)
+  const map = useRef(null)
+  const marker = useRef(null)
+  const pickRef = useRef(onPick)
+  const addrRef = useRef(onAddress)
+  const geoReq = useRef(0)
+
+  const [locating, setLocating] = useState(false)
+  const [error, setError] = useState('')
+  const [ready, setReady] = useState(false)
+
+  pickRef.current = onPick
+  addrRef.current = onAddress
+
+  useEffect(() => {
+    if (!holder.current || map.current) return
+
+    const start = position
+      ? [position.lat, position.lng]
+      : [CAIRO.lat, CAIRO.lng]
+
+    const m = L.map(holder.current, {
+      center: start,
+      zoom: position ? 16 : 11,
+      scrollWheelZoom: false,
+    })
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap',
+    }).addTo(m)
+
+    m.on('click', (e) => {
+      pickRef.current({
+        lat: Number(e.latlng.lat.toFixed(6)),
+        lng: Number(e.latlng.lng.toFixed(6)),
+      })
+    })
+
+    map.current = m
+    setReady(true)
+
+    return () => {
+      m.remove()
+      map.current = null
+      marker.current = null
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  useEffect(() => {
+    const m = map.current
+    if (!m) return
+
+    if (!position) {
+      if (marker.current) {
+        marker.current.remove()
+        marker.current = null
+      }
+      return
+    }
+
+    const ll = [position.lat, position.lng]
+
+    if (marker.current) {
+      marker.current.setLatLng(ll)
+    } else {
+      marker.current = L.marker(ll, { icon: pinIcon, draggable: true }).addTo(m)
+      marker.current.on('dragend', () => {
+        const p = marker.current.getLatLng()
+        pickRef.current({
+          lat: Number(p.lat.toFixed(6)),
+          lng: Number(p.lng.toFixed(6)),
+        })
+      })
+    }
+
+    m.setView(ll, Math.max(m.getZoom(), 15))
+
+    const id = ++geoReq.current
+    const url =
+      'https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=ar' +
+      `&lat=${position.lat}&lon=${position.lng}`
+
+    fetch(url, { headers: { Accept: 'application/json' } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (id !== geoReq.current) return
+        const a = data && data.address
+        if (!a) return
+        const parts = [
+          a.city || a.town || a.village || a.suburb,
+          a.city_district || a.district || a.neighbourhood,
+          a.road,
+          a.house_number,
+        ].filter(Boolean)
+        const text = parts.length ? parts.join(' - ') : data.display_name
+        if (text) addrRef.current && addrRef.current(text)
+      })
+      .catch(() => {})
+  }, [position])
+
+  const locate = useCallback(() => {
+    if (!navigator.geolocation) {
+      setError('جهازك أو المتصفح لا يدعم تحديد الموقع')
+      return
+    }
+    setLocating(true)
+    setError('')
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(false)
+        pickRef.current({
+          lat: Number(pos.coords.latitude.toFixed(6)),
+          lng: Number(pos.coords.longitude.toFixed(6)),
+        })
+      },
+      (err) => {
+        setLocating(false)
+        setError(
+          err.code === err.PERMISSION_DENIED
+            ? 'محتاج توافق على إذن الموقع من المتصفح، أو حدد مكانك على الخريطة بإيدك'
+            : 'معرفناش نجيب موقعك. حدد مكانك على الخريطة بالضغط عليها'
+        )
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+    )
+  }, [])
+
+  return (
+    <div className="location-picker">
+      <div className="location-actions">
+        <button
+          type="button"
+          className="location-button"
+          onClick={locate}
+          disabled={locating || !ready}
+        >
+          {locating ? 'بنجيب موقعك...' : '📍 استخدم موقعي الحالي'}
+        </button>
+
+        {position && (
+          <span className="location-ok">تم تحديد الموقع ✓</span>
+        )}
+      </div>
+
+      <div className="location-map" ref={holder} />
+
+      <p className="location-hint">
+        {position
+          ? 'تقدر تسحب الدبوس أو تضغط على الخريطة لتظبيط المكان بالظبط.'
+          : 'اضغط على الخريطة لتحديد مكانك لو الزرار مش شغال.'}
+      </p>
+
+      {error && <p className="location-error">{error}</p>}
+
+      <input
+        type="hidden"
+        name="lat"
+        value={position ? position.lat : ''}
+      />
+      <input
+        type="hidden"
+        name="lng"
+        value={position ? position.lng : ''}
+      />
+    </div>
+  )
+}
