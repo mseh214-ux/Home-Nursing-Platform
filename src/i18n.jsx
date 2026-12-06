@@ -31,6 +31,7 @@ const en = {
   "محتاج الخدمة دلوقتي": "I need care right away",
   "موعد مسبق": "Scheduled",
   "اختار ميعاد يناسبك": "Pick a time that suits you",
+  "الخدمة ليست بديلًا عن الإسعاف. لو الحالة خطر على الحياة، اتصل بالإسعاف فورًا.": "This service is not a substitute for emergency medical services. If the situation is life-threatening, call an ambulance immediately.",
   "التاريخ": "Date",
   "الوقت": "Time",
   "الخدمة المطلوبة": "Requested service",

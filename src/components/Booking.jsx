@@ -65,6 +65,7 @@ const nurseOptions = [
         type: 'نوع الطلب',
         urgent: 'طارئة',
         scheduled: 'موعد مسبق',
+        warn: 'تنبيه: الخدمة ليست بديلًا عن الإسعاف.',
         duration: 'مدة الخدمة',
         nurse: 'نوع الممرض المطلوب',
         address: 'العنوان',
@@ -81,6 +82,7 @@ const nurseOptions = [
         type: 'Request type',
         urgent: 'Urgent',
         scheduled: 'Scheduled appointment',
+        warn: 'Note: this service is not a substitute for emergency medical services.',
         duration: 'Duration',
         nurse: 'Nurse type',
         address: 'Address',
@@ -97,7 +99,7 @@ const nurseOptions = [
 ${L.name}: ${name}
 ${L.phone}: ${phone}
 ${L.service}: ${service}
-${L.type}: ${urgencyValue === 'scheduled' ? L.scheduled : L.urgent}
+${L.type}: ${urgencyValue === 'scheduled' ? L.scheduled : L.urgent}${urgencyValue === 'scheduled' ? '' : `\n${L.warn}`}
 ${L.duration}: ${durationValue}
 ${L.nurse}: ${nurseChoice}
 ${L.address}: ${addressValue}
@@ -349,6 +351,26 @@ ${notes || t('لا توجد تفاصيل إضافية')}
                 </label>
               ))}
             </div>
+
+            {urgency === 'urgent' && (
+              <div className="urgency-alert" role="alert">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="20"
+                  height="20"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 3.5 2.8 20h18.4z" />
+                  <path d="M12 9.5v4.5M12 17.2v.2" />
+                </svg>
+
+                <span>{t('الخدمة ليست بديلًا عن الإسعاف. لو الحالة خطر على الحياة، اتصل بالإسعاف فورًا.')}</span>
+              </div>
+            )}
           </div>
 
           {urgency === 'scheduled' && (
