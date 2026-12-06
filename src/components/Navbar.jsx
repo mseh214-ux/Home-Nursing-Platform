@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import logo from '../assets/logo-medcare-horizontal.webp'
+import logoLight from '../assets/logo-medcare-horizontal-light.webp'
 import { useLang } from '../i18n'
 
 const PHONE_NUMBER = '+201021323348'
@@ -7,6 +8,20 @@ const PHONE_NUMBER = '+201021323348'
 function Navbar() {
   const { t, lang, setLang } = useLang()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [dark, setDark] = useState(
+    () => document.documentElement.getAttribute('data-theme') === 'dark'
+  )
+
+  const toggleTheme = () => {
+    const next = !dark
+    setDark(next)
+    document.documentElement.setAttribute('data-theme', next ? 'dark' : 'light')
+    try {
+      localStorage.setItem('medcare-theme', next ? 'dark' : 'light')
+    } catch (e) {
+      /* storage blocked, theme still applies for this visit */
+    }
+  }
 
   const closeMenu = () => setMenuOpen(false)
 
@@ -20,7 +35,7 @@ function Navbar() {
         aria-label={t('Medcare Home Healthcare - الرئيسية')}
       >
         <img
-          src={logo}
+          src={dark ? logoLight : logo}
           alt={t('Medcare Home Healthcare - تمريض منزلي')}
           width="603"
           height="168"
@@ -67,6 +82,31 @@ function Navbar() {
           </svg>
           <span>{t('اتصل بنا')}</span>
         </a>
+
+        <button
+          type="button"
+          className="theme-toggle"
+          onClick={toggleTheme}
+          aria-label={dark ? t('الوضع النهاري') : t('الوضع الليلي')}
+          title={dark ? t('الوضع النهاري') : t('الوضع الليلي')}
+        >
+          {dark ? (
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="4.4" fill="currentColor" />
+              <g stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
+                <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2" />
+                <path d="M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6" />
+              </g>
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path
+                d="M20.5 14.3a8.5 8.5 0 0 1-10.8-10.8 8.6 8.6 0 1 0 10.8 10.8z"
+                fill="currentColor"
+              />
+            </svg>
+          )}
+        </button>
 
         <button
           type="button"

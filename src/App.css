@@ -38,6 +38,11 @@
   --surface-4: #eef4f9;
   --on-navy-soft: #cfdceb;
   --footer-line: #1e3c6b;
+  --card: #ffffff;
+  --page: #ffffff;
+  --heading: var(--navy);
+  --accent: var(--teal-dark);
+  --accent-strong: var(--teal-darker);
   --wa: #0f7d4f;
   --wa-dark: #0a6640;
   --teal-halo: rgba(0, 114, 124, 0.2);
@@ -48,7 +53,7 @@
   --navy-halo-soft: rgba(0, 40, 104, 0.08);
   font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
   color: var(--ink);
-  background: #ffffff;
+  background: var(--page);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -96,7 +101,7 @@ a {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: white;
+  background: var(--card);
   border-bottom: 1px solid var(--line);
   position: sticky;
   top: 0;
@@ -126,7 +131,7 @@ a {
 }
 
 .nav-links a:hover {
-  color: var(--teal-dark);
+  color: var(--accent);
 }
 
 .nav-button,
@@ -207,7 +212,7 @@ a {
 
 .hero-tag {
   display: inline-block;
-  color: var(--teal-dark);
+  color: var(--accent);
   background: var(--teal-tint);
   padding: 9px 17px;
   border-radius: 25px;
@@ -218,12 +223,12 @@ a {
 .hero h1 {
   font-size: 46px;
   line-height: 1.5;
-  color: var(--navy);
+  color: var(--heading);
   margin-bottom: 20px;
 }
 
 .hero h1 span {
-  color: var(--teal-dark);
+  color: var(--accent);
   display: block;
 }
 
@@ -244,7 +249,7 @@ a {
   padding: 13px 25px;
   border: 1px solid var(--teal-dark);
   border-radius: 8px;
-  color: var(--teal-dark);
+  color: var(--accent);
   transition: 0.3s;
 }
 
@@ -301,14 +306,14 @@ a {
 }
 
 .section-title > span {
-  color: var(--teal-dark);
+  color: var(--accent);
   font-weight: bold;
 }
 
 .section-title h2 {
   font-size: 34px;
   margin: 12px 0;
-  color: var(--navy);
+  color: var(--heading);
 }
 
 .section-title p {
@@ -327,7 +332,7 @@ a {
 }
 
 .service-card {
-  background: white;
+  background: var(--card);
   border: 1px solid var(--line);
   padding: 30px;
   border-radius: 15px;
@@ -337,7 +342,7 @@ a {
 .service-card:hover {
   transform: translateY(-7px);
   box-shadow: 0 10px 30px var(--teal-halo-faint);
-  border-color: var(--teal-dark);
+  border-color: var(--accent);
 }
 
 .service-icon {
@@ -346,7 +351,7 @@ a {
 }
 
 .service-card h3 {
-  color: var(--teal-dark);
+  color: var(--accent);
   margin-bottom: 12px;
 }
 
@@ -357,7 +362,7 @@ a {
 }.service-card a {
   display: inline-block;
   margin-top: 20px;
-  color: var(--teal-dark);
+  color: var(--accent);
   font-weight: bold;
 }
 
@@ -380,7 +385,7 @@ a {
 .about h2 {
   font-size: 35px;
   margin-bottom: 20px;
-  color: var(--navy);
+  color: var(--heading);
 }
 
 .about p {
@@ -429,14 +434,14 @@ a {
   border: 1px solid var(--line-strong);
   border-radius: 8px;
   outline: none;
-  background: white;
+  background: var(--card);
   transition: 0.3s;
 }
 
 .booking-form input:focus,
 .booking-form select:focus,
 .booking-form textarea:focus {
-  border-color: var(--teal-dark);
+  border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--teal-halo-faint);
 }
 
@@ -509,7 +514,7 @@ a {
 
 .footer-logo {
   display: inline-block;
-  background: #ffffff;
+  background: var(--card);
   border-radius: 14px;
   padding: 12px 16px;
   margin-bottom: 18px;
@@ -631,8 +636,8 @@ a {
     height: 42px;
     border: 1.5px solid var(--line);
     border-radius: 8px;
-    background: #fff;
-    color: var(--navy);
+    background: var(--card);
+    color: var(--heading);
     font-size: 19px;
     line-height: 1;
     cursor: pointer;
@@ -661,7 +666,7 @@ a {
     top: 100%;
     right: 0;
     width: 100%;
-    background: white;
+    background: var(--card);
     padding: 25px;
     flex-direction: column;
     text-align: center;
@@ -926,7 +931,7 @@ a {
   align-items: center;
   justify-content: center;
   background: var(--teal-tint);
-  color: var(--teal-dark);
+  color: var(--accent);
   border-radius: 50%;
   font-size: 13px;
   font-weight: bold;
@@ -940,7 +945,7 @@ a {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: white;
+  background: var(--card);
   padding: 15px 20px;
   border-radius: 14px;
   box-shadow: 0 10px 30px #00000012;
@@ -950,7 +955,7 @@ a {
   width: 42px;
   height: 42px;
   background: var(--teal-tint);
-  color: var(--teal-dark);
+  color: var(--accent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -965,7 +970,7 @@ a {
 }
 
 .hero-floating-card strong {
-  color: var(--navy);
+  color: var(--heading);
   font-size: 14px;
 }
 
@@ -1090,12 +1095,12 @@ a {
 ========================= */
 
 .services {
-  background: #ffffff;
+  background: var(--card);
 }
 
 .services-tag {
   display: inline-block;
-  color: var(--teal-dark);
+  color: var(--accent);
   background: var(--teal-tint);
   padding: 8px 18px;
   border-radius: 25px;
@@ -1123,7 +1128,7 @@ a {
   padding: 32px 25px;
   border: 1px solid var(--line);
   border-radius: 18px;
-  background: #ffffff;
+  background: var(--card);
   box-shadow: 0 5px 20px var(--teal-halo-trace);
   transition: 0.35s ease;
 }
@@ -1179,7 +1184,7 @@ a {
 }
 
 .service-card h3 {
-  color: var(--navy);
+  color: var(--heading);
   font-size: 20px;
   margin-bottom: 12px;
 }
@@ -1198,7 +1203,7 @@ a {
   border-top: 1px solid var(--line-soft);
   padding-top: 18px;
   margin-top: 15px;
-  color: var(--teal-dark);
+  color: var(--accent);
   font-weight: bold;
   transition: 0.3s;
 }
@@ -1293,7 +1298,7 @@ a {
 
 .about-tag {
   display: inline-block;
-  color: var(--teal-dark);
+  color: var(--accent);
   background: var(--teal-tint);
   padding: 9px 18px;
   border-radius: 25px;
@@ -1304,13 +1309,13 @@ a {
 .about-content h2 {
   font-size: 36px;
   line-height: 1.6;
-  color: var(--navy);
+  color: var(--heading);
   margin-bottom: 20px;
 }
 
 .about-content h2 span {
   display: block;
-  color: var(--teal-dark);
+  color: var(--accent);
 }
 
 .about-content > p {
@@ -1340,13 +1345,13 @@ a {
   justify-content: center;
   border-radius: 12px;
   background: var(--teal-tint);
-  color: var(--teal-dark);
+  color: var(--accent);
   font-size: 20px;
   font-weight: bold;
 }
 
 .about-point h3 {
-  color: var(--navy);
+  color: var(--heading);
   font-size: 16px;
   margin-bottom: 5px;
 }
@@ -1436,18 +1441,18 @@ a {
   align-items: center;
   gap: 12px;
   padding: 15px 20px;
-  background: white;
+  background: var(--card);
   border-radius: 13px;
   box-shadow: 0 10px 30px #00000012;
 }
 
 .about-small-card span {
-  color: var(--teal-dark);
+  color: var(--accent);
   font-size: 25px;
 }
 
 .about-small-card strong {
-  color: var(--navy);
+  color: var(--heading);
   font-size: 14px;
 }
 
@@ -1534,7 +1539,7 @@ a {
 ========================= */
 
 .booking {
-  background: #ffffff;
+  background: var(--card);
 }
 
 .booking-container {
@@ -1608,7 +1613,7 @@ a {
 
 .booking-form h3 {
   font-size: 23px;
-  color: var(--navy);
+  color: var(--heading);
   margin-bottom: 8px;
 }
 
@@ -1630,7 +1635,7 @@ a {
   padding: 14px;
   border: 1px solid var(--line-strong);
   border-radius: 9px;
-  background: white;
+  background: var(--card);
   color: var(--ink);
   outline: none;
   transition: 0.3s;
@@ -1639,7 +1644,7 @@ a {
 .booking-field input:focus,
 .booking-field select:focus,
 .booking-field textarea:focus {
-  border-color: var(--teal-dark);
+  border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--teal-halo-faint);
 }
 
@@ -1675,7 +1680,7 @@ a {
   padding: 13px 12px;
   border: 1px solid var(--line-strong);
   border-radius: 9px;
-  background: white;
+  background: var(--card);
   color: var(--ink);
   font-size: 14px;
   font-weight: normal;
@@ -1689,7 +1694,7 @@ a {
 }
 
 .nurse-choice .nurse-option.selected {
-  border-color: var(--teal-dark);
+  border-color: var(--accent);
   background: var(--teal-tint-soft);
   box-shadow: 0 0 0 3px var(--teal-halo-faint);
 }
@@ -1702,7 +1707,7 @@ a {
   margin: 0;
   border: none;
   border-radius: 50%;
-  accent-color: var(--teal-dark);
+  accent-color: var(--accent);
   flex: 0 0 auto;
   cursor: pointer;
 }
@@ -1726,7 +1731,7 @@ a {
   padding: 16px 18px;
   border: 1px solid var(--line-strong);
   border-radius: 14px;
-  background: white;
+  background: var(--card);
   cursor: pointer;
   transition: 0.2s;
 }
@@ -1736,7 +1741,7 @@ a {
 }
 
 .urgency-choice .urgency-option.selected {
-  border-color: var(--teal-dark);
+  border-color: var(--accent);
   background: var(--teal-tint-soft);
 }
 
@@ -1747,7 +1752,7 @@ a {
 }
 
 .urgency-text strong {
-  color: var(--navy);
+  color: var(--heading);
   font-size: 16px;
   font-weight: bold;
 }
@@ -1764,7 +1769,7 @@ a {
   padding: 0;
   margin: 0;
   border: none;
-  accent-color: var(--teal-dark);
+  accent-color: var(--accent);
   flex: 0 0 auto;
   cursor: pointer;
 }
@@ -1795,7 +1800,7 @@ a {
   padding: 18px;
   display: grid;
   gap: 16px;
-  background: white;
+  background: var(--card);
 }
 
 .booking-submit {
@@ -1862,7 +1867,7 @@ a {
 }
 
 .reviews-heading span {
-  color: var(--teal-dark);
+  color: var(--accent);
   font-weight: bold;
 }
 
@@ -1885,7 +1890,7 @@ a {
 
 .review-form,
 .reviews-list {
-  background: white;
+  background: var(--card);
   padding: 30px;
   border-radius: 16px;
   box-shadow: 0 5px 25px rgba(0,0,0,0.05);
@@ -1909,13 +1914,15 @@ a {
   padding: 13px;
   border: 1px solid var(--line-strong);
   border-radius: 9px;
+  background: var(--card);
+  color: var(--ink);
   font-family: inherit;
   outline: none;
 }
 
 .review-form input:focus,
 .review-form textarea:focus {
-  border-color: var(--teal-dark);
+  border-color: var(--accent);
 }
 
 .review-form textarea {
@@ -2020,7 +2027,7 @@ a {
 }
 
 .stat-box h3 {
-  color: var(--teal-dark);
+  color: var(--accent);
   font-size: 25px;
   margin-bottom: 8px;
 }
@@ -2042,7 +2049,7 @@ a {
   align-items: center;
   gap: 10px;
   font-size: 1.2rem;
-  color: var(--navy);
+  color: var(--heading);
   margin: 0 0 20px;
 }
 
@@ -2066,7 +2073,7 @@ a {
   padding: 6px 14px;
   border-radius: 999px;
   background: var(--teal-tint);
-  color: var(--teal-darker);
+  color: var(--accent-strong);
   font-weight: 700;
   font-size: 0.95rem;
 }
@@ -2240,7 +2247,7 @@ a {
   padding: 4px 10px;
   border-radius: 999px;
   background: var(--surface);
-  color: var(--teal-darker);
+  color: var(--accent-strong);
   font-size: 0.74rem;
   font-weight: 600;
   line-height: 1.6;
@@ -2275,7 +2282,7 @@ a {
     display: flex;
     gap: 10px;
     padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
-    background: #ffffff;
+    background: var(--card);
     border-top: 1px solid var(--line);
     box-shadow: 0 -6px 18px var(--navy-halo-soft);
   }
@@ -2386,8 +2393,8 @@ a {
   align-items: center;
   gap: 8px;
   border: 1.5px solid var(--teal);
-  background: #fff;
-  color: var(--teal-dark);
+  background: var(--card);
+  color: var(--accent);
   font-family: inherit;
   font-size: 0.95rem;
   font-weight: 700;
@@ -2408,7 +2415,7 @@ a {
 }
 
 .location-ok {
-  color: var(--teal-dark);
+  color: var(--accent);
   font-size: 0.88rem;
   font-weight: 700;
 }
@@ -2454,7 +2461,7 @@ a {
   background: none;
   border: 0;
   padding: 0;
-  color: var(--teal-dark);
+  color: var(--accent);
   font-family: inherit;
   font-size: 0.88rem;
   font-weight: 700;
@@ -2577,7 +2584,7 @@ a {
   gap: 10px;
   padding: 10px 14px;
   border-radius: 16px;
-  background: #fff;
+  background: var(--card);
   box-shadow: 0 12px 28px rgba(0, 40, 104, 0.14);
   white-space: nowrap;
 }
@@ -2585,7 +2592,7 @@ a {
 .hero-float strong {
   display: block;
   font-size: 14px;
-  color: var(--navy);
+  color: var(--heading);
   font-weight: 700;
 }
 
@@ -2690,7 +2697,7 @@ a {
   padding: 36px 24px 30px;
   border-radius: 20px;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--card);
   box-shadow: 0 8px 26px var(--teal-halo-trace);
 }
 
@@ -2728,7 +2735,7 @@ a {
   font-size: 19px;
   line-height: 1.7;
   margin: 0 0 10px;
-  color: var(--navy);
+  color: var(--heading);
 }
 
 .services .service-card p {
@@ -2747,7 +2754,7 @@ a {
   padding-top: 0;
   border-top: none;
   font-size: 14.5px;
-  color: var(--teal-dark);
+  color: var(--accent);
 }
 
 .services .service-card .service-link span {
@@ -2765,8 +2772,8 @@ a {
   padding: 0 10px;
   border: 1.5px solid var(--line-strong);
   border-radius: 8px;
-  background: #fff;
-  color: var(--navy);
+  background: var(--card);
+  color: var(--ink);
   font-weight: 700;
   font-size: 0.95rem;
   line-height: 1;
@@ -2775,8 +2782,8 @@ a {
 }
 
 .lang-toggle:hover {
-  border-color: var(--teal-dark);
-  color: var(--teal-dark);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 @media (max-width: 850px) {
@@ -2802,4 +2809,114 @@ a {
 .app[dir="ltr"] .service-link span {
   display: inline-block;
   transform: scaleX(-1);
+}
+
+/* =========================
+   DARK THEME
+========================= */
+
+[data-theme='dark'] {
+  --card: #0e2239;
+  --heading: #dce8f6;
+  --accent: #4fd0da;
+  --accent-strong: #7fe0e8;
+  --page: #071524;
+  --ink: #e9eff7;
+  --ink-soft: #b9c8d9;
+  --label: #cfdcea;
+  --muted: #9db0c4;
+  --muted-soft: #92a6ba;
+  --line: #1d3550;
+  --line-soft: #193049;
+  --line-strong: #234260;
+  --surface: #0a1c2e;
+  --surface-2: #0b1f33;
+  --surface-3: #0b2035;
+  --surface-4: #0d243a;
+  --teal-tint: #102c34;
+  --teal-tint-soft: #0e2831;
+  --teal-line: #24505a;
+  --ghost: #16324c;
+  --teal: #14a8b2;
+  --teal-dark: #0f95a0;
+  --teal-darker: #0d828c;
+  --navy-deep: #061626;
+  --footer-line: #17324f;
+}
+
+[data-theme='dark'] .hero-float-icon--heart {
+  background: #123039;
+}
+
+[data-theme='dark'] .hero-float-icon--check {
+  background: #12322a;
+}
+
+[data-theme='dark'] .hero-float small,
+[data-theme='dark'] .location-hint {
+  color: var(--muted);
+}
+
+[data-theme='dark'] .map-pin-dot {
+  border-color: #0e2239;
+}
+
+[data-theme='dark'] .footer-logo {
+  background: #ffffff;
+}
+
+[data-theme='dark'] .urgency-alert {
+  background: #2b1215;
+  border-color: #5c2529;
+  color: #ff9d9d;
+}
+
+[data-theme='dark'] .urgency-alert svg {
+  color: #ff6b6b;
+}
+
+/* theme toggle */
+
+.theme-toggle {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.theme-toggle:hover {
+  border-color: var(--teal);
+  color: var(--accent);
+}
+
+.theme-toggle svg {
+  width: 20px;
+  height: 20px;
+}
+
+@media (max-width: 900px) {
+  .theme-toggle {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+@media (max-width: 550px) {
+  .theme-toggle {
+    width: 38px;
+    height: 38px;
+  }
+
+  .theme-toggle svg {
+    width: 18px;
+    height: 18px;
+  }
 }

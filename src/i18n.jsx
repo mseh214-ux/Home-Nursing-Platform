@@ -65,6 +65,8 @@ const en = {
   "احجز عبر واتساب": "Book on WhatsApp",
   "اطلب خدمة الحجز المستعجل للوصول إلى الخدمة في أسرع وقت متاح.": "Request urgent booking to get the service as soon as possible.",
   "الرجوع لأعلى": "Back to top",
+  "الوضع الليلي": "Dark mode",
+  "الوضع النهاري": "Light mode",
   "جميع الحقوق محفوظة.": "All rights reserved.",
   "الرئيسية": "Home",
   "الهاتف:": "Phone:",
