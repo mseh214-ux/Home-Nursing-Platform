@@ -1613,24 +1613,22 @@ a {
   display: block;
 }
 
-/* Urgency choice */
+/* Visit timing choice */
 
 .urgency-choice {
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 
 .urgency-choice .urgency-option {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 18px;
   border: 1px solid var(--line-strong);
-  border-radius: 11px;
+  border-radius: 14px;
   background: white;
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: normal;
   cursor: pointer;
   transition: 0.2s;
 }
@@ -1642,54 +1640,44 @@ a {
 .urgency-choice .urgency-option.selected {
   border-color: var(--teal-dark);
   background: var(--teal-tint-soft);
-  box-shadow: 0 0 0 3px var(--teal-halo-faint);
 }
 
-.urgency-icon {
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
-  border-radius: 9px;
-  background: var(--teal-tint-soft);
-  color: var(--teal-dark);
+.urgency-text {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.urgency-choice .urgency-option.selected .urgency-icon {
-  background: white;
-}
-
-.urgency-choice .urgency-option input[type='radio'] {
-  position: absolute;
-  opacity: 0;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  pointer-events: none;
-}
-
-.urgency-check {
-  margin-inline-start: auto;
-  width: 22px;
-  height: 22px;
-  min-width: 22px;
-  border-radius: 50%;
-  border: 1px solid var(--line-strong);
-  color: transparent;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
+.urgency-text strong {
+  color: var(--navy);
+  font-size: 16px;
   font-weight: bold;
 }
 
-.urgency-choice .urgency-option.selected .urgency-check {
-  border-color: var(--teal-dark);
-  background: var(--teal-dark);
-  color: white;
+.urgency-text small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.urgency-choice .urgency-option input[type='radio'] {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  accent-color: var(--teal-dark);
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+
+.booking-schedule {
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  padding: 18px;
+  display: grid;
+  gap: 16px;
+  background: white;
 }
 
 .booking-submit {

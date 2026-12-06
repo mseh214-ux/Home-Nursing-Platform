@@ -5,28 +5,6 @@ import logo from '../assets/logo-medcare-light.png'
 import { useLang } from '../i18n'
 
 
-const UrgentIcon = () => (
-  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-    <path d="M13.5 2 5 13.2h5.4L10.5 22 19 10.8h-5.4z" fill="currentColor" />
-  </svg>
-)
-
-const ScheduledIcon = () => (
-  <svg
-    viewBox="0 0 24 24"
-    width="20"
-    height="20"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    aria-hidden="true"
-  >
-    <rect x="3" y="5" width="18" height="16" rx="2.5" />
-    <path d="M8 3v4M16 3v4M3 10.5h18" />
-  </svg>
-)
-
 function Booking() {
   const { t, lang } = useLang()
 
@@ -328,7 +306,7 @@ ${notes || t('لا توجد تفاصيل إضافية')}
             <span
               className="booking-field-label"
               id="booking-urgency-label"
-            >{t('نوع الخدمة')}</span>
+            >{t('توقيت الزيارة')}</span>
 
             <div
               className="urgency-choice"
@@ -336,8 +314,16 @@ ${notes || t('لا توجد تفاصيل إضافية')}
               aria-labelledby="booking-urgency-label"
             >
               {[
-                { value: 'urgent', icon: <UrgentIcon />, label: t('طارئة') },
-                { value: 'scheduled', icon: <ScheduledIcon />, label: t('موعد مسبق') },
+                {
+                  value: 'urgent',
+                  label: t('طارئ الآن'),
+                  hint: t('محتاج الخدمة دلوقتي'),
+                },
+                {
+                  value: 'scheduled',
+                  label: t('موعد مسبق'),
+                  hint: t('اختار ميعاد يناسبك'),
+                },
               ].map((option) => (
                 <label
                   key={option.value}
@@ -347,16 +333,9 @@ ${notes || t('لا توجد تفاصيل إضافية')}
                       : 'urgency-option'
                   }
                 >
-                  <span className="urgency-icon" aria-hidden="true">
-                    {option.icon}
-                  </span>
-
-                  <span className="nurse-option-text">
-                    {option.label}
-                  </span>
-
-                  <span className="urgency-check" aria-hidden="true">
-                    ✓
+                  <span className="urgency-text">
+                    <strong>{option.label}</strong>
+                    <small>{option.hint}</small>
                   </span>
 
                   <input
@@ -373,10 +352,12 @@ ${notes || t('لا توجد تفاصيل إضافية')}
           </div>
 
           {urgency === 'scheduled' && (
-            <div className="booking-row">
+            <div className="booking-schedule">
 
               <div className="booking-field">
-                <label htmlFor="booking-date">{t('تاريخ الخدمة')}</label><input
+                <label htmlFor="booking-date">{t('التاريخ')}</label>
+
+                <input
                   id="booking-date"
                   type="date"
                   name="date"
@@ -386,7 +367,7 @@ ${notes || t('لا توجد تفاصيل إضافية')}
               </div>
 
               <div className="booking-field">
-                <label htmlFor="booking-time">{t('الوقت المناسب')}</label>
+                <label htmlFor="booking-time">{t('الوقت')}</label>
 
                 <input
                   id="booking-time"
