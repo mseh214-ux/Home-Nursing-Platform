@@ -313,6 +313,17 @@ ${notes || t('لا توجد تفاصيل إضافية')}
             />
           </div>
 
+
+          <div className="booking-field">
+            <span className="booking-field-label">{t('موقعك على الخريطة (اختياري، وبيسهّل على الممرض يوصلك)')}</span>
+
+            <LocationPicker
+              position={position}
+              onPick={setPosition}
+              onAddress={setAddress}
+            />
+          </div>
+
           <div className="booking-field">
             <span
               className="booking-field-label"
@@ -359,16 +370,6 @@ ${notes || t('لا توجد تفاصيل إضافية')}
                 </label>
               ))}
             </div>
-          </div>
-
-          <div className="booking-field">
-            <span className="booking-field-label">{t('موقعك على الخريطة (اختياري، وبيسهّل على الممرض يوصلك)')}</span>
-
-            <LocationPicker
-              position={position}
-              onPick={setPosition}
-              onAddress={setAddress}
-            />
           </div>
 
           {urgency === 'scheduled' && (
