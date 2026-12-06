@@ -447,34 +447,64 @@ a {
 .footer {
   background: var(--navy-deep);
   color: white;
-  padding: 50px 7% 20px;
+  padding: 56px 7% 24px;
 }
 
 .footer-container {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 35px;
+  grid-template-columns: 1.6fr 1fr 1.2fr;
+  gap: 44px;
+  align-items: start;
 }
 
 .footer h2,
 .footer h3 {
   margin-bottom: 18px;
+  font-size: 17px;
 }
 
 .footer p {
-  line-height: 1.8;
+  line-height: 1.9;
   color: var(--on-navy-soft);
 }
 
-.footer a {
+.footer-brand p {
+  max-width: 330px;
+  font-size: 15px;
+}
+
+.footer-col a {
   display: block;
+  width: fit-content;
   color: white;
   margin-bottom: 12px;
   transition: 0.3s;
 }
 
-.footer a:hover {
+.footer-col a:hover {
   color: var(--teal-light);
+}
+
+.footer-contact-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin-bottom: 10px;
+}
+
+.footer-contact-row a {
+  color: white;
+  font-weight: 600;
+  transition: 0.3s;
+}
+
+.footer-contact-row a:hover {
+  color: var(--teal-light);
+}
+
+.footer-label {
+  color: var(--on-navy-soft);
 }
 
 .footer-logo {
@@ -494,8 +524,17 @@ a {
 .footer-bottom {
   text-align: center;
   border-top: 1px solid var(--footer-line);
-  margin-top: 35px;
-  padding-top: 15px;
+  margin-top: 40px;
+  padding-top: 18px;
+}
+
+.footer-copy {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
 }
 
 /* =========================
@@ -634,7 +673,25 @@ a {
   }
 
   .footer-container {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .footer-brand p {
+    max-width: none;
+  }
+
+  .footer-col {
+    border-top: 1px solid var(--footer-line);
+    padding-top: 26px;
+  }
+
+  .footer {
+    padding: 44px 6% 96px;
+  }
+
+  .footer-bottom {
+    margin-top: 30px;
   }
 }
 
@@ -685,17 +742,12 @@ a {
     height: 40px;
   }
 
-  .footer-container {
-    grid-template-columns: 1fr;
-    text-align: center;
-  }
-
-  .footer {
-    padding: 40px 6% 20px;
-  }
-
   .footer-logo img {
     height: 64px;
+  }
+
+  .footer-copy {
+    font-size: 13px;
   }
 
   .booking-form {

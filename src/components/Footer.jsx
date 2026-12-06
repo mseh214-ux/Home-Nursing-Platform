@@ -7,7 +7,7 @@ function Footer() {
     <footer className="footer" id="contact">
       <div className="footer-container">
 
-        <div>
+        <div className="footer-brand">
           <div className="footer-logo">
             <img
               src={logo}
@@ -19,7 +19,7 @@ function Footer() {
           <p>{t('خدمات تمريض منزلي على أيدي متخصصين، رعاية آمنة ومريحة لك ولأسرتك داخل منزلك.')}</p>
         </div>
 
-        <div>
+        <div className="footer-col">
           <h3>{t('روابط سريعة')}</h3>
           <a href="#home">{t('الرئيسية')}</a>
           <a href="#services">{t('خدماتنا')}</a>
@@ -27,14 +27,21 @@ function Footer() {
           <a href="#booking">{t('احجز الآن')}</a>
         </div>
 
-        <div>
+        <div className="footer-col footer-contact">
           <h3>{t('تواصل معنا')}</h3>
-          <p>{t('الهاتف:')}<a href="tel:+201021323348" dir="ltr">+20 102 132 3348</a>
+
+          <p className="footer-contact-row">
+            <span className="footer-label">{t('الهاتف:')}</span>
+            <a href="tel:+201021323348" dir="ltr">+20 102 132 3348</a>
           </p>
-          <p>{t('واتساب:')}<a href="https://wa.me/201021323348" dir="ltr">+20 102 132 3348</a>
+
+          <p className="footer-contact-row">
+            <span className="footer-label">{t('واتساب:')}</span>
+            <a href="https://wa.me/201021323348" dir="ltr">+20 102 132 3348</a>
           </p>
-          <p>
-            {t('البريد الإلكتروني:')}{' '}
+
+          <p className="footer-contact-row">
+            <span className="footer-label">{t('البريد الإلكتروني:')}</span>
             <a href="mailto:Mseh214@gmail.com" dir="ltr">Mseh214@gmail.com</a>
           </p>
         </div>
@@ -42,7 +49,10 @@ function Footer() {
       </div>
 
       <div className="footer-bottom">
-        <p>{t('© 2026 Home Nursing. جميع الحقوق محفوظة.')}</p>
+        <p className="footer-copy">
+          <span dir="ltr">© 2026 Home Nursing</span>
+          <span>{t('جميع الحقوق محفوظة.')}</span>
+        </p>
       </div>
     </footer>
   )
