@@ -16,46 +16,39 @@ function Services() {
         </p>
       </div>
 
-      <div className="service-groups">
+      <div className="services-grid services-grid--flat">
 
-        {serviceGroups.map((group) => (
-          <div className="service-group" key={group.title}>
+        {serviceGroups.map((group) =>
+          group.items.map((service) => (
+            <article className="service-card" key={service.id}>
 
-            <h3 className="service-group-title">{group.title}</h3>
+              <div className="service-icon">
+                {service.icon}
+              </div>
 
-            <div className="services-grid">
+              <span className="service-number">
+                {String(service.id).padStart(2, '0')}
+              </span>
 
-              {group.items.map((service) => (
-                <article className="service-card" key={service.id}>
+              <span className="service-group-chip">{group.title}</span>
 
-                  <div className="service-icon">
-                    {service.icon}
-                  </div>
+              <h3>{service.title}</h3>
 
-                  <span className="service-number">
-                    {String(service.id).padStart(2, '0')}
-                  </span>
+              <p>{service.desc}</p>
 
-                  <h3>{service.title}</h3>
+              <span className="service-price">
+                <span className="service-price-value" dir="ltr">{service.price}</span>
+                {service.unit ? <span className="service-price-unit">/ {service.unit}</span> : null}
+              </span>
 
-                  <p>{service.desc}</p>
+              <a href="#booking" className="service-link">
+                احجز هذه الخدمة
+                <span>←</span>
+              </a>
 
-                  <span className="service-price">
-                    {service.price}
-                    {service.unit ? <span> / {service.unit}</span> : null}
-                  </span>
-
-                  <a href="#booking" className="service-link">
-                    احجز هذه الخدمة
-                    <span>←</span>
-                  </a>
-
-                </article>
-              ))}
-
-            </div>
-          </div>
-        ))}
+            </article>
+          ))
+        )}
 
       </div>
 

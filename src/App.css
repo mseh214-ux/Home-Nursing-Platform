@@ -1789,3 +1789,95 @@ a {
     margin-bottom: 16px;
   }
 }
+
+.service-price-value {
+  unicode-bidi: isolate;
+  direction: ltr;
+  display: inline-block;
+}
+
+.service-price-unit {
+  font-weight: 500;
+  font-size: 0.82rem;
+  opacity: 0.85;
+  margin-inline-start: 4px;
+}
+
+
+/* ---- even rows: equal-height cards, link pinned to the bottom ---- */
+.services-grid {
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+}
+
+.service-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.service-card .service-link {
+  margin-top: auto;
+}
+
+.service-card p {
+  margin-bottom: 14px;
+}
+
+
+/* ---- flat even grid: group headings span the full row, cards flow evenly ---- */
+.services-grid.services-grid--flat {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  grid-auto-rows: auto;
+  align-items: stretch;
+}
+
+.service-group-row {
+  display: contents;
+}
+
+.service-group-row .service-group-title {
+  grid-column: 1 / -1;
+  margin: 26px 0 0;
+}
+
+.service-group-row:first-child .service-group-title {
+  margin-top: 0;
+}
+
+.service-price {
+  align-self: flex-start;
+}
+
+@media (max-width: 850px) {
+  .services-grid.services-grid--flat {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 550px) {
+  .services-grid.services-grid--flat {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* group shown as a chip inside each card so rows stay perfectly even */
+.service-group-chip {
+  align-self: flex-start;
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f1f8f5;
+  color: #0f6b58;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.service-card h3 {
+  margin-top: 0;
+}
