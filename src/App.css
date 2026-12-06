@@ -589,14 +589,29 @@ a {
   }
 
   .logo {
-    margin-inline-end: auto;
+    margin-inline-end: 0;
   }
 
   .menu-toggle {
-    display: block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    order: 2;
+    flex: none;
+    width: 42px;
+    height: 42px;
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--navy);
+    font-size: 19px;
+    line-height: 1;
+    cursor: pointer;
   }
 
   .nav-actions {
+    order: 1;
+    margin-inline-start: auto;
     gap: 8px;
   }
 
@@ -673,6 +688,7 @@ a {
 
   .navbar {
     padding: 15px 5%;
+    padding-inline-start: 5px;
   }
 
   .hero {
@@ -708,7 +724,7 @@ a {
   }
 
   .logo img {
-    height: 46px;
+    height: 40px;
   }
 
   .footer-container {
@@ -2183,7 +2199,9 @@ a {
   }
 
   .menu-toggle {
-    font-size: 22px;
+    width: 38px;
+    height: 38px;
+    font-size: 17px;
   }
 
   .nav-call {
