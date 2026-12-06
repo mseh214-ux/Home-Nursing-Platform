@@ -1434,6 +1434,63 @@ a {
   gap: 15px;
 }
 
+/* Nurse choice */
+
+.booking-field-label {
+  color: #36564b;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.nurse-choice {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.nurse-choice .nurse-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 12px;
+  border: 1px solid #dce7e2;
+  border-radius: 9px;
+  background: white;
+  color: #263b37;
+  font-size: 14px;
+  font-weight: normal;
+  line-height: 1.6;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.nurse-choice .nurse-option:hover {
+  border-color: #b9d9cf;
+}
+
+.nurse-choice .nurse-option.selected {
+  border-color: #087f68;
+  background: #eef7f4;
+  box-shadow: 0 0 0 3px #087f6815;
+}
+
+.nurse-choice .nurse-option input[type='radio'] {
+  width: 17px;
+  height: 17px;
+  min-width: 17px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 50%;
+  accent-color: #087f68;
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+
+.nurse-option-text {
+  display: block;
+}
+
 .booking-submit {
   width: 100%;
   padding: 16px;
@@ -1464,6 +1521,10 @@ a {
   }
 
   .booking-row {
+    grid-template-columns: 1fr;
+  }
+
+  .nurse-choice {
     grid-template-columns: 1fr;
   }
 

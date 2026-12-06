@@ -1,11 +1,21 @@
 import { useState } from 'react'
 import { services } from '../data/services'
 
+const nurseOptions = [
+  { value: 'ممرض', label: 'ممرض' },
+  { value: 'ممرضة', label: 'ممرضة' },
+  {
+    value: 'أي ممرض/ممرضة حسب التفرغ',
+    label: 'أي ممرض/ممرضة حسب التفرغ',
+  },
+]
+
 function Booking() {
 
   const WHATSAPP_NUMBER = '201021323348'
 
   const [loading, setLoading] = useState(false)
+  const [nurse, setNurse] = useState('أي ممرض/ممرضة حسب التفرغ')
 
   function handleBooking(e) {
     e.preventDefault()
@@ -18,6 +28,7 @@ function Booking() {
     const name = data.get('name')
     const phone = data.get('phone')
     const service = data.get('service')
+    const nurseChoice = data.get('nurse')
     const address = data.get('address')
     const date = data.get('date')
     const time = data.get('time')
@@ -31,6 +42,7 @@ function Booking() {
 الاسم: ${name}
 رقم الهاتف: ${phone}
 الخدمة المطلوبة: ${service}
+نوع الممرض المطلوب: ${nurseChoice}
 العنوان: ${address}
 التاريخ: ${date}
 الوقت: ${time}
@@ -148,6 +160,45 @@ ${notes || 'لا توجد تفاصيل إضافية'}
               ))}
 
             </select>
+          </div>
+
+          <div className="booking-field">
+            <span
+              className="booking-field-label"
+              id="booking-nurse-label"
+            >
+              نوع الممرض المطلوب
+            </span>
+
+            <div
+              className="nurse-choice"
+              role="radiogroup"
+              aria-labelledby="booking-nurse-label"
+            >
+              {nurseOptions.map((option) => (
+                <label
+                  key={option.value}
+                  className={
+                    nurse === option.value
+                      ? 'nurse-option selected'
+                      : 'nurse-option'
+                  }
+                >
+                  <input
+                    type="radio"
+                    name="nurse"
+                    value={option.value}
+                    checked={nurse === option.value}
+                    onChange={() => setNurse(option.value)}
+                    required
+                  />
+
+                  <span className="nurse-option-text">
+                    {option.label}
+                  </span>
+                </label>
+              ))}
+            </div>
           </div>
 
           <div className="booking-field">
