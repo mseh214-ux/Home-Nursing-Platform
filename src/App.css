@@ -1677,16 +1677,16 @@ a {
   align-items: flex-start;
   gap: 10px;
   padding: 14px 16px;
-  border: 1px solid var(--teal-line);
+  border: 1px solid #F3C2C2;
   border-radius: 12px;
-  background: var(--teal-tint-soft);
-  color: var(--navy);
+  background: #FEF2F2;
+  color: #A81C1C;
   font-size: 14px;
   line-height: 1.8;
 }
 
 .urgency-alert svg {
-  color: var(--teal-dark);
+  color: #D92D20;
   flex: 0 0 auto;
   margin-top: 3px;
 }
