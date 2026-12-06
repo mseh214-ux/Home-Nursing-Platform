@@ -50,7 +50,7 @@ function Footer() {
 
       <div className="footer-bottom">
         <p className="footer-copy">
-          <span dir="ltr">© 2026 Home Nursing</span>
+          <span dir="ltr">© 2026 Medcare</span>
           <span>{t('جميع الحقوق محفوظة.')}</span>
         </p>
         <div className="footer-top-row">

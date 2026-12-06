@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 
 const en = {
-  "Home Nursing منصة متخصصة في توفير خدمات التمريض المنزلي، نسعى من خلالها إلى تسهيل حصول المرضى على الرعاية التمريضية المناسبة داخل منازلهم، وتوفير تجربة أكثر راحة واهتمامًا لهم ولأسرهم.": "Home Nursing is a platform specialised in home nursing. We make it easier for patients to get the right nursing care at home, with a calmer, more attentive experience for them and their families.",
+  "Medcare منصة متخصصة في توفير خدمات التمريض المنزلي، نسعى من خلالها إلى تسهيل حصول المرضى على الرعاية التمريضية المناسبة داخل منازلهم، وتوفير تجربة أكثر راحة واهتمامًا لهم ولأسرهم.": "Medcare is a platform specialised in home nursing. We make it easier for patients to get the right nursing care at home, with a calmer, more attentive experience for them and their families.",
   "إمكانية طلب الخدمات والاستفسار عنها.": "Request services and ask about them easily.",
   "اطلب خدمتك الآن ←": "Request your service now →",
   "الاهتمام باحتياجات كل مريض.": "Attention to every patient's needs.",
