@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { services } from '../data/services'
 import { useLang } from '../i18n'
 import Navbar from './Navbar'
@@ -15,6 +15,9 @@ function ServicePage({ slug }) {
 
   const service = services.find((item) => item.slug === slug)
   const pick = (obj) => (obj ? (ar ? obj.ar : obj.en) : '')
+
+  /* on services with several shift lengths the visitor picks one and the price follows */
+  const [shiftKey, setShiftKey] = useState(null)
 
   useEffect(() => {
     if (service) document.title = `${t(service.title)} | Medcare`
@@ -47,9 +50,20 @@ function ServicePage({ slug }) {
   const title = t(service.title)
   const others = services.filter((item) => item.id !== service.id)
 
+  const shiftOptions = service.shiftOptions || null
+  const activeShift = shiftOptions
+    ? shiftOptions.find((opt) => opt.key === shiftKey) || shiftOptions[0]
+    : null
+  const activePrice = activeShift ? activeShift.price : service.priceFrom
+
   const book = () => {
     try {
       sessionStorage.setItem('medcare-pick-service', String(service.id))
+      if (activeShift) {
+        sessionStorage.setItem('medcare-pick-shift', ar ? activeShift.ar : activeShift.en)
+      } else {
+        sessionStorage.removeItem('medcare-pick-shift')
+      }
     } catch (e) {
       /* storage blocked, the form still opens without a preselected service */
     }
@@ -58,8 +72,8 @@ function ServicePage({ slug }) {
 
   const askOnWhatsApp = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
     ar
-      ? `مرحبًا، عايز أعرف تفاصيل وسعر خدمة: ${title}`
-      : `Hello, I would like the details and price for: ${title}`,
+      ? `مرحبًا، عايز أعرف تفاصيل وسعر خدمة: ${title}${activeShift ? ` (${activeShift.ar})` : ''}`
+      : `Hello, I would like the details and price for: ${title}${activeShift ? ` (${activeShift.en})` : ''}`,
   )}`
 
   return (
@@ -95,16 +109,38 @@ function ServicePage({ slug }) {
 
             <div className="service-page-card">
               <span className="service-page-label">{ar ? 'المدة' : 'Duration'}</span>
-              <p>{pick(service.duration)}</p>
+              {shiftOptions ? (
+                <>
+                  <p className="shift-hint">
+                    {ar ? 'اختار الشيفت اللي يناسبك، والسعر بيتغير معاه.' : 'Pick the shift you need and the price follows.'}
+                  </p>
+                  <div className="shift-choice" role="radiogroup" aria-label={ar ? 'مدة الشيفت' : 'Shift length'}>
+                    {shiftOptions.map((opt) => (
+                      <button
+                        key={opt.key}
+                        type="button"
+                        role="radio"
+                        aria-checked={activeShift.key === opt.key}
+                        className={activeShift.key === opt.key ? 'shift-option selected' : 'shift-option'}
+                        onClick={() => setShiftKey(opt.key)}
+                      >
+                        {ar ? opt.ar : opt.en}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <p>{pick(service.duration)}</p>
+              )}
             </div>
 
             <div className="service-page-card service-page-card--price">
               <span className="service-page-label">{ar ? 'السعر' : 'Price'}</span>
-              {service.priceFrom ? (
+              {activePrice ? (
                 <>
                   <p className="service-page-price-value">
                     <small>{ar ? 'يبدأ من' : 'from'}</small>
-                    {service.priceFrom}
+                    {activePrice}
                     <small>{ar ? 'ج.م' : 'EGP'}</small>
                   </p>
                   <p className="service-page-price-note">

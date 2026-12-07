@@ -38,6 +38,14 @@ const nurseOptions = [
   const [duration, setDuration] = useState('')
   const [urgency, setUrgency] = useState('')
   const [address, setAddress] = useState('')
+  const [notes, setNotes] = useState(() => {
+    try {
+      const shift = sessionStorage.getItem('medcare-pick-shift')
+      return shift ? `${t('الشيفت المطلوب')}: ${shift}` : ''
+    } catch (e) {
+      return ''
+    }
+  })
 
   /* a service picked in the services section lands here */
   useEffect(() => {
@@ -553,6 +561,8 @@ ${notes || t('لا توجد تفاصيل إضافية')}
               id="booking-notes"
               name="notes"
               rows="4"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
               placeholder={t('اكتب أي تفاصيل إضافية عن الخدمة المطلوبة...')}
             />
           </div>

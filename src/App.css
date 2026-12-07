@@ -5217,3 +5217,44 @@ a {
   color: var(--accent-strong);
 }
 
+.shift-hint {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.shift-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.shift-option {
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.shift-option:hover {
+  border-color: var(--teal);
+}
+
+.shift-option.selected {
+  border-color: var(--teal-dark);
+  background: var(--teal-tint);
+  color: var(--teal-dark);
+}
+
+[data-theme='dark'] .shift-option.selected {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+

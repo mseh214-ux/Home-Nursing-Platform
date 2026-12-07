@@ -106,6 +106,13 @@ export const services = [
     slug: 'shifts-and-continuous-care',
     icon: '🕒',
     priceFrom: 700,
+    shiftOptions: [
+      { key: '8h', ar: 'شيفت 8 ساعات', en: '8-hour shift', price: 700 },
+      { key: '12d', ar: 'شيفت 12 ساعة نهاري', en: '12-hour day shift', price: 900 },
+      { key: '12n', ar: 'شيفت 12 ساعة ليلي', en: '12-hour night shift', price: 1100 },
+      { key: '24h', ar: 'شيفت 24 ساعة', en: '24-hour shift', price: 2000 },
+      { key: 'month', ar: 'شهري، 12 ساعة', en: 'Monthly, 12 hours', price: 13000 },
+    ],
     title: 'الشيفتات والرعاية المستمرة',
     desc: 'تمريض معاك ساعات طويلة أو باليوم، لمريض محتاج حد جمبه على طول.',
     duration: {
