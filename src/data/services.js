@@ -1,4 +1,4 @@
-// قائمة الخدمات: الست خدمات اللي طلبها صاحب الموقع (ديسمبر ٢٠٢٦).
+// قائمة الخدمات: الخدمات اللي طلبها صاحب الموقع (ديسمبر ٢٠٢٦).
 // العناوين باللفظ اللي بعته بالظبط، وبنفس الترتيب.
 // الأوصاف منقولة من ملف معتمد: "كل خدمات التمريض المنزلي".
 // الأسعار اتشالت من الموقع بطلب صاحب الموقع (ديسمبر ٢٠٢٦).
@@ -101,5 +101,20 @@ export const services = [
       en: ["The operation report and the doctor instructions", "The date the stitches come out", "Vitals and the wound are checked at every visit"],
     },
   },
+  {
+    id: 7,
+    slug: 'shifts-and-continuous-care',
+    icon: '🕒',
+    priceFrom: 700,
+    title: 'الشيفتات والرعاية المستمرة',
+    desc: 'تمريض معاك ساعات طويلة أو باليوم، لمريض محتاج حد جمبه على طول.',
+    duration: {
+      ar: "من ٨ ساعات لحد ٢٤ ساعة، أو ترتيب شهري",
+      en: "From 8 to 24 hours, or a monthly arrangement",
+    },
+    requirements: {
+      ar: ["متابعة الطبيب وخطة العلاج", "مكان يرتاح فيه الممرض في الشيفت الطويل", "أدوية المريض ومستلزماته اليومية"],
+      en: ["The doctor follow-up and the treatment plan", "A place where the nurse can rest during a long shift", "The patient daily medicines and supplies"],
+    },
+  },
 ]
-
