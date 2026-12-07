@@ -5304,6 +5304,11 @@ a {
 }
 
 @media (min-width: 851px) {
+  .navbar {
+    /* the bell must not sit on top of the hamburger */
+    gap: 14px;
+  }
+
   .menu-toggle,
   .notif-btn {
     width: 44px;
@@ -5323,8 +5328,14 @@ a {
   }
 
   .nav-actions {
-    gap: 10px;
+    gap: 14px;
     /* bell first, then the call button, exactly like the mobile row */
     flex-direction: row-reverse;
+  }
+
+  /* the badge hugs the bell instead of floating in the gap */
+  .notif-dot {
+    top: -4px;
+    inset-inline-end: -4px;
   }
 }
