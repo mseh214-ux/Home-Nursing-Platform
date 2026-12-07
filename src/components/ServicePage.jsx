@@ -52,9 +52,13 @@ function ServicePage({ slug }) {
 
   const shiftOptions = service.shiftOptions || null
   const activeShift = shiftOptions
-    ? shiftOptions.find((opt) => opt.key === shiftKey) || shiftOptions[0]
+    ? shiftOptions.find((opt) => opt.key === shiftKey) || null
     : null
-  const activePrice = activeShift ? activeShift.price : service.priceFrom
+  const activePrice = shiftOptions
+    ? activeShift
+      ? activeShift.price
+      : null
+    : service.priceFrom
 
   const book = () => {
     try {
@@ -120,8 +124,8 @@ function ServicePage({ slug }) {
                         key={opt.key}
                         type="button"
                         role="radio"
-                        aria-checked={activeShift.key === opt.key}
-                        className={activeShift.key === opt.key ? 'shift-option selected' : 'shift-option'}
+                        aria-checked={activeShift?.key === opt.key}
+                        className={activeShift?.key === opt.key ? 'shift-option selected' : 'shift-option'}
                         onClick={() => setShiftKey(opt.key)}
                       >
                         {ar ? opt.ar : opt.en}
@@ -136,11 +140,11 @@ function ServicePage({ slug }) {
 
             <div className="service-page-card service-page-card--price">
               <span className="service-page-label">{ar ? 'السعر' : 'Price'}</span>
-              {activePrice ? (
+              {activePrice || shiftOptions ? (
                 <>
                   <p className="service-page-price-value">
                     <small>{ar ? 'يبدأ من' : 'from'}</small>
-                    {activePrice}
+                    {activePrice || 0}
                     <small>{ar ? 'ج.م' : 'EGP'}</small>
                   </p>
                   <p className="service-page-price-note">

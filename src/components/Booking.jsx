@@ -31,16 +31,9 @@ const nurseOptions = [
   const successRef = useRef(null)
   const [copied, setCopied] = useState(false)
   const [serviceId, setServiceId] = useState(null)
-  const [nurse, setNurse] = useState(t('أي ممرض/ممرضة حسب التفرغ'))
+  const [nurse, setNurse] = useState('')
   const [position, setPosition] = useState(null)
-  const [duration, setDuration] = useState(() => {
-    try {
-      /* a shift picked on the service page means the nurse stays */
-      return sessionStorage.getItem('medcare-pick-shift') ? t('إقامة') : ''
-    } catch (e) {
-      return ''
-    }
-  })
+  const [duration, setDuration] = useState('')
   const [urgency, setUrgency] = useState('')
   const [address, setAddress] = useState('')
   const [notes, setNotes] = useState(() => {

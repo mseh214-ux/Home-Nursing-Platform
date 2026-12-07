@@ -5195,6 +5195,14 @@ a {
   color: var(--muted);
 }
 
+.service-page-price-empty {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
 .service-page-price-note {
   margin: 0 0 10px;
   font-size: 12.5px;
