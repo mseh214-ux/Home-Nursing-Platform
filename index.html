@@ -41,8 +41,86 @@
         }
       } catch (e) {}
     </script>
+    <style>
+      /* shown before the bundle arrives, on every page and every route */
+      #boot-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: grid;
+        place-items: center;
+        background: #002868;
+        transition: opacity 0.28s ease;
+        font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      }
+      #boot-loader .boot-inner {
+        display: grid;
+        justify-items: center;
+        gap: 14px;
+      }
+      #boot-loader .boot-ring {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: 3px solid rgba(255, 255, 255, 0.22);
+        border-top-color: #17c3c9;
+        animation: boot-spin 0.8s linear infinite;
+      }
+      #boot-loader .boot-word {
+        color: #fff;
+        font-weight: 800;
+        letter-spacing: 2px;
+        font-size: 18px;
+      }
+      #boot-loader .boot-sub {
+        color: rgba(255, 255, 255, 0.65);
+        font-size: 12.5px;
+      }
+      [data-theme='dark'] #boot-loader {
+        background: #071524;
+      }
+      [data-theme='dark'] #boot-loader .boot-ring {
+        border-color: rgba(220, 232, 246, 0.18);
+        border-top-color: #4fd0da;
+      }
+      [data-theme='dark'] #boot-loader .boot-word {
+        color: #dce8f6;
+      }
+      [data-theme='dark'] #boot-loader .boot-sub {
+        color: rgba(220, 232, 246, 0.6);
+      }
+      @keyframes boot-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      body.app-ready #boot-loader {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #boot-loader .boot-ring {
+          animation-duration: 2.4s;
+        }
+      }
+    </style>
+    <noscript>
+      <style>
+        #boot-loader {
+          display: none;
+        }
+      </style>
+    </noscript>
   </head>
   <body>
+    <div id="boot-loader" aria-hidden="true">
+      <div class="boot-inner">
+        <span class="boot-ring"></span>
+        <span class="boot-word">Medcare</span>
+        <span class="boot-sub">لحظة...</span>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
