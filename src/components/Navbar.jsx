@@ -91,7 +91,6 @@ function Navbar() {
       <nav className={menuOpen ? 'nav-links active' : 'nav-links'}>
         <a href="#home" onClick={closeMenu}>{t('الرئيسية')}</a>
         <a href="#services" onClick={closeMenu}>{t('خدماتنا')}</a>
-        <a href="#prices" onClick={closeMenu}>{t('الأسعار')}</a>
         <a href="#about" onClick={closeMenu}>{t('من نحن')}</a>
         <a href="#contact" onClick={closeMenu}>{t('تواصل معنا')}</a>
         <a href="/track" onClick={closeMenu}>{t('متابعة الطلب')}</a>

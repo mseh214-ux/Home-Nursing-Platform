@@ -112,9 +112,6 @@ function ServicePage({ slug }) {
                       ? 'المواصلات حسب المنطقة، والسعر النهائي بنأكده معاك قبل الزيارة.'
                       : 'Transport depends on the area, and we confirm the final price before the visit.'}
                   </p>
-                  <a className="service-page-price-all" href="/#prices">
-                    {ar ? 'شوف كل الأسعار' : 'See all prices'}
-                  </a>
                 </>
               ) : (
                 <p>

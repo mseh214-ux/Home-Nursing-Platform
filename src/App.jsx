@@ -3,7 +3,6 @@ import { LangProvider, useLang } from './i18n'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import Services from './components/Services'
-import Prices from './components/Prices'
 import About from './components/About'
 import BookingPage from './components/BookingPage'
 import Footer from './components/Footer'
@@ -73,7 +72,6 @@ function Shell() {
       <Navbar />
       <Hero />
       <Services />
-      <Prices />
       <About />
       <Reviews />
       <Footer />
