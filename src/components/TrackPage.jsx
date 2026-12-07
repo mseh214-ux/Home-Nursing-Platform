@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLang } from '../i18n'
 import { STATUS_FLOW, STATUS_LABEL, trackBooking } from '../lib/bookings'
+import { readLastRequests } from '../lib/lastRequest'
 import logo from '../assets/logo-medcare-horizontal.webp'
 import logoLight from '../assets/logo-medcare-horizontal-light.webp'
 
@@ -27,6 +28,7 @@ function TrackPage() {
   const [code, setCode] = useState('')
   const [booking, setBooking] = useState(null)
   const [state, setState] = useState('idle')
+  const [savedCodes, setSavedCodes] = useState([])
 
   async function look(cleanCode) {
     const value = String(cleanCode || '').trim()
@@ -50,9 +52,13 @@ function TrackPage() {
 
   useEffect(() => {
     const fromUrl = new URLSearchParams(window.location.search).get('code')
-    if (fromUrl) {
-      setCode(fromUrl)
-      look(fromUrl)
+    const saved = readLastRequests().map((item) => item.code)
+    setSavedCodes(saved)
+    /* no code in the link: fall back to the newest request this browser booked */
+    const pick = fromUrl || saved[0] || ''
+    if (pick) {
+      setCode(pick)
+      look(pick)
     }
   }, [])
 
@@ -94,6 +100,31 @@ function TrackPage() {
             {state === 'loading' ? t('بندور...') : t('اعرض الطلب')}
           </button>
         </form>
+
+        {savedCodes.length > 0 && (
+          <div className="track-saved">
+            <span className="track-saved-label">{t('طلباتك على الجهاز ده')}</span>
+            <div className="track-saved-list">
+              {savedCodes.map((savedCode) => (
+                <button
+                  key={savedCode}
+                  type="button"
+                  className={
+                    booking?.code === savedCode
+                      ? 'track-saved-chip on'
+                      : 'track-saved-chip'
+                  }
+                  onClick={() => {
+                    setCode(savedCode)
+                    look(savedCode)
+                  }}
+                >
+                  {savedCode}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {state === 'notfound' && (
           <p className="track-error">

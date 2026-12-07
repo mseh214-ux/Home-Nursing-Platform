@@ -1,6 +1,7 @@
 import './App.css'
 import { LangProvider, useLang } from './i18n'
 import Navbar from './components/Navbar'
+import LastRequest from './components/LastRequest'
 import Hero from './components/Hero'
 import Services from './components/Services'
 import About from './components/About'
@@ -92,6 +93,7 @@ function Shell() {
   return (
     <div className="app" dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang}>
       <Navbar />
+      <LastRequest />
       <Hero />
       <Services />
       <About />

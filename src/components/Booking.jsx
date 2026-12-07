@@ -6,6 +6,7 @@ import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
 import { createBooking, trackUrl } from '../lib/bookings'
 import { takeBookingPick } from '../lib/bookingPick'
+import { saveLastRequest } from '../lib/lastRequest'
 
 
 function Booking() {
@@ -205,6 +206,7 @@ ${notes || t('لا توجد تفاصيل إضافية')}
     setLoading(false)
     setCopied(false)
     setResult({ code: savedCode, whatsappURL, name })
+    saveLastRequest(savedCode, name)
 
     if (savedCode) {
       toast.success(

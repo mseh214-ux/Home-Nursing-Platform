@@ -1,6 +1,13 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 
 const en = {
+  "آخر طلب ليك": "Your last request",
+  "تابع حالته": "Track it",
+  "إخفاء": "Hide",
+  "عندك": "You have",
+  "طلبات على الجهاز ده": "requests on this device",
+  "شوفهم": "See them",
+  "طلباتك على الجهاز ده": "Your requests on this device",
   "Medcare منصة متخصصة في توفير خدمات التمريض المنزلي، نسعى من خلالها إلى تسهيل حصول المرضى على الرعاية التمريضية المناسبة داخل منازلهم، وتوفير تجربة أكثر راحة واهتمامًا لهم ولأسرهم.": "Medcare is a platform specialised in home nursing. We make it easier for patients to get the right nursing care at home, with a calmer, more attentive experience for them and their families.",
   "إمكانية طلب الخدمات والاستفسار عنها.": "Request services and ask about them easily.",
   "اطلب خدمتك الآن ←": "Request your service now →",
