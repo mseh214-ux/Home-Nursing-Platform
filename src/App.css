@@ -5568,3 +5568,22 @@ a {
 .booking-detail-badges .urgent-flag {
   margin-bottom: 0;
 }
+
+/* حالة طوارئ اتشالت بعد ما الخدمة تمت: تفضل مكتوبة بس بهدوء */
+.urgent-flag.urgent-past {
+  background: #eef2f7;
+  color: #5b6b7f;
+  font-weight: 600;
+}
+
+[data-theme='dark'] .urgent-flag.urgent-past {
+  background: rgba(255, 255, 255, 0.14);
+  color: #cbd5e1;
+}
+
+.booking-detail-log li .log-urgent {
+  display: block;
+  margin-top: 2px;
+  color: #b42318;
+  opacity: 0.85;
+}

@@ -39,6 +39,10 @@ function reviewAskLink(booking) {
 }
 
 
+/* الطوارئ شغالة طول ما الخدمة ما تمتش، وبعد كده بتفضل مسجلة إنها كانت طارئة */
+const isUrgent = (b) => b.request_type === 'urgent' && b.status !== 'done'
+const wasUrgent = (b) => b.request_type === 'urgent' && b.status === 'done'
+
 /* the full booking, opened from the table: details, map, notes and the status log */
 function BookingDetail({ booking, onClose, onNotesSaved }) {
   const { t } = useLang()
@@ -106,8 +110,12 @@ function BookingDetail({ booking, onClose, onNotesSaved }) {
             {t(STATUS_LABEL[booking.status] || STATUS_LABEL.received)}
           </span>
 
-          {booking.request_type === 'urgent' && (
+          {isUrgent(booking) && (
             <span className="urgent-flag">{t('طارئ')}</span>
+          )}
+
+          {wasUrgent(booking) && (
+            <span className="urgent-flag urgent-past">{t('كانت طارئة')}</span>
           )}
         </div>
 
@@ -132,7 +140,13 @@ function BookingDetail({ booking, onClose, onNotesSaved }) {
           <div><dt>{t('نوع الممرض')}</dt><dd>{booking.nurse || '-'}</dd></div>
           <div>
             <dt>{t('نوع الطلب')}</dt>
-            <dd>{booking.request_type === 'scheduled' ? t('موعد مسبق') : t('طارئ الآن')}</dd>
+            <dd>
+              {booking.request_type === 'scheduled'
+                ? t('موعد مسبق')
+                : wasUrgent(booking)
+                  ? t('كانت طارئة')
+                  : t('طارئ الآن')}
+            </dd>
           </div>
           {booking.scheduled_date && (
             <div>
@@ -183,6 +197,9 @@ function BookingDetail({ booking, onClose, onNotesSaved }) {
                   <strong>{t(STATUS_LABEL[event.status] || event.status)}</strong>
                   <small>{formatWhen(event.changed_at)}</small>
                   <span dir="ltr">{event.changed_by || '-'}</span>
+                  {event.status === 'done' && booking.request_type === 'urgent' && (
+                    <small className="log-urgent">{t('اتشالت حالة الطوارئ')}</small>
+                  )}
                 </li>
               ))}
             </ol>
@@ -450,8 +467,8 @@ function Admin() {
     )
   }).sort((a, b) => {
     /* the emergencies sit on top, then the newest request */
-    const urgentA = a.request_type === 'urgent' ? 1 : 0
-    const urgentB = b.request_type === 'urgent' ? 1 : 0
+    const urgentA = isUrgent(a) ? 1 : 0
+    const urgentB = isUrgent(b) ? 1 : 0
     if (urgentA !== urgentB) return urgentB - urgentA
     return new Date(b.created_at) - new Date(a.created_at)
   })
@@ -545,7 +562,7 @@ function Admin() {
 
             <tbody>
               {rows.map((b) => (
-                <tr key={b.id} className={b.request_type === 'urgent' ? 'urgent-row' : ''}>
+                <tr key={b.id} className={isUrgent(b) ? 'urgent-row' : ''}>
                   <td>
                     <a href={`/track?code=${b.code}`} target="_blank" rel="noreferrer" dir="ltr">
                       {b.code}
@@ -588,14 +605,20 @@ function Admin() {
                     <small>
                       {b.duration || '-'} · {b.nurse || '-'}
                     </small>
-                    <small>{b.request_type === 'scheduled' ? t('موعد مسبق') : t('طارئ الآن')}</small>
+                    <small>
+                      {b.request_type === 'scheduled'
+                        ? t('موعد مسبق')
+                        : wasUrgent(b)
+                          ? t('كانت طارئة')
+                          : t('طارئ الآن')}
+                    </small>
                   </td>
                   <td dir="ltr">
                     {b.scheduled_date ? `${b.scheduled_date} ${b.scheduled_time || ''}` : '—'}
                   </td>
                   <td className="admin-address">{b.address || '-'}</td>
                   <td>
-                    {b.request_type === 'urgent' && (
+                    {isUrgent(b) && (
                       <span className="urgent-flag">{t('طارئ')}</span>
                     )}
 
