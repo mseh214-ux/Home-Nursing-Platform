@@ -65,3 +65,35 @@ export async function saveSubscription(subscription) {
 
   if (error) throw error
 }
+
+/* Patient side: subscribe this device to updates about one request.
+   The row is keyed by the booking code, so only that patient's device gets
+   pushed when the status changes. */
+export async function enablePatientPush(code) {
+  if (!pushSupported()) throw new Error('push-unsupported')
+  if (!code) throw new Error('missing-code')
+
+  const permission = await Notification.requestPermission()
+  if (permission !== 'granted') throw new Error('permission-denied')
+
+  const registration = await navigator.serviceWorker.ready
+  const existing = await registration.pushManager.getSubscription()
+
+  const subscription =
+    existing ||
+    (await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+    }))
+
+  const json = subscription.toJSON()
+  const { error } = await supabase.rpc('save_patient_push', {
+    p_code: code,
+    p_endpoint: json.endpoint,
+    p_p256dh: json.keys.p256dh,
+    p_auth: json.keys.auth,
+  })
+
+  if (error) throw error
+  return true
+}

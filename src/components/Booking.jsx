@@ -7,10 +7,12 @@ import { toast } from '../lib/toast'
 import { createBooking, trackUrl } from '../lib/bookings'
 import { takeBookingPick } from '../lib/bookingPick'
 import { saveLastRequest } from '../lib/lastRequest'
+import { enablePatientPush, pushSupported } from '../lib/push'
 
 
 function Booking() {
   const { t, lang } = useLang()
+  const [pushState, setPushState] = useState('idle')
 
 const durationOptions = [
   { value: t('زيارة'), label: t('زيارة') },
@@ -226,6 +228,29 @@ ${notes || t('لا توجد تفاصيل إضافية')}
     }
   }
 
+  async function turnOnNotifications(code) {
+    if (!code) return
+    setPushState('loading')
+    try {
+      await enablePatientPush(code)
+      setPushState('on')
+      toast.success(
+        lang === 'ar' ? 'الإشعارات اتفعّلت' : 'Notifications are on',
+        lang === 'ar'
+          ? 'هنبلغك أول ما حالة الطلب تتغير'
+          : 'We will tell you when the request status changes'
+      )
+    } catch (e) {
+      setPushState('denied')
+      toast.info(
+        lang === 'ar' ? 'مقدرناش نفعّل الإشعارات' : 'Could not turn on notifications',
+        lang === 'ar'
+          ? 'تقدر تتابع الطلب بالكود من صفحة متابعة الطلب'
+          : 'You can still follow the request with your code'
+      )
+    }
+  }
+
   /* after the request is saved, bring the code card into view so it is the
      first thing the patient sees, instead of leaving them at the form */
   useEffect(() => {
@@ -298,6 +323,27 @@ ${notes || t('لا توجد تفاصيل إضافية')}
                 <a className="success-track" href={`/track?code=${result.code}`}>
                   {t('تابع حالة الطلب')} ←
                 </a>
+
+                {pushSupported() && pushState !== 'on' && (
+                  <button
+                    type="button"
+                    className="success-notify"
+                    onClick={() => turnOnNotifications(result.code)}
+                    disabled={pushState === 'loading'}
+                  >
+                    {pushState === 'loading'
+                      ? t('بنجهز الإشعارات...')
+                      : pushState === 'denied'
+                        ? t('الإشعارات مقفولة من المتصفح')
+                        : t('بلّغني لما حالة الطلب تتغير')}
+                  </button>
+                )}
+
+                {pushState === 'on' && (
+                  <p className="success-notify-on">
+                    {t('هنبلغك على الجهاز ده أول ما حالة الطلب تتغير.')}
+                  </p>
+                )}
 
                 <a
                   className="main-button success-whatsapp"
