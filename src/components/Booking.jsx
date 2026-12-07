@@ -46,10 +46,7 @@ const nurseOptions = [
   useEffect(() => {
     try {
       const saved = sessionStorage.getItem('medcare-pick-service')
-      if (saved) {
-        setServiceId(Number(saved))
-        sessionStorage.removeItem('medcare-pick-service')
-      }
+      if (saved) setServiceId(Number(saved))
     } catch (e) {
       /* storage blocked, the form opens without a preselected service */
     }
