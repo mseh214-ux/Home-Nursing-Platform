@@ -3,7 +3,15 @@ import { currentPushSubscription, enablePush, pushSupported, saveSubscription } 
 import { supabase } from '../lib/supabase.js'
 import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
-import { listBookings, setBookingStatus, STATUSES, STATUS_LABEL, deleteBooking } from '../lib/bookings'
+import {
+  listBookings,
+  setBookingStatus,
+  deleteBooking,
+  saveBookingNotes,
+  listStatusEvents,
+  STATUSES,
+  STATUS_LABEL,
+} from '../lib/bookings'
 import { deleteReview, listAllReviews, setReviewApproved } from '../lib/reviews'
 
 function formatWhen(value) {
@@ -30,6 +38,155 @@ function reviewAskLink(booking) {
   return `https://wa.me/${waNumber(booking.phone)}?text=${encodeURIComponent(text)}`
 }
 
+
+/* the full booking, opened from the table: details, map, notes and the status log */
+function BookingDetail({ booking, onClose, onNotesSaved }) {
+  const { t } = useLang()
+  const [events, setEvents] = useState(null)
+  const [notes, setNotes] = useState(booking.admin_notes || '')
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    let alive = true
+
+    listStatusEvents(booking.id)
+      .then((rows) => {
+        if (alive) setEvents(rows)
+      })
+      .catch(() => {
+        if (alive) setEvents([])
+      })
+
+    return () => {
+      alive = false
+    }
+  }, [booking.id, booking.status])
+
+  async function saveNotes() {
+    setSaving(true)
+
+    try {
+      await saveBookingNotes(booking.id, notes)
+      toast.success(t('الملاحظات اتحفظت'))
+      onNotesSaved(notes)
+    } catch (e) {
+      toast.error(t('مش قادر أحفظ الملاحظات'), t('جرب تاني بعد شوية'))
+    }
+
+    setSaving(false)
+  }
+
+  const mapUrl =
+    booking.lat && booking.lng
+      ? `https://www.google.com/maps?q=${booking.lat},${booking.lng}`
+      : ''
+
+  return (
+    <div
+      className="booking-detail-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('تفاصيل الحجز')}
+      onClick={onClose}
+    >
+      <div className="booking-detail" onClick={(e) => e.stopPropagation()}>
+        <header className="booking-detail-head">
+          <div>
+            <span className="booking-detail-code" dir="ltr">{booking.code}</span>
+            <small>{formatWhen(booking.created_at)}</small>
+          </div>
+
+          <button type="button" className="admin-out" onClick={onClose}>
+            {t('إغلاق')}
+          </button>
+        </header>
+
+        <span className="booking-detail-status">
+          {t(STATUS_LABEL[booking.status] || STATUS_LABEL.received)}
+        </span>
+
+        <dl className="booking-detail-facts">
+          <div><dt>{t('الاسم')}</dt><dd>{booking.name}</dd></div>
+          <div>
+            <dt>{t('الهاتف')}</dt>
+            <dd>
+              <a href={`tel:${booking.phone}`} dir="ltr">{booking.phone}</a>
+              <a
+                className="admin-wa"
+                href={`https://wa.me/${waNumber(booking.phone)}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t('واتساب')}
+              </a>
+            </dd>
+          </div>
+          <div><dt>{t('الخدمة')}</dt><dd>{booking.service || '-'}</dd></div>
+          <div><dt>{t('المدة')}</dt><dd>{booking.duration || '-'}</dd></div>
+          <div><dt>{t('نوع الممرض')}</dt><dd>{booking.nurse || '-'}</dd></div>
+          <div>
+            <dt>{t('نوع الطلب')}</dt>
+            <dd>{booking.request_type === 'scheduled' ? t('موعد مسبق') : t('طارئ الآن')}</dd>
+          </div>
+          {booking.scheduled_date && (
+            <div>
+              <dt>{t('الموعد')}</dt>
+              <dd dir="ltr">{booking.scheduled_date} {booking.scheduled_time || ''}</dd>
+            </div>
+          )}
+          <div><dt>{t('العنوان')}</dt><dd>{booking.address || '-'}</dd></div>
+          {booking.notes && <div><dt>{t('ملاحظات العميل')}</dt><dd>{booking.notes}</dd></div>}
+        </dl>
+
+        {mapUrl && (
+          <a className="booking-detail-map" href={mapUrl} target="_blank" rel="noreferrer">
+            {t('اعرض موقع المريض على الخريطة')}
+          </a>
+        )}
+
+        <div className="booking-detail-notes">
+          <label htmlFor="admin-notes">{t('ملاحظات إدارية')}</label>
+          <textarea
+            id="admin-notes"
+            rows="4"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder={t('ملاحظات داخلية تخص الفريق، مش بتظهر للعميل')}
+          />
+          <button
+            type="button"
+            className="main-button"
+            onClick={saveNotes}
+            disabled={saving}
+          >
+            {saving ? t('بيتحفظ...') : t('احفظ الملاحظات')}
+          </button>
+        </div>
+
+        <div className="booking-detail-log">
+          <h4>{t('سجل تغييرات الحالة')}</h4>
+
+          {events === null ? (
+            <p className="admin-empty">{t('بنجيب السجل...')}</p>
+          ) : events.length === 0 ? (
+            <p className="admin-empty">{t('مفيش تغييرات مسجلة.')}</p>
+          ) : (
+            <ol>
+              {events.map((event) => (
+                <li key={event.id}>
+                  <strong>{t(STATUS_LABEL[event.status] || event.status)}</strong>
+                  <small>{formatWhen(event.changed_at)}</small>
+                  <span dir="ltr">{event.changed_by || '-'}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function Admin() {
   const { t, lang } = useLang()
   const [session, setSession] = useState(null)
@@ -43,6 +200,8 @@ function Admin() {
   const [bookings, setBookings] = useState([])
   const [loadingList, setLoadingList] = useState(false)
   const [filter, setFilter] = useState('all')
+  const [search, setSearch] = useState('')
+  const [detail, setDetail] = useState(null)
   const [savingId, setSavingId] = useState(null)
   const [reviews, setReviews] = useState([])
   const [reviewBusy, setReviewBusy] = useState(null)
@@ -267,7 +426,23 @@ function Admin() {
     }
   }
 
-  const rows = bookings.filter((b) => filter === 'all' || b.status === filter)
+  const term = search.trim().toLowerCase()
+  const termDigits = term.replace(/\D/g, '')
+
+  const rows = bookings.filter((b) => {
+    if (filter !== 'all' && b.status !== filter) return false
+    if (!term) return true
+
+    const name = String(b.name || '').toLowerCase()
+    const code = String(b.code || '').toLowerCase()
+    const phone = String(b.phone || '').replace(/\D/g, '')
+
+    return (
+      name.includes(term) ||
+      code.includes(term) ||
+      (termDigits.length > 0 && phone.includes(termDigits))
+    )
+  })
   const newCount = bookings.filter((b) => b.status === 'received').length
 
   return (
@@ -304,6 +479,21 @@ function Admin() {
           </button>
         </div>
       </header>
+
+      <div className="admin-search">
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder={t('ابحث بالكود أو اسم العميل أو رقم الهاتف')}
+          aria-label={t('بحث في الحجوزات')}
+        />
+        {search && (
+          <button type="button" onClick={() => setSearch('')}>
+            {t('مسح')}
+          </button>
+        )}
+      </div>
 
       <div className="admin-filters">
         <button
@@ -349,6 +539,14 @@ function Admin() {
                       {b.code}
                     </a>
                     <small dir="ltr">{formatWhen(b.created_at)}</small>
+
+                    <button
+                      type="button"
+                      className="admin-detail"
+                      onClick={() => setDetail(b)}
+                    >
+                      {t('تفاصيل')}
+                    </button>
                   </td>
                   <td>
                     <strong>{b.name}</strong>
@@ -411,6 +609,19 @@ function Admin() {
             </tbody>
           </table>
         </div>
+      )}
+
+      {detail && (
+        <BookingDetail
+          booking={detail}
+          onClose={() => setDetail(null)}
+          onNotesSaved={(notes) => {
+            setBookings((list) =>
+              list.map((row) => (row.id === detail.id ? { ...row, admin_notes: notes } : row))
+            )
+            setDetail((row) => (row ? { ...row, admin_notes: notes } : row))
+          }}
+        />
       )}
 
       <section className="admin-reviews">

@@ -81,3 +81,29 @@ export async function deleteBooking(id) {
   const { error } = await supabase.from('bookings').delete().eq('id', id)
   if (error) throw error
 }
+
+export async function saveBookingNotes(id, notes) {
+  if (!supabase) throw new Error('supabase is not configured')
+
+  const { error } = await supabase
+    .from('bookings')
+    .update({ admin_notes: notes })
+    .eq('id', id)
+
+  if (error) throw error
+}
+
+/* who changed the status and when, newest first */
+export async function listStatusEvents(bookingId) {
+  if (!supabase) throw new Error('supabase is not configured')
+
+  const { data, error } = await supabase
+    .from('booking_status_events')
+    .select('id, status, changed_by, changed_at')
+    .eq('booking_id', bookingId)
+    .order('changed_at', { ascending: false })
+    .limit(50)
+
+  if (error) throw error
+  return data || []
+}
