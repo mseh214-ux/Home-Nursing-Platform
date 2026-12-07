@@ -5529,3 +5529,42 @@ a {
 .booking-detail-log li span {
   font-size: 0.78rem;
 }
+
+/* =========================
+   ADMIN: emergencies first and in red
+========================= */
+
+.admin-table tr.urgent-row td {
+  background: #fff5f5;
+}
+
+.admin-table tr.urgent-row td:first-child {
+  border-inline-start: 3px solid #d92d20;
+}
+
+[data-theme='dark'] .admin-table tr.urgent-row td {
+  background: rgba(217, 45, 32, 0.16);
+}
+
+.urgent-flag {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #d92d20;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.booking-detail-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.booking-detail-badges .urgent-flag {
+  margin-bottom: 0;
+}

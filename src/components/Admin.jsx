@@ -101,9 +101,15 @@ function BookingDetail({ booking, onClose, onNotesSaved }) {
           </button>
         </header>
 
-        <span className="booking-detail-status">
-          {t(STATUS_LABEL[booking.status] || STATUS_LABEL.received)}
-        </span>
+        <div className="booking-detail-badges">
+          <span className="booking-detail-status">
+            {t(STATUS_LABEL[booking.status] || STATUS_LABEL.received)}
+          </span>
+
+          {booking.request_type === 'urgent' && (
+            <span className="urgent-flag">{t('طارئ')}</span>
+          )}
+        </div>
 
         <dl className="booking-detail-facts">
           <div><dt>{t('الاسم')}</dt><dd>{booking.name}</dd></div>
@@ -442,6 +448,12 @@ function Admin() {
       code.includes(term) ||
       (termDigits.length > 0 && phone.includes(termDigits))
     )
+  }).sort((a, b) => {
+    /* the emergencies sit on top, then the newest request */
+    const urgentA = a.request_type === 'urgent' ? 1 : 0
+    const urgentB = b.request_type === 'urgent' ? 1 : 0
+    if (urgentA !== urgentB) return urgentB - urgentA
+    return new Date(b.created_at) - new Date(a.created_at)
   })
   const newCount = bookings.filter((b) => b.status === 'received').length
 
@@ -533,7 +545,7 @@ function Admin() {
 
             <tbody>
               {rows.map((b) => (
-                <tr key={b.id}>
+                <tr key={b.id} className={b.request_type === 'urgent' ? 'urgent-row' : ''}>
                   <td>
                     <a href={`/track?code=${b.code}`} target="_blank" rel="noreferrer" dir="ltr">
                       {b.code}
@@ -583,6 +595,10 @@ function Admin() {
                   </td>
                   <td className="admin-address">{b.address || '-'}</td>
                   <td>
+                    {b.request_type === 'urgent' && (
+                      <span className="urgent-flag">{t('طارئ')}</span>
+                    )}
+
                     <select
                       value={b.status}
                       disabled={savingId === b.id}
