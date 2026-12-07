@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import logo from '../assets/logo-medcare-horizontal.webp'
 import logoLight from '../assets/logo-medcare-horizontal-light.webp'
 import { useLang } from '../i18n'
@@ -56,6 +56,7 @@ function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [openRow, setOpenRow] = useState(null)
+  const [installPrompt, setInstallPrompt] = useState(null)
   const [dark, setDark] = useState(
     () => document.documentElement.getAttribute('data-theme') === 'dark'
   )
@@ -79,6 +80,33 @@ function Navbar() {
       </svg>
     </span>
   )
+
+  useEffect(() => {
+    const onPrompt = (e) => {
+      e.preventDefault()
+      setInstallPrompt(e)
+    }
+    const onInstalled = () => setInstallPrompt(null)
+
+    window.addEventListener('beforeinstallprompt', onPrompt)
+    window.addEventListener('appinstalled', onInstalled)
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onPrompt)
+      window.removeEventListener('appinstalled', onInstalled)
+    }
+  }, [])
+
+  const installApp = async () => {
+    if (!installPrompt) return
+    installPrompt.prompt()
+    try {
+      const choice = await installPrompt.userChoice
+      if (choice && choice.outcome === 'accepted') setInstallPrompt(null)
+    } catch (e) {
+      /* the browser dismissed it, nothing to do */
+    }
+  }
 
   const closeMenu = () => setMenuOpen(false)
 
@@ -202,6 +230,24 @@ function Navbar() {
                   </div>
                 )}
               </div>
+
+              {installPrompt && (
+                <button type="button" className="nav-setting" onClick={installApp}>
+                  <span className="nav-setting-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                      <path
+                        d="M12 3.5v11m0 0 4-4m-4 4-4-4M4.5 16v3.5h15V16"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.9"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                  <span className="nav-setting-text">{t('تثبيت التطبيق')}</span>
+                </button>
+              )}
             </div>
           )}
         </div>

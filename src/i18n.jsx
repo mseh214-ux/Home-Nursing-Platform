@@ -58,6 +58,7 @@ const en = {
   "جاري فتح واتساب...": "Opening WhatsApp...",
   "زيارة 1 ساعة": "1-hour visit",
   "لا توجد تفاصيل إضافية": "No extra details",
+  "تثبيت التطبيق": "Install the app",
   "ممرض": "Male nurse",
   "ممرضة": "Female nurse",
   "مرحبًا، أرغب في حجز خدمة تمريض منزلي.": "Hello, I'd like to book a home nursing service.",
