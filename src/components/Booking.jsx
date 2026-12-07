@@ -5,6 +5,7 @@ import logo from '../assets/logo-medcare-light.png'
 import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
 import { createBooking, trackUrl } from '../lib/bookings'
+import { takeBookingPick } from '../lib/bookingPick'
 
 
 function Booking() {
@@ -31,20 +32,17 @@ const nurseOptions = [
   const [result, setResult] = useState(null)
   const successRef = useRef(null)
   const [copied, setCopied] = useState(false)
-  const [serviceId, setServiceId] = useState(null)
+  const [serviceId, setServiceId] = useState(() => takeBookingPick().serviceId)
   const [nurse, setNurse] = useState('')
   const [position, setPosition] = useState(null)
   const [duration, setDuration] = useState('')
   const [urgency, setUrgency] = useState('')
   const [address, setAddress] = useState('')
   const [notes, setNotes] = useState(() => {
-    try {
-      const shift = sessionStorage.getItem('medcare-pick-shift')
-      return shift ? `${t('الشيفت المطلوب')}: ${shift}` : ''
-    } catch (e) {
-      return ''
-    }
+    const shift = takeBookingPick().shift
+    return shift ? `${t('الشيفت المطلوب')}: ${shift}` : ''
   })
+  const dirtyRef = useRef(false)
 
   /* a service picked in the services section lands here */
   useEffect(() => {
@@ -53,14 +51,17 @@ const nurseOptions = [
     return () => window.removeEventListener('medcare:book-service', onPick)
   }, [])
 
-  /* a service picked on its own page arrives through the session */
+  /* a refresh wipes the form, so the browser asks first when the form is dirty */
   useEffect(() => {
-    try {
-      const saved = sessionStorage.getItem('medcare-pick-service')
-      if (saved) setServiceId(Number(saved))
-    } catch (e) {
-      /* storage blocked, the form opens without a preselected service */
+    const onBeforeUnload = (e) => {
+      if (!dirtyRef.current) return
+      e.preventDefault()
+      e.returnValue = ''
+      return ''
     }
+
+    window.addEventListener('beforeunload', onBeforeUnload)
+    return () => window.removeEventListener('beforeunload', onBeforeUnload)
   }, [])
 
   const serviceValue = serviceId
@@ -302,6 +303,10 @@ ${notes || t('لا توجد تفاصيل إضافية')}
         <form
           className="booking-form"
           onSubmit={handleBooking}
+          autoComplete="off"
+          onChange={() => {
+            dirtyRef.current = true
+          }}
         >
 
           <h3>{t('بيانات طلب الحجز')}</h3>
@@ -456,8 +461,14 @@ ${notes || t('لا توجد تفاصيل إضافية')}
 
             <LocationPicker
               position={position}
-              onPick={setPosition}
-              onAddress={setAddress}
+              onPick={(picked) => {
+                dirtyRef.current = true
+                setPosition(picked)
+              }}
+              onAddress={(text) => {
+                dirtyRef.current = true
+                setAddress(text)
+              }}
             />
           </div>
 

@@ -3,6 +3,7 @@ import { useLang } from '../i18n'
 import { services } from '../data/services'
 import Navbar from './Navbar'
 import Booking from './Booking'
+import { takeBookingPick } from '../lib/bookingPick'
 import Footer from './Footer'
 import BottomBar from './BottomBar'
 import ChatBot from './ChatBot'
@@ -13,13 +14,9 @@ function BookingPage() {
 
   /* the service picked on its page rides along so the trail stays complete */
   const [picked] = useState(() => {
-    try {
-      const saved = sessionStorage.getItem('medcare-pick-service')
-      if (!saved) return null
-      return services.find((item) => item.id === Number(saved)) || null
-    } catch (e) {
-      return null
-    }
+    const id = takeBookingPick().serviceId
+    if (!id) return null
+    return services.find((item) => item.id === id) || null
   })
 
   useEffect(() => {
