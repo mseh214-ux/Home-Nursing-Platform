@@ -49,6 +49,13 @@ export async function enablePush() {
       applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
     }))
 
+  await saveSubscription(subscription)
+  return true
+}
+
+/* the browser keeps a subscription even when the row never reached the database,
+   so saving is separate from subscribing and safe to repeat */
+export async function saveSubscription(subscription) {
   const json = subscription.toJSON()
   const { error } = await supabase.rpc('save_push_subscription', {
     p_endpoint: json.endpoint,
@@ -57,5 +64,4 @@ export async function enablePush() {
   })
 
   if (error) throw error
-  return true
 }

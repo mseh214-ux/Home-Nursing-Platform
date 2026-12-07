@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { currentPushSubscription, enablePush, pushSupported } from '../lib/push'
+import { currentPushSubscription, enablePush, pushSupported, saveSubscription } from '../lib/push'
 import { supabase } from '../lib/supabase.js'
 import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
@@ -76,8 +76,14 @@ function Admin() {
   useEffect(() => {
     let alive = true
     currentPushSubscription()
-      .then((sub) => {
-        if (alive) setPushOn(Boolean(sub))
+      .then(async (sub) => {
+        if (!alive || !sub) return
+        try {
+          await saveSubscription(sub)
+          if (alive) setPushOn(true)
+        } catch (e) {
+          if (alive) setPushOn(false)
+        }
       })
       .catch(() => {})
     return () => {
