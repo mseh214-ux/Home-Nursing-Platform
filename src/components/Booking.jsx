@@ -3,6 +3,7 @@ import { services } from '../data/services'
 import LocationPicker from './LocationPicker'
 import logo from '../assets/logo-medcare-light.png'
 import { useLang } from '../i18n'
+import { toast } from '../lib/toast'
 
 
 function Booking() {
@@ -122,6 +123,13 @@ ${notes || t('لا توجد تفاصيل إضافية')}
 
     const whatsappURL =
   `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`
+
+    toast.info(
+      lang === 'ar' ? 'بنفتح واتساب' : 'Opening WhatsApp',
+      lang === 'ar'
+        ? 'ابعت الرسالة هناك وطلبك يوصلنا على طول'
+        : 'Send the message there and your request reaches us right away'
+    )
 
     window.location.href = whatsappURL
   }

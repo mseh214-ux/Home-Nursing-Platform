@@ -10,6 +10,7 @@ import Reviews from './components/Reviews'
 import Admin from './components/Admin'
 import BottomBar from './components/BottomBar'
 import ChatBot from './components/ChatBot'
+import Toaster from './components/Toaster'
 
 function App() {
  const isAdminPage = window.location.pathname.replace(/\/+$/, '') === '/admin'
@@ -18,6 +19,7 @@ function App() {
     return (
       <LangProvider>
         <Admin />
+        <Toaster />
       </LangProvider>
     )
   }
@@ -43,6 +45,7 @@ function Shell() {
       <Footer />
       <BottomBar />
       <ChatBot />
+      <Toaster />
     </div>
   )
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { notifications } from '../data/notifications'
 import { useLang } from '../i18n'
+import { toast } from '../lib/toast'
 
 const READ_KEY = 'medcare-notif-read'
 
@@ -80,6 +81,10 @@ function Notifications() {
 
   const markAllRead = () => {
     setRead(notifications.map((n) => n.id))
+    toast.success(
+      ar ? 'تم تحديد الكل كمقروء' : 'All marked as read',
+      ar ? 'مفيش إشعارات جديدة دلوقتي' : 'No new notifications right now'
+    )
   }
 
   return (

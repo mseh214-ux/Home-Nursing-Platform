@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { useLang } from '../i18n'
+import { toast } from '../lib/toast'
 
 function Admin() {
   const { t, lang } = useLang()
@@ -16,6 +17,7 @@ function Admin() {
 
     if (!supabase) {
       setMessage(t('تسجيل الدخول غير مهيأ حاليًا. تواصل مع مسؤول الموقع.'))
+      toast.error(t('لوحة الإدارة'), t('تسجيل الدخول غير مهيأ حاليًا. تواصل مع مسؤول الموقع.'))
       setLoading(false)
       return
     }
@@ -27,8 +29,10 @@ function Admin() {
 
     if (error) {
       setMessage(t('البريد الإلكتروني أو كلمة المرور غير صحيحة'))
+      toast.error(t('البريد الإلكتروني أو كلمة المرور غير صحيحة'))
     } else {
       setMessage(t('تم تسجيل الدخول بنجاح'))
+      toast.success(t('تم تسجيل الدخول بنجاح'))
     }
 
     setLoading(false)

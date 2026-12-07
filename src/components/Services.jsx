@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { services } from '../data/services'
 import { useLang } from '../i18n'
+import { toast } from '../lib/toast'
 
 const WHATSAPP_NUMBER = '201021323348'
 
@@ -21,6 +22,10 @@ function Services() {
   const bookService = (id) => {
     window.dispatchEvent(new CustomEvent('medcare:book-service', { detail: id }))
     document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    toast.success(
+      lang === 'ar' ? 'تم اختيار الخدمة' : 'Service selected',
+      lang === 'ar' ? 'كمّل بياناتك تحت لإرسال الطلب' : 'Fill in your details below to send the request'
+    )
   }
 
   return (
