@@ -8,6 +8,16 @@ function Services() {
   return (
     <section className="services section" id="services">
 
+      <svg
+        className="services-curve"
+        viewBox="0 0 1440 72"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M0,72 C 420,6 1020,6 1440,72 Z" fill="currentColor" />
+      </svg>
+
       <div className="section-title">
         <span className="services-tag">{t('خدماتنا الطبية')}</span>
 
