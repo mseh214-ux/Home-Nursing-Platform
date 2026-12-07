@@ -57,6 +57,8 @@ const en = {
   "زيارة": "Visit",
   "إقامة": "Stay",
   "أي ممرض/ممرضة حسب التفرغ": "Any nurse, subject to availability",
+  "بدون تفضيل": "No preference",
+  "ممرض / ممرضة": "Nurse (male or female)",
   "إرسال طلب الحجز عبر واتساب": "Send the booking request on WhatsApp",
   "جاري فتح واتساب...": "Opening WhatsApp...",
   "زيارة 1 ساعة": "1-hour visit",

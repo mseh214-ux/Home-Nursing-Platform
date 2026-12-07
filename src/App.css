@@ -1727,6 +1727,14 @@ a {
   display: block;
 }
 
+.nurse-option-desc {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
 /* Visit timing choice */
 
 .urgency-choice {

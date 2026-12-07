@@ -19,8 +19,9 @@ const nurseOptions = [
   { value: t('ممرض'), label: t('ممرض') },
   { value: t('ممرضة'), label: t('ممرضة') },
   {
-    value: t('أي ممرض/ممرضة حسب التفرغ'),
-    label: t('أي ممرض/ممرضة حسب التفرغ'),
+    value: t('بدون تفضيل'),
+    label: t('بدون تفضيل'),
+    desc: t('ممرض / ممرضة'),
   },
 ]
 
@@ -386,6 +387,9 @@ ${notes || t('لا توجد تفاصيل إضافية')}
 
                   <span className="nurse-option-text">
                     {option.label}
+                    {option.desc ? (
+                      <small className="nurse-option-desc">{option.desc}</small>
+                    ) : null}
                   </span>
                 </label>
               ))}
@@ -423,6 +427,9 @@ ${notes || t('لا توجد تفاصيل إضافية')}
 
                   <span className="nurse-option-text">
                     {option.label}
+                    {option.desc ? (
+                      <small className="nurse-option-desc">{option.desc}</small>
+                    ) : null}
                   </span>
                 </label>
               ))}

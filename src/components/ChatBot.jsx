@@ -226,7 +226,7 @@ function buildReply(input, lang) {
   if (has(q, ['ممرضه', 'ممرض', 'راجل', 'nurse', 'male', 'female']) || hasWord(q, ['ست'])) {
     return {
       text: ar
-        ? 'ينفع تختار ممرض أو ممرضة، أو تسيبها "أي ممرض/ممرضة حسب التفرغ" وده أسرع في تلبية الطلب. الاختيار موجود في صفحة الحجز.'
+        ? 'ينفع تختار ممرض أو ممرضة، أو تسيبها "بدون تفضيل" وده أسرع في تلبية الطلب. الاختيار موجود في صفحة الحجز.'
         : 'You can choose a male or female nurse, or leave it as "any nurse, subject to availability" which is the fastest to arrange. The choice is in the booking form.',
       actions: [{ label: ar ? 'افتح صفحة الحجز' : 'Open the booking form', href: '/booking' }],
     }
