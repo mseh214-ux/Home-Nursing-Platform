@@ -5293,3 +5293,38 @@ a {
   color: var(--accent);
 }
 
+
+/* =========================
+   HEADER CONTROLS: the mobile row, on every width
+========================= */
+
+/* the header carries the hamburger, the bell and the call button, like mobile */
+.nav-button {
+  display: none;
+}
+
+@media (min-width: 851px) {
+  .menu-toggle,
+  .notif-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+  }
+
+  .menu-toggle {
+    font-size: 20px;
+  }
+
+  .nav-call {
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+  }
+
+  .nav-actions {
+    gap: 10px;
+    /* bell first, then the call button, exactly like the mobile row */
+    flex-direction: row-reverse;
+  }
+}
