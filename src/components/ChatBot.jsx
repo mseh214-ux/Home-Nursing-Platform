@@ -47,6 +47,7 @@ const serviceKeywords = {
   4: ['قسطره', 'قسطرة', 'انبوبه', 'انبوب', 'معدة', 'مثانه', 'catheter', 'tube'],
   5: ['غيار', 'جرح', 'جروح', 'تحاليل', 'تحليل', 'سحب', 'عينة', 'wound', 'dressing', 'blood test'],
   6: ['غرز', 'عمليه', 'عملية', 'ما بعد العمليه', 'فك الغرز', 'surgery', 'stitches'],
+  7: ['شيفت', 'شيفتات', 'رعايه مستمره', 'مستمر', '24 ساعه', '٢٤ ساعه', 'shift', 'shifts', 'continuous care'],
 }
 
 function serviceById(id) {
@@ -316,9 +317,45 @@ function buildReply(input, lang) {
   ) {
     return {
       text: ar
-        ? 'تقييمات العملاء الحقيقية موجودة في آخر الصفحة الرئيسية، وأي حد جرّب الخدمة يقدر يكتب تقييمه هناك.'
-        : 'Real customer reviews sit at the bottom of the home page, and anyone who used the service can leave a review there.',
-      actions: [{ label: ar ? 'شوف التقييمات' : 'See reviews', href: '#reviews' }],
+        ? 'بعد ما الخدمة تخلص بنبعتلك لينك تقييم على واتساب، واللينك بيفتح صفحة التقييم على طول. وتقييمات العملاء كلها موجودة في آخر الصفحة الرئيسية.'
+        : 'When the service is done we send you a review link on WhatsApp that opens the review page directly. All customer reviews sit at the bottom of the home page.',
+      actions: [
+        { label: ar ? 'شوف التقييمات' : 'See reviews', href: '#reviews' },
+        { label: ar ? 'صفحة التقييم' : 'Review page', href: '/review' },
+      ],
+    }
+  }
+
+  /* rights and responsibilities */
+  if (
+    has(q, [
+      'حقوق', 'واجبات', 'حقوق المريض', 'واجبات المريض', 'سياسه الرعايه', 'اقرار',
+      'rights', 'responsibilities', 'patient rights', 'care policy',
+    ])
+  ) {
+    return {
+      text: ar
+        ? 'عندنا صفحة كاملة لحقوق وواجبات المريض: حقوقك (٨ بنود)، واجباتك (٨ بنود)، والتزاماتنا تجاهك وسياسة الشكاوى. وفي نموذج الحجز بتوافق إنك قرأتها قبل ما تبعت الطلب.'
+        : 'We have a full patient rights and responsibilities page: your rights (8 points), your responsibilities (8), our commitments to you and the complaints policy. The booking form asks you to confirm you have read it before sending.',
+      actions: [{ label: ar ? 'حقوق وواجبات المريض' : 'Patient rights and responsibilities', href: '/rights' }],
+    }
+  }
+
+  /* complaints and suggestions */
+  if (
+    has(q, [
+      'شكوى', 'شكاوى', 'شكاوي', 'اقتراح', 'اقتراحات', 'مش راضي', 'زعلان', 'اعتراض',
+      'complaint', 'complain', 'suggestion', 'not happy',
+    ])
+  ) {
+    return {
+      text: ar
+        ? 'أي شكوى أو اقتراح بيوصلنا على طول. من صفحة حقوق واجبات المريض، تاب «سياسة الرعاية» فيه نموذج بسيط (الاسم، الرقم، رقم الحجز، والتفاصيل) وبيفتحلك واتساب برسالتك جاهزة. أو كلّمنا على واتساب مباشرة.'
+        : 'Every complaint or suggestion reaches us. On the rights page, the care policy tab has a short form (name, phone, booking number, details) that opens WhatsApp with your message ready. You can also message us on WhatsApp directly.',
+      actions: [
+        { label: ar ? 'تقديم شكوى أو اقتراح' : 'Submit a complaint or suggestion', href: '/rights' },
+        { label: ar ? 'واتساب' : 'WhatsApp', href: WA_LINK(ar ? 'مرحبًا، عندي شكوى أو اقتراح' : 'Hello, I have a complaint or suggestion') },
+      ],
     }
   }
 
