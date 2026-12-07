@@ -17,7 +17,7 @@ function Hero() {
 
         <div className="hero-buttons">
 
-          <a href="#booking" className="main-button">{t('احجز خدمتك الآن')}<span> ← </span>
+          <a href="/booking" className="main-button">{t('احجز خدمتك الآن')}<span> ← </span>
           </a>
 
           <a href="#services" className="secondary-button">{t('اكتشف خدماتنا')}</a>

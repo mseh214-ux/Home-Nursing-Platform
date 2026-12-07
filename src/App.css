@@ -4334,3 +4334,16 @@ a {
 .app[dir='ltr'] .service-card--link .service-chevron svg {
   transform: rotate(-90deg);
 }
+
+/* booking page */
+.booking-page-top {
+  padding: 24px 8% 0;
+}
+
+.booking-page-top + .booking {
+  padding-top: 26px;
+}
+
+.booking-page-top .service-crumbs {
+  margin-bottom: 0;
+}

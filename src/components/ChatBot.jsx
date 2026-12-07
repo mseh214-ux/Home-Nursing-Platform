@@ -127,7 +127,7 @@ function buildReply(input, lang) {
         ? 'مش بقدر أأكدلك توفر ممرض أو إن الحجز تم من هنا. اللي بيحصل إن طلبك بيوصلنا على واتساب، وفريقنا بيكلمك لتأكيد التوفر والميعاد، وبعدها بس يبقى الحجز مؤكد.'
         : 'I cannot confirm that a nurse is available or that a booking is done from here. Your request reaches us on WhatsApp, our team calls you to confirm availability and time, and only then is the booking confirmed.',
       actions: [
-        { label: ar ? 'افتح صفحة الحجز' : 'Open the booking form', href: '#booking' },
+        { label: ar ? 'افتح صفحة الحجز' : 'Open the booking form', href: '/booking' },
         { label: ar ? 'واتساب' : 'WhatsApp', href: WA_LINK(ar ? 'مرحبًا، عايز أتأكد من توفر ممرض' : 'Hello, I would like to check nurse availability') },
       ],
     }
@@ -149,7 +149,7 @@ function buildReply(input, lang) {
       text: ar
         ? 'العفو، تحت أمرك في أي وقت لو حابب تحجز من هنا على طول:'
         : 'You are welcome, anytime If you want to book right away:',
-      actions: [{ label: ar ? 'افتح صفحة الحجز' : 'Open the booking form', href: '#booking' }],
+      actions: [{ label: ar ? 'افتح صفحة الحجز' : 'Open the booking form', href: '/booking' }],
     }
   }
 
@@ -171,7 +171,7 @@ function buildReply(input, lang) {
         ? `أيوه، بنقدم ${svc.title}.\n${svc.desc}\nتحب تحجز الخدمة دي؟`
         : `Yes, we provide ${svc.title}.\n${svc.desc}\nWould you like to book it?`,
       actions: [
-        { label: ar ? 'احجز الخدمة دي' : 'Book this service', href: '#booking' },
+        { label: ar ? 'احجز الخدمة دي' : 'Book this service', href: '/booking' },
         { label: ar ? 'اسأل على واتساب' : 'Ask on WhatsApp', href: WA_LINK(ar ? 'مرحبًا، عايز أستفسر عن ' + svc.title : 'Hello, I would like to ask about ' + svc.title) },
       ],
     }
@@ -195,7 +195,7 @@ function buildReply(input, lang) {
         ? 'الحجز بسيط: تفتح صفحة الحجز، تكتب اسمك ورقمك، تختار الخدمة والمدة (ساعة، ٦، ١٢، ٢٤)، وتحدد إذا كانت طارئة أو بموعد، وتحط عنوانك. بعدها بيتبعت الطلب على واتساب وبنكلمك لتأكيد الموعد.'
         : 'Booking is simple: open the booking form, add your name and phone, choose the service and duration (1, 6, 12 or 24 hours), pick urgent or scheduled, and add your address. The request goes to WhatsApp and we call you to confirm the appointment.',
       actions: [
-        { label: ar ? 'افتح صفحة الحجز' : 'Open the booking form', href: '#booking' },
+        { label: ar ? 'افتح صفحة الحجز' : 'Open the booking form', href: '/booking' },
         { label: ar ? 'احجز على واتساب' : 'Book on WhatsApp', href: WA_LINK(ar ? 'مرحبًا، عايز أحجز خدمة تمريض منزلي' : 'Hello, I would like to book a home nursing service') },
       ],
     }
@@ -208,7 +208,7 @@ function buildReply(input, lang) {
         services.map((s, i) => (ar ? `• ${s.title}` : `${i + 1}. ${s.title}`)).join('\n') +
         (ar ? '\nتحب تعرف تفاصيل خدمة معينة؟' : '\nWant details on any of them?'),
       actions: [
-        { label: ar ? 'احجز الآن' : 'Book now', href: '#booking' },
+        { label: ar ? 'احجز الآن' : 'Book now', href: '/booking' },
         { label: ar ? 'كل الخدمات' : 'All services', href: '#services' },
       ],
     }
@@ -219,7 +219,7 @@ function buildReply(input, lang) {
       text: ar
         ? 'المدد المتاحة: زيارة ساعة واحدة، ٦ ساعات، ١٢ ساعة، أو ٢٤ ساعة. تختارها في صفحة الحجز حسب احتياج الحالة.'
         : 'Available durations: a 1-hour visit, 6 hours, 12 hours, or 24 hours. You pick it in the booking form based on what the case needs.',
-      actions: [{ label: ar ? 'افتح صفحة الحجز' : 'Open the booking form', href: '#booking' }],
+      actions: [{ label: ar ? 'افتح صفحة الحجز' : 'Open the booking form', href: '/booking' }],
     }
   }
 
@@ -228,7 +228,7 @@ function buildReply(input, lang) {
       text: ar
         ? 'ينفع تختار ممرض أو ممرضة، أو تسيبها "أي ممرض/ممرضة حسب التفرغ" وده أسرع في تلبية الطلب. الاختيار موجود في صفحة الحجز.'
         : 'You can choose a male or female nurse, or leave it as "any nurse, subject to availability" which is the fastest to arrange. The choice is in the booking form.',
-      actions: [{ label: ar ? 'افتح صفحة الحجز' : 'Open the booking form', href: '#booking' }],
+      actions: [{ label: ar ? 'افتح صفحة الحجز' : 'Open the booking form', href: '/booking' }],
     }
   }
 
@@ -246,7 +246,7 @@ function buildReply(input, lang) {
       text: ar
         ? 'الموقع بيستقبل طلبات في أي وقت، وفريقنا بيكلمك لتأكيد الميعاد. لو الحالة مستعجلة اختار "طارئ الآن" في صفحة الحجز، ولو خطر على الحياة اتصل بالإسعاف أولًا.'
         : 'The site takes requests at any time and our team calls you to confirm the appointment. If it is urgent, choose "urgent now" in the booking form. If it is life-threatening, call an ambulance first.',
-      actions: [{ label: ar ? 'احجز الآن' : 'Book now', href: '#booking' }],
+      actions: [{ label: ar ? 'احجز الآن' : 'Book now', href: '/booking' }],
     }
   }
 
@@ -421,7 +421,7 @@ function ChatBot() {
 
               <a
                 className="chat-head-btn"
-                href="#booking"
+                href="/booking"
                 onClick={() => setOpen(false)}
                 aria-label={ar ? 'الانتقال للحجز' : 'Go to booking'}
                 title={ar ? 'احجز الآن' : 'Book now'}

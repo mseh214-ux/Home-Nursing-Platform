@@ -260,7 +260,7 @@ function Navbar() {
 
 
         <a
-          href="#booking"
+          href="/booking"
           className="nav-button"
           onClick={closeMenu}
         >{t('احجز الآن')}</a>

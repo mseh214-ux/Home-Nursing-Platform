@@ -53,7 +53,7 @@ function ServicePage({ slug }) {
     } catch (e) {
       /* storage blocked, the form still opens without a preselected service */
     }
-    window.location.href = '/#booking'
+    window.location.href = '/booking'
   }
 
   const askOnWhatsApp = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(

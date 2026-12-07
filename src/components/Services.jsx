@@ -51,7 +51,7 @@ function Services() {
       <div className="services-bottom">
         <p>{t('هل تحتاج إلى خدمة تمريضية أخرى؟')}</p>
 
-        <a href="#booking">{t('تواصل معنا الآن')}</a>
+        <a href="/booking">{t('تواصل معنا الآن')}</a>
       </div>
 
     </section>

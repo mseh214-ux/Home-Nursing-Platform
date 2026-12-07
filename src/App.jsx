@@ -4,7 +4,7 @@ import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import Services from './components/Services'
 import About from './components/About'
-import Booking from './components/Booking'
+import BookingPage from './components/BookingPage'
 import Footer from './components/Footer'
 import Reviews from './components/Reviews'
 import Admin from './components/Admin'
@@ -17,11 +17,21 @@ function App() {
   const path = window.location.pathname.replace(/\/+$/, '')
   const isAdminPage = path === '/admin'
   const serviceMatch = path.match(/^\/services\/([^/]+)$/)
+  const isBookingPage = path === '/booking'
 
   if (isAdminPage) {
     return (
       <LangProvider>
         <Admin />
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (isBookingPage) {
+    return (
+      <LangProvider>
+        <BookingPage />
         <Toaster />
       </LangProvider>
     )
@@ -52,7 +62,6 @@ function Shell() {
       <Hero />
       <Services />
       <About />
-      <Booking />
       <Reviews />
       <Footer />
       <BottomBar />

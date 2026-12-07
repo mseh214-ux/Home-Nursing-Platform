@@ -91,6 +91,31 @@ const homeHtml = head({
 
 writeFileSync(resolve(dist, 'index.html'), homeHtml)
 
+/* the booking page */
+const bookingUrl = `${SITE}/booking`
+const bookingDescription =
+  'اطلب خدمة تمريضية منزلية في مصر: املأ بياناتك واختار الخدمة والموعد، وسنتواصل معك لتأكيد التفاصيل.'
+
+mkdirSync(resolve(dist, 'booking'), { recursive: true })
+writeFileSync(
+  resolve(dist, 'booking', 'index.html'),
+  head({
+    title: `احجز خدمتك التمريضية | ${BUSINESS}`,
+    description: bookingDescription,
+    url: bookingUrl,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: 'احجز خدمتك التمريضية',
+        url: bookingUrl,
+        description: bookingDescription,
+        isPartOf: { '@type': 'WebSite', name: BUSINESS, url: homeUrl },
+      },
+    ],
+  })
+)
+
 /* one page per service */
 for (const service of services) {
   const url = `${SITE}/services/${service.slug}`
@@ -138,6 +163,7 @@ for (const service of services) {
 const today = new Date().toISOString().slice(0, 10)
 const urls = [
   `  <url><loc>${homeUrl}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>`,
+  `  <url><loc>${bookingUrl}</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>`,
   ...services.map(
     (service) =>
       `  <url><loc>${SITE}/services/${service.slug}</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`

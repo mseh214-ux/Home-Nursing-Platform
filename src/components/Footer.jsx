@@ -24,7 +24,7 @@ function Footer() {
           <a href="#home">{t('الرئيسية')}</a>
           <a href="#services">{t('خدماتنا')}</a>
           <a href="#about">{t('من نحن')}</a>
-          <a href="#booking">{t('احجز الآن')}</a>
+          <a href="/booking">{t('احجز الآن')}</a>
         </div>
 
         <div className="footer-col footer-contact">

@@ -43,7 +43,7 @@ function About() {
 
         </div>
 
-        <a href="#booking" className="main-button about-button">{t('اطلب خدمتك الآن ←')}</a>
+        <a href="/booking" className="main-button about-button">{t('اطلب خدمتك الآن ←')}</a>
 
       </div>
 
