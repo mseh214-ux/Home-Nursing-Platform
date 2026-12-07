@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase.js'
 import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
 import { listBookings, setBookingStatus, STATUSES, STATUS_LABEL } from '../lib/bookings'
+import { deleteReview, listAllReviews, setReviewApproved } from '../lib/reviews'
 
 function formatWhen(value) {
   if (!value) return ''
@@ -26,6 +27,8 @@ function Admin() {
   const [loadingList, setLoadingList] = useState(false)
   const [filter, setFilter] = useState('all')
   const [savingId, setSavingId] = useState(null)
+  const [reviews, setReviews] = useState([])
+  const [reviewBusy, setReviewBusy] = useState(null)
 
   const load = useCallback(async () => {
     setLoadingList(true)
@@ -34,6 +37,13 @@ function Admin() {
     } catch (e) {
       toast.error(t('لوحة الإدارة'), t('مش قادر أجيب الحجوزات. جرب تحدّث الصفحة.'))
     }
+
+    try {
+      setReviews(await listAllReviews())
+    } catch (e) {
+      /* the bookings list still shows */
+    }
+
     setLoadingList(false)
   }, [t])
 
@@ -106,6 +116,45 @@ function Admin() {
     }
 
     setSavingId(null)
+  }
+
+  async function toggleReview(review) {
+    setReviewBusy(review.id)
+    const next = !review.approved
+
+    setReviews((rows) =>
+      rows.map((row) => (row.id === review.id ? { ...row, approved: next } : row))
+    )
+
+    try {
+      await setReviewApproved(review.id, next)
+      toast.success(next ? t('التقييم بقى ظاهر') : t('التقييم اتخبى'))
+    } catch (e) {
+      setReviews((rows) =>
+        rows.map((row) =>
+          row.id === review.id ? { ...row, approved: review.approved } : row
+        )
+      )
+      toast.error(t('مش قادر أعدّل التقييم'))
+    }
+
+    setReviewBusy(null)
+  }
+
+  async function removeReview(review) {
+    if (!window.confirm(t('تحذف التقييم ده نهائي؟'))) return
+
+    setReviewBusy(review.id)
+
+    try {
+      await deleteReview(review.id)
+      setReviews((rows) => rows.filter((row) => row.id !== review.id))
+      toast.success(t('التقييم اتحذف'))
+    } catch (e) {
+      toast.error(t('مش قادر أحذف التقييم'))
+    }
+
+    setReviewBusy(null)
   }
 
   if (checking) {
@@ -264,6 +313,52 @@ function Admin() {
           </table>
         </div>
       )}
+
+      <section className="admin-reviews">
+        <h3>{t('التقييمات')}</h3>
+
+        {reviews.length === 0 ? (
+          <p className="admin-empty">{t('مفيش تقييمات لسه.')}</p>
+        ) : (
+          <div className="admin-review-list">
+            {reviews.map((review) => (
+              <article
+                key={review.id}
+                className={review.approved ? 'admin-review' : 'admin-review hidden'}
+              >
+                <header>
+                  <strong>{review.name}</strong>
+                  <span className="admin-review-stars">
+                    {'★'.repeat(review.rating)}
+                    {'☆'.repeat(5 - review.rating)}
+                  </span>
+                  <small dir="ltr">{formatWhen(review.created_at)}</small>
+                </header>
+
+                <p>{review.comment}</p>
+
+                <div className="admin-review-actions">
+                  <button
+                    type="button"
+                    onClick={() => toggleReview(review)}
+                    disabled={reviewBusy === review.id}
+                  >
+                    {review.approved ? t('إخفاء') : t('إظهار')}
+                  </button>
+                  <button
+                    type="button"
+                    className="admin-out"
+                    onClick={() => removeReview(review)}
+                    disabled={reviewBusy === review.id}
+                  >
+                    {t('حذف')}
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
     </section>
   )
 }

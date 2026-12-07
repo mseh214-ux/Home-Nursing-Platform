@@ -5044,3 +5044,81 @@ a {
   font-size: 0.78rem;
   font-weight: 700;
 }
+
+.admin-reviews {
+  margin-top: 30px;
+}
+
+.admin-reviews h3 {
+  margin-bottom: 12px;
+  color: var(--heading);
+  font-size: 1.15rem;
+}
+
+.admin-review-list {
+  display: grid;
+  gap: 10px;
+}
+
+.admin-review {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.admin-review.hidden {
+  opacity: 0.55;
+  border-style: dashed;
+}
+
+.admin-review header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.admin-review header strong {
+  color: var(--ink);
+}
+
+.admin-review-stars {
+  color: #e0a800;
+  letter-spacing: 1px;
+}
+
+.admin-review header small {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.admin-review p {
+  color: var(--ink-soft);
+  margin-bottom: 10px;
+}
+
+.admin-review-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.admin-review-actions button {
+  padding: 7px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-review-actions .admin-out {
+  color: #a63a3a;
+  border-color: #f3c9c9;
+  background: transparent;
+}

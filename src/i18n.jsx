@@ -197,7 +197,25 @@ const en = {
   "طلب جديد": "New request",
   "جاري إرسال الطلب...": "Sending the request...",
   "إرسال طلب الحجز": "Send booking request",
-  "هيظهرلك كود طلب تقدر تتابع بيه حالته، وبعدها تبع التفاصيل على واتساب.": "You'll get a request code to follow its status, then send the details on WhatsApp."
+  "هيظهرلك كود طلب تقدر تتابع بيه حالته، وبعدها تبع التفاصيل على واتساب.": "You'll get a request code to follow its status, then send the details on WhatsApp.",
+  "التقييمات": "Reviews",
+  "مفيش تقييمات لسه.": "No reviews yet.",
+  "إخفاء": "Hide",
+  "إظهار": "Show",
+  "حذف": "Delete",
+  "التقييم بقى ظاهر": "Review is visible",
+  "التقييم اتخبى": "Review hidden",
+  "مش قادر أعدّل التقييم": "Couldn't change the review",
+  "تحذف التقييم ده نهائي؟": "Delete this review for good?",
+  "التقييم اتحذف": "Review deleted",
+  "مش قادر أحذف التقييم": "Couldn't delete the review",
+  "شكراً لك!": "Thank you!",
+  "تقييمك اتحفظ وهيبان لباقي الزوار": "Your review is saved and will show to other visitors",
+  "مش قادر أبعت التقييم": "Couldn't send the review",
+  "جرب تاني بعد شوية": "Try again in a moment",
+  "بنجرب نبعت...": "Sending...",
+  "بنجيب التقييمات...": "Loading reviews..."
+
 
 }
 

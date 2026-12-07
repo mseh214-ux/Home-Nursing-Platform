@@ -1,49 +1,85 @@
 import { useState, useEffect } from 'react'
 import { useLang } from '../i18n'
+import { toast } from '../lib/toast'
+import { createReview, listReviews } from '../lib/reviews'
 
 function Reviews() {
   const { t, lang } = useLang()
-  const [reviews, setReviews] = useState(() => {
-  const savedReviews = localStorage.getItem('homeNursingReviews')
-
-  return savedReviews ? JSON.parse(savedReviews) : []
-})
+  const [reviews, setReviews] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [sending, setSending] = useState(false)
   const [name, setName] = useState('')
   const [rating, setRating] = useState(5)
   const [comment, setComment] = useState('')
+
   const averageRating = reviews.length
-  ? (
-      reviews.reduce((total, review) => total + Number(review.rating), 0) /
-      reviews.length
-    ).toFixed(1)
-  : '0.0'
+    ? (
+        reviews.reduce((total, review) => total + Number(review.rating), 0) /
+        reviews.length
+      ).toFixed(1)
+    : '0.0'
 
-const totalReviews = reviews.length
+  const totalReviews = reviews.length
+
   useEffect(() => {
-  localStorage.setItem('homeNursingReviews', JSON.stringify(reviews))
-}, [reviews])
+    let alive = true
 
-  function handleSubmit(e) {
+    listReviews()
+      .then((rows) => {
+        if (alive) setReviews(rows)
+      })
+      .catch(() => {
+        /* the form still works, the list just stays empty */
+      })
+      .finally(() => {
+        if (alive) setLoading(false)
+      })
+
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  async function handleSubmit(e) {
     e.preventDefault()
 
-    if (!name.trim() || !comment.trim()) {
-      alert('من فضلك أكمل جميع البيانات')
-      return
+    if (sending) return
+
+    if (!name.trim() || !comment.trim()) return
+
+    setSending(true)
+
+    try {
+      const id = await createReview({
+        name: name.trim(),
+        rating,
+        comment: comment.trim(),
+      })
+
+      setReviews((rows) => [
+        {
+          id: id || `local-${Date.now()}`,
+          name: name.trim(),
+          rating,
+          comment: comment.trim(),
+          created_at: new Date().toISOString(),
+        },
+        ...rows,
+      ])
+
+      setName('')
+      setRating(5)
+      setComment('')
+
+      toast.success(
+        t('شكراً لك!'),
+        t('تقييمك اتحفظ وهيبان لباقي الزوار')
+      )
+    } catch (err) {
+      toast.error(t('مش قادر أبعت التقييم'), t('جرب تاني بعد شوية'))
     }
 
-    const newReview = {
-      id: Date.now(),
-      name: name.trim(),
-      rating,
-      comment: comment.trim(),
-    }
-
-    setReviews([newReview, ...reviews])
-    setName('')
-    setRating(5)
-    setComment('')
-
-    alert('شكراً لك! تم إرسال تقييمك بنجاح')
+    setSending(false)
   }
 
   return (
@@ -93,7 +129,9 @@ const totalReviews = reviews.length
               required
             />
 
-            <button type="submit" className="submit-review">{t('إرسال التقييم')}</button>
+            <button type="submit" className="submit-review" disabled={sending}>
+              {sending ? t('بنجرب نبعت...') : t('إرسال التقييم')}
+            </button>
           </form>
 
           <div className="reviews-list">
@@ -110,7 +148,9 @@ const totalReviews = reviews.length
 </div>
             <h3>{t('تقييمات العملاء')}</h3>
 
-            {reviews.length === 0 ? (
+            {loading ? (
+              <p className="no-reviews">{t('بنجيب التقييمات...')}</p>
+            ) : reviews.length === 0 ? (
               <p className="no-reviews">{t('لا توجد تقييمات حتى الآن. كن أول من يشارك تجربته معنا!')}</p>
             ) : (
              reviews.map((review) => (
@@ -124,19 +164,6 @@ const totalReviews = reviews.length
 
     <p>{review.comment}</p>
 
-    <button
-      type="button"
-      className="delete-review"
-      onClick={() => {
-        const confirmDelete = window.confirm(
-          t('هل أنت متأكد من حذف هذا التقييم؟')
-        )
-
-        if (confirmDelete) {
-          setReviews(reviews.filter((item) => item.id !== review.id))
-        }
-      }}
-    >{t('حذف التقييم')}</button>
   </div>
 ))
             )}
