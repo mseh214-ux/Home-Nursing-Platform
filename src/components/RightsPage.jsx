@@ -321,16 +321,6 @@ function RightsPage() {
             </ul>
 
             <ComplaintForm />
-
-            <div className="rights-ack">
-              <h3>{t('خامسًا: إقرار المريض')}</h3>
-              <p>
-                {t('أقر بأنني اطلعت على حقوق وواجبات المريض الخاصة بخدمات Medcare Home Nursing، وأفهم المعلومات الموضحة بها.')}
-              </p>
-              <small>
-                {t('الإقرار بالاطلاع لا يعني التنازل عن أي حق قانوني للمريض.')}
-              </small>
-            </div>
           </section>
         )}
 
