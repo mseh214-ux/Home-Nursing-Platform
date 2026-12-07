@@ -92,7 +92,7 @@ function buildReply(input, lang) {
         ? 'مش من دوري أقولك إيه المرض أو أعمل تشخيص، ده شغل الطبيب. لو في أعراض مقلقة، لازم كشف عند دكتور.\nأنا أقدر أساعدك في حاجة تانية: ممرض للقياسات أو الحقن الموصوفة أو الغيار في البيت.'
         : 'I do not diagnose or tell you what the illness is, that is for a doctor. If you have worrying symptoms, please get examined.\nWhat I can help with is home nursing: vitals, prescribed injections, dressings.',
       actions: [
-        { label: ar ? 'الخدمات' : 'Services', href: '#services' },
+        { label: ar ? 'الخدمات' : 'Services', href: '/#services' },
         { label: ar ? 'كلّمنا على واتساب' : 'Message us on WhatsApp', href: WA_LINK(ar ? 'مرحبًا، عندي استفسار' : 'Hello, I have a question') },
       ],
     }
@@ -185,7 +185,7 @@ function buildReply(input, lang) {
         : 'The price depends on the service, the visit duration (1, 6, 12 or 24 hours) and the area, so it is not listed on the site. Message us on WhatsApp and we will give you an exact price with no obligation.',
       actions: [
         { label: ar ? 'اسأل على واتساب' : 'Ask on WhatsApp', href: WA_LINK(ar ? 'مرحبًا، عايز أعرف الأسعار' : 'Hello, I would like to know the prices') },
-        { label: ar ? 'الخدمات' : 'Services', href: '#services' },
+        { label: ar ? 'الخدمات' : 'Services', href: '/#services' },
       ],
     }
   }
@@ -210,7 +210,7 @@ function buildReply(input, lang) {
         (ar ? '\nتحب تعرف تفاصيل خدمة معينة؟' : '\nWant details on any of them?'),
       actions: [
         { label: ar ? 'احجز الآن' : 'Book now', href: '/booking' },
-        { label: ar ? 'كل الخدمات' : 'All services', href: '#services' },
+        { label: ar ? 'كل الخدمات' : 'All services', href: '/#services' },
       ],
     }
   }
@@ -277,7 +277,7 @@ function buildReply(input, lang) {
       text: ar
         ? 'Medcare منصة للتمريض المنزلي: بنوصلك ممرض أو ممرضة للبيت للعلاجات والحقن والقياسات والغيار ومتابعة ما بعد العمليات، بهدف إن المريض ياخد رعايته في مكانه من غير تنقل.'
         : 'Medcare is a home nursing platform. We bring a nurse to your home for treatments, injections, vitals, dressings and post-surgery follow-up, so the patient gets care without travelling.',
-      actions: [{ label: ar ? 'من نحن' : 'About us', href: '#about' }],
+      actions: [{ label: ar ? 'من نحن' : 'About us', href: '/#about' }],
     }
   }
 
@@ -291,7 +291,7 @@ function buildReply(input, lang) {
       text: ar
         ? 'مش بقدّم تعليمات علاجية ولا خطوات علاج، أي قرار زي ده يرجع لطبيبك.\nاللي بنقدمه تمريض منزلي: حقن وأدوية موصوفة، قياسات، غيار جروح، وسحب تحاليل، ومتابعة بعد العمليات.'
         : 'I do not give treatment instructions, that is for your doctor to decide.\nWhat we provide is home nursing: prescribed injections and medicines, vitals, wound dressings, blood samples and post-surgery follow-up.',
-      actions: [{ label: ar ? 'الخدمات' : 'Services', href: '#services' }],
+      actions: [{ label: ar ? 'الخدمات' : 'Services', href: '/#services' }],
     }
   }
 
@@ -320,7 +320,7 @@ function buildReply(input, lang) {
         ? 'بعد ما الخدمة تخلص بنبعتلك لينك تقييم على واتساب، واللينك بيفتح صفحة التقييم على طول. وتقييمات العملاء كلها موجودة في آخر الصفحة الرئيسية.'
         : 'When the service is done we send you a review link on WhatsApp that opens the review page directly. All customer reviews sit at the bottom of the home page.',
       actions: [
-        { label: ar ? 'شوف التقييمات' : 'See reviews', href: '#reviews' },
+        { label: ar ? 'شوف التقييمات' : 'See reviews', href: '/#reviews' },
         { label: ar ? 'صفحة التقييم' : 'Review page', href: '/review' },
       ],
     }

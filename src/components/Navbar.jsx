@@ -65,7 +65,7 @@ function Navbar() {
     <header className="navbar">
 
       <a
-        href="#home"
+        href="/#home"
         className="logo"
         onClick={closeMenu}
         aria-label={t('Medcare Home Healthcare - الرئيسية')}
@@ -89,10 +89,10 @@ function Navbar() {
       </button>
 
       <nav className={menuOpen ? 'nav-links active' : 'nav-links'}>
-        <a href="#home" onClick={closeMenu}>{t('الرئيسية')}</a>
-        <a href="#services" onClick={closeMenu}>{t('خدماتنا')}</a>
-        <a href="#about" onClick={closeMenu}>{t('من نحن')}</a>
-        <a href="#contact" onClick={closeMenu}>{t('تواصل معنا')}</a>
+        <a href="/#home" onClick={closeMenu}>{t('الرئيسية')}</a>
+        <a href="/#services" onClick={closeMenu}>{t('خدماتنا')}</a>
+        <a href="/#about" onClick={closeMenu}>{t('من نحن')}</a>
+        <a href="/#contact" onClick={closeMenu}>{t('تواصل معنا')}</a>
         <a href="/rights" onClick={closeMenu}>{t('حقوق واجبات المريض')}</a>
         <a href="/track" onClick={closeMenu}>{t('متابعة الطلب')}</a>
 
