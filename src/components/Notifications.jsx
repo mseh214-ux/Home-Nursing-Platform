@@ -73,16 +73,13 @@ function Notifications() {
 
   const unread = notifications.filter((n) => !read.includes(n.id)).length
   const visible = showAll ? notifications : notifications.slice(0, 3)
-  const readCount = notifications.filter((n) => read.includes(n.id)).length
 
   const markRead = (id) => {
     setRead((prev) => (prev.includes(id) ? prev : [...prev, id]))
   }
 
-  const clearRead = () => {
-    const keep = notifications.filter((n) => !read.includes(n.id)).map((n) => n.id)
-    setRead((prev) => prev.filter((id) => keep.includes(id)))
-    setShowAll(false)
+  const markAllRead = () => {
+    setRead(notifications.map((n) => n.id))
   }
 
   return (
@@ -142,10 +139,10 @@ function Notifications() {
             <button
               type="button"
               className="notif-foot-btn notif-foot-muted"
-              onClick={clearRead}
-              disabled={readCount === 0}
+              onClick={markAllRead}
+              disabled={unread === 0}
             >
-              {ar ? 'مسح المقروءة' : 'Clear read'}
+              {ar ? 'تحديد الكل كمقروء' : 'Mark all as read'}
             </button>
           </div>
         </div>
