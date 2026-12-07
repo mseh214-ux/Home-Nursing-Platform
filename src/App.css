@@ -3878,6 +3878,10 @@ a {
 }
 
 @media (max-width: 850px) {
+  .notif {
+    order: 5;
+  }
+
   .notif-btn {
     width: 40px;
     height: 40px;
