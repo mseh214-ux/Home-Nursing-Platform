@@ -14,6 +14,7 @@ import Toaster from './components/Toaster'
 import ServicePage from './components/ServicePage'
 import TrackPage from './components/TrackPage'
 import ReviewPage from './components/ReviewPage'
+import RightsPage from './components/RightsPage'
 
 function App() {
   const path = window.location.pathname.replace(/\/+$/, '')
@@ -22,6 +23,7 @@ function App() {
   const isBookingPage = path === '/booking'
   const isTrackPage = path === '/track'
   const isReviewPage = path === '/review'
+  const isRightsPage = path === '/rights'
 
   if (isAdminPage) {
     return (
@@ -36,6 +38,15 @@ function App() {
     return (
       <LangProvider>
         <ReviewPage />
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (isRightsPage) {
+    return (
+      <LangProvider>
+        <RightsPage />
         <Toaster />
       </LangProvider>
     )

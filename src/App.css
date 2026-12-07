@@ -5587,3 +5587,354 @@ a {
   color: #b42318;
   opacity: 0.85;
 }
+
+/* =========================
+   PATIENT RIGHTS PAGE
+========================= */
+.rights-page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 96px 20px 72px;
+}
+
+.rights-page-big {
+  font-size: 1.12rem;
+}
+
+.rights-hero {
+  text-align: center;
+  padding: 34px 24px 30px;
+  border-radius: 22px;
+  background: linear-gradient(160deg, var(--teal-tint-soft), var(--surface-3));
+  border: 1px solid var(--line-soft);
+}
+
+.rights-eyebrow {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  border: 1px solid var(--teal-line);
+}
+
+.rights-hero h1 {
+  color: var(--heading);
+  font-size: clamp(1.5rem, 4vw, 2.1rem);
+  margin-bottom: 12px;
+}
+
+.rights-hero p {
+  color: var(--ink-soft);
+  line-height: 1.9;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.rights-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.rights-meta-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  color: var(--label);
+  font-family: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.rights-meta-btn:hover {
+  border-color: var(--teal-line);
+  color: var(--accent);
+}
+
+.rights-tabs {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 26px 0 8px;
+}
+
+.rights-tab {
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  color: var(--label);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rights-tab.active {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+
+.rights-section {
+  margin-top: 30px;
+}
+
+.rights-section h2 {
+  color: var(--heading);
+  font-size: 1.2rem;
+  margin-bottom: 16px;
+}
+
+.rights-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.rights-card {
+  position: relative;
+  padding-block: 18px;
+  padding-inline-start: 56px;
+  padding-inline-end: 18px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+}
+
+.rights-num {
+  position: absolute;
+  inset-inline-start: 16px;
+  top: 18px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--teal-tint);
+  color: var(--accent-strong);
+  display: grid;
+  place-items: center;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.rights-card h3 {
+  color: var(--heading);
+  font-size: 1rem;
+  margin-bottom: 6px;
+}
+
+.rights-card p {
+  color: var(--ink-soft);
+  line-height: 1.85;
+  font-size: 0.92rem;
+}
+
+.rights-commitments {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.rights-commitments li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--surface-3);
+  border: 1px solid var(--line-soft);
+  color: var(--ink-soft);
+  line-height: 1.8;
+}
+
+.rights-tick {
+  color: var(--wa);
+  font-weight: 700;
+}
+
+.rights-complaint {
+  margin-top: 26px;
+  padding: 20px;
+  border-radius: 18px;
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+}
+
+.rights-complaint-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.rights-complaint-head h3 {
+  color: var(--heading);
+  font-size: 1.05rem;
+  margin-bottom: 6px;
+}
+
+.rights-complaint-head p {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.8;
+  max-width: 620px;
+}
+
+.rights-btn {
+  padding: 11px 20px;
+  border-radius: 12px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.rights-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.rights-btn-ghost {
+  background: var(--card);
+  color: var(--label);
+  border-color: var(--line-strong);
+}
+
+.rights-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.rights-form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.rights-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.86rem;
+  color: var(--label);
+  font-weight: 600;
+}
+
+.rights-form input,
+.rights-form select,
+.rights-form textarea {
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-3);
+  font-family: inherit;
+  font-size: 0.92rem;
+  color: var(--ink);
+  font-weight: 400;
+}
+
+.rights-form textarea {
+  resize: vertical;
+}
+
+.rights-form input:focus,
+.rights-form select:focus,
+.rights-form textarea:focus {
+  outline: none;
+  border-color: var(--teal);
+  background: var(--card);
+}
+
+.rights-form-hint {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.rights-form-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.rights-form-ok {
+  color: var(--wa);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.rights-ack {
+  margin-top: 26px;
+  padding: 20px;
+  border-radius: 18px;
+  background: var(--teal-tint-soft);
+  border: 1px solid var(--teal-line);
+}
+
+.rights-ack h3 {
+  color: var(--heading);
+  font-size: 1.02rem;
+  margin-bottom: 8px;
+}
+
+.rights-ack p {
+  color: var(--ink-soft);
+  line-height: 1.85;
+}
+
+.rights-ack small {
+  display: block;
+  margin-top: 10px;
+  color: var(--muted);
+}
+
+.rights-faq details {
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  background: var(--card);
+  padding: 14px 16px;
+  margin-bottom: 10px;
+}
+
+.rights-faq summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--heading);
+}
+
+.rights-faq details p {
+  margin-top: 10px;
+  color: var(--ink-soft);
+  line-height: 1.85;
+  font-size: 0.92rem;
+}
+
+@media print {
+  .navbar,
+  .footer,
+  .bottom-bar,
+  .chatbot,
+  .rights-tabs,
+  .rights-meta {
+    display: none !important;
+  }
+
+  .rights-page {
+    padding: 0;
+  }
+}

@@ -94,6 +94,7 @@ function Navbar() {
         <a href="#about" onClick={closeMenu}>{t('من نحن')}</a>
         <a href="#contact" onClick={closeMenu}>{t('تواصل معنا')}</a>
         <a href="/track" onClick={closeMenu}>{t('متابعة الطلب')}</a>
+        <a href="/rights" onClick={closeMenu}>{t('حقوق واجبات المريض')}</a>
 
         <NavSettings
           settingsOpen={settingsOpen}
