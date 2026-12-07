@@ -156,6 +156,7 @@ const en = {
   "اكتب كود الطلب اللي ظهرلك بعد الحجز، وهتشوف حالة طلبك.": "Enter the code you got after booking to see where your request stands.",
   "كود الطلب": "Request code",
   "متابعة الطلب": "Track request",
+  "دخول الإدارة": "Admin login",
   "بندور...": "Looking...",
   "اعرض الطلب": "Show request",
   "مفيش طلب بالكود ده. راجع الكود أو كلمنا على واتساب.": "No request with that code. Check it, or message us on WhatsApp.",

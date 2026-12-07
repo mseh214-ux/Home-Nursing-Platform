@@ -53,6 +53,7 @@ function Footer() {
         <p className="footer-copy">
           <span dir="ltr">© 2026 Medcare</span>
           <span>{t('جميع الحقوق محفوظة.')}</span>
+          <a className="footer-admin" href="/admin">{t('دخول الإدارة')}</a>
         </p>
         <div className="footer-top-row">
           <button
