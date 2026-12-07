@@ -156,6 +156,10 @@ const en = {
   "اكتب كود الطلب اللي ظهرلك بعد الحجز، وهتشوف حالة طلبك.": "Enter the code you got after booking to see where your request stands.",
   "كود الطلب": "Request code",
   "متابعة الطلب": "Track request",
+  "متأكد إنك عايز تحذف الطلب؟ مش هينفع ترجعه.": "Delete this request? This cannot be undone.",
+  "اتحذف الطلب": "Request deleted",
+  "مش قادر أحذف الطلب": "Could not delete the request",
+
   "فعّل الإشعارات": "Enable notifications",
   "الإشعارات مفعّلة": "Notifications on",
   "بنجرب...": "Working...",

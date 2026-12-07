@@ -74,3 +74,10 @@ export async function setBookingStatus(id, status) {
 export function trackUrl(code) {
   return `${window.location.origin}/track?code=${encodeURIComponent(code)}`
 }
+
+export async function deleteBooking(id) {
+  if (!supabase) throw new Error('supabase is not configured')
+
+  const { error } = await supabase.from('bookings').delete().eq('id', id)
+  if (error) throw error
+}

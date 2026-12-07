@@ -3,7 +3,7 @@ import { currentPushSubscription, enablePush, pushSupported } from '../lib/push'
 import { supabase } from '../lib/supabase.js'
 import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
-import { listBookings, setBookingStatus, STATUSES, STATUS_LABEL } from '../lib/bookings'
+import { listBookings, setBookingStatus, STATUSES, STATUS_LABEL, deleteBooking } from '../lib/bookings'
 import { deleteReview, listAllReviews, setReviewApproved } from '../lib/reviews'
 
 function formatWhen(value) {
@@ -119,6 +119,21 @@ function Admin() {
       toast.error(t('مش قادر أحدّث الحالة'))
     }
 
+    setSavingId(null)
+  }
+
+  async function removeBooking(booking) {
+    const sure = window.confirm(t('متأكد إنك عايز تحذف الطلب؟ مش هينفع ترجعه.'))
+    if (!sure) return
+
+    setSavingId(booking.id)
+    try {
+      await deleteBooking(booking.id)
+      setBookings((rows) => rows.filter((row) => row.id !== booking.id))
+      toast.success(t('اتحذف الطلب'))
+    } catch (e) {
+      toast.error(t('مش قادر أحذف الطلب'))
+    }
     setSavingId(null)
   }
 
@@ -348,6 +363,15 @@ function Admin() {
                         </option>
                       ))}
                     </select>
+
+                    <button
+                      type="button"
+                      className="admin-del"
+                      onClick={() => removeBooking(b)}
+                      disabled={savingId === b.id}
+                    >
+                      {t('حذف')}
+                    </button>
                   </td>
                 </tr>
               ))}
