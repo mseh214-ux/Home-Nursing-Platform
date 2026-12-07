@@ -2,6 +2,7 @@
 // العناوين باللفظ اللي بعته بالظبط، وبنفس الترتيب.
 // الأوصاف منقولة من ملف معتمد: "كل خدمات التمريض المنزلي".
 // الأسعار اتشالت من الموقع بطلب صاحب الموقع (ديسمبر ٢٠٢٦).
+// المدة والمتطلبات لكل خدمة: بيانات تشغيلية للممرض، مكتوبة هنا بالعربي والإنجليزي.
 
 export const services = [
   {
@@ -9,36 +10,84 @@ export const services = [
     icon: '💉',
     title: 'جميع العلاجات الوريدية والحقن',
     desc: 'إعطاء الحقن والأدوية الوريدية في مواعيدها وبالجرعات المقررة.',
+    duration: {
+      ar: "زيارة ساعة، أو ٦ ساعات لو الحالة محتاجة متابعة",
+      en: "A 1-hour visit, or 6 hours if the case needs watching",
+    },
+    requirements: {
+      ar: ["روشتة الطبيب أو اسم الدواء والجرعة مكتوبين", "نتأكد من أي حساسية قبل الحقن", "مكان مريح للجلوس أو السرير"],
+      en: ["The doctor prescription, or the medicine name and dose in writing", "We check for allergies before any injection", "A comfortable place to sit or lie down"],
+    },
   },
   {
     id: 2,
     icon: '🩺',
     title: 'قياس الضغط والسكر',
     desc: 'ضغط ونبض وحرارة وسكر ونسبة أكسجين، بأجهزة معايرة.',
+    duration: {
+      ar: "زيارة ساعة",
+      en: "A 1-hour visit",
+    },
+    requirements: {
+      ar: ["وقت القياس المناسب (قبل أو بعد الأكل للسكر)", "لو عندك جهازك الخاص نستخدمه، وإلا الممرض بيجي بجهازه", "تسجيل القراءات لمتابعة الفرق بين الزيارات"],
+      en: ["The right timing for the reading (before or after food for sugar)", "We use your device if you have one, otherwise the nurse brings one", "Readings are recorded so the trend between visits is clear"],
+    },
   },
   {
     id: 3,
     icon: '💧',
     title: 'تركيب المحاليل والكانيولات',
     desc: 'تركيب الكانيولا وإعطاء المحاليل ومتابعتها من أول نقطة لآخرها.',
+    duration: {
+      ar: "من ساعة لـ ٦ ساعات حسب عدد المحاليل",
+      en: "From 1 to 6 hours depending on how many drips",
+    },
+    requirements: {
+      ar: ["روشتة المحلول من الطبيب", "مكان فيه وصلة كهربا قريبة لو المحلول هياخد وقت", "عنوان واضح للممرض"],
+      en: ["The doctor prescription for the drip", "A socket nearby if the drip takes a while", "A clear address for the nurse"],
+    },
   },
   {
     id: 4,
     icon: '🏥',
     title: 'تركيب وإزالة القسطرة البولية وأنبوبة المعدة',
     desc: 'تركيب وإزالة القسطرة البولية وأنبوبة المعدة في البيت.',
+    duration: {
+      ar: "زيارة ساعة",
+      en: "A 1-hour visit",
+    },
+    requirements: {
+      ar: ["طلب أو إحالة من الطبيب", "سرير مريح ومكان نظيف", "المستلزمات لو متوفرة، وإلا الممرض بيجيبها"],
+      en: ["A doctor request or hospital referral", "A comfortable bed and a clean space", "Supplies if you have them, otherwise the nurse brings them"],
+    },
   },
   {
     id: 5,
     icon: '🩹',
     title: 'غيار الجروح وسحب التحاليل',
     desc: 'تغيير الغيار بانتظام وسحب عينات التحاليل من غير ما تتحرك من مكانك.',
+    duration: {
+      ar: "زيارة ساعة",
+      en: "A 1-hour visit",
+    },
+    requirements: {
+      ar: ["وصف الطبيب للغيار وعدد مراته", "لو سحب تحاليل: نعرف التحاليل المطلوبة والمعمل", "الممرض بيجيب أدوات الغيار والتعقيم"],
+      en: ["The doctor note for the dressing and how often", "For blood samples: which tests and which lab", "The nurse brings the dressing and sterilisation supplies"],
+    },
   },
   {
     id: 6,
     icon: '♥',
     title: 'متابعة ما بعد العمليات وفك الغرز',
     desc: 'عناية بجرح العملية وإزالة الغرز لما يجهز.',
+    duration: {
+      ar: "زيارة ساعة، وممكن ٦ ساعات في أول أيام بعد العملية",
+      en: "A 1-hour visit, or 6 hours in the first days after surgery",
+    },
+    requirements: {
+      ar: ["تقرير العملية وتعليمات الطبيب", "موعد فك الغرز", "متابعة العلامات الحيوية وحالة الجرح في كل زيارة"],
+      en: ["The operation report and the doctor instructions", "The date the stitches come out", "Vitals and the wound are checked at every visit"],
+    },
   },
 ]
 

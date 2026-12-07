@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { services } from '../data/services'
 import LocationPicker from './LocationPicker'
 import logo from '../assets/logo-medcare-light.png'
@@ -27,11 +27,23 @@ const nurseOptions = [
   const WHATSAPP_NUMBER = '201021323348'
 
   const [loading, setLoading] = useState(false)
+  const [serviceId, setServiceId] = useState(null)
   const [nurse, setNurse] = useState(t('أي ممرض/ممرضة حسب التفرغ'))
   const [position, setPosition] = useState(null)
   const [duration, setDuration] = useState('')
   const [urgency, setUrgency] = useState('')
   const [address, setAddress] = useState('')
+
+  /* a service picked in the services section lands here */
+  useEffect(() => {
+    const onPick = (e) => setServiceId(e.detail)
+    window.addEventListener('medcare:book-service', onPick)
+    return () => window.removeEventListener('medcare:book-service', onPick)
+  }, [])
+
+  const serviceValue = serviceId
+    ? t(services.find((s) => s.id === serviceId)?.title || '')
+    : ''
 
   function handleBooking(e) {
     e.preventDefault()
@@ -190,7 +202,11 @@ ${notes || t('لا توجد تفاصيل إضافية')}
               id="booking-service"
               name="service"
               required
-              defaultValue=""
+              value={serviceValue}
+              onChange={(e) => {
+                const found = services.find((s) => t(s.title) === e.target.value)
+                setServiceId(found ? found.id : null)
+              }}
             >
               <option value="" disabled>{t('اختر الخدمة المطلوبة')}</option>
 
