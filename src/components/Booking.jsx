@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { services } from '../data/services'
 import LocationPicker from './LocationPicker'
 import logo from '../assets/logo-medcare-light.png'
@@ -30,6 +30,7 @@ const nurseOptions = [
 
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState(null)
+  const successRef = useRef(null)
   const [copied, setCopied] = useState(false)
   const [serviceId, setServiceId] = useState(null)
   const [nurse, setNurse] = useState(t('أي ممرض/ممرضة حسب التفرغ'))
@@ -189,6 +190,13 @@ ${notes || t('لا توجد تفاصيل إضافية')}
     }
   }
 
+  /* after the request is saved, bring the code card into view so it is the
+     first thing the patient sees, instead of leaving them at the form */
+  useEffect(() => {
+    if (!result || !successRef.current) return
+    successRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [result])
+
   return (
     <section className="booking section" id="booking">
 
@@ -226,7 +234,7 @@ ${notes || t('لا توجد تفاصيل إضافية')}
         </div>
 
         {result ? (
-          <div className="booking-form booking-success">
+          <div className="booking-form booking-success" ref={successRef}>
             <div className="success-mark" aria-hidden="true">✓</div>
 
             <h3>{t('تم استلام طلبك')}</h3>
