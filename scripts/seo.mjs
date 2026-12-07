@@ -1,7 +1,8 @@
 /* Post-build SEO: writes a real HTML file per service page with its own
    title, description, canonical and structured data, plus sitemap + robots.
    The app itself is still a single-page React build; these files just give
-   crawlers the right head for each URL. */
+   crawlers the right head for each URL. Runs from vite.config.js after the
+   bundle is written, so any host that just runs `vite build` gets the pages. */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -12,6 +13,7 @@ const dist = resolve(root, 'dist')
 const SITE = 'https://home-nursing-platform-tan.vercel.app'
 const BUSINESS = 'Medcare Home Healthcare'
 
+export default async function generateSeo() {
 const { services } = await import(resolve(root, 'src/data/services.js'))
 const template = readFileSync(resolve(dist, 'index.html'), 'utf8')
 
@@ -153,3 +155,8 @@ writeFileSync(
 )
 
 console.log(`seo: ${services.length} service pages + sitemap + robots`)
+}
+
+if (process.argv[1] && process.argv[1].endsWith('seo.mjs')) {
+  await generateSeo()
+}
