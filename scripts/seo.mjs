@@ -159,6 +159,31 @@ for (const service of services) {
   writeFileSync(resolve(dir, 'index.html'), html)
 }
 
+/* the patient rights page */
+const rightsUrl = `${SITE}/rights`
+const rightsDescription =
+  'حقوق وواجبات المريض في خدمات التمريض المنزلي من Medcare: حقوقك، واجباتك، التزاماتنا تجاهك، وسياسة الشكاوى والمقترحات.'
+
+mkdirSync(resolve(dist, 'rights'), { recursive: true })
+writeFileSync(
+  resolve(dist, 'rights', 'index.html'),
+  head({
+    title: `حقوق وواجبات المريض | ${BUSINESS}`,
+    description: rightsDescription,
+    url: rightsUrl,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: 'حقوق وواجبات المريض',
+        url: rightsUrl,
+        description: rightsDescription,
+        isPartOf: { '@type': 'WebSite', name: BUSINESS, url: homeUrl },
+      },
+    ],
+  })
+)
+
 /* the tracking page: reachable, but nothing to index */
 const trackHtml = head({
   title: `تابع حالة طلبك | ${BUSINESS}`,
@@ -194,6 +219,7 @@ const today = new Date().toISOString().slice(0, 10)
 const urls = [
   `  <url><loc>${homeUrl}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>`,
   `  <url><loc>${bookingUrl}</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>`,
+  `  <url><loc>${rightsUrl}</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>`,
   ...services.map(
     (service) =>
       `  <url><loc>${SITE}/services/${service.slug}</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`
