@@ -43,6 +43,7 @@ const nurseOptions = [
     return shift ? `${t('الشيفت المطلوب')}: ${shift}` : ''
   })
   const dirtyRef = useRef(false)
+  const leavingRef = useRef(false)
 
   /* a service picked in the services section lands here */
   useEffect(() => {
@@ -51,17 +52,30 @@ const nurseOptions = [
     return () => window.removeEventListener('medcare:book-service', onPick)
   }, [])
 
-  /* a refresh wipes the form, so the browser asks first when the form is dirty */
+  /* a refresh wipes the form, so the browser asks first when the form is dirty.
+     leaving on a link or sending the request is not a refresh, so it stays quiet */
   useEffect(() => {
     const onBeforeUnload = (e) => {
-      if (!dirtyRef.current) return
+      if (!dirtyRef.current || leavingRef.current) return
       e.preventDefault()
       e.returnValue = ''
       return ''
     }
 
+    const onClick = (e) => {
+      const target = e.target
+      if (target instanceof Element && target.closest('a[href]')) {
+        leavingRef.current = true
+      }
+    }
+
     window.addEventListener('beforeunload', onBeforeUnload)
-    return () => window.removeEventListener('beforeunload', onBeforeUnload)
+    document.addEventListener('click', onClick, true)
+
+    return () => {
+      window.removeEventListener('beforeunload', onBeforeUnload)
+      document.removeEventListener('click', onClick, true)
+    }
   }, [])
 
   const serviceValue = serviceId
@@ -72,6 +86,9 @@ const nurseOptions = [
     e.preventDefault()
 
     if (loading) return
+
+    /* the request is on its way out, so no leave prompt on the way to WhatsApp */
+    leavingRef.current = true
 
     const form = e.currentTarget
     const data = new FormData(form)
