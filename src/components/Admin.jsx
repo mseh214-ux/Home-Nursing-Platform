@@ -73,6 +73,18 @@ function Admin() {
     if (session) load()
   }, [session, load])
 
+  useEffect(() => {
+    let alive = true
+    currentPushSubscription()
+      .then((sub) => {
+        if (alive) setPushOn(Boolean(sub))
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [])
+
   async function handleLogin(e) {
     e.preventDefault()
     setLoading(true)
@@ -220,18 +232,6 @@ function Admin() {
       </section>
     )
   }
-
-  useEffect(() => {
-    let alive = true
-    currentPushSubscription()
-      .then((sub) => {
-        if (alive) setPushOn(Boolean(sub))
-      })
-      .catch(() => {})
-    return () => {
-      alive = false
-    }
-  }, [])
 
   async function turnOnPush() {
     setPushBusy(true)
