@@ -2,7 +2,8 @@ import { services } from '../data/services'
 import { useLang } from '../i18n'
 
 function Services() {
-  const { t } = useLang()
+  const { t, lang } = useLang()
+  const ar = lang === 'ar'
 
   return (
     <section className="services section" id="services">
@@ -42,6 +43,12 @@ function Services() {
               </span>
 
               {service.desc && <span className="service-desc">{t(service.desc)}</span>}
+
+              {service.priceFrom ? (
+                <span className="service-price">
+                  {ar ? 'يبدأ من' : 'from'} {service.priceFrom} {ar ? 'ج.م' : 'EGP'}
+                </span>
+              ) : null}
             </span>
           </a>
         ))}

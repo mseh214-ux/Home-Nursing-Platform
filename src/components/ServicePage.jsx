@@ -80,6 +80,7 @@ function ServicePage({ slug }) {
             <span className="service-page-icon" aria-hidden="true">{service.icon}</span>
             <h1>{title}</h1>
             {service.desc && <p className="service-page-desc">{t(service.desc)}</p>}
+
           </header>
 
           <div className="service-page-grid">
@@ -97,13 +98,31 @@ function ServicePage({ slug }) {
               <p>{pick(service.duration)}</p>
             </div>
 
-            <div className="service-page-card">
+            <div className="service-page-card service-page-card--price">
               <span className="service-page-label">{ar ? 'السعر' : 'Price'}</span>
-              <p>
-                {ar
-                  ? 'بيتحدد حسب المدة والمنطقة، وبنقولك السعر قبل ما نبدأ.'
-                  : 'It depends on the duration and the area, and we tell you the price before we start.'}
-              </p>
+              {service.priceFrom ? (
+                <>
+                  <p className="service-page-price-value">
+                    <small>{ar ? 'يبدأ من' : 'from'}</small>
+                    {service.priceFrom}
+                    <small>{ar ? 'ج.م' : 'EGP'}</small>
+                  </p>
+                  <p className="service-page-price-note">
+                    {ar
+                      ? 'المواصلات حسب المنطقة، والسعر النهائي بنأكده معاك قبل الزيارة.'
+                      : 'Transport depends on the area, and we confirm the final price before the visit.'}
+                  </p>
+                  <a className="service-page-price-all" href="/#prices">
+                    {ar ? 'شوف كل الأسعار' : 'See all prices'}
+                  </a>
+                </>
+              ) : (
+                <p>
+                  {ar
+                    ? 'بيتحدد حسب المدة والمنطقة، وبنقولك السعر قبل ما نبدأ.'
+                    : 'It depends on the duration and the area, and we tell you the price before we start.'}
+                </p>
+              )}
             </div>
           </div>
 

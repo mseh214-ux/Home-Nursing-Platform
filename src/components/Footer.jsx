@@ -23,6 +23,7 @@ function Footer() {
           <h3>{t('روابط سريعة')}</h3>
           <a href="#home">{t('الرئيسية')}</a>
           <a href="#services">{t('خدماتنا')}</a>
+          <a href="#prices">{t('الأسعار')}</a>
           <a href="#about">{t('من نحن')}</a>
           <a href="/booking">{t('احجز الآن')}</a>
           <a href="/track">{t('متابعة الطلب')}</a>

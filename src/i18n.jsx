@@ -13,6 +13,7 @@ const en = {
   "سهولة التواصل": "Easy contact",
   "لأن راحتك وصحتك تستحقان الاهتمام": "Because your comfort and health deserve attention",
   "من نحن": "About us",
+  "الأسعار": "Prices",
   "واهتمام يبدأ من منزلك": "and attention that starts at your home",
   "البريد الإلكتروني أو كلمة المرور غير صحيحة": "Wrong email or password",
   "تسجيل الدخول": "Sign in",
