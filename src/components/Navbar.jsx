@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import logo from '../assets/logo-medcare-horizontal.webp'
 import logoLight from '../assets/logo-medcare-horizontal-light.webp'
 import { useLang } from '../i18n'
+import Notifications from './Notifications'
 
 const PHONE_NUMBER = '+201021323348'
 
@@ -254,6 +255,8 @@ function Navbar() {
       </nav>
 
       <div className="nav-actions">
+
+        <Notifications />
 
 
         <a
