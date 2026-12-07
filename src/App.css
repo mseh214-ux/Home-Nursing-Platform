@@ -4347,3 +4347,10 @@ a {
 .booking-page-top .service-crumbs {
   margin-bottom: 0;
 }
+
+@media (max-width: 640px) {
+  .service-crumbs {
+    font-size: 0.78rem;
+    gap: 6px;
+  }
+}
