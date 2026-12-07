@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { currentPushSubscription, enablePush, pushSupported } from '../lib/push'
 import { supabase } from '../lib/supabase.js'
 import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
@@ -29,6 +30,9 @@ function Admin() {
   const [savingId, setSavingId] = useState(null)
   const [reviews, setReviews] = useState([])
   const [reviewBusy, setReviewBusy] = useState(null)
+  const [pushOk] = useState(() => pushSupported())
+  const [pushOn, setPushOn] = useState(false)
+  const [pushBusy, setPushBusy] = useState(false)
 
   const load = useCallback(async () => {
     setLoadingList(true)
@@ -202,6 +206,30 @@ function Admin() {
     )
   }
 
+  useEffect(() => {
+    let alive = true
+    currentPushSubscription()
+      .then((sub) => {
+        if (alive) setPushOn(Boolean(sub))
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  async function turnOnPush() {
+    setPushBusy(true)
+    try {
+      await enablePush()
+      setPushOn(true)
+    } catch (e) {
+      /* the browser refused or the save failed; the button stays available */
+    } finally {
+      setPushBusy(false)
+    }
+  }
+
   const rows = bookings.filter((b) => filter === 'all' || b.status === filter)
   const newCount = bookings.filter((b) => b.status === 'received').length
 
@@ -217,6 +245,20 @@ function Admin() {
         </div>
 
         <div className="admin-head-actions">
+          {pushOk && (
+            <button
+              type="button"
+              className={pushOn ? 'admin-push on' : 'admin-push'}
+              onClick={turnOnPush}
+              disabled={pushBusy || pushOn}
+            >
+              {pushBusy
+                ? t('بنجرب...')
+                : pushOn
+                  ? t('الإشعارات مفعّلة')
+                  : t('فعّل الإشعارات')}
+            </button>
+          )}
           <button type="button" onClick={load} disabled={loadingList}>
             {loadingList ? t('بنجيب...') : t('تحديث')}
           </button>

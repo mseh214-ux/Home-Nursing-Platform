@@ -1,5 +1,5 @@
 /* Medcare service worker: keeps the shell and the built assets available offline. */
-const CACHE = 'medcare-v1'
+const CACHE = 'medcare-v2'
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png']
 
 self.addEventListener('install', (event) => {
@@ -54,4 +54,45 @@ self.addEventListener('fetch', (event) => {
       )
     )
   }
+})
+
+/* push notifications for new bookings */
+self.addEventListener('push', (event) => {
+  let data = {}
+  try {
+    data = event.data ? event.data.json() : {}
+  } catch (e) {
+    data = {}
+  }
+
+  const title = data.title || 'Medcare'
+  const options = {
+    body: data.body || '',
+    icon: '/icons/icon-192.png',
+    badge: '/icons/icon-192.png',
+    dir: 'rtl',
+    lang: 'ar',
+    vibrate: [90, 50, 90],
+    tag: 'medcare-booking',
+    renotify: true,
+    data: { url: data.url || '/admin' }
+  }
+
+  event.waitUntil(self.registration.showNotification(title, options))
+})
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const target = (event.notification.data && event.notification.data.url) || '/admin'
+
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: 'window', includeUncontrolled: true })
+      .then((list) => {
+        for (const client of list) {
+          if (client.url.indexOf(target) !== -1 && 'focus' in client) return client.focus()
+        }
+        return self.clients.openWindow(target)
+      })
+  )
 })
