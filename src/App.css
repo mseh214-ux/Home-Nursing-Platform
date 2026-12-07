@@ -4319,3 +4319,18 @@ a {
     font-size: 0.95rem;
   }
 }
+
+/* the whole service card opens the service page */
+.service-card--link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.service-card--link .service-chevron svg {
+  transform: rotate(90deg);
+}
+
+.app[dir='ltr'] .service-card--link .service-chevron svg {
+  transform: rotate(-90deg);
+}
