@@ -17,6 +17,7 @@ function Navbar() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [openRow, setOpenRow] = useState(null)
   const [installPrompt, setInstallPrompt] = useState(null)
+  const [active, setActive] = useState('')
   const [dark, setDark] = useState(
     () => document.documentElement.getAttribute('data-theme') === 'dark'
   )
@@ -59,6 +60,49 @@ function Navbar() {
     }
   }
 
+  /* البند اللي هو واقف عليه في القائمة بيتحدد لوحده */
+  useEffect(() => {
+    const path = window.location.pathname.replace(/\/+$/, '')
+
+    if (path === '/rights') {
+      setActive('rights')
+      return
+    }
+
+    if (path === '/track') {
+      setActive('track')
+      return
+    }
+
+    if (path !== '') {
+      setActive('')
+      return
+    }
+
+    const ids = ['home', 'services', 'about', 'contact']
+    const sections = ids
+      .map((id) => document.getElementById(id))
+      .filter(Boolean)
+
+    if (!sections.length) return
+
+    const onScroll = () => {
+      const line = window.scrollY + window.innerHeight * 0.35
+      let current = 'home'
+
+      sections.forEach((section) => {
+        if (section.offsetTop <= line) current = section.id
+      })
+
+      setActive(current)
+    }
+
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
   const closeMenu = () => setMenuOpen(false)
 
   return (
@@ -89,12 +133,42 @@ function Navbar() {
       </button>
 
       <nav className={menuOpen ? 'nav-links active' : 'nav-links'}>
-        <a href="/#home" onClick={closeMenu}>{t('الرئيسية')}</a>
-        <a href="/#services" onClick={closeMenu}>{t('خدماتنا')}</a>
-        <a href="/#about" onClick={closeMenu}>{t('من نحن')}</a>
-        <a href="/#contact" onClick={closeMenu}>{t('تواصل معنا')}</a>
-        <a href="/rights" onClick={closeMenu}>{t('حقوق واجبات المريض')}</a>
-        <a href="/track" onClick={closeMenu}>{t('متابعة الطلب')}</a>
+        <a
+          href="/#home"
+          className={active === 'home' ? 'nav-link-active' : ''}
+          aria-current={active === 'home' ? 'page' : undefined}
+          onClick={closeMenu}
+        >{t('الرئيسية')}</a>
+        <a
+          href="/#services"
+          className={active === 'services' ? 'nav-link-active' : ''}
+          aria-current={active === 'services' ? 'true' : undefined}
+          onClick={closeMenu}
+        >{t('خدماتنا')}</a>
+        <a
+          href="/#about"
+          className={active === 'about' ? 'nav-link-active' : ''}
+          aria-current={active === 'about' ? 'true' : undefined}
+          onClick={closeMenu}
+        >{t('من نحن')}</a>
+        <a
+          href="/#contact"
+          className={active === 'contact' ? 'nav-link-active' : ''}
+          aria-current={active === 'contact' ? 'true' : undefined}
+          onClick={closeMenu}
+        >{t('تواصل معنا')}</a>
+        <a
+          href="/rights"
+          className={active === 'rights' ? 'nav-link-active' : ''}
+          aria-current={active === 'rights' ? 'page' : undefined}
+          onClick={closeMenu}
+        >{t('حقوق واجبات المريض')}</a>
+        <a
+          href="/track"
+          className={active === 'track' ? 'nav-link-active' : ''}
+          aria-current={active === 'track' ? 'page' : undefined}
+          onClick={closeMenu}
+        >{t('متابعة الطلب')}</a>
 
         <NavSettings
           settingsOpen={settingsOpen}
