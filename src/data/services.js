@@ -7,6 +7,7 @@
 export const services = [
   {
     id: 1,
+    slug: 'iv-therapy-and-injections',
     icon: '💉',
     title: 'جميع العلاجات الوريدية والحقن',
     desc: 'إعطاء الحقن والأدوية الوريدية في مواعيدها وبالجرعات المقررة.',
@@ -21,6 +22,7 @@ export const services = [
   },
   {
     id: 2,
+    slug: 'blood-pressure-and-sugar',
     icon: '🩺',
     title: 'قياس الضغط والسكر',
     desc: 'ضغط ونبض وحرارة وسكر ونسبة أكسجين، بأجهزة معايرة.',
@@ -35,6 +37,7 @@ export const services = [
   },
   {
     id: 3,
+    slug: 'iv-fluids-and-cannula',
     icon: '💧',
     title: 'تركيب المحاليل والكانيولات',
     desc: 'تركيب الكانيولا وإعطاء المحاليل ومتابعتها من أول نقطة لآخرها.',
@@ -49,6 +52,7 @@ export const services = [
   },
   {
     id: 4,
+    slug: 'catheter-and-ng-tube',
     icon: '🏥',
     title: 'تركيب وإزالة القسطرة البولية وأنبوبة المعدة',
     desc: 'تركيب وإزالة القسطرة البولية وأنبوبة المعدة في البيت.',
@@ -63,6 +67,7 @@ export const services = [
   },
   {
     id: 5,
+    slug: 'wound-care-and-blood-samples',
     icon: '🩹',
     title: 'غيار الجروح وسحب التحاليل',
     desc: 'تغيير الغيار بانتظام وسحب عينات التحاليل من غير ما تتحرك من مكانك.',
@@ -77,6 +82,7 @@ export const services = [
   },
   {
     id: 6,
+    slug: 'post-surgery-care',
     icon: '♥',
     title: 'متابعة ما بعد العمليات وفك الغرز',
     desc: 'عناية بجرح العملية وإزالة الغرز لما يجهز.',

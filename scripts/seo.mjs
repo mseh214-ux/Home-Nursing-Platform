@@ -1,0 +1,155 @@
+/* Post-build SEO: writes a real HTML file per service page with its own
+   title, description, canonical and structured data, plus sitemap + robots.
+   The app itself is still a single-page React build; these files just give
+   crawlers the right head for each URL. */
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { resolve, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const root = resolve(here, '..')
+const dist = resolve(root, 'dist')
+const SITE = 'https://home-nursing-platform-tan.vercel.app'
+const BUSINESS = 'Medcare Home Healthcare'
+
+const { services } = await import(resolve(root, 'src/data/services.js'))
+const template = readFileSync(resolve(dist, 'index.html'), 'utf8')
+
+const escapeHtml = (value) =>
+  String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+
+function head({ title, description, url, jsonLd }) {
+  let html = template
+
+  html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`)
+
+  html = html.replace(
+    /(<meta\s+name="description"\s+content=")[\s\S]*?(")/,
+    `$1${escapeHtml(description)}$2`
+  )
+
+  html = html.replace(
+    /(<meta\s+property="og:title"\s+content=")[\s\S]*?(")/,
+    `$1${escapeHtml(title)}$2`
+  )
+
+  html = html.replace(
+    /(<meta\s+property="og:description"\s+content=")[\s\S]*?(")/,
+    `$1${escapeHtml(description)}$2`
+  )
+
+  const extra = [
+    `<link rel="canonical" href="${url}" />`,
+    `<meta property="og:url" content="${url}" />`,
+    ...jsonLd.map(
+      (data) =>
+        `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`
+    ),
+  ].join('\n    ')
+
+  html = html.replace('</head>', `  ${extra}\n  </head>`)
+  return html
+}
+
+/* home: canonical + business structured data */
+const homeUrl = `${SITE}/`
+const homeDescription =
+  'خدمات تمريض منزلي في مصر: حقن، محاليل، غيار جروح، متابعة علامات حيوية، ورعاية كبار السن وما بعد العمليات، على أيدي متخصصين وفي منزلك.'
+
+const homeHtml = head({
+  title: 'Medcare | تمريض منزلي في مصر',
+  description: homeDescription,
+  url: homeUrl,
+  jsonLd: [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'MedicalBusiness',
+      name: BUSINESS,
+      url: homeUrl,
+      image: `${SITE}/og-image.png`,
+      telephone: '+201021323348',
+      description: homeDescription,
+      areaServed: { '@type': 'Country', name: 'Egypt' },
+      availableLanguage: ['ar', 'en'],
+      medicalSpecialty: 'Nursing',
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: BUSINESS,
+      url: homeUrl,
+      inLanguage: 'ar-EG',
+    },
+  ],
+})
+
+writeFileSync(resolve(dist, 'index.html'), homeHtml)
+
+/* one page per service */
+for (const service of services) {
+  const url = `${SITE}/services/${service.slug}`
+  const title = `${service.title} | ${BUSINESS}`
+  const description = service.desc
+
+  const html = head({
+    title,
+    description,
+    url,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Service',
+        name: service.title,
+        serviceType: service.title,
+        description,
+        url,
+        provider: {
+          '@type': 'MedicalBusiness',
+          name: BUSINESS,
+          url: homeUrl,
+          telephone: '+201021323348',
+        },
+        areaServed: { '@type': 'Country', name: 'Egypt' },
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: homeUrl },
+          { '@type': 'ListItem', position: 2, name: 'خدماتنا', item: `${homeUrl}#services` },
+          { '@type': 'ListItem', position: 3, name: service.title, item: url },
+        ],
+      },
+    ],
+  })
+
+  const dir = resolve(dist, 'services', service.slug)
+  mkdirSync(dir, { recursive: true })
+  writeFileSync(resolve(dir, 'index.html'), html)
+}
+
+/* sitemap + robots */
+const today = new Date().toISOString().slice(0, 10)
+const urls = [
+  `  <url><loc>${homeUrl}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>`,
+  ...services.map(
+    (service) =>
+      `  <url><loc>${SITE}/services/${service.slug}</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`
+  ),
+]
+
+writeFileSync(
+  resolve(dist, 'sitemap.xml'),
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`
+)
+
+writeFileSync(
+  resolve(dist, 'robots.txt'),
+  `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`
+)
+
+console.log(`seo: ${services.length} service pages + sitemap + robots`)

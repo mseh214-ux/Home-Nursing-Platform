@@ -115,6 +115,10 @@ function Services() {
                     >
                       {ar ? 'اسأل على واتساب' : 'Ask on WhatsApp'}
                     </a>
+
+                    <a className="service-more" href={`/services/${service.slug}`}>
+                      {ar ? 'صفحة الخدمة' : 'Service page'}
+                    </a>
                   </div>
                 </div>
               )}

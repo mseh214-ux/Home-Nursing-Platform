@@ -1,0 +1,148 @@
+import { useEffect } from 'react'
+import { services } from '../data/services'
+import { useLang } from '../i18n'
+import Navbar from './Navbar'
+import Footer from './Footer'
+import BottomBar from './BottomBar'
+import ChatBot from './ChatBot'
+import { toast } from '../lib/toast'
+
+const WHATSAPP_NUMBER = '201021323348'
+
+function ServicePage({ slug }) {
+  const { t, lang } = useLang()
+  const ar = lang === 'ar'
+
+  const service = services.find((item) => item.slug === slug)
+  const pick = (obj) => (obj ? (ar ? obj.ar : obj.en) : '')
+
+  useEffect(() => {
+    if (service) document.title = `${t(service.title)} | Medcare`
+  }, [service, ar])
+
+  if (!service) {
+    return (
+      <div className="app" dir={ar ? 'rtl' : 'ltr'} lang={lang}>
+        <Navbar />
+        <section className="service-page section">
+          <div className="service-page-wrap">
+            <h1>{ar ? 'الصفحة مش موجودة' : 'Page not found'}</h1>
+            <p>
+              {ar
+                ? 'الخدمة اللي بتدور عليها مش موجودة. تقدر تشوف كل الخدمات من الصفحة الرئيسية.'
+                : 'The service you are looking for is not here. You can see all services on the home page.'}
+            </p>
+            <a className="service-page-cta" href="/">
+              {ar ? 'الرجوع للرئيسية' : 'Back to home'}
+            </a>
+          </div>
+        </section>
+        <Footer />
+        <BottomBar />
+        <ChatBot />
+      </div>
+    )
+  }
+
+  const title = t(service.title)
+  const others = services.filter((item) => item.id !== service.id)
+
+  const book = () => {
+    try {
+      sessionStorage.setItem('medcare-pick-service', String(service.id))
+    } catch (e) {
+      /* storage blocked, the form still opens without a preselected service */
+    }
+    window.location.href = '/#booking'
+  }
+
+  const askOnWhatsApp = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+    ar
+      ? `مرحبًا، عايز أعرف تفاصيل وسعر خدمة: ${title}`
+      : `Hello, I would like the details and price for: ${title}`,
+  )}`
+
+  return (
+    <div className="app" dir={ar ? 'rtl' : 'ltr'} lang={lang}>
+      <Navbar />
+
+      <section className="service-page section">
+        <div className="service-page-wrap">
+          <nav className="service-crumbs" aria-label={ar ? 'مسار الصفحة' : 'Breadcrumb'}>
+            <a href="/">{ar ? 'الرئيسية' : 'Home'}</a>
+            <span aria-hidden="true">/</span>
+            <a href="/#services">{ar ? 'خدماتنا' : 'Services'}</a>
+            <span aria-hidden="true">/</span>
+            <span>{title}</span>
+          </nav>
+
+          <header className="service-page-head">
+            <span className="service-page-icon" aria-hidden="true">{service.icon}</span>
+            <h1>{title}</h1>
+            {service.desc && <p className="service-page-desc">{t(service.desc)}</p>}
+          </header>
+
+          <div className="service-page-grid">
+            <div className="service-page-card service-page-card--needs">
+              <span className="service-page-label">{ar ? 'محتاجين إيه منك' : 'What we need from you'}</span>
+              <ul>
+                {pick(service.requirements).map((item, i) => (
+                  <li key={i}>{item}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="service-page-card">
+              <span className="service-page-label">{ar ? 'المدة' : 'Duration'}</span>
+              <p>{pick(service.duration)}</p>
+            </div>
+
+            <div className="service-page-card">
+              <span className="service-page-label">{ar ? 'السعر' : 'Price'}</span>
+              <p>
+                {ar
+                  ? 'بيتحدد حسب المدة والمنطقة، وبنقولك السعر قبل ما نبدأ.'
+                  : 'It depends on the duration and the area, and we tell you the price before we start.'}
+              </p>
+            </div>
+          </div>
+
+          <div className="service-page-actions">
+            <button type="button" className="service-page-cta" onClick={book}>
+              {ar ? 'احجز الخدمة دي' : 'Book this service'}
+            </button>
+
+            <a
+              className="service-page-wa"
+              href={askOnWhatsApp}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {ar ? 'اسأل على واتساب' : 'Ask on WhatsApp'}
+            </a>
+          </div>
+
+          <div className="service-page-others">
+            <h2>{ar ? 'خدمات تانية' : 'Other services'}</h2>
+            <ul>
+              {others.map((item) => (
+                <li key={item.id}>
+                  <a href={`/services/${item.slug}`}>
+                    <span className="service-page-others-icon" aria-hidden="true">{item.icon}</span>
+                    <span>{t(item.title)}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <Footer />
+      <BottomBar />
+      <ChatBot />
+    </div>
+  )
+}
+
+export default ServicePage

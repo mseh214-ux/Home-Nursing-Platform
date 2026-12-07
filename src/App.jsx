@@ -11,14 +11,26 @@ import Admin from './components/Admin'
 import BottomBar from './components/BottomBar'
 import ChatBot from './components/ChatBot'
 import Toaster from './components/Toaster'
+import ServicePage from './components/ServicePage'
 
 function App() {
- const isAdminPage = window.location.pathname.replace(/\/+$/, '') === '/admin'
+  const path = window.location.pathname.replace(/\/+$/, '')
+  const isAdminPage = path === '/admin'
+  const serviceMatch = path.match(/^\/services\/([^/]+)$/)
 
   if (isAdminPage) {
     return (
       <LangProvider>
         <Admin />
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (serviceMatch) {
+    return (
+      <LangProvider>
+        <ServicePage slug={serviceMatch[1]} />
         <Toaster />
       </LangProvider>
     )

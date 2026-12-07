@@ -42,6 +42,19 @@ const nurseOptions = [
     return () => window.removeEventListener('medcare:book-service', onPick)
   }, [])
 
+  /* a service picked on its own page arrives through the session */
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem('medcare-pick-service')
+      if (saved) {
+        setServiceId(Number(saved))
+        sessionStorage.removeItem('medcare-pick-service')
+      }
+    } catch (e) {
+      /* storage blocked, the form opens without a preselected service */
+    }
+  }, [])
+
   const serviceValue = serviceId
     ? t(services.find((s) => s.id === serviceId)?.title || '')
     : ''
