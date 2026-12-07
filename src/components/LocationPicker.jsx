@@ -102,17 +102,29 @@ export default function LocationPicker({ position, onPick, onAddress }) {
       .then((data) => {
         if (id !== geoReq.current) return
         const a = data && data.address
-        if (!a) return
-        const parts = [
-          a.city || a.town || a.village || a.suburb,
-          a.city_district || a.district || a.neighbourhood,
+        if (!a) {
+          setError(t('جبنالك الموقع على الخريطة، بس معرفناش نكتب اسم المنطقة. اكتب العنوان بإيدك.'))
+          return
+        }
+        /* المحافظة الأول، وبعدها المدينة أو الحي، وبعدها المنطقة والشارع */
+        const raw = [
+          a.state || a.province || a.region,
+          a.city || a.town || a.village || a.county,
+          a.suburb || a.city_district || a.district || a.neighbourhood,
           a.road,
           a.house_number,
         ].filter(Boolean)
+        const parts = raw.filter((part, i) => raw.indexOf(part) === i)
         const text = parts.length ? parts.join(' - ') : data.display_name
-        if (text) addrRef.current && addrRef.current(text)
+        if (text) {
+          addrRef.current && addrRef.current(text)
+        } else {
+          setError(t('جبنالك الموقع على الخريطة، بس معرفناش نكتب اسم المنطقة. اكتب العنوان بإيدك.'))
+        }
       })
-      .catch(() => {})
+      .catch(() => {
+        setError(t('جبنالك الموقع على الخريطة، بس معرفناش نكتب اسم المنطقة. اكتب العنوان بإيدك.'))
+      })
   }, [position])
 
   const locate = useCallback(() => {
