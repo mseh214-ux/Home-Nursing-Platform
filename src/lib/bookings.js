@@ -1,0 +1,76 @@
+import { supabase } from './supabase.js'
+
+/* the order the customer sees on the tracking page */
+export const STATUS_FLOW = ['received', 'confirmed', 'on_the_way', 'done']
+
+/* every status an admin can set, cancelled included */
+export const STATUSES = [...STATUS_FLOW, 'cancelled']
+
+export const STATUS_LABEL = {
+  received: 'تم استلام الطلب',
+  confirmed: 'تم تأكيد الموعد',
+  on_the_way: 'الممرض في الطريق',
+  done: 'تمت الخدمة',
+  cancelled: 'ملغي',
+}
+
+export async function createBooking(booking) {
+  if (!supabase) throw new Error('supabase is not configured')
+
+  const { data, error } = await supabase.rpc('create_booking', {
+    p_name: booking.name,
+    p_phone: booking.phone,
+    p_service: booking.service,
+    p_request_type: booking.requestType,
+    p_duration: booking.duration,
+    p_nurse: booking.nurse,
+    p_address: booking.address,
+    p_lat: booking.lat,
+    p_lng: booking.lng,
+    p_date: booking.date,
+    p_time: booking.time,
+    p_notes: booking.notes,
+  })
+
+  if (error) throw error
+  return data
+}
+
+export async function trackBooking(code) {
+  if (!supabase) throw new Error('supabase is not configured')
+
+  const { data, error } = await supabase.rpc('track_booking', {
+    p_code: code,
+  })
+
+  if (error) throw error
+  return Array.isArray(data) ? data[0] || null : data
+}
+
+export async function listBookings() {
+  if (!supabase) throw new Error('supabase is not configured')
+
+  const { data, error } = await supabase
+    .from('bookings')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(200)
+
+  if (error) throw error
+  return data || []
+}
+
+export async function setBookingStatus(id, status) {
+  if (!supabase) throw new Error('supabase is not configured')
+
+  const { error } = await supabase
+    .from('bookings')
+    .update({ status })
+    .eq('id', id)
+
+  if (error) throw error
+}
+
+export function trackUrl(code) {
+  return `${window.location.origin}/track?code=${encodeURIComponent(code)}`
+}

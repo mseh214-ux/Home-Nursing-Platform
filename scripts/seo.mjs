@@ -159,6 +159,25 @@ for (const service of services) {
   writeFileSync(resolve(dir, 'index.html'), html)
 }
 
+/* the tracking page: reachable, but nothing to index */
+const trackHtml = head({
+  title: `تابع حالة طلبك | ${BUSINESS}`,
+  description: 'اكتب كود الطلب وهتشوف حالة طلبك خطوة بخطوة.',
+  url: `${SITE}/track`,
+  jsonLd: [],
+}).replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>')
+
+mkdirSync(resolve(dist, 'track'), { recursive: true })
+writeFileSync(resolve(dist, 'track', 'index.html'), trackHtml)
+
+/* the admin page: sign-in only, never indexed */
+const adminHtml = template
+  .replace(/<title>[\s\S]*?<\/title>/, `<title>لوحة الإدارة | ${BUSINESS}</title>`)
+  .replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>')
+
+mkdirSync(resolve(dist, 'admin'), { recursive: true })
+writeFileSync(resolve(dist, 'admin', 'index.html'), adminHtml)
+
 /* sitemap + robots */
 const today = new Date().toISOString().slice(0, 10)
 const urls = [
@@ -177,7 +196,7 @@ writeFileSync(
 
 writeFileSync(
   resolve(dist, 'robots.txt'),
-  `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`
+  `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /track\n\nSitemap: ${SITE}/sitemap.xml\n`
 )
 
 console.log(`seo: ${services.length} service pages + sitemap + robots`)

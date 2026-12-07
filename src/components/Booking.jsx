@@ -4,6 +4,7 @@ import LocationPicker from './LocationPicker'
 import logo from '../assets/logo-medcare-light.png'
 import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
+import { createBooking, trackUrl } from '../lib/bookings'
 
 
 function Booking() {
@@ -28,6 +29,8 @@ const nurseOptions = [
   const WHATSAPP_NUMBER = '201021323348'
 
   const [loading, setLoading] = useState(false)
+  const [result, setResult] = useState(null)
+  const [copied, setCopied] = useState(false)
   const [serviceId, setServiceId] = useState(null)
   const [nurse, setNurse] = useState(t('أي ممرض/ممرضة حسب التفرغ'))
   const [position, setPosition] = useState(null)
@@ -56,7 +59,7 @@ const nurseOptions = [
     ? t(services.find((s) => s.id === serviceId)?.title || '')
     : ''
 
-  function handleBooking(e) {
+  async function handleBooking(e) {
     e.preventDefault()
 
     if (loading) return
@@ -95,6 +98,8 @@ const nurseOptions = [
         date: 'التاريخ',
         time: 'الوقت',
         notes: 'تفاصيل إضافية',
+        code: 'كود الطلب',
+        track: 'متابعة الطلب',
       },
       en: {
         head: 'Home nursing booking request',
@@ -111,6 +116,8 @@ const nurseOptions = [
         date: 'Date',
         time: 'Time',
         notes: 'Extra details',
+        code: 'Request code',
+        track: 'Track request',
       },
     }[lang === 'ar' ? 'ar' : 'en']
 
@@ -131,17 +138,55 @@ ${L.notes}:
 ${notes || t('لا توجد تفاصيل إضافية')}
 `
 
+    let savedCode = null
+
+    try {
+      savedCode = await createBooking({
+        name,
+        phone,
+        service,
+        requestType: urgencyValue,
+        duration: durationValue,
+        nurse: nurseChoice,
+        address: addressValue,
+        lat: lat ? Number(lat) : null,
+        lng: lng ? Number(lng) : null,
+        date: urgencyValue === 'scheduled' ? date : null,
+        time: urgencyValue === 'scheduled' ? time : null,
+        notes,
+      })
+    } catch (err) {
+      /* the request still goes to WhatsApp even if saving failed */
+      savedCode = null
+    }
+
+    const fullMessage = savedCode
+      ? `${message}\n${L.code}: ${savedCode}\n${L.track}: ${trackUrl(savedCode)}\n`
+      : message
+
     const whatsappURL =
-  `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`
+  `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(fullMessage)}`
 
-    toast.info(
-      lang === 'ar' ? 'بنفتح واتساب' : 'Opening WhatsApp',
-      lang === 'ar'
-        ? 'ابعت الرسالة هناك وطلبك يوصلنا على طول'
-        : 'Send the message there and your request reaches us right away'
-    )
+    setLoading(false)
+    setCopied(false)
+    setResult({ code: savedCode, whatsappURL, name })
 
-    window.location.href = whatsappURL
+    if (savedCode) {
+      toast.success(
+        lang === 'ar' ? 'تم استلام طلبك' : 'Request received',
+        lang === 'ar'
+          ? 'احتفظ بالكود ده لمتابعة حالة الطلب'
+          : 'Keep this code to follow your request'
+      )
+    } else {
+      toast.info(
+        lang === 'ar' ? 'بنفتح واتساب' : 'Opening WhatsApp',
+        lang === 'ar'
+          ? 'ابعت الرسالة هناك وطلبك يوصلنا على طول'
+          : 'Send the message there and your request reaches us right away'
+      )
+      window.location.href = whatsappURL
+    }
   }
 
   return (
@@ -180,6 +225,65 @@ ${notes || t('لا توجد تفاصيل إضافية')}
 
         </div>
 
+        {result ? (
+          <div className="booking-form booking-success">
+            <div className="success-mark" aria-hidden="true">✓</div>
+
+            <h3>{t('تم استلام طلبك')}</h3>
+            <p>{t('احتفظ بالكود ده، وتقدر تتابع بيه حالة الطلب في أي وقت.')}</p>
+
+            {result.code ? (
+              <>
+                <button
+                  type="button"
+                  className="success-code"
+                  dir="ltr"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(result.code)
+                      setCopied(true)
+                    } catch (e) {
+                      /* clipboard blocked, the code is on screen anyway */
+                    }
+                  }}
+                >
+                  {result.code}
+                  <span>{copied ? t('تم النسخ') : t('انسخ الكود')}</span>
+                </button>
+
+                <a className="success-track" href={`/track?code=${result.code}`}>
+                  {t('تابع حالة الطلب')} ←
+                </a>
+
+                <a
+                  className="main-button success-whatsapp"
+                  href={result.whatsappURL}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {t('ابعت التفاصيل على واتساب')}
+                </a>
+              </>
+            ) : (
+              <a
+                className="main-button success-whatsapp"
+                href={result.whatsappURL}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t('كمّل الطلب على واتساب')}
+              </a>
+            )}
+
+            <button
+              type="button"
+              className="success-again"
+              onClick={() => setResult(null)}
+            >
+              {t('طلب جديد')}
+            </button>
+          </div>
+        ) : (
         <form
           className="booking-form"
           onSubmit={handleBooking}
@@ -451,15 +555,16 @@ ${notes || t('لا توجد تفاصيل إضافية')}
             disabled={loading}
           >
             {loading
-              ? t('جاري فتح واتساب...')
-              : t('إرسال طلب الحجز عبر واتساب')}
+              ? t('جاري إرسال الطلب...')
+              : t('إرسال طلب الحجز')}
 
             <span> ← </span>
           </button>
 
-          <p className="booking-note">{t('سيتم فتح واتساب لإرسال تفاصيل طلبك.')}</p>
+          <p className="booking-note">{t('هيظهرلك كود طلب تقدر تتابع بيه حالته، وبعدها تبع التفاصيل على واتساب.')}</p>
 
         </form>
+        )}
 
       </div>
 
