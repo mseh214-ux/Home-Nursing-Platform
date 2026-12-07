@@ -5938,3 +5938,39 @@ a {
     padding: 0;
   }
 }
+
+/* إقرار قراءة حقوق وواجبات المريض قبل إرسال الحجز */
+.booking-consent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface-3);
+  border: 1px solid var(--line-soft);
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.booking-consent input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex: none;
+}
+
+.booking-consent label {
+  cursor: pointer;
+  margin: 0;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.booking-consent-link {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: underline;
+}

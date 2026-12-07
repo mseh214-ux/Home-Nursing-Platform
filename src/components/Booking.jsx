@@ -38,6 +38,7 @@ const nurseOptions = [
   const [duration, setDuration] = useState('')
   const [urgency, setUrgency] = useState('')
   const [address, setAddress] = useState('')
+  const [agreed, setAgreed] = useState(false)
   const [notes, setNotes] = useState(() => {
     const shift = takeBookingPick().shift
     return shift ? `${t('الشيفت المطلوب')}: ${shift}` : ''
@@ -86,6 +87,14 @@ const nurseOptions = [
     e.preventDefault()
 
     if (loading) return
+
+    if (!agreed) {
+      toast.error(
+        t('حقوق واجبات المريض'),
+        t('لازم تأكد إنك قرأت حقوق واجبات المريض قبل ما تبعت الطلب.')
+      )
+      return
+    }
 
     /* the request is on its way out, so no leave prompt on the way to WhatsApp */
     leavingRef.current = true
@@ -311,7 +320,10 @@ ${notes || t('لا توجد تفاصيل إضافية')}
             <button
               type="button"
               className="success-again"
-              onClick={() => setResult(null)}
+              onClick={() => {
+                setAgreed(false)
+                setResult(null)
+              }}
             >
               {t('طلب جديد')}
             </button>
@@ -599,6 +611,33 @@ ${notes || t('لا توجد تفاصيل إضافية')}
               onChange={(e) => setNotes(e.target.value)}
               placeholder={t('اكتب أي تفاصيل إضافية عن الخدمة المطلوبة...')}
             />
+          </div>
+
+          <div className="booking-consent">
+            <input
+              id="booking-consent"
+              type="checkbox"
+              name="consent"
+              checked={agreed}
+              onChange={(e) => {
+                dirtyRef.current = true
+                setAgreed(e.target.checked)
+              }}
+              required
+            />
+
+            <label htmlFor="booking-consent">{t('أقر بأني قرأت')}</label>
+
+            <a
+              className="booking-consent-link"
+              href="/rights"
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t('حقوق واجبات المريض')}
+            </a>
+
+            <label htmlFor="booking-consent">{t('وأفهم اللي فيها.')}</label>
           </div>
 
           <button

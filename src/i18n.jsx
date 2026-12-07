@@ -309,6 +309,9 @@ const en = {
   "هل بياناتي ومعلوماتي الطبية سرية؟": "Are my details and medical information confidential?",
   "هل خدمة التمريض المنزلي بديل عن الطوارئ؟": "Is home nursing a substitute for emergency care?",
   "واجبات المريض": "Patient responsibilities",
+  "أقر بأني قرأت": "I confirm I have read",
+  "وأفهم اللي فيها.": "and understand it.",
+  "لازم تأكد إنك قرأت حقوق واجبات المريض قبل ما تبعت الطلب.": "Tick that you have read the patient rights and responsibilities before sending the request.",
 }
 
 const LangContext = createContext({ lang: 'ar', setLang: () => {}, t: (s) => s })
