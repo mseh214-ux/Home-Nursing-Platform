@@ -114,16 +114,38 @@ const TABS = [
 
 function CardList({ items, startAt = 1 }) {
   const { t } = useLang()
+  /* البطاقة اللي هو واقف عليها بتفضل مضوّية، عشان يعرف إنه بيقرا رقم كام */
+  const [active, setActive] = useState(null)
 
   return (
     <div className="rights-grid">
-      {items.map((item, i) => (
-        <article className="rights-card" key={item.t}>
-          <span className="rights-num" aria-hidden="true">{startAt + i}</span>
-          <h3>{t(item.t)}</h3>
-          <p>{t(item.d)}</p>
-        </article>
-      ))}
+      {items.map((item, i) => {
+        const num = startAt + i
+        const on = active === num
+
+        const toggle = () => setActive(on ? null : num)
+
+        return (
+          <article
+            key={item.t}
+            className={on ? 'rights-card rights-card-active' : 'rights-card'}
+            role="button"
+            tabIndex={0}
+            aria-pressed={on}
+            onClick={toggle}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                toggle()
+              }
+            }}
+          >
+            <span className="rights-num" aria-hidden="true">{num}</span>
+            <h3>{t(item.t)}</h3>
+            <p>{t(item.d)}</p>
+          </article>
+        )
+      })}
     </div>
   )
 }
