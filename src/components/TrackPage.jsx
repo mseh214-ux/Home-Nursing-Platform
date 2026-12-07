@@ -171,7 +171,7 @@ function TrackPage() {
             )}
 
             {booking.status === 'done' && (
-              <a className="track-review" href="/#reviews">
+              <a className="track-review" href="/review">
                 {t('قيّم الخدمة')}
               </a>
             )}

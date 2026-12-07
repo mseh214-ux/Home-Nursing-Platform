@@ -25,7 +25,7 @@ export function waNumber(phone) {
 
 /* the review request the admin sends on WhatsApp once the service is done */
 function reviewAskLink(booking) {
-  const link = `${window.location.origin}/#reviews`
+  const link = `${window.location.origin}/review`
   const text = `شكرًا لتعاملك مع Medcare.\nرأيك يهمنا ويساعدنا نحسّن الخدمة.\nقيّم الخدمة من هنا:\n${link}`
   return `https://wa.me/${waNumber(booking.phone)}?text=${encodeURIComponent(text)}`
 }

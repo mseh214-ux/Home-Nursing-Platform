@@ -13,6 +13,7 @@ import ChatBot from './components/ChatBot'
 import Toaster from './components/Toaster'
 import ServicePage from './components/ServicePage'
 import TrackPage from './components/TrackPage'
+import ReviewPage from './components/ReviewPage'
 
 function App() {
   const path = window.location.pathname.replace(/\/+$/, '')
@@ -20,11 +21,21 @@ function App() {
   const serviceMatch = path.match(/^\/services\/([^/]+)$/)
   const isBookingPage = path === '/booking'
   const isTrackPage = path === '/track'
+  const isReviewPage = path === '/review'
 
   if (isAdminPage) {
     return (
       <LangProvider>
         <Admin />
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (isReviewPage) {
+    return (
+      <LangProvider>
+        <ReviewPage />
         <Toaster />
       </LangProvider>
     )

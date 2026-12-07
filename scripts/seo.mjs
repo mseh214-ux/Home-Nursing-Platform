@@ -170,6 +170,17 @@ const trackHtml = head({
 mkdirSync(resolve(dist, 'track'), { recursive: true })
 writeFileSync(resolve(dist, 'track', 'index.html'), trackHtml)
 
+/* the review page: opened from the WhatsApp link, nothing to index */
+const reviewHtml = head({
+  title: `قيّم الخدمة | ${BUSINESS}`,
+  description: 'قيّم الخدمة اللي استلمتها من Medcare في دقيقة.',
+  url: `${SITE}/review`,
+  jsonLd: [],
+}).replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>')
+
+mkdirSync(resolve(dist, 'review'), { recursive: true })
+writeFileSync(resolve(dist, 'review', 'index.html'), reviewHtml)
+
 /* the admin page: sign-in only, never indexed */
 const adminHtml = template
   .replace(/<title>[\s\S]*?<\/title>/, `<title>لوحة الإدارة | ${BUSINESS}</title>`)
