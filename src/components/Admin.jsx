@@ -14,11 +14,20 @@ function formatWhen(value) {
   return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} · ${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
+/* a local number becomes an international one: 01001234567 -> 201001234567 */
+export function waNumber(phone) {
+  const digits = String(phone || '').replace(/\D/g, '')
+  if (!digits) return ''
+  if (digits.startsWith('20')) return digits
+  if (digits.startsWith('0')) return `20${digits.slice(1)}`
+  return `20${digits}`
+}
+
 /* the review request the admin sends on WhatsApp once the service is done */
 function reviewAskLink(booking) {
   const link = `${window.location.origin}/#reviews`
   const text = `شكرًا لتعاملك مع Medcare.\nرأيك يهمنا ويساعدنا نحسّن الخدمة.\nقيّم الخدمة من هنا:\n${link}`
-  return `https://wa.me/2${String(booking.phone || '').replace(/^0/, '')}?text=${encodeURIComponent(text)}`
+  return `https://wa.me/${waNumber(booking.phone)}?text=${encodeURIComponent(text)}`
 }
 
 function Admin() {
@@ -346,7 +355,7 @@ function Admin() {
                     <a href={`tel:${b.phone}`} dir="ltr">{b.phone}</a>
                     <a
                       className="admin-wa"
-                      href={`https://wa.me/2${b.phone.replace(/^0/, '')}`}
+                      href={`https://wa.me/${waNumber(b.phone)}`}
                       target="_blank"
                       rel="noreferrer"
                     >
