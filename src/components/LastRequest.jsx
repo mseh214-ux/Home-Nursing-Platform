@@ -1,16 +1,41 @@
 import { useEffect, useState } from 'react'
 import { useLang } from '../i18n'
 import { readLastRequests, hideStrip, isStripHidden } from '../lib/lastRequest'
+import { trackBooking } from '../lib/bookings'
 
-/* A slim strip under the navbar: if this browser booked before, the patient
-   gets a one-tap way back to tracking those requests. */
+/* A slim strip under the navbar: while this device has a request that is
+   still running, it gets a one-tap way back to tracking it. Once the service
+   is done or cancelled the strip goes away on its own. */
 function LastRequest() {
   const { t } = useLang()
   const [items, setItems] = useState([])
 
   useEffect(() => {
     if (isStripHidden()) return
-    setItems(readLastRequests())
+
+    const codes = readLastRequests()
+      .slice(0, 5)
+      .map((item) => item.code)
+    if (!codes.length) return
+
+    let cancelled = false
+
+    const load = () => {
+      Promise.all(codes.map((code) => trackBooking(code).catch(() => null))).then((rows) => {
+        if (cancelled) return
+        setItems(
+          rows.filter((row) => row && row.status !== 'done' && row.status !== 'cancelled')
+        )
+      })
+    }
+
+    load()
+    const timer = setInterval(load, 90000)
+
+    return () => {
+      cancelled = true
+      clearInterval(timer)
+    }
   }, [])
 
   if (!items.length) return null
@@ -22,7 +47,7 @@ function LastRequest() {
     <div className="last-request" role="status">
       {more > 0 ? (
         <span>
-          {t('عندك')} <b>{items.length}</b> {t('طلبات على الجهاز ده')}
+          {t('عندك')} <b>{items.length}</b> {t('طلبات شغالة على الجهاز ده')}
         </span>
       ) : (
         <span>

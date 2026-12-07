@@ -6,6 +6,7 @@ const en = {
   "إخفاء": "Hide",
   "عندك": "You have",
   "طلبات على الجهاز ده": "requests on this device",
+  "طلبات شغالة على الجهاز ده": "requests still running on this device",
   "شوفهم": "See them",
   "طلباتك على الجهاز ده": "Your requests on this device",
   "بلّغني لما حالة الطلب تتغير": "Tell me when the status changes",
