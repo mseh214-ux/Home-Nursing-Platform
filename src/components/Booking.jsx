@@ -124,7 +124,7 @@ ${L.type}: ${urgencyValue === 'scheduled' ? L.scheduled : L.urgent}
 ${L.duration}: ${durationValue}
 ${L.nurse}: ${nurseChoice}
 ${L.address}: ${addressValue}
-${lat && lng ? `${L.map}: https://maps.google.com/?q=${lat},${lng}` : ''}${urgencyValue === 'scheduled' ? `${L.date}: ${date}
+${lat && lng ? `${L.map}: https://maps.google.com/?q=${lat},${lng}\n` : ''}${urgencyValue === 'scheduled' ? `${L.date}: ${date}
 ${L.time}: ${time}` : ''}
 
 ${L.notes}:
