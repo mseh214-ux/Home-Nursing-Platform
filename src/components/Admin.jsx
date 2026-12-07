@@ -14,6 +14,13 @@ function formatWhen(value) {
   return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} · ${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
+/* the review request the admin sends on WhatsApp once the service is done */
+function reviewAskLink(booking) {
+  const link = `${window.location.origin}/#reviews`
+  const text = `شكرًا لتعاملك مع Medcare.\nرأيك يهمنا ويساعدنا نحسّن الخدمة.\nقيّم الخدمة من هنا:\n${link}`
+  return `https://wa.me/2${String(booking.phone || '').replace(/^0/, '')}?text=${encodeURIComponent(text)}`
+}
+
 function Admin() {
   const { t, lang } = useLang()
   const [session, setSession] = useState(null)
@@ -345,6 +352,17 @@ function Admin() {
                     >
                       واتساب
                     </a>
+
+                    {b.status === 'done' && (
+                      <a
+                        className="admin-wa admin-review-ask"
+                        href={reviewAskLink(b)}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {t('ابعت طلب تقييم')}
+                      </a>
+                    )}
                   </td>
                   <td>
                     {b.service || '-'}

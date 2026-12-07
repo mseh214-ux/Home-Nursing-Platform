@@ -170,6 +170,12 @@ function TrackPage() {
               </ol>
             )}
 
+            {booking.status === 'done' && (
+              <a className="track-review" href="/#reviews">
+                {t('قيّم الخدمة')}
+              </a>
+            )}
+
             <a
               className="track-whatsapp"
               href="https://wa.me/201021323348"

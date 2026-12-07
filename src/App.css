@@ -4823,6 +4823,17 @@ a {
   font-weight: 600;
 }
 
+.track-review {
+  display: block;
+  margin-top: 14px;
+  padding: 13px;
+  border-radius: 10px;
+  background: var(--teal-dark);
+  color: #fff;
+  text-align: center;
+  font-weight: 700;
+}
+
 .track-whatsapp {
   display: block;
   margin-top: 6px;
@@ -5051,6 +5062,14 @@ a {
   color: var(--teal-dark);
   font-size: 0.78rem;
   font-weight: 700;
+}
+
+.admin-review-ask {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 4px 8px;
+  border: 1px solid var(--teal-line);
+  border-radius: 8px;
 }
 
 .admin-reviews {
