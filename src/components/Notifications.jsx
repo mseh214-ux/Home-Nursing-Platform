@@ -6,6 +6,7 @@ import { readLastRequests } from '../lib/lastRequest'
 import { trackBooking, STATUS_LABEL } from '../lib/bookings'
 
 const READ_KEY = 'medcare-notif-read'
+const SEEN_KEY = 'medcare-notif-live-seen'
 
 function BellIcon() {
   return (
@@ -52,10 +53,17 @@ function Notifications() {
 
   /* live request status for this device: shown while the service is still
      running, gone by itself once it is done or cancelled */
-  const [live, setLive] = useState([])
+  const [liveRows, setLiveRows] = useState([])
+  const [seen, setSeen] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SEEN_KEY) || '{}')
+      return saved && typeof saved === 'object' ? saved : {}
+    } catch (e) {
+      return {}
+    }
+  })
 
   useEffect(() => {
-    if (!open) return
     const codes = readLastRequests()
       .slice(0, 3)
       .map((item) => item.code)
@@ -63,19 +71,40 @@ function Notifications() {
 
     let cancelled = false
 
-    Promise.all(
-      codes.map((code) => trackBooking(code).catch(() => null))
-    ).then((rows) => {
-      if (cancelled) return
-      setLive(
-        rows.filter((row) => row && row.status !== 'done' && row.status !== 'cancelled')
-      )
-    })
+    const load = () => {
+      Promise.all(codes.map((code) => trackBooking(code).catch(() => null))).then((rows) => {
+        if (cancelled) return
+        setLiveRows(
+          rows.filter((row) => row && row.status !== 'done' && row.status !== 'cancelled')
+        )
+      })
+    }
+
+    load()
+    const timer = setInterval(load, 90000)
 
     return () => {
       cancelled = true
+      clearInterval(timer)
     }
-  }, [open])
+  }, [])
+
+  /* opening the panel counts the statuses on screen as seen */
+  useEffect(() => {
+    if (!open || !liveRows.length) return
+    setSeen((prev) => {
+      const next = { ...prev }
+      liveRows.forEach((row) => {
+        next[row.code] = row.status
+      })
+      try {
+        localStorage.setItem(SEEN_KEY, JSON.stringify(next))
+      } catch (e) {
+        /* storage blocked, the badge just resets next visit */
+      }
+      return next
+    })
+  }, [open, liveRows])
 
   useEffect(() => {
     try {
@@ -101,7 +130,8 @@ function Notifications() {
     }
   }, [open])
 
-  const unread = notifications.filter((n) => !read.includes(n.id)).length
+  const liveNew = liveRows.filter((row) => seen[row.code] !== row.status).length
+  const unread = notifications.filter((n) => !read.includes(n.id)).length + liveNew
   const visible = showAll ? notifications : notifications.slice(0, 3)
 
   const markRead = (id) => {
@@ -139,7 +169,7 @@ function Notifications() {
           </div>
 
           <div className="notif-list">
-            {live.map((row) => (
+            {liveRows.map((row) => (
               <a
                 key={row.code}
                 className="notif-live"
