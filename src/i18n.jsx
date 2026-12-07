@@ -54,6 +54,8 @@ const en = {
   "12 ساعة": "12 hours",
   "24 ساعة": "24 hours",
   "6 ساعات": "6 hours",
+  "زيارة": "Visit",
+  "إقامة": "Stay",
   "أي ممرض/ممرضة حسب التفرغ": "Any nurse, subject to availability",
   "إرسال طلب الحجز عبر واتساب": "Send the booking request on WhatsApp",
   "جاري فتح واتساب...": "Opening WhatsApp...",

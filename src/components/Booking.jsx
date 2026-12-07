@@ -11,10 +11,8 @@ function Booking() {
   const { t, lang } = useLang()
 
 const durationOptions = [
-  { value: t('زيارة 1 ساعة'), label: t('زيارة 1 ساعة') },
-  { value: t('6 ساعات'), label: t('6 ساعات') },
-  { value: t('12 ساعة'), label: t('12 ساعة') },
-  { value: t('24 ساعة'), label: t('24 ساعة') },
+  { value: t('زيارة'), label: t('زيارة') },
+  { value: t('إقامة'), label: t('إقامة') },
 ]
 
 const nurseOptions = [
@@ -35,7 +33,14 @@ const nurseOptions = [
   const [serviceId, setServiceId] = useState(null)
   const [nurse, setNurse] = useState(t('أي ممرض/ممرضة حسب التفرغ'))
   const [position, setPosition] = useState(null)
-  const [duration, setDuration] = useState('')
+  const [duration, setDuration] = useState(() => {
+    try {
+      /* a shift picked on the service page means the nurse stays */
+      return sessionStorage.getItem('medcare-pick-shift') ? t('إقامة') : ''
+    } catch (e) {
+      return ''
+    }
+  })
   const [urgency, setUrgency] = useState('')
   const [address, setAddress] = useState('')
   const [notes, setNotes] = useState(() => {
