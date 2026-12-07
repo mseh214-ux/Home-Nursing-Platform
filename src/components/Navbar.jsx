@@ -93,6 +93,7 @@ function Navbar() {
         <a href="#services" onClick={closeMenu}>{t('خدماتنا')}</a>
         <a href="#about" onClick={closeMenu}>{t('من نحن')}</a>
         <a href="#contact" onClick={closeMenu}>{t('تواصل معنا')}</a>
+        <a href="/track" onClick={closeMenu}>{t('متابعة الطلب')}</a>
 
         <NavSettings
           settingsOpen={settingsOpen}
