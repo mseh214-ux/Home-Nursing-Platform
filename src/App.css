@@ -3552,6 +3552,7 @@ a {
 .service-details {
   display: grid;
   gap: 14px;
+  text-align: start;
   margin-top: 18px;
   padding-top: 18px;
   border-top: 1px dashed var(--line-strong);
@@ -3572,6 +3573,7 @@ a {
 .service-detail-row {
   display: grid;
   gap: 6px;
+  text-align: start;
 }
 
 .service-detail-label {
@@ -3667,4 +3669,9 @@ a {
 
 .services-grid--flat .service-card {
   height: auto;
+}
+
+.services .service-card .service-details p,
+.services .service-card .service-details li {
+  text-align: start;
 }
