@@ -6124,3 +6124,50 @@ a {
   font-size: 0.9rem;
   font-weight: 600;
 }
+
+/* live request status inside the notifications panel */
+.notif-live {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 15px;
+  border-bottom: 1px solid var(--line);
+  background: var(--teal-tint-soft);
+  text-align: start;
+}
+.notif-live:hover {
+  background: var(--teal-tint);
+}
+.notif-live-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.notif-live-title {
+  flex: 1;
+  font-size: 0.87rem;
+  font-weight: 700;
+  color: var(--heading);
+}
+.notif-live-title b {
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+.notif-live-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--teal);
+  box-shadow: 0 0 0 3px var(--teal-halo-soft);
+}
+.notif-live-status {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--accent-strong);
+}
+.notif-live-link {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--teal-dark);
+}

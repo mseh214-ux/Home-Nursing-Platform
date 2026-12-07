@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { notifications } from '../data/notifications'
 import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
+import { readLastRequests } from '../lib/lastRequest'
+import { trackBooking, STATUS_LABEL } from '../lib/bookings'
 
 const READ_KEY = 'medcare-notif-read'
 
@@ -32,7 +34,7 @@ function formatDate(iso, ar) {
 }
 
 function Notifications() {
-  const { lang } = useLang()
+  const { lang, t } = useLang()
   const ar = lang === 'ar'
 
   const [open, setOpen] = useState(false)
@@ -47,6 +49,33 @@ function Notifications() {
   })
 
   const wrapRef = useRef(null)
+
+  /* live request status for this device: shown while the service is still
+     running, gone by itself once it is done or cancelled */
+  const [live, setLive] = useState([])
+
+  useEffect(() => {
+    if (!open) return
+    const codes = readLastRequests()
+      .slice(0, 3)
+      .map((item) => item.code)
+    if (!codes.length) return
+
+    let cancelled = false
+
+    Promise.all(
+      codes.map((code) => trackBooking(code).catch(() => null))
+    ).then((rows) => {
+      if (cancelled) return
+      setLive(
+        rows.filter((row) => row && row.status !== 'done' && row.status !== 'cancelled')
+      )
+    })
+
+    return () => {
+      cancelled = true
+    }
+  }, [open])
 
   useEffect(() => {
     try {
@@ -110,6 +139,29 @@ function Notifications() {
           </div>
 
           <div className="notif-list">
+            {live.map((row) => (
+              <a
+                key={row.code}
+                className="notif-live"
+                href={`/track?code=${encodeURIComponent(row.code)}`}
+                onClick={() => setOpen(false)}
+              >
+                <span className="notif-live-top">
+                  <span className="notif-live-title">
+                    {ar ? 'طلبك' : 'Your request'}{' '}
+                    <b dir="ltr">{row.code}</b>
+                  </span>
+                  <span className="notif-live-dot" aria-hidden="true" />
+                </span>
+                <span className="notif-live-status">
+                  {t(STATUS_LABEL[row.status] || STATUS_LABEL.received)}
+                </span>
+                <span className="notif-live-link">
+                  {ar ? 'تابع الطلب ←' : 'Track the request →'}
+                </span>
+              </a>
+            ))}
+
             {visible.map((n) => {
               const isRead = read.includes(n.id)
               return (
