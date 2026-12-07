@@ -95,7 +95,6 @@ function Navbar() {
         <a href="#contact" onClick={closeMenu}>{t('تواصل معنا')}</a>
 
         <NavSettings
-          variant="menu"
           settingsOpen={settingsOpen}
           setSettingsOpen={setSettingsOpen}
           openRow={openRow}
@@ -108,18 +107,6 @@ function Navbar() {
       </nav>
 
       <div className="nav-actions">
-
-        <NavSettings
-          variant="bar"
-          settingsOpen={settingsOpen}
-          setSettingsOpen={setSettingsOpen}
-          openRow={openRow}
-          setOpenRow={setOpenRow}
-          dark={dark}
-          applyTheme={applyTheme}
-          installPrompt={installPrompt}
-          installApp={installApp}
-        />
 
         <Notifications />
 

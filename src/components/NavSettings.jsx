@@ -56,10 +56,8 @@ function Chevron({ open }) {
   )
 }
 
-/* The settings block: a row inside the mobile menu, or a dropdown under the
-   gear in the desktop bar. Both share the same state and the same look. */
+/* The settings block: a row inside the menu, on mobile and desktop alike. */
 function NavSettings({
-  variant = 'menu',
   settingsOpen,
   setSettingsOpen,
   openRow,
@@ -72,7 +70,7 @@ function NavSettings({
   const { t, lang, setLang } = useLang()
 
   return (
-    <div className={variant === 'bar' ? 'nav-settings nav-settings--bar' : 'nav-settings'}>
+    <div className="nav-settings">
       <button
         type="button"
         className="nav-settings-toggle"
