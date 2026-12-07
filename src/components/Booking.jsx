@@ -478,6 +478,7 @@ ${notes || t('لا توجد تفاصيل إضافية')}
 
             <LocationPicker
               position={position}
+              address={address}
               onPick={(picked) => {
                 dirtyRef.current = true
                 setPosition(picked)

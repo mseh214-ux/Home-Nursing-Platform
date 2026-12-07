@@ -12,7 +12,7 @@ const pinIcon = L.divIcon({
   iconAnchor: [13, 13],
 })
 
-export default function LocationPicker({ position, onPick, onAddress }) {
+export default function LocationPicker({ position, onPick, onAddress, address }) {
   const { t } = useLang()
   const holder = useRef(null)
   const map = useRef(null)
@@ -20,8 +20,12 @@ export default function LocationPicker({ position, onPick, onAddress }) {
   const pickRef = useRef(onPick)
   const addrRef = useRef(onAddress)
   const geoReq = useRef(0)
+  const fwdReq = useRef(0)
+  const autoAddr = useRef('')
+  const skipReverse = useRef(false)
 
   const [locating, setLocating] = useState(false)
+  const [lookup, setLookup] = useState('')
   const [error, setError] = useState('')
   const [showMap, setShowMap] = useState(Boolean(position))
 
@@ -92,6 +96,12 @@ export default function LocationPicker({ position, onPick, onAddress }) {
 
     m.setView(ll, Math.max(m.getZoom(), 15))
 
+    /* العنوان جه من الخريطة نفسها، فمش محتاجين نكتبه فوق اللي المستخدم كتبه */
+    if (skipReverse.current) {
+      skipReverse.current = false
+      return
+    }
+
     const id = ++geoReq.current
     const url =
       'https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=ar' +
@@ -117,6 +127,7 @@ export default function LocationPicker({ position, onPick, onAddress }) {
         const parts = raw.filter((part, i) => raw.indexOf(part) === i)
         const text = parts.length ? parts.join(' - ') : data.display_name
         if (text) {
+          autoAddr.current = text
           addrRef.current && addrRef.current(text)
         } else {
           setError(t('جبنالك الموقع على الخريطة، بس معرفناش نكتب اسم المنطقة. اكتب العنوان بإيدك.'))
@@ -126,6 +137,49 @@ export default function LocationPicker({ position, onPick, onAddress }) {
         setError(t('جبنالك الموقع على الخريطة، بس معرفناش نكتب اسم المنطقة. اكتب العنوان بإيدك.'))
       })
   }, [position])
+
+  /* لما يكتب العنوان بإيده: بندور على العنوان وبنحط الدبوس لوحده */
+  useEffect(() => {
+    const q = (address || '').trim()
+
+    if (q.length < 6 || q === autoAddr.current) {
+      setLookup('')
+      return
+    }
+
+    const id = ++fwdReq.current
+
+    const timer = setTimeout(() => {
+      setLookup('searching')
+
+      const url =
+        'https://nominatim.openstreetmap.org/search?format=jsonv2&accept-language=ar' +
+        `&countrycodes=eg&limit=1&q=${encodeURIComponent(q)}`
+
+      fetch(url, { headers: { Accept: 'application/json' } })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((rows) => {
+          if (id !== fwdReq.current) return
+          const hit = Array.isArray(rows) && rows[0]
+          if (!hit) {
+            setLookup('miss')
+            return
+          }
+          setLookup('')
+          skipReverse.current = true
+          setShowMap(true)
+          pickRef.current({
+            lat: Number(Number(hit.lat).toFixed(6)),
+            lng: Number(Number(hit.lon).toFixed(6)),
+          })
+        })
+        .catch(() => {
+          if (id === fwdReq.current) setLookup('miss')
+        })
+    }, 1100)
+
+    return () => clearTimeout(timer)
+  }, [address])
 
   const locate = useCallback(() => {
     if (!navigator.geolocation) {
@@ -186,6 +240,16 @@ export default function LocationPicker({ position, onPick, onAddress }) {
 
           <p className="location-hint">{t('تقدر تسحب الدبوس أو تضغط على الخريطة لتظبيط المكان بالظبط.')}</p>
         </>
+      )}
+
+      {lookup === 'searching' && (
+        <p className="location-hint">{t('بندور على العنوان على الخريطة...')}</p>
+      )}
+
+      {lookup === 'miss' && (
+        <p className="location-hint">
+          {t('معرفناش نلاقي العنوان ده على الخريطة، تقدر تحدد الدبوس بإيدك.')}
+        </p>
       )}
 
       {error && <p className="location-error">{error}</p>}
