@@ -33,7 +33,6 @@ function Admin() {
   const [pushOk] = useState(() => pushSupported())
   const [pushOn, setPushOn] = useState(false)
   const [pushBusy, setPushBusy] = useState(false)
-  const [pushNote, setPushNote] = useState('')
 
   const load = useCallback(async () => {
     setLoadingList(true)
@@ -78,27 +77,15 @@ function Admin() {
     let alive = true
     currentPushSubscription()
       .then(async (sub) => {
-        if (!alive) return
-        if (!sub) {
-          setPushNote('push: no-subscription / ' + (typeof Notification !== 'undefined' ? Notification.permission : 'n/a'))
-          return
-        }
+        if (!alive || !sub) return
         try {
           await saveSubscription(sub)
-          if (alive) {
-            setPushOn(true)
-            setPushNote('push: saved')
-          }
+          if (alive) setPushOn(true)
         } catch (e) {
-          if (alive) {
-            setPushOn(false)
-            setPushNote('push: save-failed / ' + (e && e.message ? e.message : 'unknown'))
-          }
+          if (alive) setPushOn(false)
         }
       })
-      .catch((e) => {
-        if (alive) setPushNote('push: read-failed / ' + (e && e.message ? e.message : 'unknown'))
-      })
+      .catch(() => {})
     return () => {
       alive = false
     }
@@ -258,7 +245,7 @@ function Admin() {
       await enablePush()
       setPushOn(true)
     } catch (e) {
-      setPushNote('push: tap-failed / ' + (e && e.message ? e.message : 'unknown'))
+      /* the browser refused or the save failed; the button stays available */
     } finally {
       setPushBusy(false)
     }
@@ -301,8 +288,6 @@ function Admin() {
           </button>
         </div>
       </header>
-
-      {pushNote && <p className="admin-empty">{pushNote}</p>}
 
       <div className="admin-filters">
         <button
