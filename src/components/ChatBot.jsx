@@ -294,6 +294,34 @@ function buildReply(input, lang) {
     }
   }
 
+  if (
+    has(q, [
+      'متابعه الطلب', 'تتبع', 'كود الطلب', 'حاله الطلب', 'فين طلبي', 'وصل فين', 'رقم الطلب',
+      'track', 'tracking', 'order status', 'my order', 'order code', 'follow my request',
+    ])
+  ) {
+    return {
+      text: ar
+        ? 'تقدر تتابع طلبك من صفحة «متابعة الطلب»: اكتب كود الطلب اللي ظهرلك بعد الحجز وهتشوف حالته (تم استلام الطلب، تم تأكيد الموعد، الممرض في الطريق، تمت الخدمة).'
+        : 'You can follow your request on the tracking page: enter the request code you got after booking and you will see where it stands (received, confirmed, nurse on the way, done).',
+      actions: [{ label: ar ? 'متابعة الطلب' : 'Track my request', href: '/track' }],
+    }
+  }
+
+  if (
+    has(q, [
+      'تقييم', 'تقييمات', 'ريفيو', 'راي', 'تعليقات', 'تجارب العملاء',
+      'review', 'reviews', 'feedback', 'rating', 'testimonial',
+    ])
+  ) {
+    return {
+      text: ar
+        ? 'تقييمات العملاء الحقيقية موجودة في آخر الصفحة الرئيسية، وأي حد جرّب الخدمة يقدر يكتب تقييمه هناك.'
+        : 'Real customer reviews sit at the bottom of the home page, and anyone who used the service can leave a review there.',
+      actions: [{ label: ar ? 'شوف التقييمات' : 'See reviews', href: '#reviews' }],
+    }
+  }
+
   /* nothing matched */
   return {
     text: ar
@@ -341,8 +369,8 @@ function ChatBot() {
     : 'Welcome to Medcare, I am the automated assistant. I can answer about services, booking, durations and contact.\nI am not a substitute for a doctor or emergency services, and I do not prescribe medicines or diagnose.'
 
   const welcomeChips = ar
-    ? ['الخدمات', 'إزاي أحجز؟', 'الأسعار', 'التواصل']
-    : ['Services', 'How do I book?', 'Prices', 'Contact']
+    ? ['الخدمات', 'إزاي أحجز؟', 'متابعة الطلب', 'التقييمات', 'التواصل']
+    : ['Services', 'How do I book?', 'Track request', 'Reviews', 'Contact']
 
   useEffect(() => {
     try {
