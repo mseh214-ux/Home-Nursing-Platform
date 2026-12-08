@@ -6305,3 +6305,33 @@ a {
   font-weight: 700;
   color: var(--teal-dark);
 }
+
+/* services: equal-height cards, last row centered */
+.services-grid.services-grid--flat {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: 20px;
+}
+
+.services-grid--flat .service-card {
+  flex: 0 0 calc((100% - 40px) / 3);
+  max-width: calc((100% - 40px) / 3);
+  height: auto;
+  box-sizing: border-box;
+}
+
+@media (max-width: 850px) {
+  .services-grid--flat .service-card {
+    flex-basis: calc((100% - 20px) / 2);
+    max-width: calc((100% - 20px) / 2);
+  }
+}
+
+@media (max-width: 550px) {
+  .services-grid--flat .service-card {
+    flex-basis: 100%;
+    max-width: 100%;
+  }
+}
