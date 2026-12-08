@@ -4864,6 +4864,106 @@ a {
   color: var(--teal-dark);
 }
 
+.track-cancel-link {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 8px;
+  border: 0;
+  background: none;
+  color: #a63a3a;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.track-cancel-box {
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid #f0cfcf;
+  border-radius: 12px;
+  background: #fffafa;
+}
+
+.track-cancel-q {
+  margin: 0 0 10px;
+  font-weight: 700;
+}
+
+.track-cancel-reason {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 0.95rem;
+  resize: vertical;
+}
+
+.track-cancel-reason:focus {
+  outline: none;
+  border-color: var(--teal);
+}
+
+.track-cancel-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.track-cancel-yes,
+.track-cancel-no {
+  flex: 1;
+  padding: 12px;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.track-cancel-yes {
+  border: 0;
+  background: #b83c3c;
+  color: #fff;
+}
+
+.track-cancel-no {
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: inherit;
+}
+
+.track-cancel-yes:disabled,
+.track-cancel-no:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+[data-theme='dark'] .track-cancel-box {
+  border-color: #5a2f33;
+  background: #2a1c1f;
+}
+
+[data-theme='dark'] .track-cancel-reason {
+  border-color: #5a2f33;
+  background: #1b1416;
+  color: #f5eaea;
+}
+
+[data-theme='dark'] .track-cancel-no {
+  border-color: #5a2f33;
+  background: transparent;
+}
+
+[data-theme='dark'] .track-cancelled {
+  background: #2a1c1f;
+  color: #f0b4b4;
+}
+
 @media (max-width: 520px) {
   .track-form {
     flex-direction: column;
@@ -4872,6 +4972,21 @@ a {
   .track-form button {
     padding: 14px;
   }
+}
+
+.booking-detail-cancel {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fdf1f1;
+  color: #a63a3a;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+[data-theme='dark'] .booking-detail-cancel {
+  background: #2a1c1f;
+  color: #f0b4b4;
 }
 
 /* =========================

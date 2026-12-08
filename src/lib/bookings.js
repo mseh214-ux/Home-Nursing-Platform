@@ -47,6 +47,18 @@ export async function trackBooking(code) {
   return Array.isArray(data) ? data[0] || null : data
 }
 
+export async function cancelBooking(code, reason) {
+  if (!supabase) throw new Error('supabase is not configured')
+
+  const { data, error } = await supabase.rpc('cancel_booking', {
+    p_code: code,
+    p_reason: reason ? String(reason).slice(0, 300) : null,
+  })
+
+  if (error) throw error
+  return Array.isArray(data) ? data[0] || null : data
+}
+
 export async function listBookings() {
   if (!supabase) throw new Error('supabase is not configured')
 

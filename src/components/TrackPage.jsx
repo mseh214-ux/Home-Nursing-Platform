@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLang } from '../i18n'
-import { STATUS_FLOW, STATUS_LABEL, trackBooking } from '../lib/bookings'
+import { STATUS_FLOW, STATUS_LABEL, cancelBooking, trackBooking } from '../lib/bookings'
 import { readLastRequests } from '../lib/lastRequest'
 import logo from '../assets/logo-medcare-horizontal.webp'
 import logoLight from '../assets/logo-medcare-horizontal-light.webp'
@@ -29,6 +29,9 @@ function TrackPage() {
   const [booking, setBooking] = useState(null)
   const [state, setState] = useState('idle')
   const [savedCodes, setSavedCodes] = useState([])
+  const [cancelState, setCancelState] = useState('idle')
+  const [cancelReason, setCancelReason] = useState('')
+  const [cancelError, setCancelError] = useState('')
 
   async function look(cleanCode) {
     const value = String(cleanCode || '').trim()
@@ -36,6 +39,9 @@ function TrackPage() {
 
     setState('loading')
     setBooking(null)
+    setCancelState('idle')
+    setCancelReason('')
+    setCancelError('')
 
     try {
       const found = await trackBooking(value)
@@ -64,6 +70,27 @@ function TrackPage() {
 
   const stepIndex = booking ? STATUS_FLOW.indexOf(booking.status) : -1
   const cancelled = booking?.status === 'cancelled'
+  const canCancel =
+    booking?.status === 'received' || booking?.status === 'confirmed'
+
+  async function doCancel() {
+    setCancelState('sending')
+    setCancelError('')
+    try {
+      const updated = await cancelBooking(booking.code, cancelReason)
+      setBooking(updated || { ...booking, status: 'cancelled' })
+      setCancelState('idle')
+      setCancelReason('')
+    } catch (e) {
+      const message = String(e?.message || '')
+      setCancelState('confirm')
+      setCancelError(
+        message.includes('not-cancellable')
+          ? 'الطلب وصل لمرحلة مينفعش تتلغي منها. كلمنا على واتساب.'
+          : 'مقدرناش نلغي الطلب. جرب تاني أو كلمنا على واتساب.'
+      )
+    }
+  }
 
   return (
     <div className="track-page" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
@@ -215,6 +242,54 @@ function TrackPage() {
             >
               {t('كلمنا على واتساب')}
             </a>
+
+            {canCancel && cancelState !== 'confirm' && (
+              <button
+                type="button"
+                className="track-cancel-link"
+                onClick={() => {
+                  setCancelError('')
+                  setCancelState('confirm')
+                }}
+              >
+                {t('إلغاء الطلب')}
+              </button>
+            )}
+
+            {canCancel && cancelState === 'confirm' && (
+              <div className="track-cancel-box">
+                <p className="track-cancel-q">{t('متأكد إنك عايز تلغي الطلب؟')}</p>
+                <textarea
+                  className="track-cancel-reason"
+                  value={cancelReason}
+                  onChange={(e) => setCancelReason(e.target.value)}
+                  placeholder={t('لو حابب، اكتب سبب الإلغاء (اختياري)')}
+                  rows={3}
+                  maxLength={300}
+                />
+                <div className="track-cancel-actions">
+                  <button
+                    type="button"
+                    className="track-cancel-yes"
+                    onClick={doCancel}
+                    disabled={cancelState === 'sending'}
+                  >
+                    {cancelState === 'sending'
+                      ? t('بنجرب...')
+                      : t('تأكيد الإلغاء')}
+                  </button>
+                  <button
+                    type="button"
+                    className="track-cancel-no"
+                    onClick={() => setCancelState('idle')}
+                    disabled={cancelState === 'sending'}
+                  >
+                    {t('رجوع')}
+                  </button>
+                </div>
+                {cancelError && <p className="track-error">{t(cancelError)}</p>}
+              </div>
+            )}
           </section>
         )}
       </main>

@@ -119,6 +119,13 @@ function BookingDetail({ booking, onClose, onNotesSaved }) {
           )}
         </div>
 
+        {booking.status === 'cancelled' && (
+          <p className="booking-detail-cancel">
+            {t('العميل ألغى الطلب')}
+            {booking.cancel_reason ? ` — ${booking.cancel_reason}` : ''}
+          </p>
+        )}
+
         <dl className="booking-detail-facts">
           <div><dt>{t('الاسم')}</dt><dd>{booking.name}</dd></div>
           <div>
