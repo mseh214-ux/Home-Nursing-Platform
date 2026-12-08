@@ -24,7 +24,7 @@ const escapeHtml = (value) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
 
-function head({ title, description, url, jsonLd }) {
+function head({ title, description, ogDescription = description, url, jsonLd }) {
   let html = template
 
   html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`)
@@ -41,7 +41,7 @@ function head({ title, description, url, jsonLd }) {
 
   html = html.replace(
     /(<meta\s+property="og:description"\s+content=")[\s\S]*?(")/,
-    `$1${escapeHtml(description)}$2`
+    `$1${escapeHtml(ogDescription)}$2`
   )
 
   const extra = [
@@ -62,9 +62,13 @@ const homeUrl = `${SITE}/`
 const homeDescription =
   'خدمات تمريض منزلي في مصر: حقن، محاليل، غيار جروح، متابعة علامات حيوية، ورعاية كبار السن وما بعد العمليات، على أيدي متخصصين وفي منزلك.'
 
+const homeOgDescription =
+  'رعاية صحية وتمريضية متكاملة تصلك إلى منزلك، بأيدي كوادر متخصصة واهتمام يضع صحتك وراحتك في المقام الأول.'
+
 const homeHtml = head({
   title: 'Medcare | تمريض منزلي في مصر',
   description: homeDescription,
+  ogDescription: homeOgDescription,
   url: homeUrl,
   jsonLd: [
     {
