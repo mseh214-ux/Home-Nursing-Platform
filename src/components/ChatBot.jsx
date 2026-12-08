@@ -254,8 +254,8 @@ function buildReply(input, lang) {
   if (has(q, ['تواصل', 'رقم', 'تليفون', 'واتساب', 'ايميل', 'contact', 'phone', 'whatsapp', 'email'])) {
     return {
       text: ar
-        ? 'تقدر تكلمنا على 01021323348، أو تبعت واتساب على نفس الرقم، أو تراسلنا على Mseh214@gmail.com.'
-        : 'You can call us on 01021323348, send WhatsApp to the same number, or email Mseh214@gmail.com.',
+        ? 'تقدر تكلمنا على 01021323348، أو تبعت واتساب على نفس الرقم، أو تراسلنا على medcare048@gmail.com.'
+        : 'You can call us on 01021323348, send WhatsApp to the same number, or email medcare048@gmail.com.',
       actions: [
         { label: ar ? 'اتصل الآن' : 'Call now', href: `tel:${PHONE_NUMBER}` },
         { label: ar ? 'واتساب' : 'WhatsApp', href: WA_LINK(ar ? 'مرحبًا، عايز أستفسر عن خدمة' : 'Hello, I would like to ask about a service') },

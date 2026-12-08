@@ -44,7 +44,7 @@ function Footer() {
 
           <p className="footer-contact-row">
             <span className="footer-label">{t('البريد الإلكتروني:')}</span>
-            <a href="mailto:Mseh214@gmail.com" dir="ltr">Mseh214@gmail.com</a>
+            <a href="mailto:medcare048@gmail.com" dir="ltr">medcare048@gmail.com</a>
           </p>
         </div>
 
