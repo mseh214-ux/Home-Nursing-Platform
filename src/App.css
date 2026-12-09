@@ -2047,6 +2047,44 @@ a {
   border-radius: 10px;
 }
 
+/* the list keeps its own scrollbar so the section never grows with the reviews */
+.reviews-scroll {
+  max-height: 380px;
+  overflow-y: auto;
+  padding-inline-end: 8px;
+  padding-block: 2px 6px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.reviews-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.reviews-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.reviews-scroll::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 99px;
+}
+
+.reviews-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--teal);
+}
+
+/* the reviewer's name is a quiet caption, not a heading */
+.review-author {
+  display: block;
+  margin-top: 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  opacity: 0.9;
+}
+
 /* the owner (or an admin) can edit or delete a review from its own card */
 .review-card {
   position: relative;
@@ -2165,6 +2203,10 @@ a {
 @media (max-width: 768px) {
   .reviews-content {
     grid-template-columns: 1fr;
+  }
+
+  .reviews-scroll {
+    max-height: 320px;
   }
 
   .reviews-heading h2 {

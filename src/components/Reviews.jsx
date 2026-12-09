@@ -247,7 +247,8 @@ function Reviews() {
             ) : reviews.length === 0 ? (
               <p className="no-reviews">{t('لا توجد تقييمات حتى الآن. كن أول من يشارك تجربته معنا!')}</p>
             ) : (
-             reviews.map((review) => (
+              <div className="reviews-scroll">
+              {reviews.map((review) => (
   <div className="review-card" key={review.id}>
     {canManage(review) && !(editing && editing.id === review.id) && (
       <div className="review-menu-wrap">
@@ -306,7 +307,7 @@ function Reviews() {
       </form>
     ) : (
       <>
-        <h4>{review.name}</h4>
+        <h4>{shortName(review.name)}</h4>
 
         <div className="review-rating">
           {'★'.repeat(review.rating)}
@@ -317,7 +318,8 @@ function Reviews() {
       </>
     )}
   </div>
-))
+))}
+              </div>
             )}
           </div>
 
@@ -325,6 +327,11 @@ function Reviews() {
       </div>
     </section>
   )
+}
+
+/* only the first two words of a reviewer's name are shown */
+function shortName(name) {
+  return (name || '').trim().split(/\s+/).slice(0, 2).join(' ')
 }
 
 export default Reviews
