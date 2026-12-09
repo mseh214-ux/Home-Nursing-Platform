@@ -17,12 +17,12 @@ export function onAuthChange(handler) {
   return () => data.subscription.unsubscribe()
 }
 
-export async function signUpAccount({ name, phone, email, password }) {
+export async function signUpAccount({ name, phone, governorate, email, password }) {
   if (!supabase) throw new Error('auth-not-configured')
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { full_name: name, phone } },
+    options: { data: { full_name: name, phone, governorate } },
   })
   if (error) throw error
   return data

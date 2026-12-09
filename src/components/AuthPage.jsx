@@ -16,6 +16,14 @@ import {
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PHONE_RE = /^01[0125]\d{8}$/
 
+const GOVERNORATES = [
+  'القاهرة', 'الجيزة', 'الإسكندرية', 'الدقهلية', 'الشرقية', 'المنوفية',
+  'القليوبية', 'البحيرة', 'الغربية', 'بورسعيد', 'دمياط', 'الإسماعيلية',
+  'السويس', 'كفر الشيخ', 'الفيوم', 'بني سويف', 'المنيا', 'أسيوط',
+  'سوهاج', 'قنا', 'الأقصر', 'أسوان', 'البحر الأحمر', 'الوادي الجديد',
+  'مطروح', 'شمال سيناء', 'جنوب سيناء',
+]
+
 function AuthPage({ mode }) {
   const { t, lang } = useLang()
   const ar = lang === 'ar'
@@ -23,9 +31,11 @@ function AuthPage({ mode }) {
 
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
+  const [governorate, setGovernorate] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
+  const [show, setShow] = useState(false)
   const [terms, setTerms] = useState(false)
   const [error, setError] = useState('')
   const [info, setInfo] = useState('')
@@ -38,7 +48,7 @@ function AuthPage({ mode }) {
   useEffect(() => {
     currentSession()
       .then((session) => {
-        if (session) window.location.replace('/settings')
+        if (session) window.location.replace('/account')
       })
       .catch(() => {})
   }, [])
@@ -49,6 +59,7 @@ function AuthPage({ mode }) {
     if (isSignup && !PHONE_RE.test(phone.replace(/\D/g, ''))) {
       return t('رقم الموبايل لازم يبدأ بـ 01 ويكون 11 رقم.')
     }
+    if (isSignup && !governorate) return t('اختار المحافظة.')
     if (!EMAIL_RE.test(email.trim())) return t('الإيميل مش صحيح.')
     if (password.length < 8) return t('كلمة السر لازم 8 حروف على الأقل.')
     if (isSignup && password !== confirm) return t('كلمتين السر مش زي بعض.')
@@ -73,19 +84,20 @@ function AuthPage({ mode }) {
         const data = await signUpAccount({
           name: name.trim(),
           phone: phone.replace(/\D/g, ''),
+          governorate,
           email: email.trim(),
           password,
         })
         if (data && data.session) {
           toast.success(t('تم إنشاء الحساب'), t('أهلًا بيك في ميدكير'))
-          window.location.replace('/settings')
+          window.location.replace('/account')
           return
         }
         setInfo(t('بعتنالك إيميل تأكيد. افتحه وفعّل حسابك وبعدها ادخل.'))
       } else {
         await signInAccount(email.trim(), password)
         toast.success(t('تم تسجيل الدخول'))
-        window.location.replace('/settings')
+        window.location.replace('/account')
         return
       }
     } catch (err) {
@@ -101,75 +113,118 @@ function AuthPage({ mode }) {
 
       <main className="auth-page">
         <form className="auth-card" onSubmit={submit} noValidate>
-          <h1>{isSignup ? t('إنشاء حساب') : t('تسجيل الدخول')}</h1>
+          <h1 className="auth-brand">{t('ميدكير')}</h1>
           <p className="auth-lead">
             {isSignup
-              ? t('حسابك بيخليك تتابع طلباتك وتشوف تاريخك بسهولة.')
-              : t('ادخل بإيميلك وكلمة السر.')}
+              ? t('أنشئ حساباً للبحث عن الخدمات وحجزها')
+              : t('ادخل بحسابك لمتابعة حجوزاتك')}
           </p>
+
+          <div className="auth-tabs" role="tablist">
+            <a href="/login" className={isSignup ? '' : 'active'} role="tab" aria-selected={!isSignup}>
+              {t('تسجيل الدخول')}
+            </a>
+            <a href="/signup" className={isSignup ? 'active' : ''} role="tab" aria-selected={isSignup}>
+              {t('حساب جديد')}
+            </a>
+          </div>
 
           {isSignup && (
             <>
               <label className="auth-field">
-                <span>{t('الاسم بالكامل')}</span>
+                <span>
+                  {t('الاسم بالكامل')} <b className="req">*</b>
+                </span>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   autoComplete="name"
+                  placeholder={t('مثال: أحمد محمد علي')}
                   required
                 />
               </label>
 
-              <label className="auth-field">
-                <span>{t('رقم الموبايل')}</span>
-                <input
-                  type="tel"
-                  inputMode="numeric"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  autoComplete="tel"
-                  placeholder="01xxxxxxxxx"
-                  required
-                />
-              </label>
+              <div className="auth-row">
+                <label className="auth-field">
+                  <span>
+                    {t('رقم الموبايل')} <b className="req">*</b>
+                  </span>
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    autoComplete="tel"
+                    placeholder="01012345678"
+                    required
+                  />
+                </label>
+
+                <label className="auth-field">
+                  <span>
+                    {t('المحافظة')} <b className="req">*</b>
+                  </span>
+                  <select value={governorate} onChange={(e) => setGovernorate(e.target.value)}>
+                    <option value="">{t('اختار المحافظة')}</option>
+                    {GOVERNORATES.map((g) => (
+                      <option key={g} value={g}>{g}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
             </>
           )}
 
           <label className="auth-field">
-            <span>{t('البريد الإلكتروني')}</span>
+            <span>
+              {t('البريد الإلكتروني')} <b className="req">*</b>
+            </span>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
+              placeholder="name@example.com"
               required
             />
           </label>
 
-          <label className="auth-field">
-            <span>{t('كلمة السر')}</span>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete={isSignup ? 'new-password' : 'current-password'}
-              required
-            />
-          </label>
+          <div className="auth-field">
+            <span>
+              {t('كلمة السر')} <b className="req">*</b>
+            </span>
+            <div className="auth-pass">
+              <input
+                type={show ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete={isSignup ? 'new-password' : 'current-password'}
+                placeholder={isSignup ? t('8 أحرف على الأقل (حروف وأرقام)') : ''}
+                required
+              />
+              <button type="button" onClick={() => setShow(!show)}>
+                {show ? t('إخفاء') : t('إظهار')}
+              </button>
+            </div>
+          </div>
 
           {isSignup && (
             <>
-              <label className="auth-field">
-                <span>{t('تأكيد كلمة السر')}</span>
-                <input
-                  type="password"
-                  value={confirm}
-                  onChange={(e) => setConfirm(e.target.value)}
-                  autoComplete="new-password"
-                  required
-                />
-              </label>
+              <div className="auth-field">
+                <span>
+                  {t('تأكيد كلمة السر')} <b className="req">*</b>
+                </span>
+                <div className="auth-pass">
+                  <input
+                    type={show ? 'text' : 'password'}
+                    value={confirm}
+                    onChange={(e) => setConfirm(e.target.value)}
+                    autoComplete="new-password"
+                    required
+                  />
+                </div>
+              </div>
 
               <label className="auth-terms">
                 <input
@@ -188,10 +243,15 @@ function AuthPage({ mode }) {
             </>
           )}
 
+          <p className="auth-lock">
+            <span aria-hidden="true">🔒</span>{' '}
+            {t('بياناتك محمية ومش بتتشارك غير مع الفريق اللي بيقدم الخدمة.')}
+          </p>
+
           {error && <p className="auth-error">{error}</p>}
           {info && <p className="auth-info">{info}</p>}
 
-          <button type="submit" className="main-button" disabled={busy}>
+          <button type="submit" className="auth-submit" disabled={busy}>
             {busy
               ? t('لحظة...')
               : isSignup
@@ -199,19 +259,9 @@ function AuthPage({ mode }) {
                 : t('تسجيل الدخول')}
           </button>
 
-          <p className="auth-switch">
-            {isSignup ? (
-              <>
-                {t('عندك حساب بالفعل؟')}{' '}
-                <a href="/login">{t('ادخل')}</a>
-              </>
-            ) : (
-              <>
-                {t('معندكش حساب؟')}{' '}
-                <a href="/signup">{t('اعمل حساب')}</a>
-              </>
-            )}
-          </p>
+          <a className="auth-back" href="/">
+            {t('العودة إلى الصفحة الرئيسية')}
+          </a>
         </form>
       </main>
 

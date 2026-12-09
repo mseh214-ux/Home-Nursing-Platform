@@ -395,6 +395,15 @@ const en = {
   "طلباتي على الجهاز": "Requests on this device",
   "تابع": "Track",
   "صفحة الحساب": "Account page",
+  "أنشئ حساباً للبحث عن الخدمات وحجزها": "Create an account to find and book services",
+  "ادخل بحسابك لمتابعة حجوزاتك": "Sign in to follow your bookings",
+  "حساب جديد": "New account",
+  "المحافظة": "Governorate",
+  "اختار المحافظة": "Choose a governorate",
+  "8 أحرف على الأقل (حروف وأرقام)": "At least 8 characters (letters and numbers)",
+  "بياناتك محمية ومش بتتشارك غير مع الفريق اللي بيقدم الخدمة.": "Your data is protected and only shared with the team delivering the service.",
+  "العودة إلى الصفحة الرئيسية": "Back to the home page",
+  "مثال: أحمد محمد علي": "e.g. Ahmed Mohamed Ali",
 }
 
 const LangContext = createContext({ lang: 'ar', setLang: () => {}, t: (s) => s })
