@@ -22,7 +22,10 @@ export async function signUpAccount({ name, phone, governorate, email, password 
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { full_name: name, phone, governorate } },
+    options: {
+      data: { full_name: name, phone, governorate },
+      emailRedirectTo: `${window.location.origin}/account`,
+    },
   })
   if (error) throw error
   return data
@@ -33,6 +36,14 @@ export async function signInAccount(email, password) {
   const { data, error } = await supabase.auth.signInWithPassword({ email, password })
   if (error) throw error
   return data
+}
+
+/* the account is not usable until the confirmation link is opened, so the same
+   message can be sent again from the sign-in screen */
+export async function resendConfirmation(email) {
+  if (!supabase) throw new Error('auth-not-configured')
+  const { error } = await supabase.auth.resend({ type: 'signup', email })
+  if (error) throw error
 }
 
 export async function signOutAccount() {
@@ -70,6 +81,11 @@ export function authErrorText(error, ar) {
   }
   if (code.includes('invalid_credentials') || code.includes('invalid login')) {
     return ar ? 'الإيميل أو كلمة السر غلط.' : 'Wrong email or password.'
+  }
+  if (code.includes('email_not_confirmed') || code.includes('email not confirmed')) {
+    return ar
+      ? 'الإيميل ده لسه مش متفعل. افتح اللينك اللي بعتناه، أو ابعت الإيميل تاني.'
+      : 'This email is not activated yet. Open the link we sent, or send the email again.'
   }
   if (code.includes('already registered') || code.includes('user_already_exists')) {
     return ar ? 'الإيميل ده مسجل عندنا بالفعل. جرب تدخل.' : 'This email is already registered. Try signing in.'

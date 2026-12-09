@@ -7509,3 +7509,69 @@ html[data-fontsize='large'] .app footer {
   text-decoration: none;
   padding: 4px 0 2px;
 }
+
+/* the check-your-email panel that replaces the form after signing up */
+.auth-sent {
+  text-align: center;
+  gap: 10px;
+}
+
+.auth-sent .auth-sent-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  margin: 2px auto 0;
+  border-radius: 50%;
+  background: var(--teal-soft, #e6f2f2);
+  color: var(--teal-dark);
+}
+
+.auth-sent .auth-sent-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.auth-sent h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--heading);
+}
+
+.auth-sent-to {
+  margin: 0;
+  font-weight: 800;
+  color: var(--teal-dark);
+  word-break: break-all;
+  font-size: 0.98rem;
+}
+
+.auth-sent-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.75;
+}
+
+.auth-sent .auth-submit {
+  margin-top: 4px;
+}
+
+.auth-resend {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--teal-dark);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--teal-dark);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.auth-resend:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

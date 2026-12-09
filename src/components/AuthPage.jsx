@@ -10,6 +10,7 @@ import {
   currentSession,
   signInAccount,
   signUpAccount,
+  resendConfirmation,
   authErrorText,
 } from '../lib/auth'
 
@@ -40,6 +41,10 @@ function AuthPage({ mode }) {
   const [error, setError] = useState('')
   const [info, setInfo] = useState('')
   const [busy, setBusy] = useState(false)
+  /* the address the confirmation link went to; while it is set the card shows
+     the check-your-email panel instead of the form */
+  const [sentTo, setSentTo] = useState('')
+  const [needsConfirm, setNeedsConfirm] = useState(false)
 
   useEffect(() => {
     document.title = `${isSignup ? t('إنشاء حساب') : t('تسجيل الدخول')} | ميدكير`
@@ -88,12 +93,20 @@ function AuthPage({ mode }) {
           email: email.trim(),
           password,
         })
+        /* a session comes back only when the project does not ask for a
+           confirmed email; otherwise the account waits for the link */
         if (data && data.session) {
-          toast.success(t('تم إنشاء الحساب'), t('أهلًا بيك في ميدكير'))
           window.location.replace('/account')
           return
         }
-        setInfo(t('بعتنالك إيميل تأكيد. افتحه وفعّل حسابك وبعدها ادخل.'))
+        const created = data && data.user
+        if (created && Array.isArray(created.identities) && created.identities.length === 0) {
+          setError(t('الإيميل ده مسجل عندنا بالفعل. جرب تدخل.'))
+          return
+        }
+        setPassword('')
+        setConfirm('')
+        setSentTo(email.trim())
       } else {
         await signInAccount(email.trim(), password)
         toast.success(t('تم تسجيل الدخول'))
@@ -101,10 +114,69 @@ function AuthPage({ mode }) {
         return
       }
     } catch (err) {
+      const code = String((err && (err.code || err.message)) || '').toLowerCase()
+      setNeedsConfirm(code.includes('email_not_confirmed') || code.includes('email not confirmed'))
       setError(authErrorText(err, ar))
     } finally {
       setBusy(false)
     }
+  }
+
+  const resend = async (address) => {
+    setError('')
+    setBusy(true)
+    try {
+      await resendConfirmation(address)
+      toast.success(t('بعتنالك الإيميل تاني'), t('بص في الـ Spam لو مش لاقيه.'))
+    } catch (err) {
+      setError(authErrorText(err, ar))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (sentTo) {
+    return (
+      <div className="app" dir={ar ? 'rtl' : 'ltr'} lang={lang}>
+        <Navbar />
+
+        <main className="auth-page">
+          <div className="auth-card auth-sent">
+            <h1 className="auth-brand">{t('ميدكير')}</h1>
+            <span className="auth-sent-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <rect x="2.6" y="4.8" width="18.8" height="14.4" rx="2.6" fill="none" stroke="currentColor" strokeWidth="1.7" />
+                <path d="M3.4 6.6l7.6 5.6a1.7 1.7 0 0 0 2 0l7.6-5.6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+              </svg>
+            </span>
+            <h2>{t('اتأكد من إيميلك')}</h2>
+            <p className="auth-sent-to" dir="ltr">{sentTo}</p>
+            <p className="auth-sent-note">
+              {t('بعتنا لينك تفعيل على الإيميل ده. افتح الرسالة واضغط على اللينك، وبعدها ادخل بحسابك. لو مش لاقيها بص في الـ Spam.')}
+            </p>
+
+            {error && <p className="auth-error">{error}</p>}
+
+            <button
+              type="button"
+              className="auth-submit"
+              onClick={() => resend(sentTo)}
+              disabled={busy}
+            >
+              {busy ? t('لحظة...') : t('ابعت الإيميل تاني')}
+            </button>
+
+            <a className="auth-back" href="/login">
+              {t('فعّلت الإيميل؟ سجل الدخول')}
+            </a>
+          </div>
+        </main>
+
+        <Footer />
+        <BottomBar />
+        <ChatBot />
+      </div>
+    )
   }
 
   return (
@@ -250,6 +322,17 @@ function AuthPage({ mode }) {
 
           {error && <p className="auth-error">{error}</p>}
           {info && <p className="auth-info">{info}</p>}
+
+          {needsConfirm && (
+            <button
+              type="button"
+              className="auth-resend"
+              onClick={() => resend(email.trim())}
+              disabled={busy || !email.trim()}
+            >
+              {t('ابعت إيميل التفعيل تاني')}
+            </button>
+          )}
 
           <button type="submit" className="auth-submit" disabled={busy}>
             {busy
