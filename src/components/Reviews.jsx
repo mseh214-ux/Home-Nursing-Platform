@@ -185,7 +185,6 @@ function Reviews() {
         <div className="reviews-content">
 
           <form className="review-form" onSubmit={handleSubmit}>
-            <h3>{t('⭐ قيّم الخدمة')}</h3>
 
             {!signedIn && (
               <>
