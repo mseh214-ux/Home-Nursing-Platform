@@ -6892,13 +6892,52 @@ html[data-fontsize='large'] .app footer {
   padding: 26px 5% 70px;
 }
 
-.dash-top {
+.dash-hero {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 14px;
   flex-wrap: wrap;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #002868 0%, #00596a 62%, #00727c 100%);
+  color: #fff;
+  box-shadow: 0 16px 34px rgba(0, 40, 104, 0.16);
+}
+
+.dash-avatar {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  flex: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #fff;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.dash-hero-text {
+  min-width: 0;
+}
+
+.dash-hero .dash-hello {
+  color: #fff;
+  font-size: 1.32rem;
+}
+
+.dash-hero .dash-sub {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.92rem;
+}
+
+.dash-hero .dash-pill {
+  margin-inline-start: auto;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
 .dash-hello {
@@ -7002,6 +7041,12 @@ html[data-fontsize='large'] .app footer {
   gap: 16px;
   align-content: start;
   min-width: 0;
+}
+
+/* inside the dashboard every card fills its column, so the stats row and the
+   cards underneath line up */
+.dash-content > .account-card {
+  max-width: none;
 }
 
 .dash-stats {
@@ -7298,25 +7343,54 @@ html[data-fontsize='large'] .app footer {
   }
 }
 
-/* sections always read as one ordered vertical list */
+/* sections always read as one ordered list: two compact columns on a phone,
+   one column from tablet up */
 .dash-nav {
   display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 4px;
   overflow: visible;
-  padding: 10px;
+  padding: 8px;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--card);
+}
+
+@media (min-width: 620px) {
+  .dash-nav {
+    grid-template-columns: 1fr;
+  }
 }
 
 .dash-link {
   width: 100%;
   border: none;
   background: transparent;
-  padding: 11px 12px;
+  padding: 10px 10px;
   border-radius: 10px;
   white-space: normal;
   text-align: start;
+  font-size: 0.86rem;
+  gap: 6px;
+}
+
+@media (min-width: 620px) {
+  .dash-link {
+    padding: 11px 12px;
+    font-size: 0.92rem;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 619px) {
+  .dash-link-text em {
+    display: none;
+  }
+
+  .dash-soon {
+    font-size: 0.6rem;
+    padding: 1px 5px;
+  }
 }
 
 .dash-link:hover {

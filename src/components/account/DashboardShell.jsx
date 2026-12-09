@@ -15,8 +15,11 @@ function DashboardShell({ name, ar, section, children, onSignOut }) {
 
   return (
     <main className="dash">
-      <div className="dash-top">
-        <div>
+      <section className="dash-hero">
+        <span className="dash-avatar" aria-hidden="true">
+          {(name || L('م', 'M')).trim().charAt(0)}
+        </span>
+        <div className="dash-hero-text">
           <h1 className="dash-hello">
             {L('أهلاً، ', 'Welcome, ')}
             {name || L('بيك', 'there')}
@@ -26,7 +29,7 @@ function DashboardShell({ name, ar, section, children, onSignOut }) {
           </p>
         </div>
         <span className="dash-pill">{L('حساب نشط', 'Active account')}</span>
-      </div>
+      </section>
 
       <div className="dash-body">
         <nav className="dash-nav" aria-label={L('أقسام الحساب', 'Account sections')}>

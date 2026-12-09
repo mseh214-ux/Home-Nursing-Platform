@@ -49,19 +49,18 @@ function Overview({ bookings, loading, ar }) {
       )}
 
       <section className="account-card">
-        <h2>{L('أقسام حسابك', 'Your sections')}</h2>
-        <div className="dash-grid">
-          {SECTIONS.map((item, index) => (
-            <a key={item.slug} className="dash-tile" href={`/account/${item.slug}`}>
-              <span className="dash-tile-icon"><SectionIcon name={item.icon} /></span>
-              <span className="dash-tile-text">
-                <em>{String(index + 1).padStart(2, '0')}</em>
-                <strong>{ar ? item.ar : item.en}</strong>
-                <small>{ar ? item.descAr : item.en}</small>
-              </span>
-              {item.soon && <b className="dash-soon">{L('قريبًا', 'Soon')}</b>}
-            </a>
-          ))}
+        <h2>{L('محتاج مساعدة؟', 'Need a hand?')}</h2>
+        <p className="account-note">
+          {L('فريق ميدكير معاك على واتساب أو على التليفون في أي وقت.',
+             'The Medcare team is on WhatsApp or the phone whenever you need it.')}
+        </p>
+        <div className="profile-actions">
+          <a className="main-button" href="https://wa.me/201021323348" target="_blank" rel="noreferrer">
+            {L('كلمنا واتساب', 'Message us on WhatsApp')}
+          </a>
+          <a className="account-ghost" href="/account/support">
+            {L('الدعم الفني', 'Support')}
+          </a>
         </div>
       </section>
     </>
