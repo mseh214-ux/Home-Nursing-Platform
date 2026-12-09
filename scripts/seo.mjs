@@ -272,6 +272,16 @@ const adminHtml = template
   .replace(/<title>[\s\S]*?<\/title>/, `<title>لوحة الإدارة | ${BUSINESS}</title>`)
   .replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>')
 
+/* anything else: a real 404 page, served by the host with a 404 status */
+const notFoundHtml = head({
+  title: `الصفحة مش موجودة | ${BUSINESS}`,
+  description: 'الصفحة اللي بتدور عليها مش موجودة في ميدكير.',
+  url: `${SITE}/404`,
+  jsonLd: [],
+}).replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>')
+
+writeFileSync(resolve(dist, '404.html'), notFoundHtml)
+
 mkdirSync(resolve(dist, 'admin'), { recursive: true })
 writeFileSync(resolve(dist, 'admin', 'index.html'), adminHtml)
 

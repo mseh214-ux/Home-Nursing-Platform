@@ -19,6 +19,7 @@ import RightsPage from './components/RightsPage'
 import SettingsPage from './components/SettingsPage'
 import AuthPage from './components/AuthPage'
 import PrivacyPage from './components/PrivacyPage'
+import NotFoundPage from './components/NotFoundPage'
 
 function App() {
   const path = window.location.pathname.replace(/\/+$/, '')
@@ -114,9 +115,18 @@ function App() {
     )
   }
 
+  if (path === '' || path === '/') {
+    return (
+      <LangProvider>
+        <Shell />
+      </LangProvider>
+    )
+  }
+
   return (
     <LangProvider>
-      <Shell />
+      <NotFoundPage />
+      <Toaster />
     </LangProvider>
   )
 }

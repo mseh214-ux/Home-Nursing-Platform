@@ -381,6 +381,13 @@ const en = {
   "أوافق على": "I agree to",
   "وأفهم إن بياناتي بتتحفظ عشان الخدمة تشتغل.": "and understand my data is stored so the service can run.",
   "لازم توافق على سياسة الخصوصية الأول.": "Agree to the privacy policy first.",
+  "الصفحة مش موجودة": "Page not found",
+  "الصفحة اللي بتدور عليها مش موجودة": "We could not find that page",
+  "يمكن اللينك قديم أو فيه غلطة. تقدر تكمل من هنا:": "The link may be old or mistyped. You can carry on from here:",
+  "احجز خدمة": "Book a service",
+  "تابع طلبك": "Track your request",
+  "محتاج مساعدة؟": "Need a hand?",
+  "كلمنا واتساب": "Message us on WhatsApp",
 }
 
 const LangContext = createContext({ lang: 'ar', setLang: () => {}, t: (s) => s })

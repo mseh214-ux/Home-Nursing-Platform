@@ -6549,3 +6549,66 @@ html[data-fontsize='large'] .app footer {
   color: var(--accent);
   font-weight: 600;
 }
+
+/* not found */
+.nf-page {
+  min-height: 68vh;
+  display: grid;
+  place-items: center;
+  padding: 48px 6% 64px;
+}
+
+.nf-card {
+  width: 100%;
+  max-width: 520px;
+  display: grid;
+  gap: 12px;
+  padding: 32px 26px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+  text-align: center;
+}
+
+.nf-code {
+  font-size: 3.4rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--teal-dark);
+  letter-spacing: 2px;
+}
+
+.nf-card h1 {
+  color: var(--heading);
+  font-size: 1.35rem;
+}
+
+.nf-card p {
+  color: var(--muted);
+  line-height: 1.7;
+  margin: 0;
+}
+
+.nf-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.nf-ghost {
+  padding: 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  color: var(--heading);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.nf-ghost:hover {
+  border-color: var(--accent);
+}
+
+.nf-help a {
+  color: var(--accent);
+  font-weight: 700;
+}
