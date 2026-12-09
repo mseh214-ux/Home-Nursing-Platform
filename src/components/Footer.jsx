@@ -1,8 +1,27 @@
+import { useEffect, useState } from 'react'
 import logo from '../assets/logo-medcare.webp'
 import { useLang } from '../i18n'
+import { currentSession, isAdminAccount } from '../lib/auth'
 
 function Footer() {
   const { t } = useLang()
+  const [admin, setAdmin] = useState(false)
+
+  useEffect(() => {
+    let alive = true
+    currentSession()
+      .then((session) => {
+        if (!session) return
+        return isAdminAccount().then((ok) => {
+          if (alive) setAdmin(ok)
+        })
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [])
+
   return (
     <footer className="footer" id="contact">
       <div className="footer-container">
@@ -54,7 +73,7 @@ function Footer() {
         <p className="footer-copy">
           <span dir="ltr">© 2026 {t('ميدكير')}</span>
           <span>{t('جميع الحقوق محفوظة.')}</span>
-          <a className="footer-admin" href="/admin">{t('دخول الإدارة')}</a>
+          {admin && <a className="footer-admin" href="/admin">{t('دخول الإدارة')}</a>}
         </p>
         <div className="footer-top-row">
           <button

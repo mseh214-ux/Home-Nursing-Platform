@@ -388,6 +388,8 @@ const en = {
   "تابع طلبك": "Track your request",
   "محتاج مساعدة؟": "Need a hand?",
   "كلمنا واتساب": "Message us on WhatsApp",
+  "بنتحقق من الصلاحية...": "Checking access...",
+  "الحساب ده مش إداري، مش هيشوف حجوزات.": "This account is not an admin, so it cannot see bookings.",
 }
 
 const LangContext = createContext({ lang: 'ar', setLang: () => {}, t: (s) => s })

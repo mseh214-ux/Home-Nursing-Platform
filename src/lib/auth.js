@@ -40,6 +40,15 @@ export async function signOutAccount() {
   await supabase.auth.signOut()
 }
 
+/* true only for the accounts listed in the admins table, so the site can keep
+   the admin entrance out of sight for everyone else */
+export async function isAdminAccount() {
+  if (!supabase) return false
+  const { data, error } = await supabase.rpc('is_admin')
+  if (error) return false
+  return Boolean(data)
+}
+
 export function accountName(user) {
   if (!user) return ''
   const meta = user.user_metadata || {}

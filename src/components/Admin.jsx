@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { currentPushSubscription, enablePush, pushSupported, saveSubscription } from '../lib/push'
 import { supabase } from '../lib/supabase.js'
 import { useLang } from '../i18n'
+import { isAdminAccount } from '../lib/auth'
 import { toast } from '../lib/toast'
 import {
   listBookings,
@@ -220,6 +221,7 @@ function BookingDetail({ booking, onClose, onNotesSaved }) {
 function Admin() {
   const { t, lang } = useLang()
   const [session, setSession] = useState(null)
+  const [adminOk, setAdminOk] = useState(null)
   const [checking, setChecking] = useState(true)
 
   const [email, setEmail] = useState('')
@@ -277,6 +279,24 @@ function Admin() {
   useEffect(() => {
     if (session) load()
   }, [session, load])
+
+  useEffect(() => {
+    if (!session) {
+      setAdminOk(null)
+      return
+    }
+    let alive = true
+    isAdminAccount()
+      .then((ok) => {
+        if (alive) setAdminOk(ok)
+      })
+      .catch(() => {
+        if (alive) setAdminOk(false)
+      })
+    return () => {
+      alive = false
+    }
+  }, [session])
 
   useEffect(() => {
     let alive = true
@@ -439,6 +459,30 @@ function Admin() {
           </form>
 
           {message && <p>{message}</p>}
+        </div>
+      </section>
+    )
+  }
+
+  if (adminOk === null) {
+    return (
+      <section className="admin-login" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+        <div className="admin-login-box">
+          <p>{t('بنتحقق من الصلاحية...')}</p>
+        </div>
+      </section>
+    )
+  }
+
+  if (!adminOk) {
+    return (
+      <section className="admin-login" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+        <div className="admin-login-box">
+          <h2>{t('لوحة الإدارة')}</h2>
+          <p>{t('الحساب ده مش إداري، مش هيشوف حجوزات.')}</p>
+          <button type="button" onClick={signOut}>
+            {t('تسجيل الخروج')}
+          </button>
         </div>
       </section>
     )
