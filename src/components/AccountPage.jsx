@@ -5,12 +5,10 @@ import Footer from './Footer'
 import BottomBar from './BottomBar'
 import ChatBot from './ChatBot'
 import { toast } from '../lib/toast'
-import { readLastRequests } from '../lib/lastRequest'
 import { currentSession, onAuthChange, signOutAccount, accountName, accountPhone } from '../lib/auth'
 import { myBookings } from '../lib/bookings'
 import ProfileCard from './ProfileCard'
 import DashboardShell from './account/DashboardShell'
-import Overview from './account/Overview'
 import BookingsSection from './account/BookingsSection'
 import NotificationsSection from './account/NotificationsSection'
 import SupportSection from './account/SupportSection'
@@ -27,7 +25,6 @@ function AccountPage() {
   const [bookings, setBookings] = useState([])
   const [bookingsLoading, setBookingsLoading] = useState(true)
   const [bookingsError, setBookingsError] = useState(false)
-  const [requests] = useState(() => readLastRequests())
 
   const path = window.location.pathname.replace(/\/+$/, '')
   const slug = path.startsWith('/account/') ? path.slice('/account/'.length) : ''
@@ -77,7 +74,7 @@ function AccountPage() {
   }
 
   const content = () => {
-    if (!section) return <Overview bookings={bookings} loading={bookingsLoading} ar={ar} />
+    if (!section) return <ProfileCard user={user} ar={ar} />
     if (section.slug === 'personal') return <ProfileCard user={user} ar={ar} />
     if (section.slug === 'bookings') {
       return (
@@ -125,25 +122,9 @@ function AccountPage() {
         <DashboardShell
           name={accountName(user)}
           ar={ar}
-          section={section}
           onSignOut={signOut}
         >
           {content()}
-
-          {requests.length > 0 && !section && (
-            <section className="account-card">
-              <h2>{t('طلباتي على الجهاز')}</h2>
-              <ul className="account-requests">
-                {requests.map((item) => (
-                  <li key={item.code}>
-                    <span className="account-code" dir="ltr">{item.code}</span>
-                    {item.name && <span className="account-rname">{item.name}</span>}
-                    <a href={`/track?code=${encodeURIComponent(item.code)}`}>{t('تابع')}</a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
         </DashboardShell>
       )}
 

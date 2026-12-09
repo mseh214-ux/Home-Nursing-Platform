@@ -1,44 +1,13 @@
-import { useEffect, useRef } from 'react'
-import { GROUPS, sectionsOfGroup, SectionIcon } from './sections'
+import { SectionIcon } from './sections'
 
-function Row({ href, active, icon, label, soon, soonLabel, onClick, variant }) {
-  const Tag = href ? 'a' : 'button'
-  const props = href
-    ? { href, 'aria-current': active ? 'page' : undefined }
-    : { type: 'button', onClick }
-  return (
-    <Tag
-      className={`dash-row${active ? ' active' : ''}${variant ? ` ${variant}` : ''}`}
-      {...props}
-    >
-      <span className="dash-row-icon">
-        <SectionIcon name={icon} />
-      </span>
-      <span className="dash-row-mid">
-        <span className="dash-row-label">{label}</span>
-        {soon && <b className="dash-soon">{soonLabel}</b>}
-      </span>
-      <span className="dash-row-end" aria-hidden="true">
-        <SectionIcon name="chevron" className="dash-row-arrow" />
-      </span>
-    </Tag>
-  )
-}
-
-function DashboardShell({ name, ar, section, children, onSignOut }) {
+/* The account area is one page now: the personal details, nothing else.
+   The hero stays, the section menu is gone, and signing out sits at the
+   bottom in red. */
+function DashboardShell({ name, ar, children, onSignOut }) {
   const L = (a, e) => (ar ? a : e)
-  const active = section ? section.slug : 'overview'
-  const activeRef = useRef(null)
-
-  /* keep the current section visible in the mobile strip */
-  useEffect(() => {
-    if (activeRef.current) {
-      activeRef.current.scrollIntoView({ block: 'nearest', inline: 'center' })
-    }
-  }, [active])
 
   return (
-    <main className="dash">
+    <main className="dash dash-solo">
       <section className="dash-hero">
         <span className="dash-avatar" aria-hidden="true">
           {(name || L('م', 'M')).trim().charAt(0)}
@@ -56,55 +25,19 @@ function DashboardShell({ name, ar, section, children, onSignOut }) {
       </section>
 
       <div className="dash-body">
-        <nav className="dash-nav" aria-label={L('أقسام الحساب', 'Account sections')}>
-          <div className="dash-group">
-            <a
-              href="/account"
-              ref={active === 'overview' ? activeRef : undefined}
-              className={`dash-row${active === 'overview' ? ' active' : ''}`}
-              aria-current={active === 'overview' ? 'page' : undefined}
-            >
-              <span className="dash-row-icon">
-                <SectionIcon name="home" />
-              </span>
-              <span className="dash-row-mid">
-                <span className="dash-row-label">{L('نظرة عامة', 'Overview')}</span>
-              </span>
-              <span className="dash-row-end" aria-hidden="true">
-                <SectionIcon name="chevron" className="dash-row-arrow" />
-              </span>
-            </a>
-          </div>
-
-          {GROUPS.map((group) => (
-            <div className="dash-group" key={group.id}>
-              <h2 className="dash-group-title">{ar ? group.ar : group.en}</h2>
-              {sectionsOfGroup(group.id).map((item) => (
-                <div key={item.slug} ref={active === item.slug ? activeRef : undefined}>
-                  <Row
-                    href={`/account/${item.slug}`}
-                    active={active === item.slug}
-                    icon={item.icon}
-                    label={ar ? item.ar : item.en}
-                    soon={item.soon}
-                    soonLabel={L('قريباً', 'Soon')}
-                  />
-                </div>
-              ))}
-            </div>
-          ))}
-
-          <div className="dash-nav-out">
-            <Row
-              icon="logout"
-              label={L('تسجيل الخروج', 'Sign out')}
-              onClick={onSignOut}
-              variant="dash-row-out"
-            />
-          </div>
-        </nav>
-
         <div className="dash-content">{children}</div>
+      </div>
+
+      <div className="dash-out">
+        <button type="button" className="dash-row dash-row-out" onClick={onSignOut}>
+          <span className="dash-row-icon">
+            <SectionIcon name="logout" />
+          </span>
+          <span className="dash-row-mid">
+            <span className="dash-row-label">{L('تسجيل الخروج', 'Sign out')}</span>
+          </span>
+          <span className="dash-row-end" aria-hidden="true" />
+        </button>
       </div>
     </main>
   )

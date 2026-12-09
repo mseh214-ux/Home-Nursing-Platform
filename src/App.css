@@ -8018,3 +8018,41 @@ html[data-fontsize='large'] .app footer {
     font-size: 0.84rem;
   }
 }
+
+/* ---------- account area, one page ---------- */
+.dash-solo .dash-body,
+.dash-solo .dash-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dash-solo .dash-hero {
+  width: 100%;
+  max-width: 780px;
+  margin-inline: auto;
+}
+
+.dash-solo .dash-content {
+  width: 100%;
+  max-width: 780px;
+  margin-inline: auto;
+}
+
+.dash-out {
+  display: flex;
+  width: 100%;
+  max-width: 780px;
+  margin-inline: auto;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.dash-out .dash-row {
+  width: auto;
+  gap: 10px;
+  padding-inline: 12px;
+}
+
+.dash-out .dash-row-mid {
+  flex: 0 0 auto;
+}
