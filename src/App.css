@@ -6969,7 +6969,7 @@ html[data-fontsize='large'] .app footer {
 .dash-link-text {
   display: inline-flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 8px;
 }
 
 .dash-link-text em {
@@ -7296,4 +7296,39 @@ html[data-fontsize='large'] .app footer {
   .dash-soon {
     margin-inline-start: auto;
   }
+}
+
+/* sections always read as one ordered vertical list */
+.dash-nav {
+  display: grid;
+  gap: 4px;
+  overflow: visible;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.dash-link {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 11px 12px;
+  border-radius: 10px;
+  white-space: normal;
+  text-align: start;
+}
+
+.dash-link:hover {
+  background: var(--surface-2);
+}
+
+.dash-link.active,
+.dash-link.active:hover {
+  background: var(--teal-dark);
+  color: #fff;
+}
+
+.dash-soon {
+  margin-inline-start: 4px;
 }

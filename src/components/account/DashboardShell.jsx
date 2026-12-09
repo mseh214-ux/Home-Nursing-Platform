@@ -51,7 +51,7 @@ function DashboardShell({ name, ar, section, children, onSignOut }) {
               <SectionIcon name={item.icon} />
               <span className="dash-link-text">
                 <em>{String(index + 1).padStart(2, '0')}</em>
-                {ar ? item.ar : item.en}
+                <span>{ar ? item.ar : item.en}</span>
               </span>
               {item.soon && <b className="dash-soon">{L('قريبًا', 'Soon')}</b>}
             </a>
