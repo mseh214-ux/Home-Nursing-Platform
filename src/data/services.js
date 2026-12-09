@@ -140,4 +140,20 @@ export const services = [
       en: ["The doctor report and the session plan", "The oxygen device or supplies if available", "A quiet place for the session"],
     },
   },
+  {
+    id: 9,
+    slug: 'newborn-care',
+    icon: '👶',
+    soon: true,
+    title: 'رعاية حديثي الولادة',
+    desc: 'متابعة المولود في أول أسابيعه: الوزن والرضاعة والحبل السري، وراحة الأم.',
+    duration: {
+      ar: "زيارة ساعة، أو زيارات متكررة في أول أسابيع",
+      en: "A 1-hour visit, or repeat visits through the first weeks",
+    },
+    requirements: {
+      ar: ["تقرير المستشفى وتعليمات طبيب الأطفال", "مواعيد الرضاعة أو اللبن الصناعي", "مكان دافي وهادي للزيارة"],
+      en: ["The hospital report and the pediatrician instructions", "The feeding schedule, breast or formula", "A warm quiet place for the visit"],
+    },
+  },
 ]

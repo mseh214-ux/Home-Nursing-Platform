@@ -6323,13 +6323,13 @@ a {
 }
 
 .services-grid--flat .service-card {
-  flex: 0 0 calc((100% - 60px) / 4);
-  max-width: calc((100% - 60px) / 4);
+  flex: 0 0 calc((100% - 40px) / 3);
+  max-width: calc((100% - 40px) / 3);
   height: auto;
   box-sizing: border-box;
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 699px) {
   .services-grid--flat .service-card {
     flex-basis: calc((100% - 20px) / 2);
     max-width: calc((100% - 20px) / 2);
