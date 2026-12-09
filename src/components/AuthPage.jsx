@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLang } from '../i18n'
 import Footer from './Footer'
-import ChatBot from './ChatBot'
 import { toast } from '../lib/toast'
 import {
   authReady,
@@ -168,7 +167,6 @@ function AuthPage({ mode }) {
           </div>
         </main>
 
-        <ChatBot />
       </div>
     )
   }
@@ -340,7 +338,6 @@ function AuthPage({ mode }) {
         </form>
       </main>
 
-      <ChatBot />
     </div>
   )
 }
