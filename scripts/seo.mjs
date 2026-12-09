@@ -218,6 +218,31 @@ const signupHtml = head({
   jsonLd: [],
 }).replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>')
 
+/* the privacy policy */
+const privacyUrl = `${SITE}/privacy`
+const privacyDescription =
+  'سياسة الخصوصية في ميدكير: إيه البيانات اللي بنجمعها، بنستخدمها في إيه، مين يقدر يشوفها، وإيه حقوقك.'
+
+mkdirSync(resolve(dist, 'privacy'), { recursive: true })
+writeFileSync(
+  resolve(dist, 'privacy', 'index.html'),
+  head({
+    title: `سياسة الخصوصية | ${BUSINESS}`,
+    description: privacyDescription,
+    url: privacyUrl,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: 'سياسة الخصوصية',
+        url: privacyUrl,
+        description: privacyDescription,
+        isPartOf: { '@type': 'WebSite', name: BUSINESS, url: homeUrl },
+      },
+    ],
+  })
+)
+
 mkdirSync(resolve(dist, 'signup'), { recursive: true })
 writeFileSync(resolve(dist, 'signup', 'index.html'), signupHtml)
 

@@ -6534,3 +6534,18 @@ html[data-fontsize='large'] .app footer {
   color: var(--accent);
   font-weight: 700;
 }
+
+/* privacy policy list */
+.privacy-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding-inline-start: 22px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.privacy-list a {
+  color: var(--accent);
+  font-weight: 600;
+}

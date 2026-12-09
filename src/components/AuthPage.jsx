@@ -52,7 +52,7 @@ function AuthPage({ mode }) {
     if (!EMAIL_RE.test(email.trim())) return t('الإيميل مش صحيح.')
     if (password.length < 8) return t('كلمة السر لازم 8 حروف على الأقل.')
     if (isSignup && password !== confirm) return t('كلمتين السر مش زي بعض.')
-    if (isSignup && !terms) return t('لازم توافق على الحقوق والواجبات الأول.')
+    if (isSignup && !terms) return t('لازم توافق على سياسة الخصوصية الأول.')
     return ''
   }
 
@@ -178,11 +178,11 @@ function AuthPage({ mode }) {
                   onChange={(e) => setTerms(e.target.checked)}
                 />
                 <span>
-                  {t('أقر بأني قرأت')}{' '}
-                  <a href="/rights" target="_blank" rel="noreferrer">
-                    {t('حقوق وواجبات المريض')}
+                  {t('أوافق على')}{' '}
+                  <a href="/privacy" target="_blank" rel="noreferrer">
+                    {t('سياسة الخصوصية')}
                   </a>{' '}
-                  {t('وأفهم اللي فيها.')}
+                  {t('وأفهم إن بياناتي بتتحفظ عشان الخدمة تشتغل.')}
                 </span>
               </label>
             </>

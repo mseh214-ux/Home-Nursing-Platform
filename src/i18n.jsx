@@ -377,6 +377,10 @@ const en = {
   "تسجيل الخروج": "Sign out",
   "تم تسجيل الخروج": "Signed out",
   "سجّل دخولك عشان تتابع طلباتك وتشوف تاريخك.": "Sign in to follow your requests and see your history.",
+  "سياسة الخصوصية": "Privacy policy",
+  "أوافق على": "I agree to",
+  "وأفهم إن بياناتي بتتحفظ عشان الخدمة تشتغل.": "and understand my data is stored so the service can run.",
+  "لازم توافق على سياسة الخصوصية الأول.": "Agree to the privacy policy first.",
 }
 
 const LangContext = createContext({ lang: 'ar', setLang: () => {}, t: (s) => s })

@@ -263,6 +263,7 @@ function SettingsPage() {
       render: () => (
         <div className="settings-links">
           <a href="/rights">{t('حقوق وواجبات المريض')}</a>
+          <a href="/privacy">{t('سياسة الخصوصية')}</a>
           <a href="/track">{t('متابعة الطلب')}</a>
           <a href="https://wa.me/201021323348" target="_blank" rel="noreferrer">{t('تواصل واتساب')}</a>
           <a href="mailto:medcare048@gmail.com">medcare048@gmail.com</a>
