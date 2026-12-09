@@ -8201,3 +8201,37 @@ html[data-fontsize='large'] .app footer {
   justify-items: center;
   padding: 24px 16px;
 }
+
+/* ---------- narrow phones: the header must fit the row ---------- */
+@media (max-width: 480px) {
+  .navbar {
+    padding: 10px 12px;
+    gap: 6px;
+  }
+
+  .nav-actions {
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .logo img {
+    height: 34px;
+  }
+
+  .menu-toggle {
+    width: 38px;
+    height: 38px;
+    font-size: 17px;
+  }
+
+  .nav-call {
+    padding: 9px 11px;
+    font-size: 0.82rem;
+    gap: 5px;
+  }
+
+  .nav-call svg {
+    width: 15px;
+    height: 15px;
+  }
+}
