@@ -23,13 +23,6 @@ function Navbar() {
     () => document.documentElement.getAttribute('data-theme') === 'dark'
   )
 
-  const here = window.location.pathname.replace(/\/+$/, '')
-  const isHome = here === ''
-  /* the account area carries its own back link, so no second one here */
-  const isAccountArea = here === '/account' || here.startsWith('/account/')
-  /* logging in is a screen of its own: no sign-in button, no bell */
-  const isAuthPage = here === '/login' || here === '/signup'
-
   const applyTheme = (next) => {
     setDark(next)
     document.documentElement.setAttribute('data-theme', next ? 'dark' : 'light')
@@ -206,22 +199,7 @@ function Navbar() {
 
       <div className="nav-actions">
 
-        {!isHome && !isAccountArea && (
-          <a href="/" className="nav-home" onClick={closeMenu} aria-label={t('الرئيسية')}>
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path
-                d="M12 3.2 3 10.4V21h6.4v-6.2h5.2V21H21V10.4z"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span>{t('الرئيسية')}</span>
-          </a>
-        )}
-
-        {!isAuthPage && <Notifications />}
+        <Notifications />
 
 
         <a
@@ -230,7 +208,7 @@ function Navbar() {
           onClick={closeMenu}
         >{t('احجز الآن')}</a>
 
-        {!isAuthPage && !(signedIn && active === 'account') && (
+        {!(signedIn && active === 'account') && (
           <a
             href={signedIn ? '/account' : '/login'}
             className="nav-call"
