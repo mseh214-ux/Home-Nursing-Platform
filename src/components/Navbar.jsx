@@ -4,6 +4,7 @@ import logoLight from '../assets/logo-medcare-horizontal-light.webp'
 import { useLang } from '../i18n'
 import Notifications from './Notifications'
 import NavSettings from './NavSettings'
+import { currentSession, onAuthChange } from '../lib/auth'
 
 
 
@@ -17,6 +18,7 @@ function Navbar() {
   const [openRow, setOpenRow] = useState(null)
   const [installPrompt, setInstallPrompt] = useState(null)
   const [active, setActive] = useState('')
+  const [signedIn, setSignedIn] = useState(false)
   const [dark, setDark] = useState(
     () => document.documentElement.getAttribute('data-theme') === 'dark'
   )
@@ -31,6 +33,13 @@ function Navbar() {
     }
   }
 
+
+  useEffect(() => {
+    currentSession()
+      .then((s) => setSignedIn(Boolean(s && s.user)))
+      .catch(() => {})
+    return onAuthChange((s) => setSignedIn(Boolean(s && s.user)))
+  }, [])
 
   useEffect(() => {
     const onPrompt = (e) => {
@@ -200,10 +209,9 @@ function Navbar() {
         >{t('احجز الآن')}</a>
 
         <a
-          href="/account"
+          href={signedIn ? '/account' : '/login'}
           className="nav-call"
           onClick={closeMenu}
-          aria-label={t('حسابي')}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path
@@ -211,7 +219,7 @@ function Navbar() {
               fill="currentColor"
             />
           </svg>
-          <span>{t('حسابي')}</span>
+          <span>{signedIn ? t('حسابي') : t('تسجيل الدخول')}</span>
         </a>
 
       </div>
