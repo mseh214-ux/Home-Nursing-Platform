@@ -95,6 +95,14 @@ a {
    NAVBAR
 ========================= */
 
+/* jumping to a section should not tuck its heading under the sticky navbar */
+#home,
+#services,
+#about,
+#contact {
+  scroll-margin-top: 88px;
+}
+
 .navbar {
   min-height: 80px;
   padding: 12px 7%;

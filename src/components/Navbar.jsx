@@ -105,6 +105,17 @@ function Navbar() {
     if (!sections.length) return
 
     const onScroll = () => {
+      /* a short footer never reaches the reading line, so the bottom of the
+         page always counts as the last section */
+      const atBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 4
+
+      if (atBottom) {
+        setActive(sections[sections.length - 1].id)
+        return
+      }
+
       const line = window.scrollY + window.innerHeight * 0.35
       let current = 'home'
 
@@ -122,6 +133,25 @@ function Navbar() {
   }, [])
 
   const closeMenu = () => setMenuOpen(false)
+
+  /* tapping a section in the menu closes it first, then scrolls, so the
+     menu closing never swallows the jump */
+  const goToSection = (event, id) => {
+    setMenuOpen(false)
+
+    const onHome =
+      window.location.pathname === '/' || window.location.pathname === '/index.html'
+    if (!onHome) return
+
+    const target = document.getElementById(id)
+    if (!target) return
+
+    event.preventDefault()
+    window.setTimeout(() => {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      window.history.replaceState(null, '', id === 'home' ? '/' : '/#' + id)
+    }, 90)
+  }
 
   return (
     <header className="navbar">
@@ -153,27 +183,27 @@ function Navbar() {
       <nav className={menuOpen ? 'nav-links active' : 'nav-links'}>
         <a
           href="/#home"
+          onClick={(event) => goToSection(event, 'home')}
           className={active === 'home' ? 'nav-link-active' : ''}
           aria-current={active === 'home' ? 'page' : undefined}
-          onClick={closeMenu}
         >{t('الرئيسية')}</a>
         <a
           href="/#services"
+          onClick={(event) => goToSection(event, 'services')}
           className={active === 'services' ? 'nav-link-active' : ''}
           aria-current={active === 'services' ? 'true' : undefined}
-          onClick={closeMenu}
         >{t('خدماتنا')}</a>
         <a
           href="/#about"
+          onClick={(event) => goToSection(event, 'about')}
           className={active === 'about' ? 'nav-link-active' : ''}
           aria-current={active === 'about' ? 'true' : undefined}
-          onClick={closeMenu}
         >{t('من نحن')}</a>
         <a
           href="/#contact"
+          onClick={(event) => goToSection(event, 'contact')}
           className={active === 'contact' ? 'nav-link-active' : ''}
           aria-current={active === 'contact' ? 'true' : undefined}
-          onClick={closeMenu}
         >{t('تواصل معنا')}</a>
         <a
           href="/rights"
