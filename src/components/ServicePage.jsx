@@ -164,9 +164,17 @@ function ServicePage({ slug }) {
           </div>
 
           <div className="service-page-actions">
-            <button type="button" className="service-page-cta" onClick={book}>
-              {ar ? 'احجز الخدمة دي' : 'Book this service'}
-            </button>
+            {service.soon ? (
+              <p className="service-page-soon">
+                {ar
+                  ? 'الخدمة دي لسه مش متاحة للحجز، وهنعلن عنها قريبًا. تقدر تسألنا عليها على واتساب.'
+                  : 'This service is not open for booking yet and is coming soon. You can ask us about it on WhatsApp.'}
+              </p>
+            ) : (
+              <button type="button" className="service-page-cta" onClick={book}>
+                {ar ? 'احجز الخدمة دي' : 'Book this service'}
+              </button>
+            )}
 
             <a
               className="service-page-wa"

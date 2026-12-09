@@ -28,12 +28,8 @@ function Services() {
 
       <div className="services-grid services-grid--flat">
 
-        {services.map((service) => (
-          <a
-            className="service-card service-card--link"
-            key={service.id}
-            href={`/services/${service.slug}`}
-          >
+        {services.map((service) => {
+          const body = (
             <span className="service-head">
               <span className="service-icon">
                 {service.icon}
@@ -45,18 +41,41 @@ function Services() {
 
               <span className="service-title-row">
                 <h3>{t(service.title)}</h3>
-                <span className="service-chevron" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" focusable="false">
-                    <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </span>
+                {service.soon ? (
+                  <span className="service-soon">{t('قريبًا')}</span>
+                ) : (
+                  <span className="service-chevron" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                      <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </span>
+                )}
               </span>
 
               {service.desc && <span className="service-desc">{t(service.desc)}</span>}
 
             </span>
-          </a>
-        ))}
+          )
+
+          /* a service he does not offer yet is shown, but it is not a link */
+          if (service.soon) {
+            return (
+              <div className="service-card service-card--soon" key={service.id}>
+                {body}
+              </div>
+            )
+          }
+
+          return (
+            <a
+              className="service-card service-card--link"
+              key={service.id}
+              href={`/services/${service.slug}`}
+            >
+              {body}
+            </a>
+          )
+        })}
 
       </div>
 

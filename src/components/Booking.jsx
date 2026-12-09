@@ -467,7 +467,7 @@ ${notes || t('لا توجد تفاصيل إضافية')}
             >
               <option value="" disabled>{t('اختر الخدمة المطلوبة')}</option>
 
-              {services.map((service) => (
+              {services.filter((service) => !service.soon).map((service) => (
                 <option key={service.id} value={t(service.title)}>
                   {t(service.title)}
                 </option>

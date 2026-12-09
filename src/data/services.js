@@ -124,4 +124,20 @@ export const services = [
       en: ["The doctor follow-up and the treatment plan", "A place where the nurse can rest during a long shift", "The patient daily medicines and supplies"],
     },
   },
+  {
+    id: 8,
+    slug: 'respiratory-therapy-and-oxygen',
+    icon: '🫁',
+    soon: true,
+    title: 'جلسات العلاج التنفسي والأكسجين',
+    desc: 'جلسات علاج تنفسي وأكسجين في البيت تحت إشراف ممرض.',
+    duration: {
+      ar: "بتتحدد حسب حالة المريض",
+      en: "Set by the patient's case",
+    },
+    requirements: {
+      ar: ["تقرير الطبيب وخطة الجلسات", "جهاز الأكسجين أو المستلزمات لو موجودة", "مكان هادي للجلسة"],
+      en: ["The doctor report and the session plan", "The oxygen device or supplies if available", "A quiet place for the session"],
+    },
+  },
 ]
