@@ -1380,13 +1380,20 @@ a {
   font-weight: bold;
 }
 
+.about-point > div {
+  flex: 1;
+  text-align: start;
+}
+
 .about-point h3 {
+  text-align: start;
   color: var(--heading);
   font-size: 16px;
   margin-bottom: 5px;
 }
 
 .about-point p {
+  text-align: start;
   color: var(--muted-soft);
   font-size: 14px;
 }
