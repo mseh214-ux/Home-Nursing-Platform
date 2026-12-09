@@ -8,6 +8,8 @@ import { createBooking, trackUrl } from '../lib/bookings'
 import { takeBookingPick } from '../lib/bookingPick'
 import { saveLastRequest } from '../lib/lastRequest'
 import { enablePatientPush, pushSupported } from '../lib/push'
+import { currentSession, accountName, accountPhone } from '../lib/auth'
+import { fetchProfile } from '../lib/profile'
 
 
 function Booking() {
@@ -48,6 +50,37 @@ const nurseOptions = [
   })
   const dirtyRef = useRef(false)
   const leavingRef = useRef(false)
+
+  /* a signed-in patient gets their own name and phone filled in, so the
+     booking lands on their account. Typing wins over the fill. */
+  const [accountFill, setAccountFill] = useState(null)
+  const [fillKey, setFillKey] = useState(0)
+  const typedRef = useRef(false)
+
+  useEffect(() => {
+    let alive = true
+    ;(async () => {
+      try {
+        const session = await currentSession()
+        const user = session && session.user
+        if (!user) return
+        const profile = await fetchProfile(user.id).catch(() => null)
+        if (!alive || typedRef.current) return
+        const filled = {
+          name: (profile && profile.full_name) || accountName(user) || '',
+          phone: (profile && profile.phone) || accountPhone(user) || '',
+        }
+        if (!filled.name && !filled.phone) return
+        setAccountFill(filled)
+        setFillKey((key) => key + 1)
+      } catch (err) {
+        /* filling is a convenience: the form still works without it */
+      }
+    })()
+    return () => {
+      alive = false
+    }
+  }, [])
 
   /* a service picked in the services section lands here */
   useEffect(() => {
@@ -383,6 +416,7 @@ ${notes || t('لا توجد تفاصيل إضافية')}
           autoComplete="off"
           onChange={() => {
             dirtyRef.current = true
+            typedRef.current = true
           }}
         >
 
@@ -392,9 +426,11 @@ ${notes || t('لا توجد تفاصيل إضافية')}
             <label htmlFor="booking-name">{t('الاسم بالكامل')}</label>
 
             <input
+              key={`booking-name-${fillKey}`}
               id="booking-name"
               type="text"
               name="name"
+              defaultValue={accountFill ? accountFill.name : ''}
               placeholder={t('اكتب اسمك بالكامل')}
               required
             />
@@ -404,9 +440,11 @@ ${notes || t('لا توجد تفاصيل إضافية')}
             <label htmlFor="booking-phone">{t('رقم الهاتف')}</label>
 
             <input
+              key={`booking-phone-${fillKey}`}
               id="booking-phone"
               type="tel"
               name="phone"
+              defaultValue={accountFill ? accountFill.phone : ''}
               placeholder="01xxxxxxxxx"
               pattern="01[0125][0-9]{8}"
               title={t('اكتب رقم هاتف مصري صحيح مكون من 11 رقمًا')}
