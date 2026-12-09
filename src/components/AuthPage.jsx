@@ -50,7 +50,7 @@ function AuthPage({ mode }) {
   useEffect(() => {
     currentSession()
       .then((session) => {
-        if (session) window.location.replace('/account')
+        if (session) window.location.replace('/')
       })
       .catch(() => {})
   }, [])
@@ -93,7 +93,7 @@ function AuthPage({ mode }) {
         /* a session comes back only when the project does not ask for a
            confirmed email; otherwise the account waits for the link */
         if (data && data.session) {
-          window.location.replace('/account')
+          window.location.replace('/')
           return
         }
         const created = data && data.user
@@ -107,7 +107,7 @@ function AuthPage({ mode }) {
       } else {
         await signInAccount(email.trim(), password)
         toast.success(t('تم تسجيل الدخول'))
-        window.location.replace('/account')
+        window.location.replace('/')
         return
       }
     } catch (err) {

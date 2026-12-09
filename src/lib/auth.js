@@ -24,7 +24,7 @@ export async function signUpAccount({ name, phone, governorate, email, password 
     password,
     options: {
       data: { full_name: name, phone, governorate },
-      emailRedirectTo: `${window.location.origin}/account`,
+      emailRedirectTo: `${window.location.origin}/`,
     },
   })
   if (error) throw error
