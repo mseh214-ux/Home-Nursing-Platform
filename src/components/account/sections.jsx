@@ -1,18 +1,28 @@
-/* One list drives the sidebar, the overview cards and the routes. */
+/* One list drives the sidebar, the overview cards and the routes.
+   `group` decides which titled block of the account menu a section sits in. */
+export const GROUPS = [
+  { id: 'account', ar: 'حسابي الشخصي', en: 'My account' },
+  { id: 'medical', ar: 'خدماتي الطبية', en: 'My medical services' },
+  { id: 'activity', ar: 'حجوزاتي ومدفوعاتي', en: 'Bookings & payments' },
+  { id: 'more', ar: 'التنبيهات والمساعدة', en: 'Alerts & help' },
+]
+
 export const SECTIONS = [
-  { slug: 'personal', ar: 'حسابي الشخصي', en: 'My account', descAr: 'البيانات الشخصية ومعلومات التواصل', icon: 'user' },
-  { slug: 'bookings', ar: 'حجوزاتي', en: 'My bookings', descAr: 'الحالية والقادمة والسابقة', icon: 'calendar' },
-  { slug: 'medical', ar: 'ملفي الطبي', en: 'Medical file', descAr: 'السجل الطبي والتحاليل والعلامات الحيوية', icon: 'pulse', soon: true },
-  { slug: 'family', ar: 'أفراد عائلتي', en: 'Family', descAr: 'إضافة وإدارة ملفات أفراد الأسرة', icon: 'family', soon: true },
-  { slug: 'wallet', ar: 'المحفظة والفواتير', en: 'Wallet', descAr: 'الرصيد والمدفوعات والفواتير', icon: 'wallet', soon: true },
-  { slug: 'notifications', ar: 'الإشعارات', en: 'Notifications', descAr: 'كل التنبيهات والتحديثات', icon: 'bell' },
-  { slug: 'support', ar: 'الدعم الفني', en: 'Support', descAr: 'التذاكر والشكاوى والمساعدة', icon: 'help' },
-  { slug: 'favorites', ar: 'المفضلة والتقييمات', en: 'Favorites', descAr: 'الخدمات المحفوظة والتجارب السابقة', icon: 'star', soon: true },
-  { slug: 'care', ar: 'الرعاية الصحية', en: 'Care', descAr: 'الأدوية والمواعيد وخطة الرعاية', icon: 'heart', soon: true },
-  { slug: 'settings', ar: 'الإعدادات والأمان', en: 'Settings', descAr: 'كلمة السر والخصوصية واللغة', icon: 'shield' },
+  { slug: 'personal', ar: 'بياناتي الشخصية', en: 'My details', descAr: 'البيانات الشخصية ومعلومات التواصل', icon: 'user', group: 'account' },
+  { slug: 'settings', ar: 'الإعدادات والأمان', en: 'Settings & security', descAr: 'كلمة السر والخصوصية واللغة', icon: 'shield', group: 'account' },
+  { slug: 'medical', ar: 'ملفي الطبي', en: 'Medical file', descAr: 'السجل الطبي والتحاليل والعلامات الحيوية', icon: 'pulse', group: 'medical', soon: true },
+  { slug: 'care', ar: 'الرعاية الصحية', en: 'Care plan', descAr: 'الأدوية والمواعيد وخطة الرعاية', icon: 'heart', group: 'medical', soon: true },
+  { slug: 'family', ar: 'أفراد عائلتي', en: 'Family', descAr: 'إضافة وإدارة ملفات أفراد الأسرة', icon: 'family', group: 'medical', soon: true },
+  { slug: 'bookings', ar: 'حجوزاتي', en: 'My bookings', descAr: 'الحالية والقادمة والسابقة', icon: 'calendar', group: 'activity' },
+  { slug: 'wallet', ar: 'المحفظة والفواتير', en: 'Wallet & invoices', descAr: 'الرصيد والمدفوعات والفواتير', icon: 'wallet', group: 'activity', soon: true },
+  { slug: 'notifications', ar: 'الإشعارات', en: 'Notifications', descAr: 'كل التنبيهات والتحديثات', icon: 'bell', group: 'more' },
+  { slug: 'favorites', ar: 'المفضلة والتقييمات', en: 'Favorites & reviews', descAr: 'الخدمات المحفوظة والتجارب السابقة', icon: 'star', group: 'more', soon: true },
+  { slug: 'support', ar: 'الدعم الفني', en: 'Support', descAr: 'التذاكر والشكاوى والمساعدة', icon: 'help', group: 'more' },
 ]
 
 export const sectionBySlug = (slug) => SECTIONS.find((s) => s.slug === slug) || null
+
+export const sectionsOfGroup = (id) => SECTIONS.filter((s) => s.group === id)
 
 const PATHS = {
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z',
@@ -26,6 +36,8 @@ const PATHS = {
   heart: 'M12 21s-8-4.9-8-10.2A4.8 4.8 0 0 1 12 7a4.8 4.8 0 0 1 8 3.8C20 16.1 12 21 12 21z',
   shield: 'M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3zm0 5a2.5 2.5 0 0 1 2.5 2.5V11H15v5H9v-5h-.5V9.5A2.5 2.5 0 0 1 11 7z',
   home: 'M12 3 2 12h3v9h6v-6h2v6h6v-9h3z',
+  logout: 'M10 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4v-2H6V5h4V3zm4.3 3.3-1.4 1.4 2.3 2.3H9v2h6.2l-2.3 2.3 1.4 1.4L19 12l-4.7-4.7z',
+  chevron: 'M9.3 6.3 8 7.6l4.4 4.4L8 16.4l1.3 1.3L15 12z',
 }
 
 export function SectionIcon({ name, className }) {

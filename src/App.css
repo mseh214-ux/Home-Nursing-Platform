@@ -7743,3 +7743,158 @@ html[data-fontsize='large'] .app footer {
   opacity: 0.6;
   cursor: default;
 }
+/* ---------- account menu: grouped vertical lists ----------
+   One full-width row per section: teal icon square, centred label, chevron at
+   the far end. Groups get their own titled block; sign out sits alone at the
+   bottom in red. */
+.dash-nav {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  overflow: visible;
+  padding: 14px 12px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+}
+
+.dash-group {
+  display: grid;
+  gap: 2px;
+}
+
+.dash-group-title {
+  padding: 0 8px 6px;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.dash-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--heading);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.dash-row:hover {
+  background: var(--teal-tint-soft);
+}
+
+.dash-row-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 10px;
+  background: var(--teal-tint);
+  color: var(--teal);
+}
+
+.dash-row-icon .dash-icon {
+  width: 18px;
+  height: 18px;
+  opacity: 1;
+}
+
+.dash-row-mid {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dash-row-label {
+  text-align: center;
+  line-height: 1.35;
+}
+
+.dash-row-end {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  flex: none;
+  color: var(--ink-soft);
+}
+
+.dash-row-arrow {
+  width: 16px;
+  height: 16px;
+  opacity: 0.7;
+}
+
+[dir="rtl"] .dash-row-arrow {
+  transform: scaleX(-1);
+}
+
+.dash-row .dash-soon {
+  margin: 0;
+  padding: 1px 6px;
+  font-size: 0.62rem;
+  line-height: 1.5;
+}
+
+.dash-row.active,
+.dash-row.active:hover {
+  background: var(--teal-dark);
+  color: #fff;
+}
+
+.dash-row.active .dash-row-icon {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+.dash-row.active .dash-row-end {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.dash-row.active .dash-soon {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.dash-nav-out {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.dash-row-out {
+  color: #b3261e;
+}
+
+.dash-row-out .dash-row-icon {
+  background: #fdecea;
+  color: #b3261e;
+}
+
+.dash-row-out:hover {
+  background: #fdecea;
+}
+
+.dash-row-out .dash-row-end {
+  visibility: hidden;
+}
+
+@media (min-width: 980px) {
+  .dash-nav {
+    position: sticky;
+    top: 96px;
+    padding: 16px 12px;
+  }
+}
