@@ -8145,3 +8145,14 @@ html[data-fontsize='large'] .app footer {
     animation: none;
   }
 }
+
+/* the way back to the bookings list, which no longer has a menu entry */
+.dash-shortcut {
+  width: 100%;
+  max-width: 780px;
+  margin: 16px auto 0;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+}

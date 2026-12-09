@@ -43,6 +43,20 @@ function DashboardShell({ name, ar, children, onSignOut, onDeleteAccount }) {
         <div className="dash-content">{children}</div>
       </div>
 
+      <div className="dash-shortcut">
+        <a className="dash-row" href="/account/bookings">
+          <span className="dash-row-icon">
+            <SectionIcon name="calendar" />
+          </span>
+          <span className="dash-row-mid">
+            <span className="dash-row-label">{L('حجوزاتي', 'My bookings')}</span>
+          </span>
+          <span className="dash-row-end" aria-hidden="true">
+            <SectionIcon name="chevron" className="dash-row-arrow" />
+          </span>
+        </a>
+      </div>
+
       <div className="dash-out">
         <button type="button" className="dash-row dash-row-out" onClick={onSignOut}>
           <span className="dash-row-icon">
