@@ -5,19 +5,20 @@ const TABS = [
   { id: 'all', ar: 'الكل', en: 'All' },
   { id: 'open', ar: 'الجارية', en: 'Open' },
   { id: 'done', ar: 'المكتملة', en: 'Completed' },
-  { id: 'cancelled', ar: 'الملغاة', en: 'Cancelled' },
 ]
 
 function BookingsSection({ bookings, loading, error, ar }) {
   const L = (a, e) => (ar ? a : e)
   const [tab, setTab] = useState('all')
 
+  /* a cancelled booking is gone from the customer's list entirely */
+  const live = useMemo(() => bookings.filter((b) => b.status !== 'cancelled'), [bookings])
+
   const rows = useMemo(() => {
-    if (tab === 'open') return bookings.filter((b) => b.status !== 'done' && b.status !== 'cancelled')
-    if (tab === 'done') return bookings.filter((b) => b.status === 'done')
-    if (tab === 'cancelled') return bookings.filter((b) => b.status === 'cancelled')
-    return bookings
-  }, [bookings, tab])
+    if (tab === 'open') return live.filter((b) => b.status !== 'done')
+    if (tab === 'done') return live.filter((b) => b.status === 'done')
+    return live
+  }, [live, tab])
 
   return (
     <section className="account-card">
