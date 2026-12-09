@@ -485,6 +485,10 @@ function ChatBot() {
     }, 450)
   }
 
+  /* the assistant lives on the home page only */
+  const path = window.location.pathname
+  if (path !== '/' && path !== '/index.html') return null
+
   return (
     <>
       <button
