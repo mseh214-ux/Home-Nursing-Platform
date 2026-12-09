@@ -27,6 +27,8 @@ function Navbar() {
   const isHome = here === ''
   /* the account area carries its own back link, so no second one here */
   const isAccountArea = here === '/account' || here.startsWith('/account/')
+  /* logging in is a screen of its own: no sign-in button, no bell */
+  const isAuthPage = here === '/login' || here === '/signup'
 
   const applyTheme = (next) => {
     setDark(next)
@@ -219,7 +221,7 @@ function Navbar() {
           </a>
         )}
 
-        <Notifications />
+        {!isAuthPage && <Notifications />}
 
 
         <a
@@ -228,7 +230,7 @@ function Navbar() {
           onClick={closeMenu}
         >{t('احجز الآن')}</a>
 
-        {!(signedIn && active === 'account') && (
+        {!isAuthPage && !(signedIn && active === 'account') && (
           <a
             href={signedIn ? '/account' : '/login'}
             className="nav-call"

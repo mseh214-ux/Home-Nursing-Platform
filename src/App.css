@@ -8241,3 +8241,11 @@ html[data-fontsize='large'] .app footer {
 .dash-back:hover {
   text-decoration: underline;
 }
+
+/* ---------- the login screen has no chrome, so the card sits in the middle ---------- */
+.auth-page {
+  min-height: 100dvh;
+  align-items: center;
+  justify-items: center;
+  padding: 24px 16px;
+}

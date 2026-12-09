@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLang } from '../i18n'
-import Navbar from './Navbar'
 import Footer from './Footer'
-import BottomBar from './BottomBar'
 import ChatBot from './ChatBot'
 import { toast } from '../lib/toast'
 import {
@@ -138,8 +136,6 @@ function AuthPage({ mode }) {
   if (sentTo) {
     return (
       <div className="app" dir={ar ? 'rtl' : 'ltr'} lang={lang}>
-        <Navbar />
-
         <main className="auth-page">
           <div className="auth-card auth-sent">
             <h1 className="auth-brand">{t('ميدكير')}</h1>
@@ -172,8 +168,6 @@ function AuthPage({ mode }) {
           </div>
         </main>
 
-        <Footer />
-        <BottomBar />
         <ChatBot />
       </div>
     )
@@ -181,8 +175,6 @@ function AuthPage({ mode }) {
 
   return (
     <div className="app" dir={ar ? 'rtl' : 'ltr'} lang={lang}>
-      <Navbar />
-
       <main className="auth-page">
         <form className="auth-card" onSubmit={submit} noValidate>
           <h1 className="auth-brand">{t('ميدكير')}</h1>
@@ -348,8 +340,6 @@ function AuthPage({ mode }) {
         </form>
       </main>
 
-      <Footer />
-      <BottomBar />
       <ChatBot />
     </div>
   )
