@@ -8107,3 +8107,41 @@ html[data-fontsize='large'] .app footer {
   opacity: 0.65;
   cursor: default;
 }
+
+/* ---------- active account pill: glowing green dot ---------- */
+.dash-hero .dash-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dash-hero .dash-pill::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: #35e07d;
+  box-shadow:
+    0 0 0 3px rgba(53, 224, 125, 0.22),
+    0 0 10px 2px rgba(53, 224, 125, 0.85);
+  animation: pill-glow 2s ease-in-out infinite;
+}
+
+@keyframes pill-glow {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.82);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-hero .dash-pill::before {
+    animation: none;
+  }
+}
