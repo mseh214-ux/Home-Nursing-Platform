@@ -5751,28 +5751,6 @@ a {
   opacity: 0.85;
 }
 
-/* the review form shows the signed-in name instead of asking for it */
-.review-name-locked {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px 14px;
-  margin-bottom: 14px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface-2);
-  font-size: 0.95rem;
-}
-
-.review-name-locked span {
-  color: var(--muted);
-}
-
-.review-name-locked strong {
-  color: var(--heading);
-}
-
 /* =========================
    PATIENT RIGHTS PAGE
 ========================= */

@@ -3,6 +3,7 @@ import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
 import { createReview, listReviews } from '../lib/reviews'
 import { accountName, currentSession } from '../lib/auth'
+import { fetchProfile } from '../lib/profile'
 
 function Reviews() {
   const { t, lang } = useLang()
@@ -29,12 +30,22 @@ function Reviews() {
     let alive = true
 
     currentSession()
-      .then((session) => {
+      .then(async (session) => {
         if (!alive || !session || !session.user) return
-        const fromAccount =
-          accountName(session.user) || (session.user.email || '').split('@')[0]
         setSignedIn(true)
-        if (fromAccount) setName(fromAccount)
+
+        /* the profile carries the real name; the auth metadata is the fallback */
+        let fromAccount = accountName(session.user)
+        if (!fromAccount) {
+          try {
+            const profile = await fetchProfile(session.user.id)
+            fromAccount = (profile && profile.full_name) || ''
+          } catch (e) {
+            /* fall through to the email */
+          }
+        }
+        if (!fromAccount) fromAccount = (session.user.email || '').split('@')[0]
+        if (alive && fromAccount) setName(fromAccount)
       })
       .catch(() => {})
 
@@ -119,12 +130,7 @@ function Reviews() {
           <form className="review-form" onSubmit={handleSubmit}>
             <h3>{t('⭐ قيّم الخدمة')}</h3>
 
-            {signedIn ? (
-              <div className="review-name-locked">
-                <span>{t('بتقيّم باسم')}</span>
-                <strong>{name}</strong>
-              </div>
-            ) : (
+            {!signedIn && (
               <>
                 <label>{t('اسم العميل')}</label>
                 <input
