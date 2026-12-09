@@ -6342,3 +6342,19 @@ a {
     max-width: 100%;
   }
 }
+
+/* Menu panel scrolls when settings expand beyond the screen */
+.nav-links {
+  max-height: calc(100vh - 170px);
+  max-height: calc(100dvh - 170px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (min-width: 851px) {
+  .nav-links {
+    max-height: calc(100vh - 110px);
+    max-height: calc(100dvh - 110px);
+  }
+}
