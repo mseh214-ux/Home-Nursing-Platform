@@ -6,19 +6,35 @@ import BottomBar from './BottomBar'
 import ChatBot from './ChatBot'
 import { toast } from '../lib/toast'
 import { readLastRequests } from '../lib/lastRequest'
-import { currentSession, onAuthChange, signOutAccount } from '../lib/auth'
+import { currentSession, onAuthChange, signOutAccount, accountName, accountPhone } from '../lib/auth'
+import { myBookings } from '../lib/bookings'
 import ProfileCard from './ProfileCard'
+import DashboardShell from './account/DashboardShell'
+import Overview from './account/Overview'
+import BookingsSection from './account/BookingsSection'
+import NotificationsSection from './account/NotificationsSection'
+import SupportSection from './account/SupportSection'
+import SettingsSection from './account/SettingsSection'
+import SoonSection from './account/SoonSection'
+import { sectionBySlug } from './account/sections'
 
 function AccountPage() {
   const { t, lang } = useLang()
   const ar = lang === 'ar'
   const [session, setSession] = useState(null)
   const [ready, setReady] = useState(false)
+  const [bookings, setBookings] = useState([])
+  const [bookingsLoading, setBookingsLoading] = useState(true)
+  const [bookingsError, setBookingsError] = useState(false)
   const [requests] = useState(() => readLastRequests())
 
+  const path = window.location.pathname.replace(/\/+$/, '')
+  const slug = path.startsWith('/account/') ? path.slice('/account/'.length) : ''
+  const section = slug ? sectionBySlug(slug) : null
+
   useEffect(() => {
-    document.title = `${t('حسابي')} | ميدكير`
-  }, [ar])
+    document.title = `${section ? (ar ? section.ar : section.en) : t('حسابي')} | ميدكير`
+  }, [ar, slug])
 
   useEffect(() => {
     currentSession()
@@ -28,22 +44,68 @@ function AccountPage() {
     return onAuthChange(setSession)
   }, [])
 
+  const user = session && session.user
+
+  useEffect(() => {
+    if (!user) {
+      setBookings([])
+      setBookingsLoading(false)
+      return
+    }
+    let alive = true
+    setBookingsLoading(true)
+    myBookings()
+      .then((rows) => {
+        if (alive) setBookings(rows)
+      })
+      .catch(() => {
+        if (alive) setBookingsError(true)
+      })
+      .finally(() => {
+        if (alive) setBookingsLoading(false)
+      })
+    return () => {
+      alive = false
+    }
+  }, [user && user.id])
+
   const signOut = async () => {
     await signOutAccount()
     setSession(null)
     toast.success(t('تم تسجيل الخروج'), '')
   }
 
-  const user = session && session.user
+  const content = () => {
+    if (!section) return <Overview bookings={bookings} loading={bookingsLoading} ar={ar} />
+    if (section.slug === 'personal') return <ProfileCard user={user} ar={ar} />
+    if (section.slug === 'bookings') {
+      return (
+        <BookingsSection
+          bookings={bookings}
+          loading={bookingsLoading}
+          error={bookingsError}
+          ar={ar}
+        />
+      )
+    }
+    if (section.slug === 'notifications') {
+      return <NotificationsSection bookings={bookings} loading={bookingsLoading} ar={ar} />
+    }
+    if (section.slug === 'support') {
+      return <SupportSection user={user} ar={ar} phone={accountPhone(user)} />
+    }
+    if (section.slug === 'settings') {
+      return <SettingsSection user={user} ar={ar} onSignOut={signOut} />
+    }
+    return <SoonSection section={section} ar={ar} />
+  }
 
   return (
     <div className="app" dir={ar ? 'rtl' : 'ltr'} lang={lang}>
       <Navbar />
 
-      <main className="account-page">
-        {!ready && <p className="account-note">{t('لحظة...')}</p>}
-
-        {ready && !user && (
+      {ready && !user && (
+        <main className="account-page">
           <section className="account-card">
             <h1>{t('حسابك في ميدكير')}</h1>
             <p className="account-note">
@@ -54,35 +116,34 @@ function AccountPage() {
               <a className="account-ghost" href="/login">{t('تسجيل الدخول')}</a>
             </div>
           </section>
-        )}
+        </main>
+      )}
 
-        {ready && user && (
-          <>
-            <ProfileCard user={user} ar={ar} />
+      {ready && user && (
+        <DashboardShell
+          name={accountName(user)}
+          ar={ar}
+          section={section}
+          onSignOut={signOut}
+        >
+          {content()}
 
-            <section className="account-card account-session">
-              <button type="button" className="settings-danger" onClick={signOut}>
-                {t('تسجيل الخروج')}
-              </button>
+          {requests.length > 0 && !section && (
+            <section className="account-card">
+              <h2>{t('طلباتي على الجهاز')}</h2>
+              <ul className="account-requests">
+                {requests.map((item) => (
+                  <li key={item.code}>
+                    <span className="account-code" dir="ltr">{item.code}</span>
+                    {item.name && <span className="account-rname">{item.name}</span>}
+                    <a href={`/track?code=${encodeURIComponent(item.code)}`}>{t('تابع')}</a>
+                  </li>
+                ))}
+              </ul>
             </section>
-          </>
-        )}
-
-        {requests.length > 0 && (
-          <section className="account-card">
-            <h2>{t('طلباتي على الجهاز')}</h2>
-            <ul className="account-requests">
-              {requests.map((item) => (
-                <li key={item.code}>
-                  <span className="account-code" dir="ltr">{item.code}</span>
-                  {item.name && <span className="account-rname">{item.name}</span>}
-                  <a href={`/track?code=${encodeURIComponent(item.code)}`}>{t('تابع')}</a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-      </main>
+          )}
+        </DashboardShell>
+      )}
 
       <Footer />
       <BottomBar />

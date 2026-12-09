@@ -34,7 +34,7 @@ function App() {
   const isSignupPage = path === '/signup'
   const isLoginPage = path === '/login'
   const isPrivacyPage = path === '/privacy'
-  const isAccountPage = path === '/account'
+  const isAccountPage = /^\/account(\/[a-z-]+)?$/.test(path)
 
   if (isAdminPage) {
     return (

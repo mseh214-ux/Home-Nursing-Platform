@@ -197,7 +197,7 @@ function ProfileCard({ user, ar }) {
               <dd dir="ltr">{profile.phone || '—'}</dd>
             </div>
             <div>
-              <dt>{L('رقم بديل للطوارئ', 'Emergency phone')}</dt>
+              <dt>{L('رقم بديل للطوارئ (اختياري)', 'Emergency phone (optional)')}</dt>
               <dd dir="ltr">{profile.emergency_phone || '—'}</dd>
             </div>
             <div>
@@ -213,7 +213,7 @@ function ProfileCard({ user, ar }) {
               <dd>{profile.area || '—'}</dd>
             </div>
             <div>
-              <dt>{L('العنوان بالتفصيل', 'Full address')}</dt>
+              <dt>{L('العنوان بالتفصيل (اختياري)', 'Full address (optional)')}</dt>
               <dd>{profile.address || '—'}</dd>
             </div>
           </dl>
@@ -251,7 +251,7 @@ function ProfileCard({ user, ar }) {
           </label>
 
           <label className="auth-field">
-            <span>{L('رقم بديل للطوارئ', 'Emergency phone')}</span>
+            <span>{L('رقم بديل للطوارئ (اختياري)', 'Emergency phone (optional)')}</span>
             <input type="tel" inputMode="numeric" value={form.emergency_phone} onChange={set('emergency_phone')} />
           </label>
 
@@ -276,7 +276,7 @@ function ProfileCard({ user, ar }) {
           </label>
 
           <label className="auth-field profile-wide">
-            <span>{L('العنوان بالتفصيل', 'Full address')}</span>
+            <span>{L('العنوان بالتفصيل (اختياري)', 'Full address (optional)')}</span>
             <textarea rows={3} value={form.address} onChange={set('address')} />
           </label>
 

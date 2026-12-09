@@ -119,3 +119,13 @@ export async function listStatusEvents(bookingId) {
   if (error) throw error
   return data || []
 }
+
+/* the signed-in patient's own bookings, via a security definer function */
+export async function myBookings() {
+  if (!supabase) throw new Error('supabase is not configured')
+
+  const { data, error } = await supabase.rpc('my_bookings')
+
+  if (error) throw error
+  return data || []
+}

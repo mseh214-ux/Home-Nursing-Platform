@@ -263,6 +263,23 @@ const accountHtml = head({
 mkdirSync(resolve(dist, 'account'), { recursive: true })
 writeFileSync(resolve(dist, 'account', 'index.html'), accountHtml)
 
+/* the dashboard sections are real routes so a refresh keeps you in place */
+const accountSlugs = [
+  'personal', 'bookings', 'medical', 'family', 'wallet',
+  'notifications', 'support', 'favorites', 'care', 'settings',
+]
+
+for (const slug of accountSlugs) {
+  const sectionHtml = head({
+    title: `حسابي | ${BUSINESS}`,
+    description: 'حسابك في ميدكير.',
+    url: `${SITE}/account/${slug}`,
+    jsonLd: [],
+  }).replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>')
+  mkdirSync(resolve(dist, 'account', slug), { recursive: true })
+  writeFileSync(resolve(dist, 'account', slug, 'index.html'), sectionHtml)
+}
+
 mkdirSync(resolve(dist, 'login'), { recursive: true })
 writeFileSync(resolve(dist, 'login', 'index.html'), loginHtml)
 
