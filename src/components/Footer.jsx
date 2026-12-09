@@ -44,8 +44,6 @@ function Footer() {
           <a href="/#services">{t('خدماتنا')}</a>
           <a href="/#about">{t('من نحن')}</a>
           <a href="/booking">{t('احجز الآن')}</a>
-          <a href="/rights">{t('حقوق واجبات المريض')}</a>
-          <a href="/track">{t('متابعة الطلب')}</a>
         </div>
 
         <div className="footer-col footer-contact">
