@@ -210,6 +210,27 @@ const settingsHtml = head({
 mkdirSync(resolve(dist, 'settings'), { recursive: true })
 writeFileSync(resolve(dist, 'settings', 'index.html'), settingsHtml)
 
+/* the account pages: opened from settings, nothing to index */
+const signupHtml = head({
+  title: `إنشاء حساب | ${BUSINESS}`,
+  description: 'اعمل حساب في ميدكير وتابع طلباتك وتاريخك من مكان واحد.',
+  url: `${SITE}/signup`,
+  jsonLd: [],
+}).replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>')
+
+mkdirSync(resolve(dist, 'signup'), { recursive: true })
+writeFileSync(resolve(dist, 'signup', 'index.html'), signupHtml)
+
+const loginHtml = head({
+  title: `تسجيل الدخول | ${BUSINESS}`,
+  description: 'ادخل على حسابك في ميدكير.',
+  url: `${SITE}/login`,
+  jsonLd: [],
+}).replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>')
+
+mkdirSync(resolve(dist, 'login'), { recursive: true })
+writeFileSync(resolve(dist, 'login', 'index.html'), loginHtml)
+
 /* the review page: opened from the WhatsApp link, nothing to index */
 const reviewHtml = head({
   title: `قيّم الخدمة | ${BUSINESS}`,
