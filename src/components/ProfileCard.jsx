@@ -147,7 +147,13 @@ function ProfileCard({ user, ar }) {
       setProfile(next)
       toast.success(L('تم تحديث الصورة', 'Photo updated'))
     } catch (err) {
-      toast.error(L('الصورة مرفعتش', 'Upload failed'), L('جرّب صورة تانية.', 'Try another image.'))
+      /* the raw reason is short and technical, and it is the only way to tell
+         a missing policy from a network problem */
+      console.error('avatar upload failed', err)
+      toast.error(
+        L('الصورة مرفعتش', 'Upload failed'),
+        (err && (err.message || err.error_description)) || L('جرّب صورة تانية.', 'Try another image.'),
+      )
     } finally {
       setUploading(false)
     }
