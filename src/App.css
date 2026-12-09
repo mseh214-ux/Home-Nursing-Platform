@@ -5735,6 +5735,27 @@ a {
   font-size: 1.12rem;
 }
 
+/* the way back home sits in the gap between the navbar and the hero,
+   so the rights page itself is not touched */
+.rights-shell {
+  position: relative;
+}
+
+.rights-back-bar {
+  position: absolute;
+  top: 100px;
+  inset-inline: 0;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 20px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.rights-back-bar .dash-back {
+  pointer-events: auto;
+}
+
 .rights-hero {
   text-align: center;
   padding: 34px 24px 30px;
