@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
 import { createReview, listReviews } from '../lib/reviews'
+import { accountName, currentSession } from '../lib/auth'
 
 function Reviews() {
   const { t, lang } = useLang()
@@ -9,6 +10,7 @@ function Reviews() {
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
   const [name, setName] = useState('')
+  const [signedIn, setSignedIn] = useState(false)
   const [rating, setRating] = useState(5)
   const [comment, setComment] = useState('')
 
@@ -20,6 +22,26 @@ function Reviews() {
     : '0.0'
 
   const totalReviews = reviews.length
+
+  /* a signed-in visitor already has a name, so the form shows it instead of
+     asking for it again */
+  useEffect(() => {
+    let alive = true
+
+    currentSession()
+      .then((session) => {
+        if (!alive || !session || !session.user) return
+        const fromAccount =
+          accountName(session.user) || (session.user.email || '').split('@')[0]
+        setSignedIn(true)
+        if (fromAccount) setName(fromAccount)
+      })
+      .catch(() => {})
+
+    return () => {
+      alive = false
+    }
+  }, [])
 
   useEffect(() => {
     let alive = true
@@ -67,7 +89,7 @@ function Reviews() {
         ...rows,
       ])
 
-      setName('')
+      if (!signedIn) setName('')
       setRating(5)
       setComment('')
 
@@ -97,14 +119,23 @@ function Reviews() {
           <form className="review-form" onSubmit={handleSubmit}>
             <h3>{t('⭐ قيّم الخدمة')}</h3>
 
-            <label>{t('اسم العميل')}</label>
-            <input
-              type="text"
-              placeholder={t('اكتب اسمك')}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
+            {signedIn ? (
+              <div className="review-name-locked">
+                <span>{t('بتقيّم باسم')}</span>
+                <strong>{name}</strong>
+              </div>
+            ) : (
+              <>
+                <label>{t('اسم العميل')}</label>
+                <input
+                  type="text"
+                  placeholder={t('اكتب اسمك')}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                />
+              </>
+            )}
 
             <label>{t('تقييمك للخدمة')}</label>
             <div className="rating-stars">
