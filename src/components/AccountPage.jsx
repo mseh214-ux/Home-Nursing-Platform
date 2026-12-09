@@ -6,7 +6,8 @@ import BottomBar from './BottomBar'
 import ChatBot from './ChatBot'
 import { toast } from '../lib/toast'
 import { readLastRequests } from '../lib/lastRequest'
-import { currentSession, onAuthChange, signOutAccount, accountName, accountPhone } from '../lib/auth'
+import { currentSession, onAuthChange, signOutAccount } from '../lib/auth'
+import ProfileCard from './ProfileCard'
 
 function AccountPage() {
   const { t, lang } = useLang()
@@ -34,8 +35,6 @@ function AccountPage() {
   }
 
   const user = session && session.user
-  const name = accountName(user)
-  const phone = accountPhone(user)
 
   return (
     <div className="app" dir={ar ? 'rtl' : 'ltr'} lang={lang}>
@@ -58,40 +57,15 @@ function AccountPage() {
         )}
 
         {ready && user && (
-          <section className="account-card">
-            <div className="account-head">
-              <span className="account-avatar" aria-hidden="true">
-                {(name || user.email || '?').trim().charAt(0)}
-              </span>
-              <div>
-                <h1>{name || t('حسابي')}</h1>
-                <p className="account-note">{t('أهلًا بيك في ميدكير')}</p>
-              </div>
-            </div>
+          <>
+            <ProfileCard user={user} ar={ar} />
 
-            <dl className="account-rows">
-              {name && (
-                <div>
-                  <dt>{t('الاسم')}</dt>
-                  <dd>{name}</dd>
-                </div>
-              )}
-              {phone && (
-                <div>
-                  <dt>{t('رقم الموبايل')}</dt>
-                  <dd dir="ltr">{phone}</dd>
-                </div>
-              )}
-              <div>
-                <dt>{t('البريد الإلكتروني')}</dt>
-                <dd dir="ltr">{user.email}</dd>
-              </div>
-            </dl>
-
-            <button type="button" className="settings-danger" onClick={signOut}>
-              {t('تسجيل الخروج')}
-            </button>
-          </section>
+            <section className="account-card account-session">
+              <button type="button" className="settings-danger" onClick={signOut}>
+                {t('تسجيل الخروج')}
+              </button>
+            </section>
+          </>
         )}
 
         {requests.length > 0 && (

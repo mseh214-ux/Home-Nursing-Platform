@@ -6742,3 +6742,145 @@ html[data-fontsize='large'] .app footer {
   text-decoration: none;
 }
 
+
+/* patient profile */
+.profile-card {
+  gap: 18px;
+}
+
+.profile-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.profile-id {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.profile-id h1 {
+  font-size: 1.2rem;
+}
+
+.profile-id .account-note {
+  font-size: 0.9rem;
+  word-break: break-all;
+}
+
+.profile-avatar {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  flex: 0 0 88px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--teal-dark);
+  color: #fff;
+  font-size: 2rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  text-transform: uppercase;
+}
+
+.profile-avatar > span {
+  transform: translateY(-7px);
+}
+
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.profile-avatar-edit {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: 3px 0;
+  background: rgba(0, 12, 40, 0.62);
+  color: #fff;
+  font-size: 0.7rem;
+  font-style: normal;
+  font-weight: 600;
+  text-align: center;
+}
+
+.profile-form {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 1fr;
+}
+
+.profile-form .auth-field select,
+.profile-form .auth-field textarea {
+  padding: 13px 15px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-family: inherit;
+  font-size: 1rem;
+  color: inherit;
+  outline: none;
+  width: 100%;
+}
+
+.profile-form .auth-field select:focus,
+.profile-form .auth-field textarea:focus {
+  border-color: var(--accent);
+}
+
+.profile-form .auth-field textarea {
+  resize: vertical;
+  min-height: 88px;
+}
+
+.profile-form .auth-field input[readonly] {
+  color: var(--muted);
+}
+
+.profile-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.profile-actions .main-button {
+  padding: 12px 26px;
+}
+
+.profile-actions .account-ghost {
+  padding: 12px 22px;
+  cursor: pointer;
+  background: transparent;
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.profile-save {
+  justify-self: start;
+}
+
+.account-session {
+  padding: 18px 26px;
+}
+
+@media (min-width: 640px) {
+  .profile-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .profile-form .profile-wide {
+    grid-column: 1 / -1;
+  }
+
+  .profile-actions {
+    grid-column: 1 / -1;
+  }
+}
