@@ -8156,3 +8156,32 @@ html[data-fontsize='large'] .app footer {
   border-radius: 16px;
   background: var(--card);
 }
+
+/* the bookings page stands on its own: a way back, then the list */
+.dash-flat {
+  padding-top: 22px;
+}
+
+.dash-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: start;
+  color: var(--teal-dark);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.dash-back svg {
+  width: 16px;
+  height: 16px;
+}
+
+[dir="rtl"] .dash-back svg {
+  transform: scaleX(-1);
+}
+
+.dash-back:hover {
+  text-decoration: underline;
+}
