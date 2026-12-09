@@ -6437,3 +6437,100 @@ html[data-fontsize='large'] .app main,
 html[data-fontsize='large'] .app footer {
   zoom: 1.12;
 }
+
+/* account pages: sign up and sign in */
+.auth-page {
+  min-height: 70vh;
+  display: grid;
+  place-items: center;
+  padding: 40px 6% 60px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  display: grid;
+  gap: 14px;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+}
+
+.auth-card h1 {
+  color: var(--heading);
+  font-size: 1.5rem;
+}
+
+.auth-lead {
+  color: var(--muted);
+  margin: -6px 0 4px;
+}
+
+.auth-field {
+  display: grid;
+  gap: 6px;
+  text-align: start;
+}
+
+.auth-field > span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.auth-field input {
+  padding: 13px 15px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-family: inherit;
+  font-size: 1rem;
+  color: inherit;
+  outline: none;
+}
+
+.auth-field input:focus {
+  border-color: var(--accent);
+}
+
+.auth-terms {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  text-align: start;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.auth-terms input {
+  margin-top: 3px;
+}
+
+.auth-terms a {
+  color: var(--accent);
+}
+
+.auth-error {
+  color: #d64545;
+  font-size: 0.92rem;
+  margin: 0;
+}
+
+.auth-info {
+  color: var(--muted);
+  font-size: 0.92rem;
+  margin: 0;
+}
+
+.auth-switch {
+  color: var(--muted);
+  font-size: 0.92rem;
+  margin: 0;
+  text-align: center;
+}
+
+.auth-switch a {
+  color: var(--accent);
+  font-weight: 700;
+}

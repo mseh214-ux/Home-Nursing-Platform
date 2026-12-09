@@ -17,6 +17,7 @@ import TrackPage from './components/TrackPage'
 import ReviewPage from './components/ReviewPage'
 import RightsPage from './components/RightsPage'
 import SettingsPage from './components/SettingsPage'
+import AuthPage from './components/AuthPage'
 
 function App() {
   const path = window.location.pathname.replace(/\/+$/, '')
@@ -27,6 +28,8 @@ function App() {
   const isReviewPage = path === '/review'
   const isRightsPage = path === '/rights'
   const isSettingsPage = path === '/settings'
+  const isSignupPage = path === '/signup'
+  const isLoginPage = path === '/login'
 
   if (isAdminPage) {
     return (
@@ -41,6 +44,15 @@ function App() {
     return (
       <LangProvider>
         <ReviewPage />
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (isSignupPage || isLoginPage) {
+    return (
+      <LangProvider>
+        <AuthPage mode={isSignupPage ? 'signup' : 'login'} />
         <Toaster />
       </LangProvider>
     )

@@ -8,6 +8,7 @@ import { SunIcon, MoonIcon, GlobeIcon } from './NavSettings'
 import { toast } from '../lib/toast'
 import { readLastRequests, readLastRequest, clearLastRequests } from '../lib/lastRequest'
 import { pushSupported, currentPushSubscription, enablePatientPush, disablePush } from '../lib/push'
+import { currentSession, onAuthChange, signOutAccount, accountName } from '../lib/auth'
 
 function OptionGroup({ value, onChange, options }) {
   return (
@@ -39,6 +40,12 @@ function SettingsPage() {
   )
   const [pushOn, setPushOn] = useState(false)
   const [savedCount, setSavedCount] = useState(() => readLastRequests().length)
+  const [session, setSession] = useState(null)
+
+  useEffect(() => {
+    currentSession().then(setSession).catch(() => {})
+    return onAuthChange(setSession)
+  }, [])
 
   useEffect(() => {
     currentPushSubscription()
@@ -129,9 +136,42 @@ function SettingsPage() {
     }
   }
 
+  const signOut = async () => {
+    await signOutAccount()
+    setSession(null)
+    toast.success(t('تم تسجيل الخروج'), '')
+  }
+
   /* Every settings group is one entry here. To add a new one, add an object:
      { id, icon, title, render }, and it shows up as its own card. */
   const sections = [
+    {
+      id: 'account',
+      title: t('حسابي'),
+      render: () =>
+        session ? (
+          <>
+            <p className="settings-note">
+              {accountName(session.user)
+                ? `${accountName(session.user)} · ${session.user.email}`
+                : session.user.email}
+            </p>
+            <button type="button" className="settings-danger" onClick={signOut}>
+              {t('تسجيل الخروج')}
+            </button>
+          </>
+        ) : (
+          <>
+            <p className="settings-note">
+              {t('سجّل دخولك عشان تتابع طلباتك وتشوف تاريخك.')}
+            </p>
+            <div className="settings-links">
+              <a href="/signup">{t('إنشاء حساب')}</a>
+              <a href="/login">{t('تسجيل الدخول')}</a>
+            </div>
+          </>
+        ),
+    },
     {
       id: 'theme',
       icon: dark ? <SunIcon /> : <MoonIcon />,
