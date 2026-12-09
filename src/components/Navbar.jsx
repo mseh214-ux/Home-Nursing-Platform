@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import logo from '../assets/logo-medcare-horizontal.webp'
 import logoLight from '../assets/logo-medcare-horizontal-light.webp'
 import { useLang } from '../i18n'
@@ -18,6 +18,8 @@ function Navbar() {
   const [openRow, setOpenRow] = useState(null)
   const [installPrompt, setInstallPrompt] = useState(null)
   const [active, setActive] = useState('')
+  const navRef = useRef(null)
+  const menuButtonRef = useRef(null)
   const [signedIn, setSignedIn] = useState(false)
   const [dark, setDark] = useState(
     () => document.documentElement.getAttribute('data-theme') === 'dark'
@@ -134,6 +136,22 @@ function Navbar() {
 
   const closeMenu = () => setMenuOpen(false)
 
+  /* tapping anywhere off the panel closes it, the same as the ✕ */
+  useEffect(() => {
+    if (!menuOpen) return
+
+    const onPointerDown = (event) => {
+      const panel = navRef.current
+      const button = menuButtonRef.current
+      if (panel && panel.contains(event.target)) return
+      if (button && button.contains(event.target)) return
+      setMenuOpen(false)
+    }
+
+    document.addEventListener('pointerdown', onPointerDown, true)
+    return () => document.removeEventListener('pointerdown', onPointerDown, true)
+  }, [menuOpen])
+
   /* tapping a section in the menu closes it first, then scrolls, so the
      menu closing never swallows the jump */
   const goToSection = (event, id) => {
@@ -173,6 +191,7 @@ function Navbar() {
       <button
         type="button"
         className="menu-toggle"
+        ref={menuButtonRef}
         onClick={() => setMenuOpen(!menuOpen)}
         aria-label={menuOpen ? t('إغلاق القائمة') : t('فتح القائمة')}
         aria-expanded={menuOpen}
@@ -180,7 +199,7 @@ function Navbar() {
         {menuOpen ? '✕' : '☰'}
       </button>
 
-      <nav className={menuOpen ? 'nav-links active' : 'nav-links'}>
+      <nav ref={navRef} className={menuOpen ? 'nav-links active' : 'nav-links'}>
         <a
           href="/#home"
           onClick={(event) => goToSection(event, 'home')}
