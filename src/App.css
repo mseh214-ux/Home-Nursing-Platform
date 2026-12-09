@@ -2047,6 +2047,107 @@ a {
   border-radius: 10px;
 }
 
+/* the owner (or an admin) can edit or delete a review from its own card */
+.review-card {
+  position: relative;
+}
+
+.review-menu-wrap {
+  position: absolute;
+  inset-inline-end: 12px;
+  top: 10px;
+}
+
+.review-menu-btn {
+  width: 32px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.review-menu-btn:hover {
+  color: var(--teal-dark);
+  border-color: var(--teal);
+}
+
+.review-menu {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 6px);
+  min-width: 130px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: 0 14px 30px rgba(15, 39, 71, 0.16);
+  z-index: 5;
+}
+
+.review-menu button {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 7px;
+  background: none;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+
+.review-menu button:hover {
+  background: var(--surface-2);
+}
+
+.review-menu button.danger {
+  color: #c0392b;
+}
+
+.review-edit {
+  display: grid;
+  gap: 10px;
+}
+
+.review-edit textarea {
+  width: 100%;
+  min-height: 90px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  resize: vertical;
+}
+
+.review-edit-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.review-edit-actions button {
+  padding: 9px 18px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.review-edit-actions button[type='submit'] {
+  background: var(--teal-dark);
+  border-color: var(--teal-dark);
+  color: #fff;
+}
+
 .review-card h4 {
   margin: 0 0 8px;
 }

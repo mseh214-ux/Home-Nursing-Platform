@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
-import { createReview, listReviews } from '../lib/reviews'
-import { accountName, currentSession } from '../lib/auth'
+import { createReview, deleteReview, listReviews, updateReview } from '../lib/reviews'
+import { accountName, currentSession, isAdminAccount } from '../lib/auth'
 import { fetchProfile } from '../lib/profile'
 
 function Reviews() {
@@ -12,6 +12,11 @@ function Reviews() {
   const [sending, setSending] = useState(false)
   const [name, setName] = useState('')
   const [signedIn, setSignedIn] = useState(false)
+  const [me, setMe] = useState('')
+  const [admin, setAdmin] = useState(false)
+  const [menuFor, setMenuFor] = useState('')
+  const [editing, setEditing] = useState(null)
+  const [busyId, setBusyId] = useState('')
   const [rating, setRating] = useState(5)
   const [comment, setComment] = useState('')
 
@@ -33,6 +38,12 @@ function Reviews() {
       .then(async (session) => {
         if (!alive || !session || !session.user) return
         setSignedIn(true)
+        setMe(session.user.id)
+        isAdminAccount()
+          .then((ok) => {
+            if (alive && ok) setAdmin(true)
+          })
+          .catch(() => {})
 
         /* the profile carries the real name; the auth metadata is the fallback */
         let fromAccount = accountName(session.user)
@@ -96,6 +107,7 @@ function Reviews() {
           rating,
           comment: comment.trim(),
           created_at: new Date().toISOString(),
+          user_id: me || null,
         },
         ...rows,
       ])
@@ -113,6 +125,51 @@ function Reviews() {
     }
 
     setSending(false)
+  }
+
+  const canManage = (review) => Boolean(review.user_id && review.user_id === me) || admin
+
+  const startEdit = (review) => {
+    setMenuFor('')
+    setEditing({ id: review.id, rating: review.rating, comment: review.comment })
+  }
+
+  const saveEdit = async (event) => {
+    event.preventDefault()
+    if (!editing || busyId) return
+
+    const text = editing.comment.trim()
+    if (!text) return
+
+    setBusyId(editing.id)
+    try {
+      await updateReview(editing.id, { rating: editing.rating, comment: text })
+      setReviews((rows) =>
+        rows.map((row) =>
+          row.id === editing.id ? { ...row, rating: editing.rating, comment: text } : row
+        )
+      )
+      setEditing(null)
+      toast.success(t('اتحفظ التعديل'))
+    } catch (e) {
+      toast.error(t('مش قادر أعدّل التقييم'))
+    }
+    setBusyId('')
+  }
+
+  const removeReview = async (review) => {
+    if (!window.confirm(t('تحذف التقييم ده نهائي؟'))) return
+
+    setMenuFor('')
+    setBusyId(review.id)
+    try {
+      await deleteReview(review.id)
+      setReviews((rows) => rows.filter((row) => row.id !== review.id))
+      toast.success(t('التقييم اتحذف'))
+    } catch (e) {
+      toast.error(t('مش قادر أحذف التقييم'))
+    }
+    setBusyId('')
   }
 
   return (
@@ -192,15 +249,73 @@ function Reviews() {
             ) : (
              reviews.map((review) => (
   <div className="review-card" key={review.id}>
-    <h4>{review.name}</h4>
+    {canManage(review) && !(editing && editing.id === review.id) && (
+      <div className="review-menu-wrap">
+        <button
+          type="button"
+          className="review-menu-btn"
+          aria-label={t('خيارات التقييم')}
+          aria-expanded={menuFor === review.id}
+          onClick={() => setMenuFor(menuFor === review.id ? '' : review.id)}
+        >
+          ⋯
+        </button>
 
-    <div className="review-rating">
-      {'★'.repeat(review.rating)}
-      {'☆'.repeat(5 - review.rating)}
-    </div>
+        {menuFor === review.id && (
+          <div className="review-menu">
+            <button type="button" onClick={() => startEdit(review)}>
+              {t('تعديل')}
+            </button>
+            <button type="button" className="danger" onClick={() => removeReview(review)}>
+              {t('حذف')}
+            </button>
+          </div>
+        )}
+      </div>
+    )}
 
-    <p>{review.comment}</p>
+    {editing && editing.id === review.id ? (
+      <form className="review-edit" onSubmit={saveEdit}>
+        <div className="rating-stars">
+          {[1, 2, 3, 4, 5].map((star) => (
+            <button
+              key={star}
+              type="button"
+              className={star <= editing.rating ? 'active' : ''}
+              onClick={() => setEditing({ ...editing, rating: star })}
+              aria-label={lang === 'ar' ? `تقييم ${star} نجوم` : `${star} out of 5 stars`}
+            >
+              ★
+            </button>
+          ))}
+        </div>
 
+        <textarea
+          value={editing.comment}
+          onChange={(e) => setEditing({ ...editing, comment: e.target.value })}
+        />
+
+        <div className="review-edit-actions">
+          <button type="submit" disabled={busyId === review.id}>
+            {t('حفظ')}
+          </button>
+          <button type="button" onClick={() => setEditing(null)}>
+            {t('إلغاء')}
+          </button>
+        </div>
+      </form>
+    ) : (
+      <>
+        <h4>{review.name}</h4>
+
+        <div className="review-rating">
+          {'★'.repeat(review.rating)}
+          {'☆'.repeat(5 - review.rating)}
+        </div>
+
+        <p>{review.comment}</p>
+      </>
+    )}
   </div>
 ))
             )}

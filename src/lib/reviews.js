@@ -5,7 +5,7 @@ export async function listReviews() {
 
   const { data, error } = await supabase
     .from('reviews')
-    .select('id, name, rating, comment, created_at')
+    .select('id, name, rating, comment, created_at, user_id')
     .order('created_at', { ascending: false })
     .limit(60)
 
@@ -24,6 +24,17 @@ export async function createReview({ name, rating, comment }) {
 
   if (error) throw error
   return data
+}
+
+export async function updateReview(id, { rating, comment }) {
+  if (!supabase) throw new Error('supabase is not configured')
+
+  const { error } = await supabase
+    .from('reviews')
+    .update({ rating, comment })
+    .eq('id', id)
+
+  if (error) throw error
 }
 
 export async function listAllReviews() {
