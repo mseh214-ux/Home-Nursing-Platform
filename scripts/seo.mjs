@@ -199,6 +199,17 @@ const trackHtml = head({
 mkdirSync(resolve(dist, 'track'), { recursive: true })
 writeFileSync(resolve(dist, 'track', 'index.html'), trackHtml)
 
+/* the settings page: reachable from the menu, nothing to index */
+const settingsHtml = head({
+  title: `الإعدادات | ${BUSINESS}`,
+  description: 'المظهر واللغة وتثبيت التطبيق.',
+  url: `${SITE}/settings`,
+  jsonLd: [],
+}).replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>')
+
+mkdirSync(resolve(dist, 'settings'), { recursive: true })
+writeFileSync(resolve(dist, 'settings', 'index.html'), settingsHtml)
+
 /* the review page: opened from the WhatsApp link, nothing to index */
 const reviewHtml = head({
   title: `قيّم الخدمة | ${BUSINESS}`,

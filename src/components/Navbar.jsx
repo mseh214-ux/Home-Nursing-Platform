@@ -69,6 +69,11 @@ function Navbar() {
       return
     }
 
+    if (path === '/settings') {
+      setActive('')
+      return
+    }
+
     if (path === '/track') {
       setActive('track')
       return
@@ -170,16 +175,7 @@ function Navbar() {
           onClick={closeMenu}
         >{t('متابعة الطلب')}</a>
 
-        <NavSettings
-          settingsOpen={settingsOpen}
-          setSettingsOpen={setSettingsOpen}
-          openRow={openRow}
-          setOpenRow={setOpenRow}
-          dark={dark}
-          applyTheme={applyTheme}
-          installPrompt={installPrompt}
-          installApp={installApp}
-        />
+        <NavSettings />
       </nav>
 
       <div className="nav-actions">

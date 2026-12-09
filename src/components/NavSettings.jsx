@@ -1,6 +1,6 @@
 import { useLang } from '../i18n'
 
-function SunIcon() {
+export function SunIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <circle cx="12" cy="12" r="4.4" fill="currentColor" />
@@ -12,7 +12,7 @@ function SunIcon() {
   )
 }
 
-function MoonIcon() {
+export function MoonIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <path
@@ -23,7 +23,7 @@ function MoonIcon() {
   )
 }
 
-function GearIcon() {
+export function GearIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
@@ -34,7 +34,7 @@ function GearIcon() {
   )
 }
 
-function GlobeIcon() {
+export function GlobeIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <g fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -46,7 +46,7 @@ function GlobeIcon() {
   )
 }
 
-function Chevron({ open }) {
+export function Chevron({ open }) {
   return (
     <span className={open ? 'nav-chevron open' : 'nav-chevron'} aria-hidden="true">
       <svg viewBox="0 0 24 24" focusable="false">
@@ -56,127 +56,16 @@ function Chevron({ open }) {
   )
 }
 
-/* The settings block: a row inside the menu, on mobile and desktop alike. */
-function NavSettings({
-  settingsOpen,
-  setSettingsOpen,
-  openRow,
-  setOpenRow,
-  dark,
-  applyTheme,
-  installPrompt,
-  installApp,
-}) {
-  const { t, lang, setLang } = useLang()
+/* The settings row in the menu: opens the settings page. */
+function NavSettings() {
+  const { t } = useLang()
 
   return (
     <div className="nav-settings">
-      <button
-        type="button"
-        className="nav-settings-toggle"
-        onClick={() => setSettingsOpen(!settingsOpen)}
-        aria-expanded={settingsOpen}
-      >
+      <a href="/settings" className="nav-settings-toggle">
         <span className="nav-setting-icon"><GearIcon /></span>
         <span className="nav-setting-text">{t('الإعدادات')}</span>
-        <span className={settingsOpen ? 'nav-chevron open' : 'nav-chevron'} aria-hidden="true">
-          <svg viewBox="0 0 24 24" focusable="false">
-            <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </span>
-      </button>
-
-      {settingsOpen && (
-        <div className="nav-settings-panel">
-          <div className="nav-setting-group">
-            <button
-              type="button"
-              className={openRow === 'theme' ? 'nav-setting open' : 'nav-setting'}
-              onClick={() => setOpenRow(openRow === 'theme' ? null : 'theme')}
-              aria-expanded={openRow === 'theme'}
-            >
-              <span className="nav-setting-icon">{dark ? <SunIcon /> : <MoonIcon />}</span>
-              <span className="nav-setting-text">{t('المظهر')}</span>
-              <span className="nav-setting-value">{dark ? t('ليلي') : t('نهاري')}</span>
-              <Chevron open={openRow === 'theme'} />
-            </button>
-
-            {openRow === 'theme' && (
-              <div className="nav-setting-options">
-                <button
-                  type="button"
-                  className={dark ? 'nav-option' : 'nav-option active'}
-                  onClick={() => applyTheme(false)}
-                >
-                  <span className="nav-option-dot" aria-hidden="true" />
-                  <span className="nav-option-text">{t('نهاري')}</span>
-                </button>
-                <button
-                  type="button"
-                  className={dark ? 'nav-option active' : 'nav-option'}
-                  onClick={() => applyTheme(true)}
-                >
-                  <span className="nav-option-dot" aria-hidden="true" />
-                  <span className="nav-option-text">{t('ليلي')}</span>
-                </button>
-              </div>
-            )}
-          </div>
-
-          <div className="nav-setting-group">
-            <button
-              type="button"
-              className={openRow === 'lang' ? 'nav-setting open' : 'nav-setting'}
-              onClick={() => setOpenRow(openRow === 'lang' ? null : 'lang')}
-              aria-expanded={openRow === 'lang'}
-            >
-              <span className="nav-setting-icon"><GlobeIcon /></span>
-              <span className="nav-setting-text">{t('اللغة')}</span>
-              <span className="nav-setting-value">{lang === 'ar' ? 'العربية' : 'English'}</span>
-              <Chevron open={openRow === 'lang'} />
-            </button>
-
-            {openRow === 'lang' && (
-              <div className="nav-setting-options">
-                <button
-                  type="button"
-                  className={lang === 'ar' ? 'nav-option active' : 'nav-option'}
-                  onClick={() => setLang('ar')}
-                >
-                  <span className="nav-option-dot" aria-hidden="true" />
-                  <span className="nav-option-text">العربية</span>
-                </button>
-                <button
-                  type="button"
-                  className={lang === 'en' ? 'nav-option active' : 'nav-option'}
-                  onClick={() => setLang('en')}
-                >
-                  <span className="nav-option-dot" aria-hidden="true" />
-                  <span className="nav-option-text">English</span>
-                </button>
-              </div>
-            )}
-          </div>
-
-          {installPrompt && (
-            <button type="button" className="nav-setting" onClick={installApp}>
-              <span className="nav-setting-icon">
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <path
-                    d="M12 3.5v11m0 0 4-4m-4 4-4-4M4.5 16v3.5h15V16"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.9"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </span>
-              <span className="nav-setting-text">{t('تثبيت التطبيق')}</span>
-            </button>
-          )}
-        </div>
-      )}
+      </a>
     </div>
   )
 }

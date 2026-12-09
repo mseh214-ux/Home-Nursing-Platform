@@ -6358,3 +6358,46 @@ a {
     max-height: calc(100dvh - 110px);
   }
 }
+
+/* SETTINGS PAGE */
+.nav-settings-toggle {
+  text-decoration: none;
+}
+
+.settings-page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 96px 20px 72px;
+}
+
+.settings-page h1 {
+  margin: 0 0 22px;
+  font-size: 1.7rem;
+  color: var(--heading);
+}
+
+.settings-card {
+  margin-bottom: 16px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.settings-card-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.settings-card-title h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--heading);
+}
+
+.settings-options {
+  display: grid;
+  gap: 8px;
+}

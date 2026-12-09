@@ -16,6 +16,7 @@ import ServicePage from './components/ServicePage'
 import TrackPage from './components/TrackPage'
 import ReviewPage from './components/ReviewPage'
 import RightsPage from './components/RightsPage'
+import SettingsPage from './components/SettingsPage'
 
 function App() {
   const path = window.location.pathname.replace(/\/+$/, '')
@@ -25,6 +26,7 @@ function App() {
   const isTrackPage = path === '/track'
   const isReviewPage = path === '/review'
   const isRightsPage = path === '/rights'
+  const isSettingsPage = path === '/settings'
 
   if (isAdminPage) {
     return (
@@ -39,6 +41,15 @@ function App() {
     return (
       <LangProvider>
         <ReviewPage />
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (isSettingsPage) {
+    return (
+      <LangProvider>
+        <SettingsPage />
         <Toaster />
       </LangProvider>
     )
