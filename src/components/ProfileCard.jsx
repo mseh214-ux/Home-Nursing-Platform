@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { toast } from '../lib/toast'
 import { fetchProfile, saveProfile, uploadAvatar } from '../lib/profile'
+import AvatarCrop from './account/AvatarCrop'
 
 const GOVERNORATES = [
   'القاهرة', 'الجيزة', 'الإسكندرية', 'الدقهلية', 'الشرقية', 'المنوفية',
@@ -34,6 +35,8 @@ function ProfileCard({ user, ar }) {
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
+  /* the picture waiting in the crop window, before it is uploaded */
+  const [cropSrc, setCropSrc] = useState('')
   const fileRef = useRef(null)
   const userId = user && user.id
   const meta = (user && user.user_metadata) || {}
@@ -122,21 +125,31 @@ function ProfileCard({ user, ar }) {
       toast.error(L('الصورة كبيرة', 'Image too large'), L('أقصى حجم 4 ميجا.', 'Max 4 MB.'))
       return
     }
+    /* the crop window opens first, and the upload starts when it is confirmed */
+    setCropSrc(URL.createObjectURL(file))
+    if (fileRef.current) fileRef.current.value = ''
+  }
+
+  const closeCrop = () => {
+    if (cropSrc) URL.revokeObjectURL(cropSrc)
+    setCropSrc('')
+  }
+
+  const uploadCropped = async (blob) => {
+    closeCrop()
     setUploading(true)
     try {
+      const file = new File([blob], 'avatar.jpg', { type: 'image/jpeg' })
       const url = await uploadAvatar(userId, file)
       const next = { ...form, avatar_url: url }
       setForm(next)
-      if (!editing) {
-        await saveProfile(userId, { ...next, email: user.email })
-        setProfile(next)
-      }
+      await saveProfile(userId, { ...next, email: user.email })
+      setProfile(next)
       toast.success(L('تم تحديث الصورة', 'Photo updated'))
     } catch (err) {
       toast.error(L('الصورة مرفعتش', 'Upload failed'), L('جرّب صورة تانية.', 'Try another image.'))
     } finally {
       setUploading(false)
-      if (fileRef.current) fileRef.current.value = ''
     }
   }
 
@@ -150,6 +163,9 @@ function ProfileCard({ user, ar }) {
 
   return (
     <section className="account-card profile-card">
+      {cropSrc && (
+        <AvatarCrop src={cropSrc} ar={ar} onCancel={closeCrop} onDone={uploadCropped} />
+      )}
       <div className="profile-top">
         <button
           type="button"

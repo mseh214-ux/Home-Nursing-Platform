@@ -7584,6 +7584,100 @@ html[data-fontsize='large'] .app footer {
   padding: 4px 0 2px;
 }
 
+/* the crop window shown before an avatar is uploaded */
+.crop-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(6, 16, 34, 0.62);
+}
+
+.crop-card {
+  width: min(360px, 100%);
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: 0 26px 60px rgba(0, 20, 60, 0.32);
+}
+
+.crop-card h3 {
+  margin: 0;
+  text-align: center;
+  font-size: 1.05rem;
+  color: var(--heading);
+}
+
+.crop-hint {
+  margin: -4px 0 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.7;
+}
+
+.crop-stage {
+  position: relative;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #0d1b2a;
+  touch-action: none;
+  cursor: grab;
+}
+
+.crop-stage:active {
+  cursor: grabbing;
+}
+
+.crop-stage img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* the round guide shows exactly what the avatar will look like */
+.crop-frame {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 0 9999px rgba(4, 12, 26, 0.5);
+  pointer-events: none;
+}
+
+.crop-zoom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 1rem;
+  /* the slider reads left-to-right even on an Arabic page, so − stays left */
+  direction: ltr;
+}
+
+.crop-zoom input {
+  flex: 1;
+  accent-color: var(--teal-dark);
+}
+
+.crop-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.crop-actions .main-button,
+.crop-actions .account-ghost {
+  flex: 1;
+}
+
 /* the check-your-email panel that replaces the form after signing up */
 .auth-sent {
   text-align: center;
