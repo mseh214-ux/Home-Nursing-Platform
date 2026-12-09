@@ -101,3 +101,13 @@ export function authErrorText(error, ar) {
   }
   return ar ? 'حصلت مشكلة، جرب تاني.' : 'Something went wrong. Try again.'
 }
+
+/* Deleting the account removes the auth user and, by cascade, the profile and
+   the medical file. It runs as a database function because a browser session
+   can never touch auth.users directly. */
+export async function deleteAccount() {
+  if (!supabase) throw new Error('auth-not-configured')
+  const { error } = await supabase.rpc('delete_my_account')
+  if (error) throw error
+  await supabase.auth.signOut()
+}

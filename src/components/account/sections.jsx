@@ -38,6 +38,7 @@ const PATHS = {
   home: 'M12 3 2 12h3v9h6v-6h2v6h6v-9h3z',
   logout: 'M10 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4v-2H6V5h4V3zm4.3 3.3-1.4 1.4 2.3 2.3H9v2h6.2l-2.3 2.3 1.4 1.4L19 12l-4.7-4.7z',
   chevron: 'M9.3 6.3 8 7.6l4.4 4.4L8 16.4l1.3 1.3L15 12z',
+  trash: 'M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12H7L6 9zm4 2v8h2v-8h-2zm4 0v8h2v-8h-2z',
 }
 
 export function SectionIcon({ name, className }) {

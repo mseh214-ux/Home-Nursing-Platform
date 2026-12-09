@@ -1,10 +1,25 @@
+import { useState } from 'react'
+import { toast } from '../../lib/toast'
 import { SectionIcon } from './sections'
 
 /* The account area is one page now: the personal details, nothing else.
-   The hero stays, the section menu is gone, and signing out sits at the
-   bottom in red. */
-function DashboardShell({ name, ar, children, onSignOut }) {
+   Signing out and deleting the account sit together at the bottom, and the
+   delete only runs after a second, explicit confirmation. */
+function DashboardShell({ name, ar, children, onSignOut, onDeleteAccount }) {
   const L = (a, e) => (ar ? a : e)
+  const [confirming, setConfirming] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+
+  const remove = async () => {
+    setDeleting(true)
+    try {
+      await onDeleteAccount()
+    } catch (err) {
+      toast.error(err && err.message ? err.message : L('مقدرناش نحذف الحساب', 'Could not delete the account'))
+      setDeleting(false)
+      setConfirming(false)
+    }
+  }
 
   return (
     <main className="dash dash-solo">
@@ -38,6 +53,42 @@ function DashboardShell({ name, ar, children, onSignOut }) {
           </span>
           <span className="dash-row-end" aria-hidden="true" />
         </button>
+
+        {!confirming ? (
+          <button
+            type="button"
+            className="dash-row dash-row-out dash-row-danger"
+            onClick={() => setConfirming(true)}
+          >
+            <span className="dash-row-icon">
+              <SectionIcon name="trash" />
+            </span>
+            <span className="dash-row-mid">
+              <span className="dash-row-label">{L('حذف الحساب', 'Delete account')}</span>
+            </span>
+            <span className="dash-row-end" aria-hidden="true" />
+          </button>
+        ) : (
+          <div className="dash-confirm" role="alertdialog" aria-live="polite">
+            <p>
+              {L('هيتحذف حسابك وبياناتك الشخصية وملفك الطبي نهائيًا، ومش هتقدر ترجعهم تاني.',
+                 'Your account, personal details and medical file will be deleted for good, and cannot be recovered.')}
+            </p>
+            <div className="profile-actions">
+              <button type="button" className="danger-button" onClick={remove} disabled={deleting}>
+                {deleting ? L('بيتحذف…', 'Deleting…') : L('حذف نهائي', 'Delete for good')}
+              </button>
+              <button
+                type="button"
+                className="account-ghost"
+                onClick={() => setConfirming(false)}
+                disabled={deleting}
+              >
+                {L('إلغاء', 'Cancel')}
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </main>
   )

@@ -5,7 +5,7 @@ import Footer from './Footer'
 import BottomBar from './BottomBar'
 import ChatBot from './ChatBot'
 import { toast } from '../lib/toast'
-import { currentSession, onAuthChange, signOutAccount, accountName, accountPhone } from '../lib/auth'
+import { currentSession, onAuthChange, signOutAccount, accountName, accountPhone, deleteAccount } from '../lib/auth'
 import { myBookings } from '../lib/bookings'
 import ProfileCard from './ProfileCard'
 import DashboardShell from './account/DashboardShell'
@@ -73,6 +73,12 @@ function AccountPage() {
     toast.success(t('تم تسجيل الخروج'), '')
   }
 
+  const removeAccount = async () => {
+    await deleteAccount()
+    setSession(null)
+    toast.success(t('تم حذف حسابك'), '')
+  }
+
   const content = () => {
     if (!section) return <ProfileCard user={user} ar={ar} />
     if (section.slug === 'personal') return <ProfileCard user={user} ar={ar} />
@@ -123,6 +129,7 @@ function AccountPage() {
           name={accountName(user)}
           ar={ar}
           onSignOut={signOut}
+          onDeleteAccount={removeAccount}
         >
           {content()}
         </DashboardShell>
