@@ -16,6 +16,7 @@ import NotificationsSection from './account/NotificationsSection'
 import SupportSection from './account/SupportSection'
 import SettingsSection from './account/SettingsSection'
 import SoonSection from './account/SoonSection'
+import MedicalSection from './account/MedicalSection'
 import { sectionBySlug } from './account/sections'
 
 function AccountPage() {
@@ -88,6 +89,7 @@ function AccountPage() {
         />
       )
     }
+    if (section.slug === 'medical') return <MedicalSection user={user} ar={ar} />
     if (section.slug === 'notifications') {
       return <NotificationsSection bookings={bookings} loading={bookingsLoading} ar={ar} />
     }

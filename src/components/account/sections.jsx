@@ -10,7 +10,7 @@ export const GROUPS = [
 export const SECTIONS = [
   { slug: 'personal', ar: 'بياناتي الشخصية', en: 'My details', descAr: 'البيانات الشخصية ومعلومات التواصل', icon: 'user', group: 'account' },
   { slug: 'settings', ar: 'الإعدادات والأمان', en: 'Settings & security', descAr: 'كلمة السر والخصوصية واللغة', icon: 'shield', group: 'account' },
-  { slug: 'medical', ar: 'ملفي الطبي', en: 'Medical file', descAr: 'السجل الطبي والتحاليل والعلامات الحيوية', icon: 'pulse', group: 'medical', soon: true },
+  { slug: 'medical', ar: 'ملفي الطبي', en: 'Medical file', descAr: 'البيانات الصحية والأدوية والتحاليل والعلامات الحيوية', icon: 'pulse', group: 'medical' },
   { slug: 'care', ar: 'الرعاية الصحية', en: 'Care plan', descAr: 'الأدوية والمواعيد وخطة الرعاية', icon: 'heart', group: 'medical', soon: true },
   { slug: 'family', ar: 'أفراد عائلتي', en: 'Family', descAr: 'إضافة وإدارة ملفات أفراد الأسرة', icon: 'family', group: 'medical', soon: true },
   { slug: 'bookings', ar: 'حجوزاتي', en: 'My bookings', descAr: 'الحالية والقادمة والسابقة', icon: 'calendar', group: 'activity' },

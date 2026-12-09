@@ -7898,3 +7898,123 @@ html[data-fontsize='large'] .app footer {
     padding: 16px 12px;
   }
 }
+
+/* ---------- medical file ---------- */
+.med-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.med-head h2 {
+  margin: 0;
+}
+
+.med-edit {
+  flex: none;
+  padding: 8px 16px;
+}
+
+.med-tabs {
+  margin: 4px 0 14px;
+}
+
+.med-add {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  margin-bottom: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+
+.med-add .profile-actions {
+  margin: 0;
+}
+
+.med-list {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.med-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.med-item-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.med-item-text strong {
+  color: var(--heading);
+  font-size: 0.95rem;
+}
+
+.med-item-text small {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.med-item-text time {
+  color: var(--muted-soft);
+  font-size: 0.78rem;
+}
+
+.med-del {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted-soft);
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.med-del:hover {
+  border-color: #e6b3ae;
+  background: #fdecea;
+  color: #b3261e;
+}
+
+@media (min-width: 760px) {
+  .med-add {
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+  }
+
+  .med-add .profile-actions {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 619px) {
+  .med-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .med-tabs .dash-tab {
+    text-align: center;
+    padding: 9px 10px;
+    font-size: 0.84rem;
+  }
+}
