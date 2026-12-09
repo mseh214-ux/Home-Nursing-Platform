@@ -42,12 +42,14 @@ const STORAGE_KEY = 'medcare-chat'
 /* ---------- the knowledge base ---------- */
 const serviceKeywords = {
   1: ['حقن', 'ابره', 'ابر', 'وريد', 'محلول وريدي', 'injection', 'iv'],
-  2: ['ضغط', 'سكر', 'حراره', 'نبض', 'اكسجين', 'قياس', 'pressure', 'sugar', 'vital'],
+  2: ['ضغط', 'سكر', 'حراره', 'نبض', 'تشبع', 'قياس', 'pressure', 'sugar', 'vital'],
   3: ['محاليل', 'كانيولا', 'كانيوله', 'سيروم', 'drip', 'cannula'],
   4: ['قسطره', 'قسطرة', 'انبوبه', 'انبوب', 'معدة', 'مثانه', 'catheter', 'tube'],
   5: ['غيار', 'جرح', 'جروح', 'تحاليل', 'تحليل', 'سحب', 'عينة', 'wound', 'dressing', 'blood test'],
   6: ['غرز', 'عمليه', 'عملية', 'ما بعد العمليه', 'فك الغرز', 'surgery', 'stitches'],
   7: ['شيفت', 'شيفتات', 'رعايه مستمره', 'مستمر', '24 ساعه', '٢٤ ساعه', 'shift', 'shifts', 'continuous care'],
+  8: ['تنفسي', 'تنفس', 'اكسجين', 'بخار', 'جهاز تنفس', 'respiratory', 'oxygen', 'nebulizer'],
+  9: ['حديثي الولاده', 'حديث الولاده', 'مولود', 'رضيع', 'بيبي', 'newborn', 'baby', 'infant'],
 }
 
 function serviceById(id) {
@@ -156,6 +158,23 @@ function buildReply(input, lang) {
 
   /* a specific service */
   const matchedService = Object.entries(serviceKeywords).find(([, words]) => has(q, words))
+
+  /* a service that is not open yet says so instead of taking a booking */
+  if (matchedService) {
+    const soonSvc = serviceById(Number(matchedService[0]))
+    if (soonSvc && soonSvc.soon) {
+      return {
+        text: ar
+          ? `${soonSvc.title} لسه مش متاحة للحجز، بنجهزها وهنعلن عنها قريبًا.\nلو محتاجها قولنا على واتساب ونبلغك أول ما تفتح.`
+          : `${soonSvc.title} is not open for booking yet, we are preparing it and will announce it soon.\nIf you need it, tell us on WhatsApp and we will let you know when it opens.`,
+        actions: [
+          { label: ar ? 'اسأل على واتساب' : 'Ask on WhatsApp', href: WA_LINK(ar ? 'مرحبًا، عايز أعرف إمتى ' + soonSvc.title + ' هتتوفر' : 'Hello, when will ' + soonSvc.title + ' be available?') },
+          { label: ar ? 'كل الخدمات' : 'All services', href: '/#services' },
+        ],
+      }
+    }
+  }
+
   if (matchedService && has(q, ['سعر', 'كام', 'تكلفه', 'price', 'cost', 'how much', 'much'])) {
     const svc = serviceById(Number(matchedService[0]))
     return {
@@ -206,7 +225,13 @@ function buildReply(input, lang) {
     return {
       text:
         (ar ? 'دي الخدمات اللي بنقدمها في البيت:\n' : 'These are the services we provide at home:\n') +
-        services.map((s, i) => (ar ? `• ${s.title}` : `${i + 1}. ${s.title}`)).join('\n') +
+        services
+          .map((s, i) =>
+            ar
+              ? `• ${s.title}${s.soon ? ' (قريبًا)' : ''}`
+              : `${i + 1}. ${s.title}${s.soon ? ' (coming soon)' : ''}`
+          )
+          .join('\n') +
         (ar ? '\nتحب تعرف تفاصيل خدمة معينة؟' : '\nWant details on any of them?'),
       actions: [
         { label: ar ? 'احجز الآن' : 'Book now', href: '/booking' },
@@ -269,6 +294,23 @@ function buildReply(input, lang) {
         ? 'لتعديل أو إلغاء طلب، كلّمنا على واتساب بنفس رقم الطلب وهنظبطه معاك في أسرع وقت.'
         : 'To change or cancel a request, message us on WhatsApp with the same number and we will sort it out quickly.',
       actions: [{ label: ar ? 'واتساب' : 'WhatsApp', href: WA_LINK(ar ? 'مرحبًا، عايز أعدل طلب حجز' : 'Hello, I would like to change a booking') }],
+    }
+  }
+
+  if (
+    has(q, [
+      'حساب', 'حسابي', 'تسجيل', 'سجل', 'باسورد', 'كلمه السر', 'دخول',
+      'account', 'sign up', 'sign in', 'login', 'password',
+    ])
+  ) {
+    return {
+      text: ar
+        ? 'تعمل حساب من صفحة «حسابي» أو من زرار تسجيل الدخول فوق: اسمك، إيميلك، ورقمك، وكلمة سر.\nوبعد ما تدخل تقدر تحفظ بياناتك وصورتك وتتابع طلباتك من نفس المكان.\nولو نسيت كلمة السر، ابعتلنا على واتساب من نفس رقم الحساب ونظبطهالك.'
+        : 'You can create an account from the account page or the sign-in button at the top: your name, email, phone and a password.\nOnce you are in, you can save your details and photo and follow your requests from the same place.\nIf you forget the password, message us on WhatsApp from the same number and we will sort it out.',
+      actions: [
+        { label: ar ? 'حسابي' : 'My account', href: '/account' },
+        { label: ar ? 'واتساب' : 'WhatsApp', href: WA_LINK(ar ? 'مرحبًا، عندي مشكلة في الدخول لحسابي' : 'Hello, I have a problem signing in to my account') },
+      ],
     }
   }
 
