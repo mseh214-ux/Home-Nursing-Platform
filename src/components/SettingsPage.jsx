@@ -6,6 +6,24 @@ import BottomBar from './BottomBar'
 import ChatBot from './ChatBot'
 import { SunIcon, MoonIcon, GlobeIcon } from './NavSettings'
 
+function OptionGroup({ value, onChange, options }) {
+  return (
+    <div className="settings-options">
+      {options.map((o) => (
+        <button
+          type="button"
+          key={o.value}
+          className={value === o.value ? 'nav-option active' : 'nav-option'}
+          onClick={() => onChange(o.value)}
+        >
+          <span className="nav-option-dot" aria-hidden="true" />
+          <span className="nav-option-text">{o.label}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
 function SettingsPage() {
   const { t, lang, setLang } = useLang()
   const ar = lang === 'ar'
@@ -53,6 +71,50 @@ function SettingsPage() {
     }
   }
 
+  /* Every settings group is one entry here. To add a new one, add an object:
+     { id, icon, title, render }, and it shows up as its own card. */
+  const sections = [
+    {
+      id: 'theme',
+      icon: dark ? <SunIcon /> : <MoonIcon />,
+      title: t('المظهر'),
+      render: () => (
+        <OptionGroup
+          value={dark ? 'dark' : 'light'}
+          onChange={(v) => applyTheme(v === 'dark')}
+          options={[
+            { value: 'light', label: t('نهاري') },
+            { value: 'dark', label: t('ليلي') },
+          ]}
+        />
+      ),
+    },
+    {
+      id: 'lang',
+      icon: <GlobeIcon />,
+      title: t('اللغة'),
+      render: () => (
+        <OptionGroup
+          value={lang}
+          onChange={setLang}
+          options={[
+            { value: 'ar', label: 'العربية' },
+            { value: 'en', label: 'English' },
+          ]}
+        />
+      ),
+    },
+    installPrompt && {
+      id: 'install',
+      title: t('تثبيت التطبيق'),
+      render: () => (
+        <button type="button" className="main-button" onClick={installApp}>
+          {t('تثبيت التطبيق')}
+        </button>
+      ),
+    },
+  ].filter(Boolean)
+
   return (
     <div className="app" dir={ar ? 'rtl' : 'ltr'} lang={lang}>
       <Navbar />
@@ -60,50 +122,15 @@ function SettingsPage() {
       <main className="settings-page">
         <h1>{t('الإعدادات')}</h1>
 
-        <section className="settings-card">
-          <div className="settings-card-title">
-            <span className="nav-setting-icon">{dark ? <SunIcon /> : <MoonIcon />}</span>
-            <h2>{t('المظهر')}</h2>
-          </div>
-          <div className="settings-options">
-            <button type="button" className={dark ? 'nav-option' : 'nav-option active'} onClick={() => applyTheme(false)}>
-              <span className="nav-option-dot" aria-hidden="true" />
-              <span className="nav-option-text">{t('نهاري')}</span>
-            </button>
-            <button type="button" className={dark ? 'nav-option active' : 'nav-option'} onClick={() => applyTheme(true)}>
-              <span className="nav-option-dot" aria-hidden="true" />
-              <span className="nav-option-text">{t('ليلي')}</span>
-            </button>
-          </div>
-        </section>
-
-        <section className="settings-card">
-          <div className="settings-card-title">
-            <span className="nav-setting-icon"><GlobeIcon /></span>
-            <h2>{t('اللغة')}</h2>
-          </div>
-          <div className="settings-options">
-            <button type="button" className={lang === 'ar' ? 'nav-option active' : 'nav-option'} onClick={() => setLang('ar')}>
-              <span className="nav-option-dot" aria-hidden="true" />
-              <span className="nav-option-text">العربية</span>
-            </button>
-            <button type="button" className={lang === 'en' ? 'nav-option active' : 'nav-option'} onClick={() => setLang('en')}>
-              <span className="nav-option-dot" aria-hidden="true" />
-              <span className="nav-option-text">English</span>
-            </button>
-          </div>
-        </section>
-
-        {installPrompt && (
-          <section className="settings-card">
+        {sections.map((section) => (
+          <section className="settings-card" key={section.id}>
             <div className="settings-card-title">
-              <h2>{t('تثبيت التطبيق')}</h2>
+              {section.icon && <span className="nav-setting-icon">{section.icon}</span>}
+              <h2>{section.title}</h2>
             </div>
-            <button type="button" className="main-button" onClick={installApp}>
-              {t('تثبيت التطبيق')}
-            </button>
+            {section.render()}
           </section>
-        )}
+        ))}
       </main>
 
       <Footer />
