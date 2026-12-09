@@ -404,20 +404,42 @@ const en = {
   "بياناتك محمية ومش بتتشارك غير مع الفريق اللي بيقدم الخدمة.": "Your data is protected and only shared with the team delivering the service.",
   "العودة إلى الصفحة الرئيسية": "Back to the home page",
   "مثال: أحمد محمد علي": "e.g. Ahmed Mohamed Ali",
+  "الشيفتات والرعاية المستمرة": "Shifts and continuous care",
+  "تمريض معاك ساعات طويلة أو باليوم، لمريض محتاج حد جمبه على طول.": "A nurse with you for long hours or by the day, for a patient who needs someone close by.",
 }
 
 const LangContext = createContext({ lang: 'ar', setLang: () => {}, t: (s) => s })
 
+/* the saved language, read fresh from the device */
+function savedLang() {
+  try {
+    return localStorage.getItem('lang') === 'en' ? 'en' : 'ar'
+  } catch {
+    return 'ar'
+  }
+}
+
 export function LangProvider({ children }) {
-  const [lang, setLang] = useState(() => {
-    try { return localStorage.getItem('lang') || 'ar' } catch { return 'ar' }
-  })
+  const [lang, setLang] = useState(savedLang)
 
   useEffect(() => {
     document.documentElement.lang = lang
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
     try { localStorage.setItem('lang', lang) } catch { /* ignore */ }
   }, [lang])
+
+  /* Going back or forward can bring the page out of the browser cache with the
+     old language still on screen, so the saved language is applied again every
+     time the page comes back. */
+  useEffect(() => {
+    const resync = () => setLang(savedLang())
+    window.addEventListener('pageshow', resync)
+    window.addEventListener('popstate', resync)
+    return () => {
+      window.removeEventListener('pageshow', resync)
+      window.removeEventListener('popstate', resync)
+    }
+  }, [])
 
   const t = (s) => (lang === 'ar' || s == null ? s : en[s] ?? s)
 
