@@ -5,7 +5,6 @@ import { useLang } from '../i18n'
 import Notifications from './Notifications'
 import NavSettings from './NavSettings'
 
-const PHONE_NUMBER = '+201021323348'
 
 
 
@@ -71,6 +70,11 @@ function Navbar() {
 
     if (path === '/settings') {
       setActive('')
+      return
+    }
+
+    if (path === '/account') {
+      setActive('account')
       return
     }
 
@@ -174,6 +178,12 @@ function Navbar() {
           aria-current={active === 'track' ? 'page' : undefined}
           onClick={closeMenu}
         >{t('متابعة الطلب')}</a>
+        <a
+          href="/account"
+          className={active === 'account' ? 'nav-link-active' : ''}
+          aria-current={active === 'account' ? 'page' : undefined}
+          onClick={closeMenu}
+        >{t('حسابي')}</a>
 
         <NavSettings />
       </nav>
@@ -190,18 +200,18 @@ function Navbar() {
         >{t('احجز الآن')}</a>
 
         <a
-          href={`tel:${PHONE_NUMBER}`}
+          href="/account"
           className="nav-call"
           onClick={closeMenu}
-          aria-label={t('اتصل بنا على 01021323348')}
+          aria-label={t('حسابي')}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path
-              d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"
+              d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z"
               fill="currentColor"
             />
           </svg>
-          <span>{t('اتصل بنا')}</span>
+          <span>{t('حسابي')}</span>
         </a>
 
       </div>

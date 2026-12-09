@@ -253,6 +253,16 @@ const loginHtml = head({
   jsonLd: [],
 }).replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>')
 
+const accountHtml = head({
+  title: `حسابي | ${BUSINESS}`,
+  description: 'حسابك في ميدكير: بياناتك وطلباتك على الجهاز.',
+  url: `${SITE}/account`,
+  jsonLd: [],
+}).replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>')
+
+mkdirSync(resolve(dist, 'account'), { recursive: true })
+writeFileSync(resolve(dist, 'account', 'index.html'), accountHtml)
+
 mkdirSync(resolve(dist, 'login'), { recursive: true })
 writeFileSync(resolve(dist, 'login', 'index.html'), loginHtml)
 

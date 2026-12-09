@@ -156,20 +156,15 @@ function SettingsPage() {
                 ? `${accountName(session.user)} · ${session.user.email}`
                 : session.user.email}
             </p>
-            <button type="button" className="settings-danger" onClick={signOut}>
-              {t('تسجيل الخروج')}
-            </button>
-          </>
-        ) : (
-          <>
-            <p className="settings-note">
-              {t('سجّل دخولك عشان تتابع طلباتك وتشوف تاريخك.')}
-            </p>
             <div className="settings-links">
-              <a href="/signup">{t('إنشاء حساب')}</a>
-              <a href="/login">{t('تسجيل الدخول')}</a>
+              <a href="/account">{t('صفحة الحساب')}</a>
             </div>
           </>
+        ) : (
+          <div className="settings-links">
+            <a href="/signup">{t('إنشاء حساب')}</a>
+            <a href="/login">{t('تسجيل الدخول')}</a>
+          </div>
         ),
     },
     {

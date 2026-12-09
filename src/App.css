@@ -6612,3 +6612,133 @@ html[data-fontsize='large'] .app footer {
   color: var(--accent);
   font-weight: 700;
 }
+
+/* account page */
+.account-page {
+  min-height: 66vh;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding: 28px 6% 64px;
+  justify-items: center;
+}
+
+.account-card {
+  width: 100%;
+  max-width: 560px;
+  display: grid;
+  gap: 14px;
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+}
+
+.account-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.account-avatar {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--teal-dark);
+  color: #fff;
+  font-size: 1.4rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.account-card h1 {
+  color: var(--heading);
+  font-size: 1.3rem;
+}
+
+.account-card h2 {
+  color: var(--heading);
+  font-size: 1.05rem;
+}
+
+.account-note {
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.7;
+}
+
+.account-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.account-ghost {
+  padding: 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  color: var(--heading);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.account-rows {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.account-rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.account-rows dt {
+  color: var(--muted);
+}
+
+.account-rows dd {
+  margin: 0;
+  color: var(--heading);
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.account-requests {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.account-requests li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.account-code {
+  font-weight: 700;
+  color: var(--heading);
+}
+
+.account-rname {
+  flex: 1;
+}
+
+.account-requests a {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+

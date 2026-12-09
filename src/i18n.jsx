@@ -390,6 +390,11 @@ const en = {
   "كلمنا واتساب": "Message us on WhatsApp",
   "بنتحقق من الصلاحية...": "Checking access...",
   "الحساب ده مش إداري، مش هيشوف حجوزات.": "This account is not an admin, so it cannot see bookings.",
+  "حسابك في ميدكير": "Your Medcare account",
+  "اعمل حساب عشان تتابع طلباتك وتشوف تاريخك، أو ادخل لو عندك حساب.": "Create an account to follow your requests and see your history, or sign in if you already have one.",
+  "طلباتي على الجهاز": "Requests on this device",
+  "تابع": "Track",
+  "صفحة الحساب": "Account page",
 }
 
 const LangContext = createContext({ lang: 'ar', setLang: () => {}, t: (s) => s })
