@@ -5,6 +5,9 @@ import Footer from './Footer'
 import BottomBar from './BottomBar'
 import ChatBot from './ChatBot'
 import { SunIcon, MoonIcon, GlobeIcon } from './NavSettings'
+import { toast } from '../lib/toast'
+import { readLastRequests, readLastRequest, clearLastRequests } from '../lib/lastRequest'
+import { pushSupported, currentPushSubscription, enablePatientPush, disablePush } from '../lib/push'
 
 function OptionGroup({ value, onChange, options }) {
   return (
@@ -31,6 +34,61 @@ function SettingsPage() {
     () => document.documentElement.getAttribute('data-theme') === 'dark'
   )
   const [installPrompt, setInstallPrompt] = useState(null)
+  const [large, setLarge] = useState(
+    () => document.documentElement.getAttribute('data-fontsize') === 'large'
+  )
+  const [pushOn, setPushOn] = useState(false)
+  const [savedCount, setSavedCount] = useState(() => readLastRequests().length)
+
+  useEffect(() => {
+    currentPushSubscription()
+      .then((sub) => setPushOn(Boolean(sub) && Notification.permission === 'granted'))
+      .catch(() => setPushOn(false))
+  }, [])
+
+  const applyFontSize = (isLarge) => {
+    setLarge(isLarge)
+    if (isLarge) document.documentElement.setAttribute('data-fontsize', 'large')
+    else document.documentElement.removeAttribute('data-fontsize')
+    try {
+      localStorage.setItem('medcare-fontsize', isLarge ? 'large' : 'normal')
+    } catch (e) {
+      /* storage blocked, size still applies for this visit */
+    }
+  }
+
+  const togglePush = async (on) => {
+    try {
+      if (!on) {
+        await disablePush()
+        setPushOn(false)
+        toast.success(ar ? 'اتوقفت الإشعارات' : 'Notifications turned off', '')
+        return
+      }
+      const last = readLastRequest()
+      if (!last) {
+        toast.info(
+          ar ? 'احجز الأول' : 'Book first',
+          ar ? 'الإشعارات بتشتغل على طلبك بعد ما تحجز' : 'Notifications work on your request once you book'
+        )
+        return
+      }
+      await enablePatientPush(last.code)
+      setPushOn(true)
+      toast.success(ar ? 'اشتغلت الإشعارات' : 'Notifications turned on', '')
+    } catch (e) {
+      toast.error(
+        ar ? 'مقدرناش نشغّل الإشعارات' : 'Could not turn on notifications',
+        ar ? 'اسمح بالإشعارات من إعدادات المتصفح وجرب تاني' : 'Allow notifications in your browser settings and try again'
+      )
+    }
+  }
+
+  const clearData = () => {
+    clearLastRequests()
+    setSavedCount(0)
+    toast.success(ar ? 'اتمسحت الطلبات المحفوظة' : 'Saved requests cleared', '')
+  }
 
   useEffect(() => {
     document.title = `${t('الإعدادات')} | ميدكير`
@@ -104,6 +162,52 @@ function SettingsPage() {
         />
       ),
     },
+    {
+      id: 'fontsize',
+      title: t('حجم الخط'),
+      render: () => (
+        <OptionGroup
+          value={large ? 'large' : 'normal'}
+          onChange={(v) => applyFontSize(v === 'large')}
+          options={[
+            { value: 'normal', label: t('عادي') },
+            { value: 'large', label: t('كبير') },
+          ]}
+        />
+      ),
+    },
+    pushSupported() && {
+      id: 'notifications',
+      title: t('الإشعارات'),
+      render: () => (
+        <OptionGroup
+          value={pushOn ? 'on' : 'off'}
+          onChange={(v) => togglePush(v === 'on')}
+          options={[
+            { value: 'on', label: t('تشغيل') },
+            { value: 'off', label: t('إيقاف') },
+          ]}
+        />
+      ),
+    },
+    {
+      id: 'data',
+      title: t('بياناتي'),
+      render: () => (
+        <>
+          <p className="settings-note">
+            {savedCount > 0
+              ? t('الطلبات المحفوظة على جهازك بتساعدك تتابعها بسرعة. تقدر تمسحها في أي وقت.')
+              : t('مفيش طلبات محفوظة على جهازك.')}
+          </p>
+          {savedCount > 0 && (
+            <button type="button" className="settings-danger" onClick={clearData}>
+              {t('مسح الطلبات المحفوظة')}
+            </button>
+          )}
+        </>
+      ),
+    },
     installPrompt && {
       id: 'install',
       title: t('تثبيت التطبيق'),
@@ -111,6 +215,19 @@ function SettingsPage() {
         <button type="button" className="main-button" onClick={installApp}>
           {t('تثبيت التطبيق')}
         </button>
+      ),
+    },
+    {
+      id: 'about',
+      title: t('عن ميدكير'),
+      render: () => (
+        <div className="settings-links">
+          <a href="/rights">{t('حقوق وواجبات المريض')}</a>
+          <a href="/track">{t('متابعة الطلب')}</a>
+          <a href="https://wa.me/201021323348" target="_blank" rel="noreferrer">{t('تواصل واتساب')}</a>
+          <a href="mailto:medcare048@gmail.com">medcare048@gmail.com</a>
+          <span className="settings-note">© 2026 {t('ميدكير')}</span>
+        </div>
       ),
     },
   ].filter(Boolean)

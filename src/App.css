@@ -6401,3 +6401,39 @@ a {
   display: grid;
   gap: 8px;
 }
+
+.settings-note {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.8;
+}
+
+.settings-danger {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #d93a3a55;
+  border-radius: 10px;
+  background: transparent;
+  color: #d93a3a;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.settings-links {
+  display: grid;
+  gap: 10px;
+}
+
+.settings-links a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* text size setting */
+html[data-fontsize='large'] .app main,
+html[data-fontsize='large'] .app footer {
+  zoom: 1.12;
+}

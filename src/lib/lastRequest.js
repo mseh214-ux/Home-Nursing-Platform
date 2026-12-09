@@ -56,3 +56,13 @@ export function isStripHidden() {
     return false
   }
 }
+
+/* "my data" setting: forget the codes saved on this device */
+export function clearLastRequests() {
+  try {
+    localStorage.removeItem(KEY)
+    localStorage.removeItem(HIDDEN_KEY)
+  } catch (e) {
+    /* nothing stored */
+  }
+}

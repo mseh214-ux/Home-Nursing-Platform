@@ -97,3 +97,10 @@ export async function enablePatientPush(code) {
   if (error) throw error
   return true
 }
+
+/* Stop pushes to this device: drops the browser subscription. */
+export async function disablePush() {
+  const subscription = await currentPushSubscription()
+  if (subscription) await subscription.unsubscribe()
+  return true
+}
