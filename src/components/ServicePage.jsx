@@ -20,7 +20,7 @@ function ServicePage({ slug }) {
   const [shiftKey, setShiftKey] = useState(null)
 
   useEffect(() => {
-    if (service) document.title = `${t(service.title)} | Medcare`
+    if (service) document.title = `${t(service.title)} | ${t('ميدكير')}`
   }, [service, ar])
 
   if (!service) {

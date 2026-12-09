@@ -12,7 +12,7 @@ function ReviewPage() {
   const ar = lang === 'ar'
 
   useEffect(() => {
-    document.title = `${t('قيّم الخدمة')} | Medcare`
+    document.title = `${t('قيّم الخدمة')} | ميدكير`
   }, [ar])
 
   return (

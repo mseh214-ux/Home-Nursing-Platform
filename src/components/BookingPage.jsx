@@ -20,7 +20,7 @@ function BookingPage() {
   })
 
   useEffect(() => {
-    document.title = `${t('احجز الآن')} | Medcare`
+    document.title = `${t('احجز الآن')} | ميدكير`
   }, [ar])
 
   return (

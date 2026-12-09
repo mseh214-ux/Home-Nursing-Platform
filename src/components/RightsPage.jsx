@@ -272,7 +272,7 @@ function RightsPage() {
   const [big, setBig] = useState(false)
 
   useEffect(() => {
-    document.title = `${t('حقوق وواجبات المريض')} | Medcare`
+    document.title = `${t('حقوق وواجبات المريض')} | ميدكير`
   }, [ar])
 
   return (
@@ -284,7 +284,7 @@ function RightsPage() {
           <span className="rights-eyebrow">{t('حقوق وواجبات المريض')}</span>
           <h1>{t('حقوقك ورعايتك أولويتنا')}</h1>
           <p>
-            {t('نؤمن في Medcare أن لكل مريض الحق في الحصول على رعاية صحية آمنة ومحترمة تحفظ كرامته وخصوصيته، ونحرص على توضيح حقوقه وواجباته لضمان أفضل تجربة رعاية منزلية.')}
+            {t('نؤمن في ميدكير أن لكل مريض الحق في الحصول على رعاية صحية آمنة ومحترمة تحفظ كرامته وخصوصيته، ونحرص على توضيح حقوقه وواجباته لضمان أفضل تجربة رعاية منزلية.')}
           </p>
 
           <div className="rights-meta">
@@ -331,7 +331,7 @@ function RightsPage() {
 
         {tab === 'policy' && (
           <section className="rights-section">
-            <h2>{t('ثالثًا: التزامات Medcare تجاه المريض')}</h2>
+            <h2>{t('ثالثًا: التزامات ميدكير تجاه المريض')}</h2>
 
             <ul className="rights-commitments">
               {COMMITMENTS.map((item) => (

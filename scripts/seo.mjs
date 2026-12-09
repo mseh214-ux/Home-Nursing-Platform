@@ -66,7 +66,7 @@ const homeOgDescription =
   'رعاية صحية وتمريضية متكاملة تصلك إلى منزلك، بأيدي كوادر متخصصة واهتمام يضع صحتك وراحتك في المقام الأول.'
 
 const homeHtml = head({
-  title: 'Medcare | تمريض منزلي في مصر',
+  title: 'ميدكير | تمريض منزلي في مصر',
   description: homeDescription,
   ogDescription: homeOgDescription,
   url: homeUrl,
@@ -166,7 +166,7 @@ for (const service of services) {
 /* the patient rights page */
 const rightsUrl = `${SITE}/rights`
 const rightsDescription =
-  'حقوق وواجبات المريض في خدمات التمريض المنزلي من Medcare: حقوقك، واجباتك، التزاماتنا تجاهك، وسياسة الشكاوى والمقترحات.'
+  'حقوق وواجبات المريض في خدمات التمريض المنزلي من ميدكير: حقوقك، واجباتك، التزاماتنا تجاهك، وسياسة الشكاوى والمقترحات.'
 
 mkdirSync(resolve(dist, 'rights'), { recursive: true })
 writeFileSync(
@@ -202,7 +202,7 @@ writeFileSync(resolve(dist, 'track', 'index.html'), trackHtml)
 /* the review page: opened from the WhatsApp link, nothing to index */
 const reviewHtml = head({
   title: `قيّم الخدمة | ${BUSINESS}`,
-  description: 'قيّم الخدمة اللي استلمتها من Medcare في دقيقة.',
+  description: 'قيّم الخدمة اللي استلمتها من ميدكير في دقيقة.',
   url: `${SITE}/review`,
   jsonLd: [],
 }).replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>')

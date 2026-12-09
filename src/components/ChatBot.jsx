@@ -137,7 +137,7 @@ function buildReply(input, lang) {
   if (hasWord(q, ['سلام', 'اهلا', 'هاي', 'هلا', 'مرحبا', 'ازيك', 'صباح', 'مساء', 'hello', 'hi', 'hey'])) {
     return {
       text: ar
-        ? 'أهلًا بيك في Medcare أنا المساعد الآلي، أقدر أجاوبك عن الخدمات وطريقة الحجز. تحب نبدأ بإيه؟'
+        ? 'أهلًا بيك في ميدكير أنا المساعد الآلي، أقدر أجاوبك عن الخدمات وطريقة الحجز. تحب نبدأ بإيه؟'
         : 'Welcome to Medcare I am the automated assistant. I can answer questions about our services and how to book. Where do you want to start?',
       chips: ar
         ? ['الخدمات', 'إزاي أحجز؟', 'الأسعار', 'التواصل']
@@ -275,7 +275,7 @@ function buildReply(input, lang) {
   if (has(q, ['مين انتوا', 'من نحن', 'عن الشركه', 'medcare', 'about', 'who are you'])) {
     return {
       text: ar
-        ? 'Medcare منصة للتمريض المنزلي: بنوصلك ممرض أو ممرضة للبيت للعلاجات والحقن والقياسات والغيار ومتابعة ما بعد العمليات، بهدف إن المريض ياخد رعايته في مكانه من غير تنقل.'
+        ? 'ميدكير منصة للتمريض المنزلي: بنوصلك ممرض أو ممرضة للبيت للعلاجات والحقن والقياسات والغيار ومتابعة ما بعد العمليات، بهدف إن المريض ياخد رعايته في مكانه من غير تنقل.'
         : 'Medcare is a home nursing platform. We bring a nurse to your home for treatments, injections, vitals, dressings and post-surgery follow-up, so the patient gets care without travelling.',
       actions: [{ label: ar ? 'من نحن' : 'About us', href: '/#about' }],
     }
@@ -402,7 +402,7 @@ function ChatBot() {
   const greeted = useRef(false)
 
   const welcome = ar
-    ? 'أهلًا بيك في Medcare، أنا المساعد الآلي. أقدر أجاوبك عن الخدمات وطريقة الحجز والمدة والتواصل.\nمش بديل عن الطبيب أو الإسعاف، ومش بوصف أدوية ولا بحدد تشخيص.'
+    ? 'أهلًا بيك في ميدكير، أنا المساعد الآلي. أقدر أجاوبك عن الخدمات وطريقة الحجز والمدة والتواصل.\nمش بديل عن الطبيب أو الإسعاف، ومش بوصف أدوية ولا بحدد تشخيص.'
     : 'Welcome to Medcare, I am the automated assistant. I can answer about services, booking, durations and contact.\nI am not a substitute for a doctor or emergency services, and I do not prescribe medicines or diagnose.'
 
   const welcomeChips = ar
@@ -457,13 +457,13 @@ function ChatBot() {
       </button>
 
       {open && (
-        <div className="chat-panel" role="dialog" aria-label={ar ? 'مساعد Medcare' : 'Medcare assistant'}>
+        <div className="chat-panel" role="dialog" aria-label={ar ? 'مساعد ميدكير' : 'Medcare assistant'}>
           <div className="chat-head">
             <div className="chat-head-avatar" aria-hidden="true">
               <ChatIcon />
             </div>
             <div className="chat-head-text">
-              <strong>{ar ? 'مساعد Medcare' : 'Medcare assistant'}</strong>
+              <strong>{ar ? 'مساعد ميدكير' : 'Medcare assistant'}</strong>
               <span>{ar ? 'ردود فورية • مش بديل عن الطبيب' : 'Instant answers • not a substitute for a doctor'}</span>
             </div>
 
