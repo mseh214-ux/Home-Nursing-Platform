@@ -202,42 +202,24 @@ function ProfileCard({ user, ar }) {
       {!editing && (
         <>
           <dl className="account-rows">
-            <div>
-              <dt>{L('الاسم بالكامل', 'Full name')}</dt>
-              <dd>{profile.full_name || '—'}</dd>
-            </div>
-            <div>
-              <dt>{L('تاريخ الميلاد', 'Date of birth')}</dt>
-              <dd>{profile.birth_date || '—'}</dd>
-            </div>
-            <div>
-              <dt>{L('النوع', 'Gender')}</dt>
-              <dd>{genderLabel(profile.gender) || '—'}</dd>
-            </div>
-            <div>
-              <dt>{L('رقم الهاتف الأساسي', 'Primary phone')}</dt>
-              <dd dir="ltr">{profile.phone || '—'}</dd>
-            </div>
-            <div>
-              <dt>{L('رقم بديل للطوارئ (اختياري)', 'Emergency phone (optional)')}</dt>
-              <dd dir="ltr">{profile.emergency_phone || '—'}</dd>
-            </div>
-            <div>
-              <dt>{L('البريد الإلكتروني', 'Email')}</dt>
-              <dd dir="ltr">{user.email}</dd>
-            </div>
-            <div>
-              <dt>{L('المحافظة', 'Governorate')}</dt>
-              <dd>{profile.governorate || '—'}</dd>
-            </div>
-            <div>
-              <dt>{L('المنطقة', 'Area')}</dt>
-              <dd>{profile.area || '—'}</dd>
-            </div>
-            <div>
-              <dt>{L('العنوان بالتفصيل (اختياري)', 'Full address (optional)')}</dt>
-              <dd>{profile.address || '—'}</dd>
-            </div>
+            {[
+              [L('الاسم بالكامل', 'Full name'), profile.full_name],
+              [L('تاريخ الميلاد', 'Date of birth'), profile.birth_date],
+              [L('النوع', 'Gender'), genderLabel(profile.gender)],
+              [L('رقم الهاتف الأساسي', 'Primary phone'), profile.phone],
+              [L('رقم بديل للطوارئ (اختياري)', 'Emergency phone (optional)'), profile.emergency_phone],
+              [L('البريد الإلكتروني', 'Email'), user.email],
+              [L('المحافظة', 'Governorate'), profile.governorate],
+              [L('المنطقة', 'Area'), profile.area],
+              [L('العنوان بالتفصيل (اختياري)', 'Full address (optional)'), profile.address],
+            ]
+              .filter((row) => String(row[1] || '').trim())
+              .map((row) => (
+                <div key={row[0]}>
+                  <dt>{row[0]}</dt>
+                  <dd dir="auto">{row[1]}</dd>
+                </div>
+              ))}
           </dl>
           <button type="button" className="main-button profile-save" onClick={startEdit}>
             {L('تعديل البيانات الشخصية', 'Edit personal details')}

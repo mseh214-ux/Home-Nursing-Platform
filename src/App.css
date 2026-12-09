@@ -161,6 +161,54 @@ a {
   margin-inline-start: auto;
 }
 
+.nav-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 11px 14px;
+  border-radius: 8px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: var(--teal-dark);
+  font-weight: 700;
+  white-space: nowrap;
+  transition: 0.3s;
+}
+
+.nav-home svg {
+  width: 18px;
+  height: 18px;
+}
+
+.nav-home:hover {
+  border-color: var(--teal);
+}
+
+@media (max-width: 850px) {
+  /* the row has four controls now, so the call button goes icon only */
+  .nav-call {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .nav-call span {
+    display: none;
+  }
+
+  .nav-home {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .nav-home span {
+    display: none;
+  }
+}
+
 .nav-call {
   display: inline-flex;
   align-items: center;
@@ -8023,6 +8071,14 @@ html[data-fontsize='large'] .app footer {
 .dash-solo .dash-body,
 .dash-solo .dash-body {
   grid-template-columns: minmax(0, 1fr);
+}
+
+.dash-top {
+  width: 100%;
+  max-width: 780px;
+  margin-inline: auto;
+  padding-bottom: 12px;
+  display: flex;
 }
 
 .dash-solo .dash-hero {
