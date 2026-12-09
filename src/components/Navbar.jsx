@@ -208,19 +208,21 @@ function Navbar() {
           onClick={closeMenu}
         >{t('احجز الآن')}</a>
 
-        <a
-          href={signedIn ? '/account' : '/login'}
-          className="nav-call"
-          onClick={closeMenu}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path
-              d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z"
-              fill="currentColor"
-            />
-          </svg>
-          <span>{signedIn ? t('حسابي') : t('تسجيل الدخول')}</span>
-        </a>
+        {!(signedIn && active === 'account') && (
+          <a
+            href={signedIn ? '/account' : '/login'}
+            className="nav-call"
+            onClick={closeMenu}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path
+                d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z"
+                fill="currentColor"
+              />
+            </svg>
+            <span>{signedIn ? t('حسابي') : t('تسجيل الدخول')}</span>
+          </a>
+        )}
 
       </div>
 
