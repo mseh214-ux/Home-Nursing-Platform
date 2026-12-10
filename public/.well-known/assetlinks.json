@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.medcare.homecare",
+    "sha256_cert_fingerprints": ["1A:66:06:BB:CF:56:72:5D:4B:1D:AD:82:69:76:BE:35:18:65:6C:F7:14:75:A0:EE:A4:F5:62:13:F2:F5:88:D6"]
+  }
+}]
