@@ -243,41 +243,6 @@ writeFileSync(
   })
 )
 
-/* the coverage page: the areas we serve */
-const coverageUrl = `${SITE}/coverage`
-const coverageDescription =
-  'مناطق تغطية ميدكير للتمريض المنزلي: مدينة نصر في القاهرة، ومركز كوم حمادة في البحيرة، وبننسّق باقي المناطق على واتساب.'
-
-mkdirSync(resolve(dist, 'coverage'), { recursive: true })
-writeFileSync(
-  resolve(dist, 'coverage', 'index.html'),
-  head({
-    title: `مناطق التغطية | ${BUSINESS}`,
-    description: coverageDescription,
-    url: coverageUrl,
-    jsonLd: [
-      {
-        '@context': 'https://schema.org',
-        '@type': 'WebPage',
-        name: 'مناطق التغطية',
-        url: coverageUrl,
-        description: coverageDescription,
-        isPartOf: { '@type': 'WebSite', name: BUSINESS, url: homeUrl },
-      },
-      {
-        '@context': 'https://schema.org',
-        '@type': 'Service',
-        name: 'تمريض منزلي',
-        provider: { '@type': 'Organization', name: BUSINESS, url: homeUrl },
-        areaServed: [
-          { '@type': 'City', name: 'مدينة نصر' },
-          { '@type': 'AdministrativeArea', name: 'مركز كوم حمادة' },
-        ],
-      },
-    ],
-  })
-)
-
 mkdirSync(resolve(dist, 'signup'), { recursive: true })
 writeFileSync(resolve(dist, 'signup', 'index.html'), signupHtml)
 
@@ -353,7 +318,6 @@ const urls = [
   `  <url><loc>${homeUrl}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>`,
   `  <url><loc>${bookingUrl}</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>`,
   `  <url><loc>${rightsUrl}</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>`,
-  `  <url><loc>${coverageUrl}</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`,
   ...services.map(
     (service) =>
       `  <url><loc>${SITE}/services/${service.slug}</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`

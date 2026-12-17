@@ -20,7 +20,6 @@ import RightsPage from './components/RightsPage'
 import SettingsPage from './components/SettingsPage'
 import AuthPage from './components/AuthPage'
 import PrivacyPage from './components/PrivacyPage'
-import CoveragePage from './components/CoveragePage'
 import NotFoundPage from './components/NotFoundPage'
 import AccountPage from './components/AccountPage'
 
@@ -54,7 +53,6 @@ function App() {
   const isLoginPage = path === '/login'
   const isPrivacyPage = path === '/privacy'
   const isAccountPage = /^\/account(\/[a-z-]+)?$/.test(path)
-  const isCoveragePage = path === '/coverage'
 
   if (isAdminPage) {
     return (
@@ -78,15 +76,6 @@ function App() {
     return (
       <LangProvider>
         <AccountPage />
-        <Toaster />
-      </LangProvider>
-    )
-  }
-
-  if (isCoveragePage) {
-    return (
-      <LangProvider>
-        <CoveragePage />
         <Toaster />
       </LangProvider>
     )
