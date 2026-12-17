@@ -11,7 +11,6 @@ import Reviews from './components/Reviews'
 import Faq from './components/Faq'
 import Admin from './components/Admin'
 import BottomBar from './components/BottomBar'
-import { SeasonalBar, SeasonalSnow } from './components/Seasonal'
 import ChatBot from './components/ChatBot'
 import Toaster from './components/Toaster'
 import ServicePage from './components/ServicePage'
@@ -180,8 +179,6 @@ function Shell() {
 
   return (
     <div className="app" dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang}>
-      <SeasonalBar />
-      <SeasonalSnow />
       <Navbar />
       <LastRequest />
       <Hero />
