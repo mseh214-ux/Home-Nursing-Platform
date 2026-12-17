@@ -8485,3 +8485,32 @@ html[data-fontsize='large'] .app footer {
   .ayah-top .ayah-txt { font-size: 17px; }
   .ayah-top .ayah-rule { width: 28px; }
 }
+
+.admin-confirm-ask {
+  display: inline-block;
+  margin-inline-start: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #e6f6ee;
+  color: #0f6b45;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.admin-remind-ask {
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fff4e5;
+  color: #8a5a00;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.admin-confirm-ask:hover,
+.admin-remind-ask:hover {
+  filter: brightness(0.97);
+}

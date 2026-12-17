@@ -32,6 +32,30 @@ export function waNumber(phone) {
   return `20${digits}`
 }
 
+/* تأكيد الحجز: رسالة واتساب جاهزة فيها الكود والخدمة والموعد، من غير أي تفاصيل طبية */
+export function confirmLink(booking) {
+  const when = [booking.scheduled_date, booking.scheduled_time].filter(Boolean).join(' ')
+  const text = `أهلاً ${booking.name || ''}، تم تأكيد حجزك في ميدكير.\n`
+    + `الكود: ${booking.code || ''}\n`
+    + `الخدمة: ${booking.service || ''}\n`
+    + `الموعد: ${when || 'حسب الاتفاق'}\n`
+    + 'لو محتاج تعدّل أو تلغي، كلمنا على الرسالة دي.'
+  return `https://wa.me/${waNumber(booking.phone)}?text=${encodeURIComponent(text)}`
+}
+
+/* تذكير قبل الموعد: نفس القدر من التفاصيل، بدون أي حاجة طبية */
+export function remindLink(booking) {
+  const when = [booking.scheduled_date, booking.scheduled_time].filter(Boolean).join(' ')
+  const text = `تذكير من ميدكير: ميعادك ${when || 'النهاردة'}\n`
+    + `الخدمة: ${booking.service || ''}\n`
+    + `الكود: ${booking.code || ''}\n`
+    + 'لو محتاج تأجيل، كلمنا على الرسالة دي.'
+  return `https://wa.me/${waNumber(booking.phone)}?text=${encodeURIComponent(text)}`
+}
+
+/* الحجز اللي لسه محتاج تأكيد أو تذكير: عنده موعد ومش متأكد ولا ملغي */
+const canConfirm = (b) => Boolean(b.scheduled_date) && b.status !== 'cancelled' && b.status !== 'done'
+
 /* the review request the admin sends on WhatsApp once the service is done */
 function reviewAskLink(booking) {
   const link = `${window.location.origin}/review`
@@ -141,6 +165,27 @@ function BookingDetail({ booking, onClose, onNotesSaved }) {
               >
                 {t('واتساب')}
               </a>
+
+              {canConfirm(booking) && (
+                <>
+                  <a
+                    className="admin-wa admin-confirm-ask"
+                    href={confirmLink(booking)}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {t('تأكيد الحجز')}
+                  </a>
+                  <a
+                    className="admin-wa admin-remind-ask"
+                    href={remindLink(booking)}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {t('تذكير قبل الموعد')}
+                  </a>
+                </>
+              )}
             </dd>
           </div>
           <div><dt>{t('الخدمة')}</dt><dd>{booking.service || '-'}</dd></div>
@@ -639,6 +684,27 @@ function Admin() {
                     >
                       واتساب
                     </a>
+
+                    {canConfirm(b) && (
+                      <>
+                        <a
+                          className="admin-wa admin-confirm-ask"
+                          href={confirmLink(b)}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          {t('تأكيد الحجز')}
+                        </a>
+                        <a
+                          className="admin-wa admin-remind-ask"
+                          href={remindLink(b)}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          {t('تذكير')}
+                        </a>
+                      </>
+                    )}
 
                     {b.status === 'done' && (
                       <a
