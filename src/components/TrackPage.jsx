@@ -4,6 +4,7 @@ import { STATUS_FLOW, STATUS_LABEL, cancelBooking, trackBooking } from '../lib/b
 import { readLastRequests } from '../lib/lastRequest'
 import logo from '../assets/logo-medcare-horizontal.webp'
 import logoLight from '../assets/logo-medcare-horizontal-light.webp'
+import Countdown from './Countdown'
 
 function CheckIcon() {
   return (
@@ -173,6 +174,10 @@ function TrackPage() {
                 {t(STATUS_LABEL[booking.status] || STATUS_LABEL.received)}
               </span>
             </div>
+
+            {!cancelled && booking.status !== 'done' && booking.scheduled_date && (
+              <Countdown date={booking.scheduled_date} time={booking.scheduled_time} />
+            )}
 
             <dl className="track-facts">
               <div>

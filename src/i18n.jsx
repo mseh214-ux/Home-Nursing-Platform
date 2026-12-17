@@ -1,6 +1,13 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 
 const en = {
+  "فاضل على الموعد": "Time to your visit",
+  "يوم": "days",
+  "ساعة": "hours",
+  "دقيقة": "minutes",
+  "الموعد بدأ": "Your visit is due",
+  "الموعد بدأ دلوقتي": "Your visit is due now",
+  "لو الممرض اتأخر، كلمنا على واتساب": "If the nurse is late, message us on WhatsApp",
   "المناطق": "Areas",
   "بنوصل لحد باب البيت": "We come to your door",
   "احجز في المنطقة دي": "Book in this area",

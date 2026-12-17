@@ -8709,3 +8709,63 @@ html[data-fontsize='large'] .app footer {
 @media (max-width: 720px) {
   .coverage-page { padding: 44px 5% 30px; }
 }
+
+.countdown {
+  margin: 16px 0 20px;
+  padding: 18px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #002868, #00337f);
+  color: #fff;
+  text-align: center;
+}
+
+.countdown-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #a8d5da;
+  margin-bottom: 10px;
+}
+
+.countdown-blocks {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+
+.countdown-block {
+  min-width: 72px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 10px 8px;
+}
+
+.countdown-block strong {
+  display: block;
+  font-size: 26px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown-block small {
+  font-size: 12px;
+  color: #cfdceb;
+}
+
+.countdown-now {
+  background: linear-gradient(135deg, #008890, #00a6b0);
+}
+
+.countdown-started {
+  display: block;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.countdown-hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: #e6f6f7;
+  opacity: 0.9;
+}
