@@ -8451,3 +8451,37 @@ html[data-fontsize='large'] .app footer {
   font-weight: 600;
   line-height: 1.7;
 }
+
+.ayah-top {
+  position: absolute;
+  top: 26px;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.ayah-top .ayah-txt {
+  font-size: clamp(18px, 2vw, 25px);
+  font-weight: 700;
+  color: var(--primary);
+  line-height: 1.9;
+}
+
+.ayah-top .ayah-rule {
+  width: 56px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0, 40, 104, 0.45));
+}
+
+.ayah-top .ayah-rule:last-child {
+  background: linear-gradient(90deg, rgba(0, 40, 104, 0.45), transparent);
+}
+
+@media (max-width: 720px) {
+  .ayah-top { top: 16px; gap: 10px; }
+  .ayah-top .ayah-txt { font-size: 17px; }
+  .ayah-top .ayah-rule { width: 28px; }
+}

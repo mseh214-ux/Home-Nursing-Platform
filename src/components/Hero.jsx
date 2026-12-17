@@ -6,6 +6,12 @@ function Hero() {
   return (
     <section className="hero" id="home">
 
+      <div className="ayah-top">
+        <span className="ayah-rule" aria-hidden="true"></span>
+        <span className="ayah-txt">﴿ وَإِذَا مَرِضْتُ فَهُوَ يَشْفِينِ ﴾</span>
+        <span className="ayah-rule" aria-hidden="true"></span>
+      </div>
+
       <div className="hero-content">
 
         <span className="hero-tag">{t('✚ رعايتك الصحية تبدأ من منزلك')}</span>
