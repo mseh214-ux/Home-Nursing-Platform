@@ -52,29 +52,3 @@ export function SeasonalSnow() {
     </div>
   )
 }
-
-export function SeasonalHero() {
-  if (!on()) return null
-  return (
-    <div className="season-hero" aria-hidden="true">
-      <svg className="season-tree" viewBox="0 0 120 150" fill="none">
-        <path d="M60 8l9 14H51l9-14z" fill="#e8b64c" />
-        <path d="M60 26L96 78H24L60 26z" fill="#0f7a5f" />
-        <path d="M60 58L104 112H16L60 58z" fill="#128a6a" />
-        <path d="M60 90L112 140H8L60 90z" fill="#0f7a5f" />
-        <rect x="54" y="138" width="12" height="12" rx="2" fill="#8a5a3b" />
-        <circle cx="60" cy="46" r="4" fill="#f6d47c" />
-        <circle cx="42" cy="70" r="3.4" fill="#fdf3d6" />
-        <circle cx="78" cy="70" r="3.4" fill="#f6d47c" />
-        <circle cx="60" cy="86" r="3.4" fill="#fdf3d6" />
-        <circle cx="34" cy="104" r="3.4" fill="#f6d47c" />
-        <circle cx="86" cy="104" r="3.4" fill="#fdf3d6" />
-        <circle cx="52" cy="122" r="3.4" fill="#f6d47c" />
-        <circle cx="74" cy="126" r="3.4" fill="#fdf3d6" />
-      </svg>
-      <span className="season-star season-star-1">✦</span>
-      <span className="season-star season-star-2">✦</span>
-      <span className="season-star season-star-3">✦</span>
-    </div>
-  )
-}

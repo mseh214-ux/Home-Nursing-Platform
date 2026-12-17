@@ -1,12 +1,10 @@
 import mark from '../assets/logo-mark.png'
 import { useLang } from '../i18n'
-import { SeasonalHero } from './Seasonal'
 
 function Hero() {
   const { t } = useLang()
   return (
     <section className="hero" id="home">
-      <SeasonalHero />
 
       <div className="ayah-top">
         <span className="ayah-rule" aria-hidden="true"></span>
