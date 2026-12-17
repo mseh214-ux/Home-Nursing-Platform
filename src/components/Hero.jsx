@@ -6,11 +6,6 @@ function Hero() {
   return (
     <section className="hero" id="home">
 
-      <div className="ayah-top">
-        <span className="ayah-rule" aria-hidden="true"></span>
-        <span className="ayah-txt">﴿ وَإِذَا مَرِضْتُ فَهُوَ يَشْفِينِ ﴾</span>
-        <span className="ayah-rule" aria-hidden="true"></span>
-      </div>
 
       <div className="hero-content">
 
