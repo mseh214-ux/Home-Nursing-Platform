@@ -32,24 +32,67 @@ export function waNumber(phone) {
   return `20${digits}`
 }
 
-/* تأكيد الحجز: رسالة واتساب جاهزة فيها الكود والخدمة والموعد، من غير أي تفاصيل طبية */
+/* الموعد بشكل مقروء: 2026-12-21 + 17:00 -> "السبت 21/12 · 5:00 م" */
+const AR_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
+
+export function appointmentText(booking) {
+  const rawDate = String(booking.scheduled_date || '')
+  const rawTime = String(booking.scheduled_time || '')
+  let out = ''
+
+  if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
+    const [y, m, d] = rawDate.split('-').map(Number)
+    const dt = new Date(y, m - 1, d)
+    const day = AR_DAYS[dt.getDay()] || ''
+    out = `${day} ${d}/${m}`
+  } else if (rawDate) {
+    out = rawDate
+  }
+
+  const t = rawTime.match(/^(\d{1,2}):(\d{2})/)
+  if (t) {
+    let h = Number(t[1])
+    const suffix = h >= 12 ? 'م' : 'ص'
+    if (h === 0) h = 12
+    else if (h > 12) h -= 12
+    out = out ? `${out} · ${h}:${t[2]} ${suffix}` : `${h}:${t[2]} ${suffix}`
+  } else if (rawTime) {
+    out = out ? `${out} · ${rawTime}` : rawTime
+  }
+
+  return out || 'حسب الاتفاق'
+}
+
+/* تأكيد الحجز: رسالة واتساب مرتبة، من غير أي تفاصيل طبية */
 export function confirmLink(booking) {
-  const when = [booking.scheduled_date, booking.scheduled_time].filter(Boolean).join(' ')
-  const text = `أهلاً ${booking.name || ''}، تم تأكيد حجزك في ميدكير.\n`
-    + `الكود: ${booking.code || ''}\n`
-    + `الخدمة: ${booking.service || ''}\n`
-    + `الموعد: ${when || 'حسب الاتفاق'}\n`
-    + 'لو محتاج تعدّل أو تلغي، كلمنا على الرسالة دي.'
+  const text = [
+    '✅ تم تأكيد حجزك',
+    '',
+    `👤 الاسم: ${booking.name || '-'}`,
+    `🧾 كود الحجز: ${booking.code || '-'}`,
+    `🩺 الخدمة: ${booking.service || '-'}`,
+    `📅 الموعد: ${appointmentText(booking)}`,
+    '',
+    'لو محتاج تعدّل أو تلغي، رد على الرسالة دي وهنظبطها.',
+    '',
+    'ميدكير | تمريض منزلي',
+  ].join('\n')
   return `https://wa.me/${waNumber(booking.phone)}?text=${encodeURIComponent(text)}`
 }
 
-/* تذكير قبل الموعد: نفس القدر من التفاصيل، بدون أي حاجة طبية */
+/* تذكير قبل الموعد: نفس الترتيب، بدون أي حاجة طبية */
 export function remindLink(booking) {
-  const when = [booking.scheduled_date, booking.scheduled_time].filter(Boolean).join(' ')
-  const text = `تذكير من ميدكير: ميعادك ${when || 'النهاردة'}\n`
-    + `الخدمة: ${booking.service || ''}\n`
-    + `الكود: ${booking.code || ''}\n`
-    + 'لو محتاج تأجيل، كلمنا على الرسالة دي.'
+  const text = [
+    '⏰ تذكير بموعدك',
+    '',
+    `📅 الموعد: ${appointmentText(booking)}`,
+    `🩺 الخدمة: ${booking.service || '-'}`,
+    `🧾 كود الحجز: ${booking.code || '-'}`,
+    '',
+    'لو محتاج تأجيل، رد على الرسالة دي.',
+    '',
+    'ميدكير | تمريض منزلي',
+  ].join('\n')
   return `https://wa.me/${waNumber(booking.phone)}?text=${encodeURIComponent(text)}`
 }
 
