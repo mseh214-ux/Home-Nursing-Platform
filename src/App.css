@@ -8769,3 +8769,54 @@ html[data-fontsize='large'] .app footer {
   color: #e6f6f7;
   opacity: 0.9;
 }
+
+/* ---------- لمسة الموسم ---------- */
+.season-bar {
+  position: relative;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 9px 16px;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: .2px;
+  color: #f6f1e2;
+  background: linear-gradient(90deg, #0b3d33 0%, #12513f 50%, #0b3d33 100%);
+  border-bottom: 1px solid rgba(212, 175, 96, .55);
+}
+.season-spark {
+  color: #d9b45f;
+  font-size: 11px;
+  line-height: 1;
+}
+.season-txt { text-align: center; }
+
+.season-snow {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 78vh;
+  pointer-events: none;
+  z-index: 55;
+  overflow: hidden;
+}
+.season-snow span {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .85);
+  box-shadow: 0 0 6px rgba(180, 220, 255, .55);
+  animation-name: season-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes season-fall {
+  0%   { transform: translate3d(0, -10px, 0); opacity: 0; }
+  10%  { opacity: .9; }
+  90%  { opacity: .75; }
+  100% { transform: translate3d(var(--drift), 78vh, 0); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .season-snow { display: none; }
+}
