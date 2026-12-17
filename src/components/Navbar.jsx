@@ -225,6 +225,12 @@ function Navbar() {
           aria-current={active === 'contact' ? 'true' : undefined}
         >{t('تواصل معنا')}</a>
         <a
+          href="/coverage"
+          className={active === 'coverage' ? 'nav-link-active' : ''}
+          aria-current={active === 'coverage' ? 'page' : undefined}
+          onClick={closeMenu}
+        >{t('المناطق')}</a>
+        <a
           href="/rights"
           className={active === 'rights' ? 'nav-link-active' : ''}
           aria-current={active === 'rights' ? 'page' : undefined}

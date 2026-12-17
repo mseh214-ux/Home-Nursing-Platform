@@ -43,6 +43,7 @@ function Footer() {
           <a href="/#home">{t('الرئيسية')}</a>
           <a href="/#services">{t('خدماتنا')}</a>
           <a href="/#about">{t('من نحن')}</a>
+          <a href="/coverage">{t('المناطق')}</a>
           <a href="/booking">{t('احجز الآن')}</a>
         </div>
 

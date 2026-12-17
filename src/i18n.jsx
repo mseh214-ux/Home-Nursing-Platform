@@ -1,6 +1,11 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 
 const en = {
+  "المناطق": "Areas",
+  "بنوصل لحد باب البيت": "We come to your door",
+  "احجز في المنطقة دي": "Book in this area",
+  "كلمنا على واتساب": "Message us on WhatsApp",
+  "منطقتك مش في اللستة؟": "Your area is not listed?",
   "آخر طلب ليك": "Your last request",
   "تابع حالته": "Track it",
   "إخفاء": "Hide",
