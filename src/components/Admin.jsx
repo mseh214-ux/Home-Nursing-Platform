@@ -63,35 +63,40 @@ export function appointmentText(booking) {
   return out || 'حسب الاتفاق'
 }
 
-/* تأكيد الحجز: رسالة واتساب مرتبة، من غير أي تفاصيل طبية */
+/* رسايل الواتساب: سطر عريض واحد للعنوان، وبعده التفاصيل سادة.
+   من غير إيموجي على كل سطر، ومن غير أي تفاصيل طبية. */
+const WA_SIGN = 'ميدكير · تمريض منزلي'
+
+/* تأكيد الحجز */
 export function confirmLink(booking) {
   const text = [
-    '✅ تم تأكيد حجزك',
+    '*تم تأكيد حجزك*',
     '',
-    `👤 الاسم: ${booking.name || '-'}`,
-    `🧾 كود الحجز: ${booking.code || '-'}`,
-    `🩺 الخدمة: ${booking.service || '-'}`,
-    `📅 الموعد: ${appointmentText(booking)}`,
+    `الموعد: ${appointmentText(booking)}`,
+    `الخدمة: ${booking.service || '-'}`,
+    `الاسم: ${booking.name || '-'}`,
+    `كود الحجز: ${booking.code || '-'}`,
     '',
     'لو محتاج تعدّل أو تلغي، رد على الرسالة دي وهنظبطها.',
     '',
-    'ميدكير | تمريض منزلي',
+    WA_SIGN,
   ].join('\n')
   return `https://wa.me/${waNumber(booking.phone)}?text=${encodeURIComponent(text)}`
 }
 
-/* تذكير قبل الموعد: نفس الترتيب، بدون أي حاجة طبية */
+/* تذكير قبل الموعد: نفس الشكل، والموعد أول حاجة العين تقع عليها */
 export function remindLink(booking) {
   const text = [
-    '⏰ تذكير بموعدك',
+    '*تذكير بموعدك*',
     '',
-    `📅 الموعد: ${appointmentText(booking)}`,
-    `🩺 الخدمة: ${booking.service || '-'}`,
-    `🧾 كود الحجز: ${booking.code || '-'}`,
+    appointmentText(booking),
+    booking.service || '-',
+    '',
+    `كود الحجز: ${booking.code || '-'}`,
     '',
     'لو محتاج تأجيل، رد على الرسالة دي.',
     '',
-    'ميدكير | تمريض منزلي',
+    WA_SIGN,
   ].join('\n')
   return `https://wa.me/${waNumber(booking.phone)}?text=${encodeURIComponent(text)}`
 }
