@@ -401,8 +401,9 @@ function buildReply(input, lang) {
     }
   }
 
-  /* nothing matched */
+  /* nothing matched: the AI layer answers this one */
   return {
+    fallback: true,
     text: ar
       ? 'مش متأكد إني فهمت السؤال ده صح. أقدر أساعدك في الخدمات، طريقة الحجز، المدة، أو التواصل. ولو السؤال تفصيلي، واتساب أسرع حل وهنرد عليك بنفسنا.'
       : 'I am not sure I got that one. I can help with our services, how to book, durations, or contact details. For anything detailed, WhatsApp is fastest and a person will reply.',
@@ -422,6 +423,32 @@ function ChatIcon() {
       />
     </svg>
   )
+}
+
+/* Anything the scripted answers do not cover goes to the site's AI endpoint.
+   When it is off or slow, the scripted fallback stays in place. */
+async function askAI(history) {
+  try {
+    const controller = new AbortController()
+    const timer = window.setTimeout(() => controller.abort(), 14000)
+
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: history.slice(-8) }),
+      signal: controller.signal,
+    })
+
+    window.clearTimeout(timer)
+
+    if (!res.ok) return null
+
+    const data = await res.json()
+    const text = data && data.text ? String(data.text).trim() : ''
+    return text || null
+  } catch (e) {
+    return null
+  }
 }
 
 function ChatBot() {
@@ -478,7 +505,26 @@ function ChatBot() {
     setInput('')
     setMessages((prev) => [...prev, { from: 'user', text }])
     setTyping(true)
+
     const reply = buildReply(text, detectLang(text))
+
+    if (reply.fallback) {
+      const history = [...messages, { from: 'user', text }].map((m) => ({
+        role: m.from === 'user' ? 'user' : 'assistant',
+        text: m.text,
+      }))
+
+      askAI(history).then((answer) => {
+        setTyping(false)
+        setMessages((prev) => [
+          ...prev,
+          { from: 'bot', ...(answer ? { text: answer, actions: reply.actions } : reply) },
+        ])
+      })
+
+      return
+    }
+
     window.setTimeout(() => {
       setTyping(false)
       setMessages((prev) => [...prev, { from: 'bot', ...reply }])
