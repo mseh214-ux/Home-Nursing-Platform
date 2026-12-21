@@ -116,6 +116,11 @@ function AccountPage() {
             <p className="account-note">
               {t('اعمل حساب عشان تتابع طلباتك وتشوف تاريخك، أو ادخل لو عندك حساب.')}
             </p>
+            <ul className="account-perks">
+              <li>{t('تابع كل طلباتك وحالة كل زيارة في مكان واحد.')}</li>
+              <li>{t('بياناتك ومقاساتك وملف المريض محفوظة، فالحجز التاني بيبقى أسرع.')}</li>
+              <li>{t('تعرف مواعيدك الجاية وتقدر تلغي أو تأجل من غير مكالمات.')}</li>
+            </ul>
             <div className="account-actions">
               <a className="main-button" href="/signup">{t('إنشاء حساب')}</a>
               <a className="account-ghost" href="/login">{t('تسجيل الدخول')}</a>

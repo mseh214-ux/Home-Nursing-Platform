@@ -129,6 +129,18 @@ function TrackPage() {
           </button>
         </form>
 
+        <div className="track-help">
+          <h2>{t('مش لاقي كود الطلب؟')}</h2>
+          <ul>
+            <li>{t('الكود بيظهرلك بعد ما تبعت الحجز، وبتبعتلك نسخة منه على واتساب.')}</li>
+            <li>{t('شكله زي MC-XXXXX، وبتقدر تلاقيه في رسالة التأكيد.')}</li>
+            <li>{t('لو ضاع، كلمنا على واتساب وابعت اسمك ورقم الموبايل اللي حجزت بيه.')}</li>
+          </ul>
+          <a href="https://wa.me/201021323348" target="_blank" rel="noreferrer">
+            {t('كلمنا على واتساب')}
+          </a>
+        </div>
+
         {savedCodes.length > 0 && (
           <div className="track-saved">
             <span className="track-saved-label">{t('طلباتك على الجهاز ده')}</span>

@@ -4673,40 +4673,56 @@ a {
 ========================= */
 
 @media (min-width: 851px) {
-  .nav-links {
+  /* desktop: links sit inline in the header, no burger */
+  .menu-toggle {
     display: none;
-    position: absolute;
-    top: calc(100% + 8px);
-    inset-inline-end: 7%;
-    width: 252px;
-    flex-direction: column;
-    gap: 2px;
-    padding: 10px;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: var(--card);
-    box-shadow: 0 18px 40px rgba(15, 39, 71, 0.16);
-    text-align: start;
-    z-index: 160;
   }
 
-  .nav-links.active {
+  .nav-links {
     display: flex;
-    animation: navPanelIn 0.2s ease-out;
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    gap: 18px;
+    width: auto;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    font-size: 0.92rem;
+    text-align: start;
+    z-index: auto;
   }
 
   .nav-links > a {
-    padding: 11px 14px;
-    border-radius: 9px;
+    padding: 6px 0;
+    border-radius: 0;
+    white-space: nowrap;
   }
 
   .nav-links > a:hover {
-    background: var(--surface-2);
+    background: transparent;
+    color: var(--teal);
   }
 
   .nav-links .nav-settings {
-    margin-top: 8px;
-    padding-top: 10px;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+@media (min-width: 851px) and (max-width: 1180px) {
+  .nav-links {
+    gap: 11px;
+    font-size: 0.84rem;
+  }
+
+  .nav-links > a[href='/rights'] {
+    display: none;
   }
 }
 
@@ -8736,4 +8752,158 @@ html[data-fontsize='large'] .app footer {
   font-size: 12px;
   color: #e6f6f7;
   opacity: 0.9;
+}
+
+
+/* ---------- دفعة الظبط (ديسمبر) ---------- */
+.booking-info {
+  justify-content: flex-start;
+  align-self: start;
+  position: sticky;
+  top: 96px;
+}
+
+.booking-info-steps {
+  margin: 6px 0 22px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+
+.booking-info-steps li {
+  display: flex;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #eaf7f4;
+}
+
+.booking-info-steps b {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #ffffff2b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.booking-info-wa {
+  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #25d366;
+  color: #08301c;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.booking-info-note {
+  margin-top: 14px;
+  font-size: 12.5px;
+  color: #cfe9e4;
+  line-height: 1.7;
+}
+
+.track-help {
+  margin: 26px auto 0;
+  max-width: 560px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  text-align: start;
+}
+
+.track-help h2 {
+  font-size: 16px;
+  margin: 0 0 10px;
+  color: var(--heading);
+}
+
+.track-help ul {
+  margin: 0 0 12px;
+  padding-inline-start: 18px;
+  display: grid;
+  gap: 7px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.track-help a {
+  color: var(--teal-dark);
+  font-weight: 700;
+}
+
+.account-perks {
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  text-align: start;
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+
+.account-perks li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.account-perks li::before {
+  content: '✓';
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(13, 148, 136, 0.14);
+  color: var(--teal-dark);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+
+@media (max-width: 900px) {
+  .booking-info {
+    position: static;
+  }
+}
+
+@media (min-width: 851px) {
+  /* settings reads as a quiet nav link, not a second button */
+  .nav-settings {
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .nav-settings .nav-settings-toggle {
+    width: auto;
+    padding: 6px 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink-soft);
+    font-weight: 600;
+    font-size: inherit;
+  }
+
+  .nav-settings .nav-settings-toggle:hover {
+    background: transparent;
+    color: var(--teal);
+  }
 }

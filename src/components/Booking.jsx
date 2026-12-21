@@ -325,6 +325,25 @@ ${notes || t('لا توجد تفاصيل إضافية')}
           <div className="booking-info-item">
             <span>✓</span>{t('تأكيد تفاصيل الطلب')}</div>
 
+          <ol className="booking-info-steps">
+            <li><b>1</b><span>{t('تبعت الطلب، وبيوصلك كود الحجز على طول.')}</span></li>
+            <li><b>2</b><span>{t('بنكلمك على واتساب لتأكيد الموعد والسعر النهائي.')}</span></li>
+            <li><b>3</b><span>{t('الممرض يوصلك في الميعاد، وتقدر تتابع الطلب في أي وقت بالكود.')}</span></li>
+          </ol>
+
+          <a
+            className="booking-info-wa"
+            href="https://wa.me/201021323348"
+            target="_blank"
+            rel="noreferrer"
+          >
+            {t('محتاج مساعدة؟ كلمنا على واتساب')}
+          </a>
+
+          <p className="booking-info-note">
+            {t('السعر بيتأكد معاك قبل الزيارة، ومفيش أي مبلغ بيتخصم من غير موافقتك.')}
+          </p>
+
         </div>
 
         {result ? (

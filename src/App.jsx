@@ -22,6 +22,7 @@ import AuthPage from './components/AuthPage'
 import PrivacyPage from './components/PrivacyPage'
 import NotFoundPage from './components/NotFoundPage'
 import AccountPage from './components/AccountPage'
+import { Analytics } from '@vercel/analytics/react'
 
 /* The rights page is left exactly as it is; the way back sits in the gap
    above its hero so the page never starts without a route home. */
@@ -179,6 +180,7 @@ function Shell() {
       <BottomBar />
       <ChatBot />
       <Toaster />
+      <Analytics />
     </div>
   )
 }
