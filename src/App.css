@@ -4716,13 +4716,34 @@ a {
 }
 
 @media (min-width: 851px) and (max-width: 1180px) {
+  /* every link stays in the row; the type and the logo tighten instead of
+     dropping one of them */
   .nav-links {
-    gap: 11px;
-    font-size: 0.84rem;
+    gap: 5px;
+    font-size: 0.72rem;
+    white-space: nowrap;
   }
 
-  .nav-links > a[href='/rights'] {
+  .navbar .logo img,
+  .navbar .logo svg {
+    max-height: 34px;
+  }
+
+  .nav-settings .nav-setting-icon {
     display: none;
+  }
+}
+
+@media (min-width: 851px) and (max-width: 1000px) {
+  /* the tightest desktop range: the header sheds its side padding before any
+     link is dropped */
+  .navbar {
+    padding-inline: 10px;
+  }
+
+  .nav-call {
+    padding: 9px 12px;
+    font-size: 0.85rem;
   }
 }
 
