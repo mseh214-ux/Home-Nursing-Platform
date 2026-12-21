@@ -21,6 +21,15 @@ const durationOptions = [
   { value: t('إقامة'), label: t('إقامة') },
 ]
 
+const SHIFTS_SERVICE_ID = 7
+
+const shiftOptions = [
+  { value: t('8 ساعات'), label: t('8 ساعات') },
+  { value: t('12 ساعة'), label: t('12 ساعة') },
+  { value: t('24 ساعة'), label: t('24 ساعة') },
+  { value: t('شهر كامل'), label: t('شهر كامل') },
+]
+
 const nurseOptions = [
   { value: t('ممرض'), label: t('ممرض') },
   { value: t('ممرضة'), label: t('ممرضة') },
@@ -41,6 +50,7 @@ const nurseOptions = [
   const [nurse, setNurse] = useState('')
   const [position, setPosition] = useState(null)
   const [duration, setDuration] = useState('')
+  const [shift, setShift] = useState('')
   const [urgency, setUrgency] = useState('')
   const [address, setAddress] = useState('')
   const [agreed, setAgreed] = useState(false)
@@ -88,6 +98,18 @@ const nurseOptions = [
     window.addEventListener('medcare:book-service', onPick)
     return () => window.removeEventListener('medcare:book-service', onPick)
   }, [])
+
+  /* shifts are long by nature, so the duration settles itself and the
+     patient only picks the length of the shift */
+  const isShifts = serviceId === SHIFTS_SERVICE_ID
+
+  useEffect(() => {
+    if (serviceId === SHIFTS_SERVICE_ID) {
+      setDuration(t('إقامة'))
+    } else {
+      setShift('')
+    }
+  }, [serviceId, t])
 
   /* a refresh wipes the form, so the browser asks first when the form is dirty.
      leaving on a link or sending the request is not a refresh, so it stays quiet */
@@ -148,7 +170,8 @@ const nurseOptions = [
     const lng = data.get('lng')
     const date = data.get('date')
     const time = data.get('time')
-    const notes = data.get('notes')
+    const notesValue = data.get('notes')
+    const shiftValue = data.get('shift')
     const urgencyValue = data.get('urgency')
 
     setLoading(true)
@@ -163,6 +186,7 @@ const nurseOptions = [
         urgent: 'طارئة',
         scheduled: 'موعد مسبق',
         duration: 'مدة الخدمة',
+        shift: 'مدة الشيفت',
         nurse: 'نوع الممرض المطلوب',
         address: 'العنوان',
         map: 'الموقع على الخريطة',
@@ -181,6 +205,7 @@ const nurseOptions = [
         urgent: 'Urgent',
         scheduled: 'Scheduled appointment',
         duration: 'Duration',
+        shift: 'Shift length',
         nurse: 'Nurse type',
         address: 'Address',
         map: 'Location on map',
@@ -192,6 +217,14 @@ const nurseOptions = [
       },
     }[lang === 'ar' ? 'ar' : 'en']
 
+    /* the shift length is its own line in the message, so the saved booking
+       keeps it in the notes instead of losing it */
+    const savedNotes = shiftValue
+      ? `${t('مدة الشيفت')}: ${shiftValue}${notesValue ? `\n${notesValue}` : ''}`
+      : notesValue
+
+    const shiftLine = shiftValue ? `${L.shift}: ${shiftValue}\n` : ''
+
     const message = `${L.head}
 ------------------------
 
@@ -200,13 +233,13 @@ ${L.phone}: ${phone}
 ${L.service}: ${service}
 ${L.type}: ${urgencyValue === 'scheduled' ? L.scheduled : L.urgent}
 ${L.duration}: ${durationValue}
-${L.nurse}: ${nurseChoice}
+${shiftLine}${L.nurse}: ${nurseChoice}
 ${L.address}: ${addressValue}
 ${lat && lng ? `${L.map}: https://maps.google.com/?q=${lat},${lng}\n` : ''}${urgencyValue === 'scheduled' ? `${L.date}: ${date}
 ${L.time}: ${time}` : ''}
 
 ${L.notes}:
-${notes || t('لا توجد تفاصيل إضافية')}
+${notesValue || t('لا توجد تفاصيل إضافية')}
 `
 
     let savedCode = null
@@ -224,7 +257,7 @@ ${notes || t('لا توجد تفاصيل إضافية')}
         lng: lng ? Number(lng) : null,
         date: urgencyValue === 'scheduled' ? date : null,
         time: urgencyValue === 'scheduled' ? time : null,
-        notes,
+        notes: savedNotes,
       })
     } catch (err) {
       /* the request still goes to WhatsApp even if saving failed */
@@ -534,6 +567,43 @@ ${notes || t('لا توجد تفاصيل إضافية')}
               ))}
             </div>
           </div>
+
+          {isShifts ? (
+            <div className="booking-field">
+              <span
+                className="booking-field-label"
+                id="booking-shift-label"
+              >{t('مدة الشيفت')}</span>
+
+              <div
+                className="nurse-choice duration-choice"
+                role="radiogroup"
+                aria-labelledby="booking-shift-label"
+              >
+                {shiftOptions.map((option) => (
+                  <label
+                    key={option.value}
+                    className={
+                      shift === option.value
+                        ? 'nurse-option selected'
+                        : 'nurse-option'
+                    }
+                  >
+                    <input
+                      type="radio"
+                      name="shift"
+                      value={option.value}
+                      checked={shift === option.value}
+                      onChange={() => setShift(option.value)}
+                      required
+                    />
+
+                    <span className="nurse-option-text">{option.label}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          ) : null}
 
           <div className="booking-field">
             <span
