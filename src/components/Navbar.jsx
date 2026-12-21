@@ -241,7 +241,7 @@ function Navbar() {
           className={active === 'account' ? 'nav-link-active' : ''}
           aria-current={active === 'account' ? 'page' : undefined}
           onClick={closeMenu}
-        >{signedIn ? t('حسابي') : t('تسجيل الدخول')}</a>
+        >{t('حسابي')}</a>
 
         <NavSettings />
       </nav>
