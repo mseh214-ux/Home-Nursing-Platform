@@ -1,5 +1,5 @@
 /* Medcare service worker: keeps the shell and the built assets available offline. */
-const CACHE = 'medcare-v2'
+const CACHE = 'medcare-v3'
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png']
 
 self.addEventListener('install', (event) => {
@@ -57,6 +57,37 @@ self.addEventListener('fetch', (event) => {
 })
 
 /* push notifications for new bookings */
+/* the database trigger sends the booking as labelled lines. The notification
+   itself is rebuilt from them, so the phone shows a title with the service and
+   two short lines instead of the whole request dump. */
+function bookingFromBody(body) {
+  const keys = {
+    'الاسم': 'name',
+    'الموبايل': 'phone',
+    'الخدمة': 'service',
+    'الكود': 'code',
+    'Name': 'name',
+    'Phone': 'phone',
+    'Service': 'service',
+    'Code': 'code',
+  }
+  const out = {}
+
+  String(body || '')
+    .split('\n')
+    .forEach((line) => {
+      const cut = line.indexOf(':')
+      if (cut === -1) return
+
+      const field = keys[line.slice(0, cut).trim()]
+      const value = line.slice(cut + 1).trim()
+
+      if (field && value && !out[field]) out[field] = value
+    })
+
+  return out
+}
+
 self.addEventListener('push', (event) => {
   let data = {}
   try {
@@ -65,17 +96,34 @@ self.addEventListener('push', (event) => {
     data = {}
   }
 
-  const title = data.title || 'Medcare'
+  const booking = bookingFromBody(data.body)
+
+  const title = booking.service
+    ? `حجز جديد · ${booking.service}`
+    : data.title || 'حجز جديد'
+
+  const lines = []
+
+  if (booking.name) lines.push(booking.name)
+
+  const second = [booking.phone, booking.code ? `كود ${booking.code}` : '']
+    .filter(Boolean)
+    .join(' · ')
+
+  if (second) lines.push(second)
+
   const options = {
-    body: data.body || '',
+    body: lines.length ? lines.join('\n') : data.body || '',
     icon: '/icons/icon-192.png',
     badge: '/icons/icon-192.png',
     dir: 'rtl',
     lang: 'ar',
-    vibrate: [90, 50, 90],
-    tag: 'medcare-booking',
+    vibrate: [110, 60, 110],
+    tag: booking.code ? `booking-${booking.code}` : 'medcare-booking',
     renotify: true,
-    data: { url: data.url || '/admin' }
+    timestamp: Date.now(),
+    actions: [{ action: 'open', title: 'فتح الطلب' }],
+    data: { url: data.url || '/admin' },
   }
 
   event.waitUntil(self.registration.showNotification(title, options))
