@@ -576,40 +576,6 @@ function Admin() {
     )
   }
 
-  /* shows a notification on this device right now, so a silent phone can be
-     told apart from a push that never left the server */
-  async function testPush() {
-    try {
-      if (typeof Notification === 'undefined' || Notification.permission !== 'granted') {
-        await enablePush()
-        setPushOn(true)
-      }
-
-      const registration = await navigator.serviceWorker.ready
-
-      await registration.showNotification('حجز جديد · الشيفتات والرعاية المستمرة', {
-        body: 'محمود محمد ابوالهون سيف الدين\n01021323348 · كود TEST01',
-        icon: '/icons/icon-192.png',
-        badge: '/icons/icon-192.png',
-        dir: 'rtl',
-        lang: 'ar',
-        vibrate: [110, 60, 110],
-        tag: 'booking-TEST01',
-        renotify: true,
-        timestamp: Date.now(),
-        actions: [{ action: 'open', title: 'فتح الطلب' }],
-        data: { url: '/admin' },
-      })
-
-      toast.success(t('الإشعارات مفعّلة'), t('بعتنا إشعار تجربة للجهاز ده.'))
-    } catch (e) {
-      toast.error(
-        t('الإشعارات'),
-        `${t('الجهاز مش قادر يعرض إشعار')}: ${e && e.name ? e.name : e}`
-      )
-    }
-  }
-
   async function turnOnPush() {
     setPushBusy(true)
     try {
@@ -671,11 +637,6 @@ function Admin() {
                 : pushOn
                   ? t('الإشعارات مفعّلة')
                   : t('فعّل الإشعارات')}
-            </button>
-          )}
-          {pushOk && pushOn && (
-            <button type="button" className="admin-push" onClick={testPush}>
-              {t('جرّب إشعار')}
             </button>
           )}
           <button type="button" onClick={load} disabled={loadingList}>
