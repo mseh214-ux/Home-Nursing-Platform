@@ -98,6 +98,26 @@ export async function enablePatientPush(code) {
   return true
 }
 
+/* The browser can keep a subscription that never made it into the database
+   (a failed save, a cleared row, a reinstall), and then no push reaches the
+   device at all. Re-saving on load heals that without asking the user. */
+export async function refreshPushSubscription() {
+  if (!pushSupported()) return false
+  if (typeof Notification === 'undefined') return false
+  if (Notification.permission !== 'granted') return false
+
+  try {
+    const registration = await navigator.serviceWorker.ready
+    const subscription = await registration.pushManager.getSubscription()
+    if (!subscription) return false
+
+    await saveSubscription(subscription)
+    return true
+  } catch (e) {
+    return false
+  }
+}
+
 /* Stop pushes to this device: drops the browser subscription. */
 export async function disablePush() {
   const subscription = await currentPushSubscription()

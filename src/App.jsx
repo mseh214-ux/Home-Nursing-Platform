@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import './App.css'
 import { LangProvider, useLang } from './i18n'
 import Navbar from './components/Navbar'
@@ -23,6 +24,7 @@ import PrivacyPage from './components/PrivacyPage'
 import NotFoundPage from './components/NotFoundPage'
 import AccountPage from './components/AccountPage'
 import { Analytics } from '@vercel/analytics/react'
+import { refreshPushSubscription } from './lib/push'
 
 /* The rights page is left exactly as it is; the way back sits in the gap
    above its hero so the page never starts without a route home. */
@@ -42,6 +44,12 @@ function RightsBackBar() {
 }
 
 function App() {
+  /* a saved subscription that is missing from the database would leave the
+     device silent, so it is re-saved quietly on every load */
+  useEffect(() => {
+    refreshPushSubscription()
+  }, [])
+
   const path = window.location.pathname.replace(/\/+$/, '')
   const isAdminPage = path === '/admin'
   const serviceMatch = path.match(/^\/services\/([^/]+)$/)
