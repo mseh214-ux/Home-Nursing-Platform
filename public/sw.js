@@ -1,5 +1,5 @@
 /* Medcare service worker: keeps the shell and the built assets available offline. */
-const CACHE = 'medcare-v3'
+const CACHE = 'medcare-v4'
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png']
 
 self.addEventListener('install', (event) => {
@@ -115,7 +115,9 @@ self.addEventListener('push', (event) => {
   const options = {
     body: lines.length ? lines.join('\n') : data.body || '',
     icon: '/icons/icon-192.png',
-    badge: '/icons/icon-192.png',
+    /* the status-bar icon has to be a white shape on transparent,
+       otherwise Android draws a grey blob */
+    badge: '/icons/badge-96.png',
     dir: 'rtl',
     lang: 'ar',
     vibrate: [110, 60, 110],
