@@ -407,9 +407,7 @@ function buildReply(input, lang) {
     text: ar
       ? 'مش متأكد إني فهمت السؤال ده صح. أقدر أساعدك في الخدمات، طريقة الحجز، المدة، أو التواصل. ولو السؤال تفصيلي، واتساب أسرع حل وهنرد عليك بنفسنا.'
       : 'I am not sure I got that one. I can help with our services, how to book, durations, or contact details. For anything detailed, WhatsApp is fastest and a person will reply.',
-    chips: ar
-      ? ['الخدمات', 'إزاي أحجز؟', 'الأسعار', 'التواصل']
-      : ['Services', 'How do I book?', 'Prices', 'Contact'],
+    chips: ar ? AI_TOPICS : ['Services', 'How do I book?', 'Shift care', 'Track request', 'Prices', 'Contact'],
     actions: [{ label: ar ? 'اسأل على واتساب' : 'Ask on WhatsApp', href: WA_LINK(ar ? 'مرحبًا، عندي سؤال' : 'Hello, I have a question') }],
   }
 }
@@ -425,9 +423,29 @@ function ChatIcon() {
   )
 }
 
-/* Anything the scripted answers do not cover goes to the site's AI endpoint.
-   When it is off or slow, the scripted fallback stays in place. */
-async function askAI(history) {
+/* The AI never receives what the visitor typed: only one of these fixed topic
+   labels reaches Google, and the answer is built from public site facts. Names,
+   numbers, bookings and anything medical stay on our side. */
+const AI_TOPICS = [
+  'الخدمات',
+  'إزاي أحجز',
+  'مدة الخدمة',
+  'الشيفتات',
+  'متابعة الطلب',
+  'الأسعار',
+  'التواصل',
+]
+
+const TOPIC_MAP = {
+  Services: 'الخدمات',
+  'How do I book?': 'إزاي أحجز',
+  'Shift care': 'الشيفتات',
+  'Track request': 'متابعة الطلب',
+  Prices: 'الأسعار',
+  Contact: 'التواصل',
+}
+
+async function askTopic(topic) {
   try {
     const controller = new AbortController()
     const timer = window.setTimeout(() => controller.abort(), 14000)
@@ -435,13 +453,14 @@ async function askAI(history) {
     const res = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: history.slice(-8) }),
+      body: JSON.stringify({ topic }),
       signal: controller.signal,
     })
 
     window.clearTimeout(timer)
 
-    if (!res.ok) return null
+    const type = res.headers.get('content-type') || ''
+    if (!res.ok || !type.includes('json')) return null
 
     const data = await res.json()
     const text = data && data.text ? String(data.text).trim() : ''
@@ -509,18 +528,10 @@ function ChatBot() {
     const reply = buildReply(text, detectLang(text))
 
     if (reply.fallback) {
-      const history = [...messages, { from: 'user', text }].map((m) => ({
-        role: m.from === 'user' ? 'user' : 'assistant',
-        text: m.text,
-      }))
-
-      askAI(history).then((answer) => {
+      window.setTimeout(() => {
         setTyping(false)
-        setMessages((prev) => [
-          ...prev,
-          { from: 'bot', ...(answer ? { text: answer, actions: reply.actions } : reply) },
-        ])
-      })
+        setMessages((prev) => [...prev, { ...reply, aiTopics: true }])
+      }, 450)
 
       return
     }
@@ -529,6 +540,26 @@ function ChatBot() {
       setTyping(false)
       setMessages((prev) => [...prev, { from: 'bot', ...reply }])
     }, 450)
+  }
+
+  function askTopicAnswer(topic) {
+    const key = TOPIC_MAP[topic] || topic
+
+    setMessages((prev) => [...prev, { from: 'user', text: topic }])
+    setTyping(true)
+
+    const scripted = buildReply(key, detectLang(topic))
+
+    askTopic(key).then((answer) => {
+      setTyping(false)
+      setMessages((prev) => [
+        ...prev,
+        {
+          from: 'bot',
+          ...(answer ? { text: answer, actions: scripted.actions } : scripted),
+        },
+      ])
+    })
   }
 
   /* the assistant lives on the home page only */
@@ -626,7 +657,12 @@ function ChatBot() {
                 {m.chips && (
                   <div className="chat-chips">
                     {m.chips.map((c, j) => (
-                      <button key={j} type="button" className="chat-chip" onClick={() => ask(c)}>
+                      <button
+                        key={j}
+                        type="button"
+                        className="chat-chip"
+                        onClick={() => (m.aiTopics ? askTopicAnswer(c) : ask(c))}
+                      >
                         {c}
                       </button>
                     ))}

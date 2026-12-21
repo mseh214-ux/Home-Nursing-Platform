@@ -35,13 +35,42 @@ ${serviceLines()}
 - متكلمش عن نفسك كـ"ذكاء اصطناعي" ولا تشرح إزاي شغال.`
 }
 
-function clean(text) {
-  return String(text || '').replace(/\s+/g, ' ').trim().slice(0, 1200)
+/* Only a fixed topic label ever reaches Google. Visitor text, names, phone
+   numbers, bookings and anything medical stay on our side, so the free API is
+   never handed personal or clinical content. */
+const TOPICS = [
+  'الخدمات',
+  'إزاي أحجز',
+  'مدة الخدمة',
+  'الشيفتات',
+  'متابعة الطلب',
+  'الأسعار',
+  'التواصل',
+  'التقييمات',
+  'حقوق المريض',
+  'الخصوصية',
+]
+
+function topicPrompt(topic) {
+  const facts = {
+    الخدمات: `الخدمات المتاحة:\n${serviceLines()}`,
+    'إزاي أحجز': 'الحجز من صفحة /booking: الاسم، الموبايل، الخدمة، المدة، نوع الممرض، العنوان، وموعد (طارئ الآن أو موعد مسبق). بعد الإرسال بيوصلك كود حجز تتابع بيه الطلب من /track.',
+    'مدة الخدمة': 'الزيارة من ساعة لست ساعات حسب الخدمة، والشيفتات من 8 لـ 24 ساعة أو ترتيب شهري.',
+    الشيفتات: 'الشيفتات والرعاية المستمرة: تمريض مع المريض من 8 لـ 24 ساعة، أو ترتيب شهري. الحجز من /booking وبتختار مدة الشيفت.',
+    'متابعة الطلب': 'متابعة الطلب من /track بكود الحجز اللي وصلك بعد إرسال الطلب.',
+    الأسعار: 'الأسعار مش منشورة على الموقع. السعر بيتأكد مع العميل قبل الزيارة، ومفيش أي مبلغ بيتخصم من غير موافقته.',
+    التواصل: `واتساب أو تليفون: ${WHATSAPP}.`,
+    التقييمات: 'تقييمات العملاء موجودة في صفحة /review، وأي عميل يقدر يقيّم الخدمة بعد ما تخلص.',
+    'حقوق المريض': 'حقوق واجبات المريض وسياسة الرعاية موجودين في صفحة /rights، وفيها نموذج للشكاوى والاقتراحات.',
+    الخصوصية: 'سياسة الخصوصية موجودة في صفحة /privacy.',
+  }
+
+  return facts[topic] || ''
 }
 
 export default async function handler(req, res) {
   if (req.method === 'GET') {
-    res.status(200).json({ ok: true, configured: Boolean(process.env.GEMINI_API_KEY) })
+    res.status(200).json({ ok: true, configured: Boolean(process.env.GEMINI_API_KEY), topics: TOPICS })
     return
   }
 
@@ -66,26 +95,28 @@ export default async function handler(req, res) {
   }
   body = body || {}
 
-  const incoming = Array.isArray(body.messages) ? body.messages.slice(-8) : []
-  const contents = incoming
-    .map((m) => ({
-      role: m && m.role === 'assistant' ? 'model' : 'user',
-      parts: [{ text: clean(m && m.text) }],
-    }))
-    .filter((m) => m.parts[0].text)
-
-  if (!contents.length) {
-    res.status(400).json({ error: 'empty' })
+  const topic = String(body.topic || '').trim()
+  if (!TOPICS.includes(topic)) {
+    res.status(400).json({ error: 'unknown-topic' })
     return
   }
 
   const payload = {
     systemInstruction: { parts: [{ text: systemPrompt() }] },
-    contents,
+    contents: [
+      {
+        role: 'user',
+        parts: [
+          {
+            text: `اكتب رد قصير (سطرين لتلاتة) بالعامية المصرية عن الموضوع ده، من الحقائق دي بس:\n${topicPrompt(topic)}`,
+          },
+        ],
+      },
+    ],
     generationConfig: {
-      temperature: 0.4,
+      temperature: 0.35,
       topP: 0.9,
-      maxOutputTokens: 400,
+      maxOutputTokens: 220,
     },
     safetySettings: [
       { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
@@ -118,8 +149,8 @@ export default async function handler(req, res) {
       }
 
       const data = await r.json()
-      const text = (data.candidates && data.candidates[0] && data.candidates[0].content
-        && data.candidates[0].content.parts || [])
+      const text = ((data.candidates && data.candidates[0] && data.candidates[0].content
+        && data.candidates[0].content.parts) || [])
         .map((p) => p.text || '')
         .join('')
         .trim()
@@ -129,7 +160,7 @@ export default async function handler(req, res) {
         continue
       }
 
-      res.status(200).json({ text })
+      res.status(200).json({ text, topic })
       return
     } catch (e) {
       lastError = 'ai-network'
