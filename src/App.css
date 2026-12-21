@@ -8907,3 +8907,11 @@ html[data-fontsize='large'] .app footer {
     color: var(--teal);
   }
 }
+
+@media (min-width: 851px) {
+  /* the account entry lives in the links on desktop, so the header keeps one
+     button row instead of repeating it */
+  .nav-actions .nav-call {
+    display: none;
+  }
+}
