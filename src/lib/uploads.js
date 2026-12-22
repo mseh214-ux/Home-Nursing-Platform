@@ -13,13 +13,16 @@ export function docOk(file) {
   return true
 }
 
-function randomName(file) {
-  const ext = (file.name || '').split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg'
+/* the bucket policy wants <uuid>/<file>, so every upload lands in its own
+   unguessable folder and nobody can list what is inside */
+function docPath(file) {
   const id =
     typeof crypto !== 'undefined' && crypto.randomUUID
       ? crypto.randomUUID()
       : `${Date.now()}-${Math.random().toString(16).slice(2)}`
-  return `${id}.${ext}`
+
+  const ext = (file.name || '').split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg'
+  return `${id}/file.${ext}`
 }
 
 /* uploads one file and returns what the booking stores */
@@ -27,7 +30,7 @@ export async function uploadDoc(file) {
   if (!supabase) throw new Error('supabase is not configured')
   if (!docOk(file)) throw new Error('doc-rejected')
 
-  const path = randomName(file)
+  const path = docPath(file)
   const { error } = await supabase.storage.from(DOC_BUCKET).upload(path, file, {
     cacheControl: '3600',
     upsert: false,
