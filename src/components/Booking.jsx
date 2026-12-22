@@ -10,6 +10,7 @@ import { saveLastRequest } from '../lib/lastRequest'
 import { enablePatientPush, pushSupported } from '../lib/push'
 import { currentSession, accountName, accountPhone } from '../lib/auth'
 import { fetchProfile } from '../lib/profile'
+import DocUpload from './DocUpload'
 
 
 function Booking() {
@@ -51,6 +52,7 @@ const nurseOptions = [
   const [position, setPosition] = useState(null)
   const [duration, setDuration] = useState('')
   const [shift, setShift] = useState('')
+  const [docs, setDocs] = useState(() => takeBookingPick().docs || [])
   const [urgency, setUrgency] = useState('')
   const [address, setAddress] = useState('')
   const [agreed, setAgreed] = useState(false)
@@ -224,6 +226,9 @@ const nurseOptions = [
       : notesValue
 
     const shiftLine = shiftValue ? `${L.shift}: ${shiftValue}\n` : ''
+    const docsLine = docs.length
+      ? `${lang === 'ar' ? 'مرفقات' : 'Attachments'}: ${docs.length}\n`
+      : ''
 
     const message = `${L.head}
 ------------------------
@@ -233,7 +238,7 @@ ${L.phone}: ${phone}
 ${L.service}: ${service}
 ${L.type}: ${urgencyValue === 'scheduled' ? L.scheduled : L.urgent}
 ${L.duration}: ${durationValue}
-${shiftLine}${L.nurse}: ${nurseChoice}
+${shiftLine}${docsLine}${L.nurse}: ${nurseChoice}
 ${L.address}: ${addressValue}
 ${lat && lng ? `${L.map}: https://maps.google.com/?q=${lat},${lng}\n` : ''}${urgencyValue === 'scheduled' ? `${L.date}: ${date}
 ${L.time}: ${time}` : ''}
@@ -258,6 +263,7 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
         date: urgencyValue === 'scheduled' ? date : null,
         time: urgencyValue === 'scheduled' ? time : null,
         notes: savedNotes,
+        documents: docs,
       })
     } catch (err) {
       /* the request still goes to WhatsApp even if saving failed */
@@ -774,6 +780,11 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
 
             </div>
           )}
+
+          <div className="booking-field">
+            <span className="booking-field-label">{t('روشتة أو تحاليل')}</span>
+            <DocUpload ar={lang === 'ar'} docs={docs} setDocs={setDocs} compact />
+          </div>
 
           <div className="booking-field">
             <label htmlFor="booking-notes">{t('تفاصيل إضافية (اختياري)')}</label>

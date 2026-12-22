@@ -6,6 +6,7 @@ import Footer from './Footer'
 import BottomBar from './BottomBar'
 import ChatBot from './ChatBot'
 import { toast } from '../lib/toast'
+import DocUpload from './DocUpload'
 
 const WHATSAPP_NUMBER = '201021323348'
 
@@ -18,6 +19,25 @@ function ServicePage({ slug }) {
 
   /* on services with several shift lengths the visitor picks one and the price follows */
   const [shiftKey, setShiftKey] = useState(null)
+
+  /* the files stay in the session so the booking form keeps them */
+  const [docs, setDocs] = useState(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('medcare-pick-docs') || '[]')
+      return Array.isArray(saved) ? saved : []
+    } catch (e) {
+      return []
+    }
+  })
+
+  useEffect(() => {
+    try {
+      if (docs.length) sessionStorage.setItem('medcare-pick-docs', JSON.stringify(docs))
+      else sessionStorage.removeItem('medcare-pick-docs')
+    } catch (e) {
+      /* storage blocked, the files still ride along in this tab */
+    }
+  }, [docs])
 
   useEffect(() => {
     if (service) document.title = `${t(service.title)} | ${t('ميدكير')}`
@@ -109,6 +129,8 @@ function ServicePage({ slug }) {
                   <li key={i}>{item}</li>
                 ))}
               </ul>
+
+              <DocUpload ar={ar} docs={docs} setDocs={setDocs} />
             </div>
 
             <div className="service-page-card">

@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase.js'
 import { useLang } from '../i18n'
 import { isAdminAccount } from '../lib/auth'
 import { toast } from '../lib/toast'
+import { docLink } from '../lib/uploads'
 import {
   listBookings,
   setBookingStatus,
@@ -257,6 +258,34 @@ function BookingDetail({ booking, onClose, onNotesSaved }) {
           )}
           <div><dt>{t('العنوان')}</dt><dd>{booking.address || '-'}</dd></div>
           {booking.notes && <div><dt>{t('ملاحظات العميل')}</dt><dd>{booking.notes}</dd></div>}
+
+          {Array.isArray(booking.documents) && booking.documents.length > 0 && (
+            <div>
+              <dt>{t('روشتة أو تحاليل')}</dt>
+              <dd>
+                <span className="booking-docs">
+                  {booking.documents.map((doc, i) => (
+                    <button
+                      key={doc.path || i}
+                      type="button"
+                      className="booking-doc"
+                      onClick={async () => {
+                        const url = await docLink(doc.path)
+                        if (url) window.open(url, '_blank', 'noopener')
+                        else toast.error(t('مش قادر أفتح الملف'), t('جرب تاني بعد شوية'))
+                      }}
+                    >
+                      <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false">
+                        <path d="M6 2h8l4 4v16H6z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+                        <path d="M14 2v4h4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+                      </svg>
+                      {doc.name || doc.path}
+                    </button>
+                  ))}
+                </span>
+              </dd>
+            </div>
+          )}
         </dl>
 
         {mapUrl && (
