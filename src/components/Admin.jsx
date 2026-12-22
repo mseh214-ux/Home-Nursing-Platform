@@ -618,6 +618,12 @@ function Admin() {
   })
   const newCount = bookings.filter((b) => b.status === 'received').length
 
+  /* bookings nobody has confirmed yet: the admin sends the ready WhatsApp
+     message for them, one tap each, oldest first */
+  const confirmQueue = bookings
+    .filter((b) => b.status === 'received')
+    .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
+
   return (
     <section className="admin-panel" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
       <header className="admin-head">
@@ -652,6 +658,26 @@ function Admin() {
           </button>
         </div>
       </header>
+
+      {confirmQueue.length > 0 && (
+        <div className="admin-confirm-bar">
+          <div className="admin-confirm-text">
+            <strong>
+              {confirmQueue.length} {t('حجز مستني تأكيد')}
+            </strong>
+            <span>{t('الرسالة جاهزة — افتح واتساب وابعت')}</span>
+          </div>
+
+          <a
+            className="admin-confirm-go"
+            href={confirmLink(confirmQueue[0])}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {t('أكّد على واتساب')}
+          </a>
+        </div>
+      )}
 
       <div className="admin-search">
         <input
