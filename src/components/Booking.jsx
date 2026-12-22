@@ -139,9 +139,23 @@ const nurseOptions = [
     }
   }, [])
 
-  const serviceValue = serviceId
-    ? t(services.find((s) => s.id === serviceId)?.title || '')
-    : ''
+  const serviceValue = serviceId ? String(serviceId) : ''
+
+  /* the price that follows the pick: a shift price on the shift service,
+     otherwise the service's starting price */
+  const shiftPriceByLabel = {
+    [t('8 ساعات')]: 700,
+    [t('12 ساعة')]: 900,
+    [t('24 ساعة')]: 2000,
+    [t('شهر كامل')]: 13000,
+  }
+  const pickedService = services.find((s) => s.id === serviceId) || null
+  const isShiftService = serviceId === SHIFTS_SERVICE_ID
+  const priceNow = !pickedService
+    ? null
+    : isShiftService
+      ? shiftPriceByLabel[shift] || null
+      : pickedService.priceFrom || null
 
   async function handleBooking(e) {
     e.preventDefault()
@@ -519,15 +533,16 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
               required
               value={serviceValue}
               onChange={(e) => {
-                const found = services.find((s) => t(s.title) === e.target.value)
-                setServiceId(found ? found.id : null)
+                const next = Number(e.target.value)
+                setServiceId(next || null)
               }}
             >
               <option value="" disabled>{t('اختر الخدمة المطلوبة')}</option>
 
               {services.filter((service) => !service.soon).map((service) => (
-                <option key={service.id} value={t(service.title)}>
+                <option key={service.id} value={service.id}>
                   {t(service.title)}
+                  {service.priceFrom ? ` — ${t('من')} ${service.priceFrom} ${t('ج.م')}` : ''}
                 </option>
               ))}
 
@@ -825,6 +840,46 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
 
             <label htmlFor="booking-consent">{t('وأفهم اللي فيها.')}</label>
           </div>
+
+          {pickedService && (
+            <div className="booking-summary" aria-live="polite">
+              <span className="booking-summary-head">{t('ملخص الطلب')}</span>
+
+              <div className="booking-summary-row">
+                <span>{t('الخدمة')}</span>
+                <strong>{t(pickedService.title)}</strong>
+              </div>
+
+              {(duration || (isShiftService && shift)) && (
+                <div className="booking-summary-row">
+                  <span>{t('المدة')}</span>
+                  <strong>
+                    {[duration, isShiftService ? shift : ''].filter(Boolean).join(' · ')}
+                  </strong>
+                </div>
+              )}
+
+              <div className="booking-summary-total">
+                <span>{t('السعر')}</span>
+
+                {priceNow ? (
+                  <span className="booking-summary-price">
+                    <small>{t('يبدأ من')}</small>
+                    <b>{priceNow}</b>
+                    <small>{t('ج.م')}</small>
+                  </span>
+                ) : (
+                  <span className="booking-summary-price booking-summary-price--empty">
+                    {t('اختار الشيفت')}
+                  </span>
+                )}
+              </div>
+
+              <p className="booking-summary-note">
+                {t('المواصلات حسب المنطقة، والسعر النهائي بنأكده معاك قبل الزيارة.')}
+              </p>
+            </div>
+          )}
 
           <button
             type="submit"
