@@ -9696,3 +9696,60 @@ html[data-fontsize='large'] .app footer {
   font-size: 0.76rem;
   color: var(--muted-soft);
 }
+
+/* ---------- checkout step ---------- */
+
+.booking-step.is-hidden {
+  display: none;
+}
+
+.checkout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.checkout-head h3 {
+  margin: 0 0 4px;
+  font-size: 1.25rem;
+  color: var(--ink);
+}
+
+.checkout-head p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.checkout-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+}
+
+.checkout-back {
+  align-self: center;
+  margin-top: 4px;
+  border: none;
+  background: transparent;
+  color: var(--teal-dark);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 8px 12px;
+}
+
+.checkout-back:hover {
+  text-decoration: underline;
+}
+
+/* the checkout stands on its own: the booking intro steps aside */
+.booking.is-checkout .section-title,
+.booking.is-checkout .booking-info {
+  display: none;
+}

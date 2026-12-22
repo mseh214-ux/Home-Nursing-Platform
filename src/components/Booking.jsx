@@ -57,6 +57,7 @@ const nurseOptions = [
   const [address, setAddress] = useState('')
   const [agreed, setAgreed] = useState(false)
   const [payStep, setPayStep] = useState(false)
+  const [draft, setDraft] = useState(null)
   const [payMethod, setPayMethod] = useState('cash')
 
   const payOptions = [
@@ -374,7 +375,10 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
   }, [result])
 
   return (
-    <section className="booking section" id="booking">
+    <section
+      className={'booking section' + (payStep ? ' is-checkout' : '')}
+      id="booking"
+    >
 
       <div className="section-title">
         <span>{t('احجز الآن')}</span>
@@ -520,6 +524,8 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
             typedRef.current = true
           }}
         >
+
+        <div className={payStep ? 'booking-step is-hidden' : 'booking-step'}>
 
           <h3>{t('بيانات طلب الحجز')}</h3>
 
@@ -869,45 +875,7 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
             <label htmlFor="booking-consent">{t('وأفهم اللي فيها.')}</label>
           </div>
 
-          {pickedService && (
-            <div className="booking-summary" aria-live="polite">
-              <span className="booking-summary-head">{t('ملخص الطلب')}</span>
-
-              <div className="booking-summary-row">
-                <span>{t('الخدمة')}</span>
-                <strong>{t(pickedService.title)}</strong>
-              </div>
-
-              {(duration || (isShiftService && shift)) && (
-                <div className="booking-summary-row">
-                  <span>{t('المدة')}</span>
-                  <strong>
-                    {[duration, isShiftService ? shift : ''].filter(Boolean).join(' · ')}
-                  </strong>
-                </div>
-              )}
-
-              <div className="booking-summary-total">
-                <span>{t('السعر')}</span>
-
-                {priceNow ? (
-                  <span className="booking-summary-price">
-                    <small>{t('يبدأ من')}</small>
-                    <b>{priceNow}</b>
-                    <small>{t('ج.م')}</small>
-                  </span>
-                ) : (
-                  <span className="booking-summary-price booking-summary-price--empty">
-                    {t('اختار الشيفت')}
-                  </span>
-                )}
-              </div>
-
-              <p className="booking-summary-note">
-                {t('المواصلات حسب المنطقة، والسعر النهائي بنأكده معاك قبل الزيارة.')}
-              </p>
-            </div>
-          )}
+        </div>
 
           {!payStep && (
             <button
@@ -915,13 +883,19 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
               className="main-button booking-submit"
               onClick={(event) => {
                 const form = event.currentTarget.closest('form')
-                if (form && !form.reportValidity()) return
+                if (!form || !form.reportValidity()) return
+                const data = new FormData(form)
+                setDraft({
+                  name: String(data.get('name') || ''),
+                  phone: String(data.get('phone') || ''),
+                  address: String(data.get('address') || ''),
+                  date: String(data.get('date') || ''),
+                  time: String(data.get('time') || ''),
+                  nurse: String(data.get('nurse') || ''),
+                  notes: String(data.get('notes') || ''),
+                })
                 setPayStep(true)
-                setTimeout(() => {
-                  document
-                    .getElementById('booking-pay')
-                    ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-                }, 80)
+                window.scrollTo({ top: 0, behavior: 'smooth' })
               }}
             >
               {t('كمّل للدفع')}
@@ -931,56 +905,136 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
           )}
 
           {payStep && (
-            <div className="booking-pay" id="booking-pay">
-              <span className="booking-pay-head">{t('طريقة الدفع')}</span>
-
-              <div
-                className="nurse-choice pay-choice"
-                role="radiogroup"
-                aria-label={t('طريقة الدفع')}
-              >
-                {payOptions.map((option) => (
-                  <label
-                    key={option.value}
-                    className={
-                      (payMethod === option.value
-                        ? 'nurse-option selected'
-                        : 'nurse-option') + (option.soon ? ' is-soon' : '')
-                    }
-                  >
-                    <input
-                      type="radio"
-                      name="pay"
-                      value={option.value}
-                      checked={payMethod === option.value}
-                      disabled={option.soon}
-                      onChange={() => {
-                        if (!option.soon) setPayMethod(option.value)
-                      }}
-                    />
-
-                    <span className="nurse-option-text">
-                      {option.label}
-                      {option.desc ? (
-                        <small className="nurse-option-desc">{option.desc}</small>
-                      ) : null}
-                    </span>
-                  </label>
-                ))}
+            <div className="checkout">
+              <div className="checkout-head">
+                <h3>{t('إتمام الطلب')}</h3>
+                <p>{t('راجع بياناتك واختار طريقة الدفع.')}</p>
               </div>
 
-              <p className="booking-pay-note">
-                {t('الدفع بيتأكد معاك قبل الزيارة، ومفيش أي خصم من غير موافقتك.')}
-              </p>
+              <div className="booking-summary">
+                <span className="booking-summary-head">{t('ملخص الطلب')}</span>
+
+                {pickedService && (
+                  <div className="booking-summary-row">
+                    <span>{t('الخدمة')}</span>
+                    <strong>{t(pickedService.title)}</strong>
+                  </div>
+                )}
+
+                {(duration || (isShiftService && shift)) && (
+                  <div className="booking-summary-row">
+                    <span>{t('المدة')}</span>
+                    <strong>
+                      {[duration, isShiftService ? shift : ''].filter(Boolean).join(' · ')}
+                    </strong>
+                  </div>
+                )}
+
+                {[
+                  [t('الاسم'), draft?.name],
+                  [t('الموبايل'), draft?.phone],
+                  [t('العنوان'), draft?.address],
+                  [
+                    t('الميعاد'),
+                    urgency === 'scheduled' && draft?.date
+                      ? `${draft.date} ${draft.time || ''}`.trim()
+                      : t('طارئ الآن'),
+                  ],
+                  [t('الممرض'), draft?.nurse],
+                  draft?.notes ? [t('ملاحظات'), draft.notes] : null,
+                  docs.length ? [t('مرفقات'), String(docs.length)] : null,
+                ]
+                  .filter(Boolean)
+                  .map(([key, value]) => (
+                    <div className="booking-summary-row" key={key}>
+                      <span>{key}</span>
+                      <strong>{value || '—'}</strong>
+                    </div>
+                  ))}
+
+                <div className="booking-summary-total">
+                  <span>{t('السعر')}</span>
+
+                  {priceNow ? (
+                    <span className="booking-summary-price">
+                      <small>{t('يبدأ من')}</small>
+                      <b>{priceNow}</b>
+                      <small>{t('ج.م')}</small>
+                    </span>
+                  ) : (
+                    <span className="booking-summary-price booking-summary-price--empty">
+                      {t('اختار الشيفت')}
+                    </span>
+                  )}
+                </div>
+
+                <p className="booking-summary-note">
+                  {t('المواصلات حسب المنطقة، والسعر النهائي بنأكده معاك قبل الزيارة.')}
+                </p>
+              </div>
+
+                <div className="booking-pay">
+                  <span className="booking-pay-head">{t('طريقة الدفع')}</span>
+
+                  <div
+                    className="nurse-choice pay-choice"
+                    role="radiogroup"
+                    aria-label={t('طريقة الدفع')}
+                  >
+                    {payOptions.map((option) => (
+                      <label
+                        key={option.value}
+                        className={
+                          (payMethod === option.value
+                            ? 'nurse-option selected'
+                            : 'nurse-option') + (option.soon ? ' is-soon' : '')
+                        }
+                      >
+                        <input
+                          type="radio"
+                          name="pay"
+                          value={option.value}
+                          checked={payMethod === option.value}
+                          disabled={option.soon}
+                          onChange={() => {
+                            if (!option.soon) setPayMethod(option.value)
+                          }}
+                        />
+
+                        <span className="nurse-option-text">
+                          {option.label}
+                          {option.desc ? (
+                            <small className="nurse-option-desc">{option.desc}</small>
+                          ) : null}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+
+                  <p className="booking-pay-note">
+                    {t('الدفع بيتأكد معاك قبل الزيارة، ومفيش أي خصم من غير موافقتك.')}
+                  </p>
+
+                  <button
+                    type="submit"
+                    className="main-button booking-submit"
+                    disabled={loading}
+                  >
+                    {loading ? t('جاري إرسال الطلب...') : t('إكمال الطلب')}
+
+                    <span> ← </span>
+                  </button>
+                </div>
 
               <button
-                type="submit"
-                className="main-button booking-submit"
-                disabled={loading}
+                type="button"
+                className="checkout-back"
+                onClick={() => {
+                  setPayStep(false)
+                  window.scrollTo({ top: 0, behavior: 'smooth' })
+                }}
               >
-                {loading ? t('جاري إرسال الطلب...') : t('إكمال الطلب')}
-
-                <span> ← </span>
+                {t('رجوع للتعديل')}
               </button>
             </div>
           )}
