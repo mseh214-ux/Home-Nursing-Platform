@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import './App.css'
 import { LangProvider, useLang } from './i18n'
 import Navbar from './components/Navbar'
+import BannerStrip from './components/Banners'
 import LastRequest from './components/LastRequest'
 import Hero from './components/Hero'
 import Services from './components/Services'
@@ -179,6 +180,7 @@ function Shell() {
   return (
     <div className="app" dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang}>
       <Navbar />
+      <BannerStrip />
       <LastRequest />
       <Hero />
       <Services />

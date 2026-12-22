@@ -15,6 +15,7 @@ import {
   STATUS_LABEL,
 } from '../lib/bookings'
 import { deleteReview, listAllReviews, setReviewApproved } from '../lib/reviews'
+import AdminBanners from './AdminBanners'
 
 function formatWhen(value) {
   if (!value) return ''
@@ -928,6 +929,8 @@ function Admin() {
           </div>
         )}
       </section>
+
+      <AdminBanners />
     </section>
   )
 }
