@@ -9667,3 +9667,32 @@ html[data-fontsize='large'] .app footer {
   line-height: 1.5;
   color: var(--muted-soft);
 }
+
+/* ---------- payment step ---------- */
+
+.booking-pay {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+}
+
+.booking-pay-head {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.booking-pay .nurse-option.is-soon {
+  opacity: 0.55;
+}
+
+.booking-pay-note {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--muted-soft);
+}

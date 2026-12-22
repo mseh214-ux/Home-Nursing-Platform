@@ -56,6 +56,28 @@ const nurseOptions = [
   const [urgency, setUrgency] = useState('')
   const [address, setAddress] = useState('')
   const [agreed, setAgreed] = useState(false)
+  const [payStep, setPayStep] = useState(false)
+  const [payMethod, setPayMethod] = useState('cash')
+
+  const payOptions = [
+    {
+      value: 'cash',
+      label: t('كاش عند الزيارة'),
+      desc: t('بتدفع للممرض أو الممرضة وقت الزيارة'),
+    },
+    {
+      value: 'wallet',
+      label: t('فودافون كاش أو إنستاباي'),
+      desc: t('بنبعتلك الرقم على واتساب بعد تأكيد الطلب'),
+    },
+    {
+      value: 'card',
+      label: t('بطاقة ائتمان'),
+      desc: t('قريبًا'),
+      soon: true,
+    },
+  ]
+  const payLabel = (payOptions.find((o) => o.value === payMethod) || payOptions[0]).label
   const [notes, setNotes] = useState(() => {
     const shift = takeBookingPick().shift
     return shift ? `${t('الشيفت المطلوب')}: ${shift}` : ''
@@ -209,6 +231,7 @@ const nurseOptions = [
         date: 'التاريخ',
         time: 'الوقت',
         notes: 'تفاصيل إضافية',
+        pay: 'طريقة الدفع',
         code: 'كود الطلب',
         track: 'متابعة الطلب',
       },
@@ -228,6 +251,7 @@ const nurseOptions = [
         date: 'Date',
         time: 'Time',
         notes: 'Extra details',
+        pay: 'Payment method',
         code: 'Request code',
         track: 'Track request',
       },
@@ -235,9 +259,13 @@ const nurseOptions = [
 
     /* the shift length is its own line in the message, so the saved booking
        keeps it in the notes instead of losing it */
-    const savedNotes = shiftValue
-      ? `${t('مدة الشيفت')}: ${shiftValue}${notesValue ? `\n${notesValue}` : ''}`
-      : notesValue
+    const savedNotes = [
+      `${t('طريقة الدفع')}: ${payLabel}`,
+      shiftValue ? `${t('مدة الشيفت')}: ${shiftValue}` : '',
+      notesValue || '',
+    ]
+      .filter(Boolean)
+      .join('\n')
 
     const shiftLine = shiftValue ? `${L.shift}: ${shiftValue}\n` : ''
     const docsLine = docs.length
@@ -252,6 +280,7 @@ ${L.phone}: ${phone}
 ${L.service}: ${service}
 ${L.type}: ${urgencyValue === 'scheduled' ? L.scheduled : L.urgent}
 ${L.duration}: ${durationValue}
+${L.pay}: ${payLabel}
 ${shiftLine}${docsLine}${L.nurse}: ${nurseChoice}
 ${L.address}: ${addressValue}
 ${lat && lng ? `${L.map}: https://maps.google.com/?q=${lat},${lng}\n` : ''}${urgencyValue === 'scheduled' ? `${L.date}: ${date}
@@ -880,17 +909,81 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
             </div>
           )}
 
-          <button
-            type="submit"
-            className="main-button booking-submit"
-            disabled={loading}
-          >
-            {loading
-              ? t('جاري إرسال الطلب...')
-              : t('إرسال طلب الحجز')}
+          {!payStep && (
+            <button
+              type="button"
+              className="main-button booking-submit"
+              onClick={(event) => {
+                const form = event.currentTarget.closest('form')
+                if (form && !form.reportValidity()) return
+                setPayStep(true)
+                setTimeout(() => {
+                  document
+                    .getElementById('booking-pay')
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                }, 80)
+              }}
+            >
+              {t('كمّل للدفع')}
 
-            <span> ← </span>
-          </button>
+              <span> ← </span>
+            </button>
+          )}
+
+          {payStep && (
+            <div className="booking-pay" id="booking-pay">
+              <span className="booking-pay-head">{t('طريقة الدفع')}</span>
+
+              <div
+                className="nurse-choice pay-choice"
+                role="radiogroup"
+                aria-label={t('طريقة الدفع')}
+              >
+                {payOptions.map((option) => (
+                  <label
+                    key={option.value}
+                    className={
+                      (payMethod === option.value
+                        ? 'nurse-option selected'
+                        : 'nurse-option') + (option.soon ? ' is-soon' : '')
+                    }
+                  >
+                    <input
+                      type="radio"
+                      name="pay"
+                      value={option.value}
+                      checked={payMethod === option.value}
+                      disabled={option.soon}
+                      onChange={() => {
+                        if (!option.soon) setPayMethod(option.value)
+                      }}
+                    />
+
+                    <span className="nurse-option-text">
+                      {option.label}
+                      {option.desc ? (
+                        <small className="nurse-option-desc">{option.desc}</small>
+                      ) : null}
+                    </span>
+                  </label>
+                ))}
+              </div>
+
+              <p className="booking-pay-note">
+                {t('الدفع بيتأكد معاك قبل الزيارة، ومفيش أي خصم من غير موافقتك.')}
+              </p>
+
+              <button
+                type="submit"
+                className="main-button booking-submit"
+                disabled={loading}
+              >
+                {loading ? t('جاري إرسال الطلب...') : t('إكمال الطلب')}
+
+                <span> ← </span>
+              </button>
+            </div>
+          )}
 
           <p className="booking-note">{t('هيظهرلك كود طلب تقدر تتابع بيه حالته، وبعدها تبع التفاصيل على واتساب.')}</p>
 
