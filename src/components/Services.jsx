@@ -54,12 +54,6 @@ function Services() {
 
               {service.desc && <span className="service-desc">{t(service.desc)}</span>}
 
-              {!service.soon && service.priceFrom ? (
-                <span className="service-price-tag">
-                  {t('يبدأ من')} <b>{service.priceFrom}</b> {t('ج.م')}
-                </span>
-              ) : null}
-
             </span>
           )
 

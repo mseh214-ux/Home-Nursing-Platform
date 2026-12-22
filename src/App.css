@@ -9589,25 +9589,6 @@ html[data-fontsize='large'] .app footer {
    the number follows the pick: service card, booking form, order summary
 ========================= */
 
-.service-price-tag {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 4px;
-  margin-top: 10px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: var(--teal-tint);
-  color: var(--teal-darker);
-  font-size: 0.78rem;
-  font-weight: 700;
-  width: fit-content;
-}
-
-.service-price-tag b {
-  font-size: 0.92rem;
-  font-weight: 800;
-}
-
 .booking-summary {
   display: flex;
   flex-direction: column;

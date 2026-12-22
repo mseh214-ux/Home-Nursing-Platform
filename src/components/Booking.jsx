@@ -542,7 +542,6 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
               {services.filter((service) => !service.soon).map((service) => (
                 <option key={service.id} value={service.id}>
                   {t(service.title)}
-                  {service.priceFrom ? ` — ${t('من')} ${service.priceFrom} ${t('ج.م')}` : ''}
                 </option>
               ))}
 
