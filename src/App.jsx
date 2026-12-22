@@ -14,6 +14,7 @@ import Admin from './components/Admin'
 import BottomBar from './components/BottomBar'
 import ChatBot from './components/ChatBot'
 import Toaster from './components/Toaster'
+import IntroAudio from './components/IntroAudio'
 import ServicePage from './components/ServicePage'
 import TrackPage from './components/TrackPage'
 import ReviewPage from './components/ReviewPage'
@@ -187,6 +188,7 @@ function Shell() {
       <Footer />
       <BottomBar />
       <ChatBot />
+      <IntroAudio />
       <Toaster />
       <Analytics />
     </div>
