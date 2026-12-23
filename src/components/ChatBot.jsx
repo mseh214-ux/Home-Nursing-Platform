@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { services } from '../data/services'
-import { useLang } from '../i18n'
+import { useLang, translateToEnglish } from '../i18n'
 
 const PHONE_NUMBER = '+201021323348'
 const WHATSAPP_NUMBER = '201021323348'
@@ -59,6 +59,8 @@ function serviceById(id) {
 function buildReply(input, lang) {
   const q = normalize(input)
   const ar = lang === 'ar'
+  /* اسم الخدمة ووصفها عربي في البيانات، فبيتترجموا مع الرد الإنجليزي */
+  const tr = (value) => (ar ? value : translateToEnglish(value))
 
   const chips = (list) => list
 
@@ -165,10 +167,10 @@ function buildReply(input, lang) {
     if (soonSvc && soonSvc.soon) {
       return {
         text: ar
-          ? `${soonSvc.title} لسه مش متاحة للحجز، بنجهزها وهنعلن عنها قريبًا.\nلو محتاجها قولنا على واتساب ونبلغك أول ما تفتح.`
-          : `${soonSvc.title} is not open for booking yet, we are preparing it and will announce it soon.\nIf you need it, tell us on WhatsApp and we will let you know when it opens.`,
+          ? `${tr(soonSvc.title)} لسه مش متاحة للحجز، بنجهزها وهنعلن عنها قريبًا.\nلو محتاجها قولنا على واتساب ونبلغك أول ما تفتح.`
+          : `${tr(soonSvc.title)} is not open for booking yet, we are preparing it and will announce it soon.\nIf you need it, tell us on WhatsApp and we will let you know when it opens.`,
         actions: [
-          { label: ar ? 'اسأل على واتساب' : 'Ask on WhatsApp', href: WA_LINK(ar ? 'مرحبًا، عايز أعرف إمتى ' + soonSvc.title + ' هتتوفر' : 'Hello, when will ' + soonSvc.title + ' be available?') },
+          { label: ar ? 'اسأل على واتساب' : 'Ask on WhatsApp', href: WA_LINK(ar ? 'مرحبًا، عايز أعرف إمتى ' + tr(soonSvc.title) + ' هتتوفر' : 'Hello, when will ' + tr(soonSvc.title) + ' be available?') },
           { label: ar ? 'كل الخدمات' : 'All services', href: '/#services' },
         ],
       }
@@ -179,20 +181,20 @@ function buildReply(input, lang) {
     const svc = serviceById(Number(matchedService[0]))
     return {
       text: ar
-        ? `الخدمة دي متاحة: ${svc.title}.\nالسعر بيتحدد حسب المدة (زيارة ساعة، ٦، ١٢، أو ٢٤ ساعة) والمنطقة، عشان كده مش منشور على الموقع. ابعتلنا على واتساب وهنقولك السعر بالظبط.`
-        : `Yes, we cover: ${svc.title}.\nThe price depends on the duration (1-hour visit, 6, 12 or 24 hours) and the area, so it is not listed on the site. Message us on WhatsApp and we will give you the exact price.`,
-      actions: [{ label: ar ? 'اسأل على واتساب' : 'Ask on WhatsApp', href: WA_LINK(ar ? 'مرحبًا، عايز أعرف سعر خدمة ' + svc.title : 'Hello, I would like the price for ' + svc.title) }],
+        ? `الخدمة دي متاحة: ${tr(svc.title)}.\nالسعر بيتحدد حسب المدة (زيارة ساعة، ٦، ١٢، أو ٢٤ ساعة) والمنطقة، عشان كده مش منشور على الموقع. ابعتلنا على واتساب وهنقولك السعر بالظبط.`
+        : `Yes, we cover: ${tr(svc.title)}.\nThe price depends on the duration (1-hour visit, 6, 12 or 24 hours) and the area, so it is not listed on the site. Message us on WhatsApp and we will give you the exact price.`,
+      actions: [{ label: ar ? 'اسأل على واتساب' : 'Ask on WhatsApp', href: WA_LINK(ar ? 'مرحبًا، عايز أعرف سعر خدمة ' + tr(svc.title) : 'Hello, I would like the price for ' + tr(svc.title)) }],
     }
   }
   if (matchedService) {
     const svc = serviceById(Number(matchedService[0]))
     return {
       text: ar
-        ? `أيوه، بنقدم ${svc.title}.\n${svc.desc}\nتحب تحجز الخدمة دي؟`
-        : `Yes, we provide ${svc.title}.\n${svc.desc}\nWould you like to book it?`,
+        ? `أيوه، بنقدم ${tr(svc.title)}.\n${tr(svc.desc)}\nتحب تحجز الخدمة دي؟`
+        : `Yes, we provide ${tr(svc.title)}.\n${tr(svc.desc)}\nWould you like to book it?`,
       actions: [
         { label: ar ? 'احجز الخدمة دي' : 'Book this service', href: '/booking' },
-        { label: ar ? 'اسأل على واتساب' : 'Ask on WhatsApp', href: WA_LINK(ar ? 'مرحبًا، عايز أستفسر عن ' + svc.title : 'Hello, I would like to ask about ' + svc.title) },
+        { label: ar ? 'اسأل على واتساب' : 'Ask on WhatsApp', href: WA_LINK(ar ? 'مرحبًا، عايز أستفسر عن ' + tr(svc.title) : 'Hello, I would like to ask about ' + tr(svc.title)) },
       ],
     }
   }
@@ -472,6 +474,9 @@ async function askTopic(topic) {
 
 function ChatBot() {
   const { lang } = useLang()
+
+  /* لغة الموقع هي الأساس: لو الواجهة إنجليزي، الردود إنجليزي مهما كتب الزائر */
+  const replyLang = (raw) => (lang === 'en' ? 'en' : detectLang(raw))
   const ar = lang === 'ar'
 
   const [open, setOpen] = useState(false)
@@ -525,7 +530,7 @@ function ChatBot() {
     setMessages((prev) => [...prev, { from: 'user', text }])
     setTyping(true)
 
-    const reply = buildReply(text, detectLang(text))
+    const reply = buildReply(text, replyLang(text))
 
     if (reply.fallback) {
       window.setTimeout(() => {
@@ -548,7 +553,7 @@ function ChatBot() {
     setMessages((prev) => [...prev, { from: 'user', text: topic }])
     setTyping(true)
 
-    const scripted = buildReply(key, detectLang(topic))
+    const scripted = buildReply(key, replyLang(topic))
 
     askTopic(key).then((answer) => {
       setTyping(false)

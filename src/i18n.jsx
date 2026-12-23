@@ -589,3 +589,6 @@ export function LangProvider({ children }) {
 }
 
 export const useLang = () => useContext(LangContext)
+
+/* ترجمة نص مفرد بره الكومبوننتس (زي ردود المساعد) */
+export const translateToEnglish = (value) => (value == null ? value : en[value] ?? value)
