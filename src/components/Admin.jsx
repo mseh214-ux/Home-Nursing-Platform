@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { currentPushSubscription, enablePush, pushSupported, saveSubscription } from '../lib/push'
 import { supabase } from '../lib/supabase.js'
 import { useLang } from '../i18n'
-import { services } from '../data/services'
+import { serviceLabel } from '../lib/serviceLabel'
 import { isAdminAccount } from '../lib/auth'
 import { toast } from '../lib/toast'
 import { docLink } from '../lib/uploads'
@@ -76,7 +76,7 @@ export function confirmLink(booking) {
     '*تم تأكيد حجزك*',
     '',
     `الموعد: ${appointmentText(booking)}`,
-    `الخدمة: ${booking.service || '-'}`,
+    `الخدمة: ${serviceLabel(booking.service)}`,
     `الاسم: ${booking.name || '-'}`,
     `كود الحجز: ${booking.code || '-'}`,
     '',
@@ -93,7 +93,7 @@ export function remindLink(booking) {
     '*تذكير بموعدك*',
     '',
     appointmentText(booking),
-    booking.service || '-',
+    serviceLabel(booking.service),
     '',
     `كود الحجز: ${booking.code || '-'}`,
     '',
@@ -346,15 +346,6 @@ function BookingDetail({ booking, onClose, onNotesSaved }) {
       </div>
     </div>
   )
-}
-
-/* older rows stored the service name, newer ones could land with the id */
-function serviceLabel(value, t) {
-  if (value === null || value === undefined || value === '') return '-'
-  const found = services.find(
-    (s) => String(s.id) === String(value) || s.title === value || t(s.title) === value
-  )
-  return found ? t(found.title) : String(value)
 }
 
 function Admin() {
@@ -838,7 +829,7 @@ function Admin() {
                     )}
                   </td>
                   <td>
-                    {b.service || '-'}
+                    {serviceLabel(b.service, t)}
                     <small>
                       {b.duration || '-'} · {b.nurse || '-'}
                     </small>

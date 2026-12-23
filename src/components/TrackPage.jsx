@@ -5,6 +5,7 @@ import { readLastRequests } from '../lib/lastRequest'
 import logo from '../assets/logo-medcare-horizontal.webp'
 import logoLight from '../assets/logo-medcare-horizontal-light.webp'
 import Countdown from './Countdown'
+import { serviceLabel } from '../lib/serviceLabel'
 
 function CheckIcon() {
   return (
@@ -198,7 +199,7 @@ function TrackPage() {
               </div>
               <div>
                 <dt>{t('الخدمة')}</dt>
-                <dd>{booking.service || '-'}</dd>
+                <dd>{serviceLabel(booking.service, t)}</dd>
               </div>
               <div>
                 <dt>{t('الممرض')}</dt>
