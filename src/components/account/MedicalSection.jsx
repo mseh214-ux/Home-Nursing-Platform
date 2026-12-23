@@ -1,272 +1,201 @@
 import { useEffect, useMemo, useState } from 'react'
-import { toast } from '../../lib/toast'
 import {
-  ENTRY_KINDS,
-  KIND_LABEL,
-  fetchMedicalBasics,
-  saveMedicalBasics,
-  listEntries,
-  addEntry,
-  deleteEntry,
+  allergyAlerts,
+  completenessOf,
+  conditionList,
+  deviceList,
+  activeMedications,
+  fetchMedicalFile,
+  listAccessLog,
+  listDocuments,
+  logMedicalView,
+  medicalDocLink,
+  normalizeData,
+  vitalList,
 } from '../../lib/medical'
-
-const BLOOD_TYPES = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
-
-/* what the three boxes of the add form mean for each list */
-const FORM_COPY = {
-  medication: {
-    titleAr: 'اسم الدواء', titleEn: 'Medicine',
-    detailAr: 'الجرعة (مثال: قرص مرتين يوميًا)', detailEn: 'Dose (e.g. one tablet twice a day)',
-  },
-  lab: {
-    titleAr: 'اسم التحليل', titleEn: 'Test name',
-    detailAr: 'النتيجة أو الملاحظة', detailEn: 'Result or note',
-  },
-  vital: {
-    titleAr: 'القياس (ضغط، سكر، حرارة…)', titleEn: 'Reading (pressure, sugar, temp…)',
-    detailAr: 'القيمة (مثال: 120/80)', detailEn: 'Value (e.g. 120/80)',
-  },
-  vaccine: {
-    titleAr: 'اسم التطعيم', titleEn: 'Vaccine',
-    detailAr: 'ملاحظات (الجرعة، المكان)', detailEn: 'Notes (dose, place)',
-  },
-}
-
-const emptyEntry = { title: '', detail: '', recorded_on: '' }
+import MedicalIntake from './MedicalIntake'
 
 function MedicalSection({ user, ar }) {
   const L = (a, e) => (ar ? a : e)
-  const [basics, setBasics] = useState(null)
-  const [basicsLoading, setBasicsLoading] = useState(true)
+  const patientId = user && user.id
+  const [file, setFile] = useState(null)
+  const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState(false)
-  const [form, setForm] = useState({ blood_type: '', allergies: '', conditions: '', notes: '' })
-  const [saving, setSaving] = useState(false)
+  const [docs, setDocs] = useState([])
+  const [log, setLog] = useState([])
+  const [showLog, setShowLog] = useState(false)
 
-  const [entries, setEntries] = useState([])
-  const [entriesLoading, setEntriesLoading] = useState(true)
-  const [kind, setKind] = useState('medication')
-  const [entry, setEntry] = useState(emptyEntry)
-  const [adding, setAdding] = useState(false)
-
-  const userId = user && user.id
+  const load = () => {
+    if (!patientId) return Promise.resolve()
+    setLoading(true)
+    return fetchMedicalFile(patientId)
+      .then((row) => setFile(row))
+      .catch(() => setFile(null))
+      .finally(() => setLoading(false))
+  }
 
   useEffect(() => {
-    let alive = true
-    if (!userId) return () => { alive = false }
-    fetchMedicalBasics(userId)
-      .then((row) => {
-        if (!alive) return
-        setBasics(row)
-        if (row) {
-          setForm({
-            blood_type: row.blood_type || '',
-            allergies: row.allergies || '',
-            conditions: row.conditions || '',
-            notes: row.notes || '',
-          })
-        }
-      })
-      .catch(() => {})
-      .finally(() => { if (alive) setBasicsLoading(false) })
+    if (!patientId) return
+    load()
+    listDocuments(patientId).then(setDocs).catch(() => {})
+    /* opening the file is itself a logged event */
+    logMedicalView(patientId, 'summary').catch(() => {})
+  }, [patientId])
 
-    listEntries(userId)
-      .then((rows) => { if (alive) setEntries(rows) })
-      .catch(() => {})
-      .finally(() => { if (alive) setEntriesLoading(false) })
+  const data = useMemo(() => normalizeData(file && file.data), [file])
+  const pct = file ? (file.completeness || completenessOf(data)) : 0
+  const allergies = allergyAlerts(data)
+  const conditions = conditionList(data)
+  const meds = activeMedications(data)
+  const devices = deviceList(data)
+  const vitals = vitalList(data)
+  const status = (file && file.status) || 'empty'
 
-    return () => { alive = false }
-  }, [userId])
-
-  const set = (key) => (event) => setForm((prev) => ({ ...prev, [key]: event.target.value }))
-  const setEntryField = (key) => (event) => setEntry((prev) => ({ ...prev, [key]: event.target.value }))
-
-  const submitBasics = async (event) => {
-    event.preventDefault()
-    if (!userId) return
-    setSaving(true)
-    try {
-      const row = await saveMedicalBasics(userId, form)
-      setBasics(row)
-      setEditing(false)
-      toast.success(L('البيانات الطبية اتحفظت', 'Medical details saved'))
-    } catch (err) {
-      toast.error(err && err.message ? err.message : L('مقدرناش نحفظ', 'Could not save'))
-    } finally {
-      setSaving(false)
-    }
+  const openDoc = async (path) => {
+    const url = await medicalDocLink(path)
+    if (url) window.open(url, '_blank', 'noopener')
   }
 
-  const submitEntry = async (event) => {
-    event.preventDefault()
-    if (!userId) return
-    if (!entry.title.trim()) {
-      toast.error(L('اكتب الاسم الأول', 'Add a name first'))
-      return
-    }
-    setAdding(true)
-    try {
-      const row = await addEntry(userId, { ...entry, kind })
-      if (row) setEntries((prev) => [row, ...prev])
-      setEntry(emptyEntry)
-      toast.success(L('اتضاف', 'Added'))
-    } catch (err) {
-      toast.error(err && err.message ? err.message : L('مقدرناش نضيف', 'Could not add'))
-    } finally {
-      setAdding(false)
-    }
+  if (editing) {
+    return (
+      <MedicalIntake
+        patientId={patientId}
+        ar={ar}
+        initialData={data}
+        initialStatus={status === 'empty' ? 'draft' : status}
+        onSaved={(row) => { if (row) setFile(row) }}
+        onClose={() => { setEditing(false); load() }}
+      />
+    )
   }
-
-  const removeEntry = async (id) => {
-    try {
-      await deleteEntry(id)
-      setEntries((prev) => prev.filter((row) => row.id !== id))
-      toast.success(L('اتمسح', 'Deleted'))
-    } catch (err) {
-      toast.error(err && err.message ? err.message : L('مقدرناش نمسح', 'Could not delete'))
-    }
-  }
-
-  const visible = useMemo(() => entries.filter((row) => row.kind === kind), [entries, kind])
-  const copy = FORM_COPY[kind]
-
-  const basicsRows = [
-    { label: L('فصيلة الدم', 'Blood type'), value: basics && basics.blood_type },
-    { label: L('الحساسية', 'Allergies'), value: basics && basics.allergies },
-    { label: L('الأمراض المزمنة', 'Chronic conditions'), value: basics && basics.conditions },
-    { label: L('ملاحظات', 'Notes'), value: basics && basics.notes },
-  ]
-  const hasBasics = basicsRows.some((row) => row.value)
 
   return (
     <>
       <section className="account-card">
         <div className="med-head">
-          <h2>{L('البيانات الصحية الأساسية', 'Health basics')}</h2>
-          {!editing && !basicsLoading && (
-            <button type="button" className="account-ghost med-edit" onClick={() => setEditing(true)}>
-              {hasBasics ? L('تعديل', 'Edit') : L('إضافة', 'Add')}
-            </button>
-          )}
+          <h2>{L('ملفي الطبي', 'My medical file')}</h2>
+          <span className={`med-badge ${status}`}>
+            {status === 'complete' ? L('مكتمل', 'Complete') : status === 'draft' ? L('مسودة', 'Draft') : L('لسه فاضي', 'Empty')}
+          </span>
         </div>
 
-        {basicsLoading ? (
+        {loading ? (
           <p className="account-note">{L('بيتحمّل…', 'Loading…')}</p>
-        ) : editing ? (
-          <form className="profile-form" onSubmit={submitBasics} noValidate>
-            <label className="auth-field">
-              <span>{L('فصيلة الدم', 'Blood type')}</span>
-              <select value={form.blood_type} onChange={set('blood_type')}>
-                <option value="">{L('اختار', 'Select')}</option>
-                {BLOOD_TYPES.map((type) => (
-                  <option key={type} value={type}>{type}</option>
-                ))}
-              </select>
-            </label>
+        ) : (
+          <>
+            <div className="med-progress"><span style={{ width: `${pct}%` }} /></div>
+            <p className="account-note">
+              {L('الملف مكتمل', 'File complete')}: <strong>{pct}%</strong>
+              {file && file.updated_at && (
+                <> · {L('آخر تحديث', 'Updated')} <time dir="ltr">{new Date(file.updated_at).toLocaleDateString('ar-EG')}</time></>
+              )}
+            </p>
 
-            <label className="auth-field">
-              <span>{L('الحساسية (أدوية، أكل، أي حاجة)', 'Allergies (drugs, food, anything)')}</span>
-              <input type="text" value={form.allergies} onChange={set('allergies')} />
-            </label>
+            {allergies.length > 0 && (
+              <div className="med-alert">
+                <strong>{L('تنبيه حساسية', 'Allergy alert')}: </strong>
+                {allergies.map((row) => `${row.name}${row.reaction ? ` (${row.reaction})` : ''}`).join(' · ')}
+              </div>
+            )}
 
-            <label className="auth-field">
-              <span>{L('الأمراض المزمنة', 'Chronic conditions')}</span>
-              <input type="text" value={form.conditions} onChange={set('conditions')} />
-            </label>
-
-            <label className="auth-field profile-wide">
-              <span>{L('ملاحظات للممرض (اختياري)', 'Notes for the nurse (optional)')}</span>
-              <textarea rows={3} value={form.notes} onChange={set('notes')} />
-            </label>
+            <dl className="account-rows">
+              <div>
+                <dt>{L('فصيلة الدم', 'Blood type')}</dt>
+                <dd>{(file && file.blood_type) || '—'}</dd>
+              </div>
+              <div>
+                <dt>{L('الشكوى الحالية', 'Chief complaint')}</dt>
+                <dd>{(file && file.chief_complaint) || '—'}</dd>
+              </div>
+              <div>
+                <dt>{L('الأمراض المزمنة', 'Chronic conditions')}</dt>
+                <dd>{conditions.length ? conditions.map((row) => row.name).join('، ') : '—'}</dd>
+              </div>
+              <div>
+                <dt>{L('الأدوية الحالية', 'Current medications')}</dt>
+                <dd>{meds.length ? meds.map((row) => `${row.name}${row.dose ? ` (${row.dose})` : ''}`).join('، ') : '—'}</dd>
+              </div>
+              <div>
+                <dt>{L('الأجهزة الطبية', 'Medical devices')}</dt>
+                <dd>{devices.length ? devices.map((row) => row.name).join('، ') : '—'}</dd>
+              </div>
+              <div>
+                <dt>{L('العلامات الحيوية', 'Vital signs')}</dt>
+                <dd>{vitals.length ? vitals.map((row) => `${row.label}: ${row.value}`).join(' · ') : '—'}</dd>
+              </div>
+            </dl>
 
             <div className="profile-actions">
-              <button type="submit" className="main-button" disabled={saving}>
-                {saving ? L('بيتحفظ…', 'Saving…') : L('حفظ', 'Save')}
-              </button>
-              <button type="button" className="account-ghost" onClick={() => setEditing(false)}>
-                {L('إلغاء', 'Cancel')}
+              <button type="button" className="main-button" onClick={() => setEditing(true)}>
+                {pct === 0 ? L('ابدأ ملفي الطبي', 'Start my medical file') : L('استكمال / تعديل الملف', 'Update medical file')}
               </button>
             </div>
-          </form>
-        ) : hasBasics ? (
-          <dl className="account-rows">
-            {basicsRows.map((row) => (
-              <div key={row.label}>
-                <dt>{row.label}</dt>
-                <dd>{row.value || '—'}</dd>
-              </div>
-            ))}
-          </dl>
-        ) : (
-          <p className="account-note">
-            {L('لسه مفيش بيانات. ضيف فصيلة الدم والحساسية والأمراض المزمنة عشان الممرض يبقى عارف كل حاجة قبل الزيارة.',
-               'Nothing here yet. Add blood type, allergies and chronic conditions so the nurse knows before the visit.')}
-          </p>
+          </>
         )}
       </section>
 
       <section className="account-card">
-        <h2>{L('سجل الملف الطبي', 'Medical record')}</h2>
-
-        <div className="dash-tabs med-tabs">
-          {ENTRY_KINDS.map((item) => (
-            <button
-              key={item}
-              type="button"
-              className={`dash-tab${kind === item ? ' active' : ''}`}
-              onClick={() => setKind(item)}
-            >
-              {L(KIND_LABEL[item].ar, KIND_LABEL[item].en)}
-            </button>
-          ))}
+        <div className="med-head">
+          <h2>{L('المستندات الطبية', 'Medical documents')}</h2>
+          <span className="med-count">{docs.length}</span>
         </div>
-
-        <form className="med-add" onSubmit={submitEntry} noValidate>
-          <label className="auth-field">
-            <span>{L(copy.titleAr, copy.titleEn)}</span>
-            <input type="text" value={entry.title} onChange={setEntryField('title')} />
-          </label>
-          <label className="auth-field">
-            <span>{L(copy.detailAr, copy.detailEn)}</span>
-            <input type="text" value={entry.detail} onChange={setEntryField('detail')} />
-          </label>
-          <label className="auth-field">
-            <span>{L('التاريخ (اختياري)', 'Date (optional)')}</span>
-            <input type="date" value={entry.recorded_on} onChange={setEntryField('recorded_on')} />
-          </label>
-          <div className="profile-actions">
-            <button type="submit" className="main-button" disabled={adding}>
-              {adding ? L('بيتضاف…', 'Adding…') : L('إضافة', 'Add')}
-            </button>
-          </div>
-        </form>
-
-        {entriesLoading ? (
-          <p className="account-note">{L('بيتحمّل…', 'Loading…')}</p>
-        ) : visible.length === 0 ? (
-          <p className="dash-empty">
-            {L('مفيش حاجة هنا لسه.', 'Nothing here yet.')}
+        {docs.length === 0 ? (
+          <p className="account-note">
+            {L('ارفع التقارير والتحاليل من داخل الملف الطبي عشان الممرض يشوفها قبل الزيارة.',
+               'Upload reports and labs from inside the medical file so the nurse sees them before the visit.')}
           </p>
         ) : (
           <ul className="med-list">
-            {visible.map((row) => (
-              <li key={row.id}>
+            {docs.map((doc) => (
+              <li key={doc.id}>
                 <div className="med-item-text">
-                  <strong>{row.title}</strong>
-                  {row.detail && <small>{row.detail}</small>}
-                  {row.recorded_on && <time dir="ltr">{row.recorded_on}</time>}
+                  <strong>{doc.title || doc.storage_path}</strong>
+                  <small>{doc.kind} · {Math.round((doc.byte_size || 0) / 1024)} KB</small>
                 </div>
-                <button
-                  type="button"
-                  className="med-del"
-                  onClick={() => removeEntry(row.id)}
-                  aria-label={L('مسح', 'Delete')}
-                >
-                  ✕
+                <button type="button" className="account-ghost" onClick={() => openDoc(doc.storage_path)}>
+                  {L('فتح', 'Open')}
                 </button>
               </li>
             ))}
           </ul>
         )}
+      </section>
+
+      <section className="account-card">
+        <div className="med-head">
+          <h2>{L('مين فتح ملفي', 'Who opened my file')}</h2>
+          <button
+            type="button"
+            className="account-ghost"
+            onClick={async () => {
+              const next = !showLog
+              setShowLog(next)
+              if (next) {
+                try { setLog(await listAccessLog(patientId, 30)) } catch { setLog([]) }
+              }
+            }}
+          >
+            {showLog ? L('إخفاء', 'Hide') : L('اعرض السجل', 'Show log')}
+          </button>
+        </div>
+        {showLog && (
+          log.length === 0 ? (
+            <p className="account-note">{L('مفيش سجل لسه.', 'No entries yet.')}</p>
+          ) : (
+            <ul className="med-log">
+              {log.map((row) => (
+                <li key={row.id}>
+                  <span dir="ltr">{new Date(row.created_at).toLocaleString('ar-EG')}</span>
+                  <span>{row.action} · {row.actor_role}{row.section ? ` · ${row.section}` : ''}</span>
+                </li>
+              ))}
+            </ul>
+          )
+        )}
+        <p className="account-note">
+          {L('كل فتح أو تعديل لملفك بيتسجل تلقائيًا، وإنت تقدر تشوفه هنا.',
+             'Every view and edit of your file is logged automatically, and you can see it here.')}
+        </p>
       </section>
     </>
   )

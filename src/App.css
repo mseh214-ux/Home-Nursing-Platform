@@ -14633,3 +14633,331 @@ html[data-fontsize='large'] .app footer {
     gap: 2px;
   }
 }
+
+/* ---- الملف الطبي: الاستمارة والسجل ولوحة الإدارة ---- */
+.med-progress {
+  height: 8px;
+  border-radius: 99px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.med-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--teal-dark);
+  transition: width 0.3s ease;
+}
+
+.med-badge {
+  flex: none;
+  padding: 4px 12px;
+  border-radius: 99px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.med-badge.complete {
+  background: rgba(15, 122, 108, 0.12);
+  color: var(--teal-dark);
+  border-color: transparent;
+}
+
+.med-badge.draft {
+  background: rgba(224, 152, 22, 0.14);
+  color: #9a6400;
+  border-color: transparent;
+}
+
+.med-pct,
+.med-count {
+  font-weight: 800;
+  color: var(--teal-dark);
+}
+
+.med-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.med-step {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.med-step.active {
+  background: var(--teal-dark);
+  border-color: var(--teal-dark);
+  color: #fff;
+}
+
+.med-step.done {
+  border-color: var(--teal-dark);
+  color: var(--teal-dark);
+}
+
+.med-step-title {
+  margin: 4px 0 0;
+  font-size: 1rem;
+  color: var(--heading);
+}
+
+.med-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.med-grid .profile-wide,
+.med-grid .profile-actions {
+  grid-column: 1 / -1;
+}
+
+.med-label {
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--heading);
+}
+
+.med-rows {
+  display: grid;
+  gap: 10px;
+}
+
+.med-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)) 34px;
+  gap: 8px;
+  align-items: end;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.med-row .auth-field > span {
+  font-size: 0.75rem;
+}
+
+.med-add-row {
+  justify-self: start;
+  padding: 8px 14px;
+}
+
+.med-hint {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.med-err {
+  color: #c0392b;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.med-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: var(--heading);
+  cursor: pointer;
+}
+
+.med-alert {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(192, 57, 43, 0.1);
+  border: 1px solid rgba(192, 57, 43, 0.25);
+  color: #9c2c20;
+  font-size: 0.85rem;
+}
+
+.med-consent p {
+  line-height: 1.9;
+}
+
+.med-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.med-docs {
+  display: grid;
+  gap: 12px;
+}
+
+.med-doc-upload {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.med-log {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.med-log li {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.med-view {
+  display: grid;
+  gap: 14px;
+}
+
+.med-view-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.med-view-head h3 {
+  margin: 0;
+  color: var(--heading);
+  font-size: 1.05rem;
+}
+
+.med-view-head .account-ghost {
+  margin-inline-start: auto;
+}
+
+.med-view-rows {
+  font-size: 0.85rem;
+}
+
+.med-sub {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+  color: var(--heading);
+}
+
+.med-snapshot {
+  display: grid;
+  gap: 4px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px dashed var(--line);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.med-admin-grid {
+  display: grid;
+  grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.med-admin-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 70vh;
+  overflow: auto;
+}
+
+.med-admin-item {
+  width: 100%;
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  cursor: pointer;
+  text-align: start;
+}
+
+.med-admin-item.active {
+  border-color: var(--teal-dark);
+  box-shadow: 0 0 0 1px var(--teal-dark) inset;
+}
+
+.med-admin-item strong {
+  color: var(--heading);
+  font-size: 0.9rem;
+}
+
+.med-admin-item small {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.med-admin-item em {
+  font-size: 0.72rem;
+  color: #9c2c20;
+  font-style: normal;
+}
+
+.med-admin-file {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  max-height: 78vh;
+  overflow: auto;
+}
+
+.med-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(8, 24, 32, 0.55);
+}
+
+.med-modal-body {
+  width: min(720px, 100%);
+  max-height: 86vh;
+  overflow: auto;
+  padding: 20px;
+  border-radius: 18px;
+  background: var(--card);
+}
+
+@media (max-width: 720px) {
+  .med-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .med-admin-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .med-row {
+    grid-template-columns: minmax(0, 1fr) 34px;
+  }
+}

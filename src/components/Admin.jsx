@@ -40,6 +40,7 @@ import AdminNewBooking from './AdminNewBooking'
 import AdminTeam from './AdminTeam'
 import AdminReports from './AdminReports'
 import AdminFollowup from './AdminFollowup'
+import AdminMedical, { MedicalFilePanel } from './AdminMedical'
 import {
   COMPLAINT_STATUS,
   COMPLAINT_STATUS_LABEL,
@@ -82,6 +83,7 @@ function BookingDetail({ booking, onClose, onNotesSaved, onConfirm }) {
   const [assigning, setAssigning] = useState(false)
   const [assignedTo, setAssignedTo] = useState(booking.nurse_name || '')
   const [assignedId, setAssignedId] = useState(booking.nurse_id || '')
+  const [showMedical, setShowMedical] = useState(false)
 
   useScrollLock(true)
 
@@ -313,6 +315,19 @@ function BookingDetail({ booking, onClose, onNotesSaved, onConfirm }) {
           )}
         </dl>
 
+        <div>
+          <dt>{t('الملف الطبي')}</dt>
+          <dd>
+            {booking.user_id ? (
+              <button type="button" className="booking-doc" onClick={() => setShowMedical(true)}>
+                {t('عرض الملف الطبي')}
+              </button>
+            ) : (
+              <span className="settings-note">{t('الحجز مش مربوط بحساب مريض')}</span>
+            )}
+          </dd>
+        </div>
+
         {mapUrl && (
           <a className="booking-detail-map" href={mapUrl} target="_blank" rel="noreferrer">
             {t('اعرض موقع المريض على الخريطة')}
@@ -361,6 +376,22 @@ function BookingDetail({ booking, onClose, onNotesSaved, onConfirm }) {
           )}
         </div>
       </div>
+
+      {showMedical && (
+        <div
+          className="med-modal"
+          onClick={(e) => { if (e.target === e.currentTarget) setShowMedical(false) }}
+        >
+          <div className="med-modal-body">
+            <MedicalFilePanel
+              patientId={booking.user_id}
+              patientName={booking.name}
+              bookingId={booking.id}
+              onClose={() => setShowMedical(false)}
+            />
+          </div>
+        </div>
+      )}
     </div>
   )
 }
@@ -599,6 +630,12 @@ const NAV_ICONS = {
       <path d="m8.8 12.1 2.3 2.3 4.1-4.6" />
     </svg>
   ),
+  medical: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M6 3h9l4 4v14H6z" />
+      <path d="M9 12h2.5l1.5-3 1.5 5 1.5-2H18" />
+    </svg>
+  ),
 }
 
 const ADMIN_SECTIONS = [
@@ -607,6 +644,7 @@ const ADMIN_SECTIONS = [
   { key: 'reviews', href: '/admin/reviews', label: 'التقييمات' },
   { key: 'complaints', href: '/admin/complaints', label: 'الشكاوى' },
   { key: 'accounts', href: '/admin/accounts', label: 'الحسابات' },
+  { key: 'medical', href: '/admin/medical', label: 'الملفات الطبية' },
   { key: 'team', href: '/admin/team', label: 'الفريق' },
   { key: 'reports', href: '/admin/reports', label: 'التقارير' },
   { key: 'followup', href: '/admin/followup', label: 'المتابعة' },
@@ -2072,6 +2110,8 @@ function Admin() {
         {section === 'monitoring' && <AdminMonitoring />}
 
         {section === 'accounts' && <AdminAccounts />}
+
+        {section === 'medical' && <AdminMedical />}
 
         {section === 'team' && <AdminTeam />}
 
