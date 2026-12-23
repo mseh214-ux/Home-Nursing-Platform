@@ -7,10 +7,10 @@ import {
   deleteReview,
   reviewDate,
   listReviews,
-  requestAutoReply,
   updateReview,
 } from '../lib/reviews'
 import { accountName, currentSession } from '../lib/auth'
+import { queueAutoReply } from '../lib/autoReply'
 import { rememberReview, forgetReview } from '../lib/myReviews'
 import { enableReviewPush, pushSupported } from '../lib/push'
 import { fetchProfile } from '../lib/profile'
@@ -115,7 +115,7 @@ function Reviews() {
 
       /* the management's formal answer is written straight after the review
          is saved; a lower rating comes back as a draft for the admin */
-      if (id) requestAutoReply(id)
+      if (id) queueAutoReply(id)
       if (id) rememberReview(id)
 
       /* the answer reaches this device by itself: no button to press */
