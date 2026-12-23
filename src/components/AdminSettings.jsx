@@ -181,6 +181,7 @@ export default function AdminSettings() {
           new_booking: Boolean(form.notifications.new_booking),
           new_complaint: Boolean(form.notifications.new_complaint),
           new_review: Boolean(form.notifications.new_review),
+          telegram_chat_id: form.notifications.telegram_chat_id || '',
         },
         access: { auto_approve_reviews: Boolean(form.access.auto_approve_reviews) },
         general: {
@@ -390,6 +391,21 @@ export default function AdminSettings() {
           label={t('تنبيه عند تقييم جديد')}
           hint={t('بيوصل على صفحة التقييمات.')}
         />
+
+        <div className="settings-grid">
+          <TextField
+            label={t('شات تيليجرام للتنبيهات')}
+            value={form.notifications.telegram_chat_id || ''}
+            dir="ltr"
+            placeholder="123456789"
+            hint={
+              form.notifications.telegram_ready
+                ? t('البوت متظبط، والرسايل بتوصل على الشات ده.')
+                : t('البوت لسه مش متظبط على السيرفر، فالشات ده مش هيبعت لوحده.')
+            }
+            onChange={(v) => patch('notifications', 'telegram_chat_id', v)}
+          />
+        </div>
 
         <div className="settings-inline">
           <button
