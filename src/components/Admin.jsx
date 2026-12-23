@@ -600,7 +600,7 @@ function Admin() {
   const [complaintSearch, setComplaintSearch] = useState('')
   const [complaintReply, setComplaintReply] = useState({})
   const [complaintBusy, setComplaintBusy] = useState('')
-  const [autoReply, setAutoReply] = useState({ text: '', on: true })
+  const [autoReplyCfg, setAutoReplyCfg] = useState({ text: '', on: true })
   const [autoReplySaving, setAutoReplySaving] = useState(false)
 
   const load = useCallback(async () => {
@@ -632,7 +632,7 @@ function Admin() {
     }
 
     try {
-      setAutoReply(await getAutoReply())
+      setAutoReplyCfg(await getAutoReply())
     } catch (e) {
       /* the auto-reply card keeps its default text */
     }
@@ -1043,8 +1043,8 @@ function Admin() {
   async function saveAutoReplyText() {
     setAutoReplySaving(true)
     try {
-      const saved = await saveAutoReply(autoReply.text, autoReply.on)
-      if (saved) setAutoReply(saved)
+      const saved = await saveAutoReply(autoReplyCfg.text, autoReplyCfg.on)
+      if (saved) setAutoReplyCfg(saved)
       toast.success(t('تم حفظ الرد التلقائي'), t('هيتطبق على الشكاوى الجديدة'))
     } catch (e) {
       toast.error(t('مقدرناش نحفظ الرد التلقائي'), t('جرب تاني'))
@@ -1408,12 +1408,12 @@ function Admin() {
                 <label className="admin-autoreply-toggle">
                   <input
                     type="checkbox"
-                    checked={autoReply.on}
+                    checked={autoReplyCfg.on}
                     onChange={(e) =>
-                      setAutoReply((prev) => ({ ...prev, on: e.target.checked }))
+                      setAutoReplyCfg((prev) => ({ ...prev, on: e.target.checked }))
                     }
                   />
-                  <span>{autoReply.on ? t('مفعّل') : t('مقفول')}</span>
+                  <span>{autoReplyCfg.on ? t('مفعّل') : t('مقفول')}</span>
                 </label>
               </div>
 
@@ -1421,9 +1421,9 @@ function Admin() {
                 className="admin-complaint-input"
                 rows={3}
                 maxLength={600}
-                value={autoReply.text}
+                value={autoReplyCfg.text}
                 onChange={(e) =>
-                  setAutoReply((prev) => ({ ...prev, text: e.target.value }))
+                  setAutoReplyCfg((prev) => ({ ...prev, text: e.target.value }))
                 }
                 placeholder={t('نص الرد التلقائي')}
               />
