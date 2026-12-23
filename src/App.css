@@ -10139,3 +10139,32 @@ html[data-fontsize='large'] .app footer {
   border-radius: 14px;
   background: var(--card);
 }
+
+/* «بلّغني لما يردوا» — the visitor's own review, before the management answers */
+.review-notify {
+  margin-top: 10px;
+  width: 100%;
+  border: 1px solid rgba(15, 91, 132, 0.35);
+  background: transparent;
+  color: inherit;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.review-notify:hover:not(:disabled) {
+  background: rgba(15, 91, 132, 0.08);
+}
+
+.review-notify.on {
+  border-color: rgba(15, 91, 132, 0.6);
+  background: rgba(15, 91, 132, 0.12);
+  cursor: default;
+}
+
+.review-notify:disabled {
+  opacity: 0.85;
+}

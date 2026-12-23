@@ -4,6 +4,7 @@ import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
 import { readLastRequests } from '../lib/lastRequest'
 import { trackBooking, STATUS_LABEL } from '../lib/bookings'
+import { listMyReplies, replySeen, markReplySeen } from '../lib/myReviews'
 
 const READ_KEY = 'medcare-notif-read'
 const SEEN_KEY = 'medcare-notif-live-seen'
@@ -51,6 +52,10 @@ function Notifications() {
 
   const wrapRef = useRef(null)
 
+  /* the management's answers on the reviews written from this device */
+  const [replies, setReplies] = useState([])
+  const [seenReplies, setSeenReplies] = useState(() => replySeen())
+
   /* live request status for this device: shown while the service is still
      running, gone by itself once it is done or cancelled */
   const [liveRows, setLiveRows] = useState([])
@@ -88,6 +93,35 @@ function Notifications() {
       clearInterval(timer)
     }
   }, [])
+
+  useEffect(() => {
+    let cancelled = false
+
+    const load = () => {
+      listMyReplies().then((rows) => {
+        if (!cancelled) setReplies(rows)
+      })
+    }
+
+    load()
+    const timer = setInterval(load, 120000)
+
+    return () => {
+      cancelled = true
+      clearInterval(timer)
+    }
+  }, [])
+
+  /* opening the panel counts the answers on screen as seen */
+  useEffect(() => {
+    if (!open || !replies.length) return
+    const next = { ...seenReplies }
+    replies.forEach((row) => {
+      next[row.id] = row.admin_reply_at
+      markReplySeen(row.id, row.admin_reply_at)
+    })
+    setSeenReplies(next)
+  }, [open, replies])
 
   /* opening the panel counts the statuses on screen as seen */
   useEffect(() => {
@@ -131,7 +165,9 @@ function Notifications() {
   }, [open])
 
   const liveNew = liveRows.filter((row) => seen[row.code] !== row.status).length
-  const unread = notifications.filter((n) => !read.includes(n.id)).length + liveNew
+  const replyNew = replies.filter((row) => seenReplies[row.id] !== row.admin_reply_at).length
+  const unread =
+    notifications.filter((n) => !read.includes(n.id)).length + liveNew + replyNew
   const visible = showAll ? notifications : notifications.slice(0, 3)
 
   const markRead = (id) => {
@@ -169,6 +205,26 @@ function Notifications() {
           </div>
 
           <div className="notif-list">
+            {replies.map((row) => (
+              <a
+                key={`reply-${row.id}`}
+                className="notif-live"
+                href={`/reviews#review-${row.id}`}
+                onClick={() => setOpen(false)}
+              >
+                <span className="notif-live-top">
+                  <span className="notif-live-title">
+                    {ar ? 'رد على تقييمك' : 'Reply to your review'}
+                  </span>
+                  <span className="notif-live-dot" aria-hidden="true" />
+                </span>
+                <span className="notif-live-status">{row.admin_reply}</span>
+                <span className="notif-live-link">
+                  {ar ? 'شوف الرد ←' : 'See the reply →'}
+                </span>
+              </a>
+            ))}
+
             {liveRows.map((row) => (
               <a
                 key={row.code}

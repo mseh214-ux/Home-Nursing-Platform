@@ -47,7 +47,7 @@ function AllReviewsPage() {
 
           <p>
             {reviews.length
-              ? `${t('متوسط التقييم')} ${average} / 5 — ${reviews.length} ${t('تقييم')}`
+              ? `${t('متوسط التقييم')} ${average} / 5 — ${countLabel(reviews.length, t)}`
               : t('لا توجد تقييمات حتى الآن.')}
           </p>
 
@@ -61,7 +61,7 @@ function AllReviewsPage() {
         ) : (
           <div className="reviews-page-list">
             {reviews.map((review) => (
-              <article className="review-card" key={review.id}>
+              <article className="review-card" key={review.id} id={`review-${review.id}`}>
                 <h4>{(review.name || '').trim().split(/\s+/).slice(0, 2).join(' ')}</h4>
 
                 <div className="review-rating">

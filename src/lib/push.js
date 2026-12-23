@@ -98,6 +98,38 @@ export async function enablePatientPush(code) {
   return true
 }
 
+/* Visitor side: subscribe this device to the management's answer on one review.
+   The row is keyed by the review id, so only the visitor who wrote it is pushed
+   when a reply is posted. */
+export async function enableReviewPush(reviewId) {
+  if (!pushSupported()) throw new Error('push-unsupported')
+  if (!reviewId) throw new Error('missing-review')
+
+  const permission = await Notification.requestPermission()
+  if (permission !== 'granted') throw new Error('permission-denied')
+
+  const registration = await navigator.serviceWorker.ready
+  const existing = await registration.pushManager.getSubscription()
+
+  const subscription =
+    existing ||
+    (await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+    }))
+
+  const json = subscription.toJSON()
+  const { error } = await supabase.rpc('save_review_push', {
+    p_review_id: reviewId,
+    p_endpoint: json.endpoint,
+    p_p256dh: json.keys.p256dh,
+    p_auth: json.keys.auth,
+  })
+
+  if (error) throw error
+  return true
+}
+
 /* The browser can keep a subscription that never made it into the database
    (a failed save, a cleared row, a reinstall), and then no push reaches the
    device at all. Re-saving on load heals that without asking the user. */

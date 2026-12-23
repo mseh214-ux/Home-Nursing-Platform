@@ -10,6 +10,8 @@ import {
   updateReview,
 } from '../lib/reviews'
 import { accountName, currentSession } from '../lib/auth'
+import { rememberReview, forgetReview } from '../lib/myReviews'
+import { enableReviewPush, pushSupported } from '../lib/push'
 import { fetchProfile } from '../lib/profile'
 
 function Reviews() {
@@ -17,6 +19,7 @@ function Reviews() {
   const [reviews, setReviews] = useState([])
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
+  const [notifyFor, setNotifyFor] = useState({})
   const [name, setName] = useState('')
   const [signedIn, setSignedIn] = useState(false)
   const [me, setMe] = useState('')
@@ -103,6 +106,14 @@ function Reviews() {
       /* the management's formal answer is written straight after the review
          is saved; a lower rating comes back as a draft for the admin */
       if (id) requestAutoReply(id)
+      if (id) rememberReview(id)
+
+      /* the visitor already allowed notifications on this device, so the answer
+         can reach them without asking again */
+      if (id && pushSupported() && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        enableReviewPush(id).catch(() => {})
+        setNotifyFor((prev) => ({ ...prev, [id]: 'on' }))
+      }
 
       setReviews((rows) => [
         {
@@ -170,12 +181,25 @@ function Reviews() {
     setBusyId(review.id)
     try {
       await deleteReview(review.id)
+      forgetReview(review.id)
       setReviews((rows) => rows.filter((row) => row.id !== review.id))
       toast.success(t('التقييم اتحذف'))
     } catch (e) {
       toast.error(t('مش قادر أحذف التقييم'))
     }
     setBusyId('')
+  }
+
+  async function turnOnReplyAlert(review) {
+    setNotifyFor((prev) => ({ ...prev, [review.id]: 'loading' }))
+    try {
+      await enableReviewPush(review.id)
+      setNotifyFor((prev) => ({ ...prev, [review.id]: 'on' }))
+      toast.success(t('تم'), t('هنبلغك على الجهاز ده أول ما يردوا على تقييمك.'))
+    } catch (e) {
+      setNotifyFor((prev) => ({ ...prev, [review.id]: 'off' }))
+      toast.error(t('مقدرناش نشغّل الإشعارات'), t('جرب تاني بعد شوية'))
+    }
   }
 
   return (
@@ -343,6 +367,21 @@ function Reviews() {
 
             <p>{review.admin_reply}</p>
           </div>
+        )}
+
+        {canManage(review) && !review.admin_reply && pushSupported() && (
+          <button
+            type="button"
+            className={notifyFor[review.id] === 'on' ? 'review-notify on' : 'review-notify'}
+            onClick={() => turnOnReplyAlert(review)}
+            disabled={notifyFor[review.id] === 'loading' || notifyFor[review.id] === 'on'}
+          >
+            {notifyFor[review.id] === 'on'
+              ? `🔔 ${t('هنبلغك أول ما يردوا')}`
+              : notifyFor[review.id] === 'loading'
+                ? t('بنجهز الإشعارات...')
+                : `🔔 ${t('بلّغني لما يردوا على تقييمي')}`}
+          </button>
         )}
       </>
     )}
