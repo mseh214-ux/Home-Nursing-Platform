@@ -7,6 +7,8 @@ import { SectionIcon } from './sections'
    delete only runs after a second, explicit confirmation. */
 function DashboardShell({ name, ar, children, onSignOut, onDeleteAccount }) {
   const L = (a, e) => (ar ? a : e)
+  /* the greeting uses the first name only, the way people are greeted */
+  const first = (name || '').trim().split(/\s+/)[0]
   const [confirming, setConfirming] = useState(false)
   const [deleting, setDeleting] = useState(false)
 
@@ -38,8 +40,7 @@ function DashboardShell({ name, ar, children, onSignOut, onDeleteAccount }) {
         </span>
         <div className="dash-hero-text">
           <h1 className="dash-hello">
-            {L('أهلاً، ', 'Welcome, ')}
-            {name || L('بيك', 'there')}
+            {first ? L(`أهلاً ${first}`, `Welcome, ${first}`) : L('أهلاً بيك', 'Welcome')}
           </h1>
           <p className="dash-sub">
             {L('مرحباً بك في حسابك على Medcare', 'Welcome to your Medcare account')}
