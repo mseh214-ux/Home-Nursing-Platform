@@ -139,7 +139,9 @@ export function scrubText(value, max = 300) {
   text = text.replace(/\b[\w.+-]+@[\w-]+\.[\w.-]+\b/g, '[email]')
   text = text.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '[id]')
   text = text.replace(/\+?\d[\d\s()-]{6,}\d/g, '[number]')
-  text = text.replace(/\b[A-Za-z0-9_-]{24,}\b/g, '[token]')
+  /* توكن طويل = سلسلة طويلة فيها أرقام (JWT أو مفتاح). أسماء النطاقات زي
+     home-nursing-platform-tan مفيهاش أرقام فبتفضل زي ما هي */
+  text = text.replace(/\b(?=[A-Za-z0-9_-]{24,}\b)(?=[A-Za-z0-9_-]*\d)[A-Za-z0-9_-]{24,}\b/g, '[token]')
   text = text.replace(/\b(?=[A-Z0-9]{6,10}\b)(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{6,10}\b/g, '[code]')
   /* أي نص عربي حر بيتشال: رسايل الأخطاء التقنية إنجليزي، والنص العربي في
      رسالة خطأ ممكن يكون فيه اسم أو خدمة، فمش بنخزنه */
