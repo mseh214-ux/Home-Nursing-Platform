@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 
 const en = {
+  "رجوع للموقع": "Back to the site",
   "بنجيب الأرقام...": "Fetching the numbers…",
   "نظرة سريعة على الموقع": "A quick look at the site",
   "البانرات اللي بتظهر في الصفحة الرئيسية": "The banners shown on the home page",

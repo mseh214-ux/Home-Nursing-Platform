@@ -10898,3 +10898,67 @@ html[data-fontsize='large'] .app footer {
   border-color: var(--teal-line);
   color: var(--teal-darker);
 }
+
+/* the way back to the site, and the tools that belong to a section */
+.admin-back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.admin-back:hover {
+  background: var(--teal-tint-soft);
+  color: var(--navy);
+  border-color: var(--teal-line);
+}
+
+.admin-back-mobile {
+  display: none;
+}
+
+.admin-section-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.admin-section-tools button {
+  padding: 10px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-section-tools button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+@media (max-width: 860px) {
+  .admin-back-mobile {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 14px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #ffffff;
+    color: var(--teal-dark);
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-decoration: none;
+  }
+}
