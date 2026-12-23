@@ -68,7 +68,7 @@ export async function listComplaints() {
 
   const { data, error } = await supabase
     .from('complaints')
-    .select('id, code, name, phone, kind, booking_code, message, status, reply, replied_at, created_at, auto_reply, auto_reply_at')
+    .select('id, code, name, phone, kind, booking_code, message, status, reply, replied_at, created_at, reply_auto')
     .order('created_at', { ascending: false })
     .limit(300)
 
@@ -83,6 +83,8 @@ export async function replyToComplaint(id, { reply, status }) {
   const patch = {
     reply: text || null,
     replied_at: text ? new Date().toISOString() : null,
+    /* a real answer replaces the automatic one */
+    reply_auto: false,
   }
 
   if (status) patch.status = status

@@ -1511,18 +1511,12 @@ function Admin() {
 
                     <p className="admin-complaint-text">{item.message}</p>
 
-                    {item.auto_reply && (
-                      <div className="admin-complaint-reply auto">
-                        <span className="admin-complaint-reply-head">
-                          {t('الرد التلقائي')}
-                        </span>
-                        <p>{item.auto_reply}</p>
-                      </div>
-                    )}
 
                     {item.reply && complaintReply[item.id] === undefined && (
-                      <div className="admin-complaint-reply">
-                        <span className="admin-complaint-reply-head">{t('الرد')}</span>
+                      <div className={item.reply_auto ? 'admin-complaint-reply auto' : 'admin-complaint-reply'}>
+                        <span className="admin-complaint-reply-head">
+                          {item.reply_auto ? t('الرد (تلقائي)') : t('الرد')}
+                        </span>
                         <p>{item.reply}</p>
                         <button
                           type="button"
