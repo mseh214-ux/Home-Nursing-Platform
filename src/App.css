@@ -12689,3 +12689,44 @@ html[data-fontsize='large'] .app footer {
     order: -1;
   }
 }
+
+/* ---------------------------------------------------- الموبايل: سلة المحذوفات والبث */
+@media (max-width: 860px) {
+  /* الشريط السفلي بقى فيه ١٠ أقسام، فبيتزحلق بدل ما يتزنق */
+  .admin-nav-links {
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .admin-nav-links::-webkit-scrollbar {
+    display: none;
+  }
+
+  .admin-nav-link {
+    flex: 0 0 auto;
+    min-width: 64px;
+    white-space: nowrap;
+  }
+
+  .trash-row,
+  .bc-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 8px;
+  }
+
+  .trash-row .mon-kind,
+  .bc-row .mon-kind {
+    justify-self: start;
+  }
+
+  .trash-row .mon-message,
+  .bc-row .mon-message {
+    grid-column: 1 / -1;
+    white-space: normal;
+  }
+
+  .trash-actions {
+    grid-column: 1 / -1;
+  }
+}
