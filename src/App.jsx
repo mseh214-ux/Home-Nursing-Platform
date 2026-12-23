@@ -10,6 +10,7 @@ import About from './components/About'
 import BookingPage from './components/BookingPage'
 import Footer from './components/Footer'
 import Reviews from './components/Reviews'
+import AppDownload from './components/AppDownload'
 import Faq from './components/Faq'
 import Admin from './components/Admin'
 import BottomBar from './components/BottomBar'
@@ -200,6 +201,7 @@ function Shell() {
       <Services />
       <About />
       <Reviews />
+      <AppDownload />
       <Faq />
       <Footer />
       <BottomBar />

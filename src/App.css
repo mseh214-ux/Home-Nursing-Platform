@@ -10463,3 +10463,128 @@ html[data-fontsize='large'] .app footer {
 [data-theme='dark'] .intro-verse-text {
   color: var(--teal);
 }
+
+/* the Android app download strip on the home page */
+.app-download {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 20px 8px;
+}
+
+.app-download-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px 22px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #002868 0%, #003b78 100%);
+  color: #ffffff;
+  box-shadow: 0 16px 34px rgba(0, 40, 104, 0.18);
+}
+
+.app-download-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: rgba(127, 214, 221, 0.16);
+  color: #7fd6dd;
+}
+
+.app-download-icon svg {
+  width: 30px;
+  height: 30px;
+}
+
+.app-download-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.app-download-text h2 {
+  margin: 0 0 4px;
+  font-size: 1.08rem;
+  color: #ffffff;
+}
+
+.app-download-text p {
+  margin: 0;
+  color: #cfdceb;
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+.app-download-action {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+}
+
+.app-download-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  background: #008890;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.95rem;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 10px 20px rgba(0, 136, 144, 0.32);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.app-download-btn:hover,
+.app-download-btn:focus-visible {
+  background: #00727c;
+  transform: translateY(-1px);
+}
+
+.app-download-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.app-download-note {
+  max-width: 240px;
+  color: #a8c3e0;
+  font-size: 0.72rem;
+  line-height: 1.6;
+  text-align: end;
+}
+
+@media (max-width: 760px) {
+  .app-download {
+    padding: 0 14px 4px;
+  }
+
+  .app-download-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px;
+    text-align: start;
+  }
+
+  .app-download-action {
+    width: 100%;
+    align-items: stretch;
+  }
+
+  .app-download-btn {
+    width: 100%;
+  }
+
+  .app-download-note {
+    max-width: none;
+    text-align: center;
+  }
+}

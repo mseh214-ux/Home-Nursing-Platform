@@ -1,6 +1,11 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 
 const en = {
+  "كود التأكيد": "Confirmation code",
+  "حمّل تطبيق ميدكير": "Get the Medcare app",
+  "تطبيق ميدكير لأندرويد: احجز خدمتك وتابع طلبك من الموبايل.": "The Medcare Android app: book a service and follow your request from your phone.",
+  "تحميل التطبيق": "Download the app",
+  "أندرويد هيقولك إن التثبيت من خارج المتجر، اختار «سماح».": "Android will warn that this install is from outside the store. Choose \"Allow\".",
   "بعتنا كود من 6 أرقام على الإيميل ده. اكتب الكود تحت وهنفعّل حسابك على طول. لو مش لاقي الرسالة بص في الـ Spam.":
     "We sent a 6-digit code to this address. Type it below and your account is activated right away. If you cannot find the message, check Spam.",
   "ولو الرسالة فيها لينك، اضغط عليه وهيفعّل حسابك على طول من غير كود.":
