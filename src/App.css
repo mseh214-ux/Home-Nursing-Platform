@@ -1896,8 +1896,12 @@ a {
     align-items: stretch;
   }
 
+  /* نفس طول بيانات الحجز، والمحتوى في النص */
   .booking-info {
     padding: 24px 20px;
+    align-self: stretch;
+    position: static;
+    justify-content: center;
   }
 
   .booking-info-logo {
