@@ -22,16 +22,39 @@ const KIND_LABEL = {
 
 /* the only facts the answer may use: the services the site actually offers,
    and whether each one is open for booking or still «قريبًا» */
-function serviceFacts() {
+async function soonSlugs() {
+  try {
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/public_service_status`, {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        'Content-Type': 'application/json',
+        'Accept-Profile': 'public',
+        'Content-Profile': 'public',
+      },
+      body: '{}',
+    })
+    if (!response.ok) return null
+    const data = await response.json()
+    return Array.isArray(data && data.soon) ? data.soon : null
+  } catch (error) {
+    return null
+  }
+}
+
+/* حالة كل خدمة بتيجي من إعدادات الموقع؛ لو القراءة فشلت بنرجع للي في الكود */
+function serviceFacts(soon) {
   return services
     .map((service) => {
-      const state = service.soon ? 'قريبًا (مش متاحة للحجز)' : 'متاحة للحجز'
+      const isSoon = soon ? soon.includes(service.slug) : Boolean(service.soon)
+      const state = isSoon ? 'قريبًا (مش متاحة للحجز)' : 'متاحة للحجز'
       return `- ${service.title} — ${state}`
     })
     .join('\n')
 }
 
-function systemPrompt() {
+function systemPrompt(soon) {
   return `انت بتكتب الردود الرسمية باسم إدارة "ميدكير" (شركة تمريض منزلي في مصر) على الشكاوى والاستفسارات اللي بتيجي من موقعها.
 
 القواعد الأساسية:
@@ -49,7 +72,7 @@ function systemPrompt() {
 - لو السؤال محتاج معلومة مش عندك (توفر خدمة في منطقة، سعر، مدة، موعد، تفاصيل تشغيلية): متجاوبش من دماغك، وقول إن الفريق هيراجع الطلب وهيرجعله بالتفاصيل.
 
 قائمة خدمات الموقع الحقيقية (دي كل اللي عندك، وممنوع تضيف عليها):
-${serviceFacts()}
+${serviceFacts(soon)}
 
 طريقة الرد على الاستفسار عن خدمة:
 - لو الخدمة اللي بيسأل عنها موجودة في القائمة ومكتوب "متاحة للحجز": قول إن الخدمة ضمن خدمات الشركة، وإن الفريق هيتواصل معاه لتأكيد التفاصيل والتوفر في منطقته.
@@ -67,7 +90,7 @@ ${complaint.booking_code ? `كود الحجز المرتبط: ${complaint.bookin
 نص الشكوى: ${complaint.message || '(بدون نص)'}`
 
   const payload = {
-    systemInstruction: { parts: [{ text: systemPrompt() }] },
+    systemInstruction: { parts: [{ text: systemPrompt(await soonSlugs()) }] },
     contents: [{ role: 'user', parts: [{ text: userText }] }],
     generationConfig: { temperature: 0.6, maxOutputTokens: 400 },
   }

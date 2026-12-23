@@ -31,6 +31,7 @@ export async function createBooking(booking) {
     p_time: booking.time,
     p_notes: booking.notes,
     p_documents: Array.isArray(booking.documents) ? booking.documents : [],
+    p_discount_code: booking.discountCode || null,
   })
 
   if (error) throw error

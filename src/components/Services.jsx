@@ -1,8 +1,10 @@
 import { services } from '../data/services'
 import { useLang } from '../i18n'
+import { useServiceAvailability } from '../lib/siteSettings'
 
 function Services() {
   const { t, lang } = useLang()
+  const isSoonService = useServiceAvailability()
   const ar = lang === 'ar'
 
   return (
@@ -29,6 +31,7 @@ function Services() {
       <div className="services-grid services-grid--flat">
 
         {services.map((service) => {
+          const isSoon = isSoonService(service)
           const body = (
             <span className="service-head">
               <span className="service-icon">
@@ -41,7 +44,7 @@ function Services() {
 
               <span className="service-title-row">
                 <h3>{t(service.title)}</h3>
-                {service.soon ? (
+                {isSoon ? (
                   <span className="service-soon">{t('قريبًا')}</span>
                 ) : (
                   <span className="service-chevron" aria-hidden="true">
@@ -58,7 +61,7 @@ function Services() {
           )
 
           /* a service he does not offer yet is shown, but it is not a link */
-          if (service.soon) {
+          if (isSoon) {
             return (
               <div className="service-card service-card--soon" key={service.id}>
                 {body}

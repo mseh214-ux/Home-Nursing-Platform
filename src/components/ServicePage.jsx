@@ -7,10 +7,11 @@ import BottomBar from './BottomBar'
 import ChatBot from './ChatBot'
 import { toast } from '../lib/toast'
 import DocUpload from './DocUpload'
-import { getSiteConfig, waNumber } from '../lib/siteSettings'
+import { getSiteConfig, useServiceAvailability, waNumber } from '../lib/siteSettings'
 
 function ServicePage({ slug }) {
   const { t, lang } = useLang()
+  const isSoonService = useServiceAvailability()
   const ar = lang === 'ar'
 
   const service = services.find((item) => item.slug === slug)
@@ -185,7 +186,7 @@ function ServicePage({ slug }) {
           </div>
 
           <div className="service-page-actions">
-            {service.soon ? (
+            {isSoonService(service) ? (
               <p className="service-page-soon">
                 {ar
                   ? 'الخدمة دي لسه مش متاحة للحجز، وهنعلن عنها قريبًا. تقدر تسألنا عليها على واتساب.'

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
+import { DiscountsCard, HoursCard, PricesCard, ServicesCard } from './AdminSiteExtras'
 import {
   DAY_NAMES_AR,
   DAY_NAMES_EN,
@@ -39,6 +40,9 @@ const AUDIT_LABELS = {
   social_tiktok: 'لينك تيك توك',
   maintenance_on: 'وضع الصيانة',
   maintenance_message: 'رسالة الصيانة',
+  booking_hours_by_day: 'مواعيد مختلفة لكل يوم',
+  services_soon: 'حالة الخدمات',
+  urgent_fee_pct: 'رسوم الطلب الطارئ',
 }
 
 const ERROR_TEXT = {
@@ -406,6 +410,12 @@ export default function AdminSettings() {
         />
       </section>
 
+      <PricesCard />
+
+      <ServicesCard />
+
+      <HoursCard />
+
       {/* ---------------------------------------------------- الإشعارات */}
       <section className="settings-card">
         <header>
@@ -597,6 +607,8 @@ export default function AdminSettings() {
           <small>{t('دي الرسالة اللي الزائر هيشوفها، ومعاها رقم التواصل بتاعك.')}</small>
         </label>
       </section>
+
+      <DiscountsCard />
 
       <section className="settings-card">
         <header>

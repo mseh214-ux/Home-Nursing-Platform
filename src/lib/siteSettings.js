@@ -258,6 +258,61 @@ export async function bookingDayInfo(dateISO) {
   }
 }
 
+/* ---------------- الأسعار وحالة الخدمات ---------------- */
+
+export async function publicServicePrices() {
+  if (!supabase) return []
+  try {
+    const { data, error } = await supabase.rpc('public_service_prices')
+    if (error) return []
+    return Array.isArray(data) ? data : []
+  } catch (e) {
+    return []
+  }
+}
+
+export async function publicServiceStatus() {
+  if (!supabase) return []
+  try {
+    const { data, error } = await supabase.rpc('public_service_status')
+    if (error) return []
+    return Array.isArray(data?.soon) ? data.soon : []
+  } catch (e) {
+    return []
+  }
+}
+
+/* الخدمات اللي معلّمة «قريبًا» بتيجي من الإعدادات، والكود مجرد افتراضي */
+export function useServiceAvailability() {
+  const [soon, setSoon] = useState([])
+
+  useEffect(() => {
+    let alive = true
+    publicServiceStatus().then((list) => {
+      if (alive) setSoon(list)
+    })
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  return (service) => {
+    if (!service) return false
+    if (soon.length) return soon.includes(service.slug)
+    return Boolean(service.soon)
+  }
+}
+
+export async function checkDiscountCode(code, amount) {
+  if (!supabase) return { ok: false, reason: 'not-configured' }
+  const { data, error } = await supabase.rpc('check_discount', {
+    p_code: code,
+    p_amount: Number(amount) || 0,
+  })
+  if (error) return { ok: false, reason: 'error' }
+  return data || { ok: false, reason: 'error' }
+}
+
 /* ---------------- admin side ---------------- */
 
 function fail(error) {
@@ -297,6 +352,64 @@ export async function adminAddAdmin(email) {
 export async function adminRemoveAdmin(email) {
   if (!supabase) throw new Error('not-configured')
   const { data, error } = await supabase.rpc('admin_remove_admin', { p_email: email })
+  if (error) fail(error)
+  return data
+}
+
+export async function adminPricesGet() {
+  const { data, error } = await supabase.rpc('admin_prices_get')
+  if (error) fail(error)
+  return data
+}
+
+export async function adminPricesSave(payload) {
+  const { data, error } = await supabase.rpc('admin_prices_save', { p: payload })
+  if (error) fail(error)
+  cache = null
+  loadSiteConfig(true)
+  return data
+}
+
+export async function adminBookingHoursGet() {
+  const { data, error } = await supabase.rpc('admin_booking_hours_get')
+  if (error) fail(error)
+  return data
+}
+
+export async function adminBookingHoursSave(payload) {
+  const { data, error } = await supabase.rpc('admin_booking_hours_save', { p: payload })
+  if (error) fail(error)
+  cache = null
+  loadSiteConfig(true)
+  return data
+}
+
+export async function adminServicesStatusGet() {
+  const { data, error } = await supabase.rpc('admin_services_status_get')
+  if (error) fail(error)
+  return data
+}
+
+export async function adminServicesStatusSave(soon) {
+  const { data, error } = await supabase.rpc('admin_services_status_save', { p: { soon } })
+  if (error) fail(error)
+  return data
+}
+
+export async function adminDiscountsGet() {
+  const { data, error } = await supabase.rpc('admin_discounts_get')
+  if (error) fail(error)
+  return data
+}
+
+export async function adminDiscountSave(payload) {
+  const { data, error } = await supabase.rpc('admin_discount_save', { p: payload })
+  if (error) fail(error)
+  return data
+}
+
+export async function adminDiscountDelete(id) {
+  const { data, error } = await supabase.rpc('admin_discount_delete', { p_id: id })
   if (error) fail(error)
   return data
 }

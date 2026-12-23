@@ -15,6 +15,9 @@ import {
   addDays,
   bookingDayInfo,
   bookingErrorText,
+  checkDiscountCode,
+  publicServicePrices,
+  useServiceAvailability,
   scheduleProblem,
   todayISO,
   useSiteConfig,
@@ -32,6 +35,11 @@ function Booking() {
   const [pushState, setPushState] = useState('idle')
   const [dateValue, setDateValue] = useState('')
   const [dayInfo, setDayInfo] = useState(null)
+  const [priceRows, setPriceRows] = useState([])
+  const [promo, setPromo] = useState('')
+  const [promoInfo, setPromoInfo] = useState(null)
+  const [promoBusy, setPromoBusy] = useState(false)
+  const isSoonService = useServiceAvailability()
 
 const durationOptions = [
   { value: t('زيارة'), label: t('زيارة') },
@@ -178,6 +186,17 @@ const nurseOptions = [
     }
   }, [])
 
+  /* الأسعار بقت من إعدادات الموقع، والكود ده احتياطي لو القاعدة ما ردّتش */
+  useEffect(() => {
+    let alive = true
+    publicServicePrices().then((rows) => {
+      if (alive) setPriceRows(Array.isArray(rows) ? rows : [])
+    })
+    return () => {
+      alive = false
+    }
+  }, [])
+
   const serviceValue = serviceId ? String(serviceId) : ''
 
   /* أيام ومواعيد الحجز بتيجي من إعدادات الموقع، والقواعد دي بتتنفذ هنا
@@ -191,6 +210,32 @@ const nurseOptions = [
       : openDays.map((d) => dayNames[d]).join('، ')
   const minBookingDate = todayISO()
   const maxBookingDate = addDays(minBookingDate, bookingRules.horizon_days)
+
+  async function applyPromo() {
+    const code = promo.trim()
+    if (!code || promoBusy) return
+    setPromoBusy(true)
+    const result = await checkDiscountCode(code, totalNow || 0)
+    setPromoInfo(result)
+    setPromoBusy(false)
+
+    if (result && result.ok) {
+      toast.success(
+        t('تم تطبيق الخصم'),
+        `${t('الخصم')} ${result.discount} ${t('ج.م')}`,
+      )
+    } else {
+      const reason = String((result && result.reason) || '')
+      toast.error(
+        t('الكود مش صالح'),
+        reason === 'expired'
+          ? t('الكود ده انتهت صلاحيته.')
+          : reason === 'used-up'
+            ? t('الكود ده وصل لأقصى عدد استخدامات.')
+            : t('اتأكد من الكود وجرب تاني.'),
+      )
+    }
+  }
 
   async function onDateChange(value) {
     setDateValue(value)
@@ -223,11 +268,19 @@ const nurseOptions = [
   }
   const pickedService = services.find((s) => s.id === serviceId) || null
   const isShiftService = serviceId === SHIFTS_SERVICE_ID
-  const priceNow = !pickedService
+  const codePrice = !pickedService
     ? null
     : isShiftService
       ? shiftPriceByLabel[shift] || null
       : pickedService.priceFrom || null
+
+  const dbRow = pickedService
+    ? priceRows.find(
+        (row) => row.service === pickedService.title && row.duration === (isShiftService ? shift : duration),
+      )
+    : null
+
+  const priceNow = dbRow && Number(dbRow.price) > 0 ? Number(dbRow.price) : codePrice
 
   /* رسوم الطلب الطارئ: +٥٠٪ على سعر الخدمة لما العميل يختار «طارئ الآن» */
   const URGENT_FEE_PCT = 0.5
@@ -371,6 +424,7 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
         time: urgencyValue === 'scheduled' ? time : null,
         notes: savedNotes,
         documents: docs,
+        discountCode: promoInfo && promoInfo.ok ? promo.trim() : null,
       })
       /* the age lives in its own column, so it is written once the booking
          exists; an older database without the column simply ignores it */
@@ -658,7 +712,7 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
             >
               <option value="" disabled>{t('اختر الخدمة المطلوبة')}</option>
 
-              {services.filter((service) => !service.soon).map((service) => (
+              {services.filter((service) => !isSoonService(service)).map((service) => (
                 <option key={service.id} value={service.id}>
                   {t(service.title)}
                 </option>
@@ -910,8 +964,8 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
                   id="booking-time"
                   type="time"
                   name="time"
-                  min={bookingRules.open}
-                  max={bookingRules.close}
+                  min={(dayInfo && dayInfo.open) || bookingRules.open}
+                  max={(dayInfo && dayInfo.close) || bookingRules.close}
                   required
                 />
               </div>
@@ -923,8 +977,9 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
                     : 'booking-schedule-note'
                 }
               >
-                {t('بنستقبل الحجوزات')} {openDaysText} {t('من')} {bookingRules.open}{' '}
-                {t('لـ')} {bookingRules.close}.
+                {t('بنستقبل الحجوزات')} {openDaysText} {t('من')}{' '}
+                {(dayInfo && dayInfo.open) || bookingRules.open} {t('لـ')}{' '}
+                {(dayInfo && dayInfo.close) || bookingRules.close}.
                 {bookingRules.min_notice_hours > 0
                   ? ` ${t('وأقل مدة قبل الموعد')} ${bookingRules.min_notice_hours} ${t('ساعة.')}`
                   : ''}
@@ -1130,6 +1185,34 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
                   {t('المواصلات حسب المنطقة، والسعر النهائي بنأكده معاك قبل الزيارة.')}
                 </p>
               </div>
+
+                <div className="booking-promo">
+                  <label htmlFor="booking-promo">{t('كود خصم (اختياري)')}</label>
+                  <div className="booking-promo-row">
+                    <input
+                      id="booking-promo"
+                      type="text"
+                      dir="ltr"
+                      value={promo}
+                      placeholder="EID25"
+                      onChange={(e) => {
+                        setPromo(e.target.value.toUpperCase())
+                        setPromoInfo(null)
+                      }}
+                    />
+                    <button type="button" onClick={applyPromo} disabled={promoBusy || !promo.trim()}>
+                      {promoBusy ? t('بنتأكد...') : t('تطبيق')}
+                    </button>
+                  </div>
+                  {promoInfo && promoInfo.ok && (
+                    <p className="booking-promo-ok">
+                      {t('الخصم')} {promoInfo.discount} {t('ج.م')} · {t('الإجمالي بعد الخصم')} {promoInfo.total} {t('ج.م')}
+                    </p>
+                  )}
+                  {promoInfo && !promoInfo.ok && (
+                    <p className="booking-promo-bad">{t('الكود مش صالح')}</p>
+                  )}
+                </div>
 
                 <div className="booking-pay">
                   <span className="booking-pay-head">{t('طريقة الدفع')}</span>
