@@ -2,7 +2,7 @@ import { services } from '../src/data/services.js'
 
 /* The assistant answers from the site's own facts. The key lives in the Vercel
    environment, so nothing secret reaches the browser. */
-const MODELS = ['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-2.5-flash']
+const MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite', 'gemini-flash-latest']
 
 const WHATSAPP = '201021323348'
 
@@ -116,7 +116,7 @@ export default async function handler(req, res) {
     generationConfig: {
       temperature: 0.35,
       topP: 0.9,
-      maxOutputTokens: 220,
+      maxOutputTokens: 400,
     },
     safetySettings: [
       { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
