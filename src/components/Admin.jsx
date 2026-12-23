@@ -1041,11 +1041,9 @@ function Admin() {
               </button>
             )}
 
-            {section !== 'visits' && (
-              <button type="button" onClick={load} disabled={loadingList}>
-                {loadingList ? t('بنجيب...') : t('تحديث')}
-              </button>
-            )}
+            <button type="button" onClick={load} disabled={loadingList}>
+              {loadingList ? t('بنجيب...') : t('تحديث')}
+            </button>
 
             <button type="button" className="admin-out" onClick={signOut}>
               {t('خروج')}
@@ -1301,7 +1299,6 @@ function Admin() {
         {section === 'reviews' && (
           <>
         <section className="admin-reviews">
-          <h3>{t('التقييمات')}</h3>
 
           {reviews.length === 0 ? (
             <p className="admin-empty">{t('مفيش تقييمات لسه.')}</p>
@@ -1486,11 +1483,6 @@ function Admin() {
         {section === 'visits' && visits && (
           <div className="admin-visits-page">
             <div className="admin-visits">
-            <div className="admin-visits-head">
-              <h3>{t('زيارات الموقع')}</h3>
-              <span>{t('بدون كوكيز، وزياراتك إنت مش محسوبة')}</span>
-            </div>
-
             <div className="admin-visits-grid">
               <div className="admin-visit-stat">
                 <strong>{visits.today ?? 0}</strong>

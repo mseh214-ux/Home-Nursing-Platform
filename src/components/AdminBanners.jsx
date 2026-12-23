@@ -184,7 +184,6 @@ export default function AdminBanners() {
     <section className="admin-banners">
       <header className="admin-banners-head">
         <div>
-          <h3>{t('الإعلانات')}</h3>
           <p>{t('بانر بيظهر للزوار تحت القائمة في الصفحة الرئيسية. تقدر تحدد نص وصورة ولينك ومدة.')}</p>
         </div>
 
