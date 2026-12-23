@@ -31,6 +31,7 @@ import SupportPage from './components/SupportPage'
 import { Analytics } from '@vercel/analytics/react'
 import { refreshPushSubscription } from './lib/push'
 import { loadSiteConfig, prettyPhone, telHref, useSiteConfig, waHref } from './lib/siteSettings'
+import { dismissSplash } from './lib/splash'
 import logoMark from './assets/logo-mark.png'
 import { runDueAutoReplies, sweepLateReplies } from './lib/autoReply'
 
@@ -115,6 +116,11 @@ function App() {
   const isLoginPage = path === '/login'
   const isPrivacyPage = path === '/privacy'
   const isAccountPage = /^\/account(\/[a-z-]+)?$/.test(path)
+
+  /* الصيانة أهم من شاشة الافتتاح: بتتشال فورًا عشان ما تتغطاش */
+  if (siteConfig.maintenance.on && !isAdminPage) {
+    dismissSplash(true)
+  }
 
   if (siteConfig.maintenance.on && !isAdminPage) {
     return (

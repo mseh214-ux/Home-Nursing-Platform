@@ -45,6 +45,17 @@
       rel="stylesheet"
     />
     <script>
+      /* شاشة الافتتاح مرة واحدة مع كل فتح للتطبيق، مش مع كل نقلة جواه */
+      try {
+        if (sessionStorage.getItem('medcare-splash') === '1') {
+          document.documentElement.classList.add('splash-skip')
+        } else {
+          sessionStorage.setItem('medcare-splash', '1')
+        }
+        window.__splashStart = performance.now()
+      } catch (e) {}
+    </script>
+    <script>
       try {
         if (localStorage.getItem('medcare-theme') === 'dark') {
           document.documentElement.setAttribute('data-theme', 'dark');
@@ -55,95 +66,201 @@
       } catch (e) {}
     </script>
     <style>
-      /* shown before the bundle arrives, on every page and every route */
-      #boot-loader {
+      /* شاشة الافتتاح: بترسم من أول لحظة قبل ما الـbundle يوصل، وبتغطي
+         التحميل كله. بتتشال من الجافاسكريبت بعد الرسم، وفي حالة إن الجافاسكريبت
+         وقع بتبهت لوحدها بعد ٤ ثواني. */
+      #splash {
         position: fixed;
         inset: 0;
         z-index: 9999;
         display: grid;
         place-items: center;
         background: #ffffff;
-        transition: opacity 0.28s ease;
-        font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+        transition: opacity 0.36s ease, transform 0.36s ease;
+        --mark-1: #002868;
+        --mark-2: #008890;
       }
-      #boot-loader .boot-inner {
+
+      #splash.is-leaving {
+        opacity: 0;
+        transform: translateY(-10px);
+        pointer-events: none;
+      }
+
+      html.splash-skip #splash {
+        display: none;
+      }
+
+      #splash .splash-stage {
         display: grid;
         justify-items: center;
         gap: 14px;
+        animation: splash-settle 0.9s cubic-bezier(0.22, 0.75, 0.3, 1) both;
       }
-      #boot-loader .boot-ring {
-        width: 38px;
-        height: 38px;
-        border-radius: 50%;
-        border: 3px solid rgba(0, 40, 104, 0.12);
-        border-top-color: #008890;
-        animation: boot-spin 0.8s linear infinite;
+
+      #splash .splash-mark {
+        width: 108px;
+        height: 108px;
+        overflow: visible;
       }
-      #boot-loader .boot-word {
-        color: #002868;
+
+      #splash .s-head {
+        fill: var(--mark-1);
+        transform-origin: 36px 30px;
+        animation: splash-pop 0.4s cubic-bezier(0.2, 0.8, 0.3, 1.3) both;
+      }
+
+      #splash .s-head-2 {
+        fill: var(--mark-2);
+        transform-origin: 66px 45px;
+        animation: splash-pop 0.36s cubic-bezier(0.2, 0.8, 0.3, 1.3) 0.26s both;
+      }
+
+      #splash .s-body,
+      #splash .s-body-2 {
+        fill: none;
+        stroke-width: 7;
+        stroke-linecap: round;
+        stroke-dasharray: 62;
+        stroke-dashoffset: 62;
+      }
+
+      #splash .s-body {
+        stroke: var(--mark-1);
+        animation: splash-draw 0.52s ease-out 0.1s both;
+      }
+
+      #splash .s-body-2 {
+        stroke: var(--mark-2);
+        animation: splash-draw 0.46s ease-out 0.36s both;
+      }
+
+      #splash .splash-word {
+        display: grid;
+        justify-items: center;
+        gap: 2px;
+        opacity: 0;
+        animation: splash-word 0.34s ease-out 0.5s both;
+        font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      }
+
+      #splash .splash-word strong {
+        color: var(--mark-1);
+        font-size: 26px;
         font-weight: 800;
-        letter-spacing: 2px;
-        font-size: 18px;
-      }
-      #boot-loader .boot-sub-en {
-        display: none;
+        letter-spacing: 0.5px;
       }
 
-      html[lang='en'] #boot-loader .boot-sub-ar {
-        display: none;
+      #splash .splash-word span {
+        color: var(--mark-2);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 3px;
+        text-transform: uppercase;
       }
 
-      html[lang='en'] #boot-loader .boot-sub-en {
-        display: inline;
-      }
-
-      #boot-loader .boot-sub {
-        color: rgba(27, 43, 63, 0.55);
-        font-size: 12.5px;
-      }
-      [data-theme='dark'] #boot-loader {
+      [data-theme='dark'] #splash {
         background: #071524;
+        --mark-1: #e6eef8;
+        --mark-2: #7fd6dd;
       }
-      [data-theme='dark'] #boot-loader .boot-ring {
-        border-color: rgba(220, 232, 246, 0.18);
-        border-top-color: #4fd0da;
-      }
-      [data-theme='dark'] #boot-loader .boot-word {
-        color: #dce8f6;
-      }
-      [data-theme='dark'] #boot-loader .boot-sub {
-        color: rgba(220, 232, 246, 0.6);
-      }
-      @keyframes boot-spin {
+
+      @keyframes splash-pop {
+        from {
+          opacity: 0;
+          transform: scale(0.35);
+        }
         to {
-          transform: rotate(360deg);
+          opacity: 1;
+          transform: scale(1);
         }
       }
-      body.app-ready #boot-loader {
-        opacity: 0;
-        visibility: hidden;
-        pointer-events: none;
+
+      @keyframes splash-draw {
+        to {
+          stroke-dashoffset: 0;
+        }
       }
+
+      @keyframes splash-settle {
+        0% {
+          transform: scale(0.96);
+        }
+        70% {
+          transform: scale(1.02);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      @keyframes splash-word {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* لو الجافاسكريبت ما اشتغلش خالص */
+      #splash {
+        animation: splash-failsafe 0.4s ease 4s forwards;
+      }
+
+      @keyframes splash-failsafe {
+        to {
+          opacity: 0;
+          visibility: hidden;
+        }
+      }
+
+      /* احترام تقليل الحركة: اللوجو ثابت، وبتهت بهدوء */
       @media (prefers-reduced-motion: reduce) {
-        #boot-loader .boot-ring {
-          animation-duration: 2.4s;
+        #splash .splash-stage,
+        #splash .s-head,
+        #splash .s-head-2,
+        #splash .s-body,
+        #splash .s-body-2,
+        #splash .splash-word {
+          animation: none;
+        }
+        #splash .splash-word {
+          opacity: 1;
+        }
+        #splash .s-body,
+        #splash .s-body-2 {
+          stroke-dashoffset: 0;
+        }
+        #splash.is-leaving {
+          transform: none;
+          transition: opacity 0.2s ease;
         }
       }
     </style>
     <noscript>
       <style>
-        #boot-loader {
+        #splash {
           display: none;
         }
       </style>
     </noscript>
   </head>
   <body>
-    <div id="boot-loader" aria-hidden="true">
-      <div class="boot-inner">
-        <span class="boot-ring"></span>
-        <span class="boot-word">Medcare</span>
-        <span class="boot-sub"><span class="boot-sub-ar">لحظة...</span><span class="boot-sub-en">One moment...</span></span>
+    <div id="splash" role="status" aria-label="ميدكير">
+      <div class="splash-stage">
+        <svg class="splash-mark" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+          <circle class="s-head" cx="36" cy="30" r="11" />
+          <path class="s-body" d="M17 74a19 19 0 0 1 38 0" />
+          <circle class="s-head-2" cx="66" cy="45" r="7" />
+          <path class="s-body-2" d="M54 74a12 12 0 0 1 24 0" />
+        </svg>
+        <div class="splash-word">
+          <strong>ميدكير</strong>
+          <span>Medcare</span>
+        </div>
       </div>
     </div>
     <div id="root"></div>
