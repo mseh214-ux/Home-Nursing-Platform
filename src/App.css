@@ -12492,3 +12492,200 @@ html[data-fontsize='large'] .app footer {
     justify-self: start;
   }
 }
+
+/* ---------------------------------------------------- المحذوفات */
+.trash-row {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  cursor: default;
+}
+
+.trash-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.trash-restore {
+  padding: 7px 14px;
+  border: 1px solid var(--teal-line);
+  border-radius: 9px;
+  background: var(--teal-tint);
+  color: var(--teal-darker);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.trash-restore:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ---------------------------------------------------- الإشعارات الجماعية */
+.bc-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(250px, 0.85fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.bc-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.bc-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  cursor: pointer;
+}
+
+.bc-confirm input {
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  accent-color: #008890;
+  flex: none;
+}
+
+.bc-send {
+  padding: 11px 24px;
+  border: 0;
+  border-radius: 11px;
+  background: #008890;
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bc-send:hover:not(:disabled) {
+  background: #007077;
+}
+
+.bc-send:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.bc-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.bc-preview-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.bc-phone {
+  width: 262px;
+  max-width: 100%;
+  padding: 8px 10px 24px;
+  border-radius: 30px;
+  background: #0b1220;
+  box-shadow: 0 14px 34px rgba(11, 18, 32, 0.22);
+}
+
+.bc-phone-time {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 14px 8px;
+  color: #e6eef8;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.bc-phone-dots {
+  width: 34px;
+  height: 8px;
+  border-radius: 6px;
+  background: rgba(230, 238, 248, 0.35);
+}
+
+.bc-notif {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+}
+
+.bc-notif img {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  flex: none;
+}
+
+.bc-notif-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.bc-notif-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: #5b6b7f;
+  font-size: 0.66rem;
+}
+
+.bc-notif-top strong {
+  color: #1b2b3f;
+}
+
+.bc-notif b {
+  color: #0d1b2a;
+  font-size: 0.82rem;
+  word-break: break-word;
+}
+
+.bc-notif p {
+  margin: 0;
+  color: #3d4d61;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.bc-row {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  cursor: default;
+}
+
+.bc-history-body {
+  margin: 0;
+  padding: 0 14px 12px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 860px) {
+  .bc-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bc-preview {
+    order: -1;
+  }
+}

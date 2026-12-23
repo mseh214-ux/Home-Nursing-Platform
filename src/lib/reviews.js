@@ -147,7 +147,8 @@ export async function clearReviewDraft(id) {
 export async function deleteReview(id) {
   if (!supabase) throw new Error('supabase is not configured')
 
-  const { error } = await supabase.from('reviews').delete().eq('id', id)
+  /* الحذف بيوديه سلة المحذوفات، ومنها يترجع أو يتمسح نهائي */
+  const { error } = await supabase.rpc('admin_trash', { p_kind: 'review', p_id: id })
   if (error) throw error
 }
 

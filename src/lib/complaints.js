@@ -185,6 +185,7 @@ export async function clearComplaintReply(id) {
 export async function deleteComplaint(id) {
   if (!supabase) throw new Error('supabase is not configured')
 
-  const { error } = await supabase.rpc('admin_delete_complaint', { p_id: id })
+  /* الحذف بيوديه سلة المحذوفات، ومنها يترجع أو يتمسح نهائي */
+  const { error } = await supabase.rpc('admin_trash', { p_kind: 'complaint', p_id: id })
   if (error) throw error
 }

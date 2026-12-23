@@ -30,6 +30,8 @@ import {
 import AdminBanners from './AdminBanners'
 import AdminSettings from './AdminSettings'
 import AdminMonitoring from './AdminMonitoring'
+import AdminTrash from './AdminTrash'
+import AdminBroadcast from './AdminBroadcast'
 import {
   COMPLAINT_STATUS,
   COMPLAINT_STATUS_LABEL,
@@ -570,6 +572,19 @@ const NAV_ICONS = {
       <path d="M3 12h3.6l2-5 3.2 10 2.2-5H21" />
     </svg>
   ),
+  trash: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5 7h14M10 7V5.4A1.4 1.4 0 0 1 11.4 4h1.2A1.4 1.4 0 0 1 14 5.4V7" />
+      <path d="M6.6 7l.8 11.2A1.6 1.6 0 0 0 9 19.8h6a1.6 1.6 0 0 0 1.6-1.6L17.4 7" />
+      <path d="M10.2 11v4.6M13.8 11v4.6" />
+    </svg>
+  ),
+  broadcast: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 9.6v4.8h3l6 3.6V6L7 9.6z" />
+      <path d="M16.4 9a4.2 4.2 0 0 1 0 6M18.8 6.4a7.6 7.6 0 0 1 0 11.2" />
+    </svg>
+  ),
 }
 
 const ADMIN_SECTIONS = [
@@ -581,6 +596,8 @@ const ADMIN_SECTIONS = [
   { key: 'settings', href: '/admin/settings', label: 'إعدادات الموقع' },
   { key: 'visits', href: '/admin/visits', label: 'الزيارات' },
   { key: 'monitoring', href: '/admin/monitoring', label: 'المراقبة' },
+  { key: 'trash', href: '/admin/trash', label: 'المحذوفات' },
+  { key: 'broadcast', href: '/admin/broadcast', label: 'إشعارات' },
 ]
 
 function adminSection(pathname) {
@@ -828,7 +845,7 @@ function Admin() {
   }
 
   async function removeBooking(booking) {
-    const sure = window.confirm(t('متأكد إنك عايز تحذف الطلب؟ مش هينفع ترجعه.'))
+    const sure = window.confirm(t('تحذف الطلب ده؟ هيروح المحذوفات، وتقدر ترجّعه في ٣٠ يوم.'))
     if (!sure) return
 
     setSavingId(booking.id)
@@ -951,7 +968,7 @@ function Admin() {
   }
 
   async function removeReview(review) {
-    if (!window.confirm(t('تحذف التقييم ده نهائي؟'))) return
+    if (!window.confirm(t('تحذف التقييم ده؟ هيروح المحذوفات، وتقدر ترجّعه في ٣٠ يوم.'))) return
 
     setReviewBusy(review.id)
 
@@ -1197,7 +1214,7 @@ function Admin() {
 
   async function removeComplaint(item) {
     const ok = window.confirm(
-      t('تحذف الشكوى نهائي؟ هيتمسح الرد واشتراكات الإشعارات بتاعتها كمان.')
+      t('تحذف الشكوى دي؟ هتروح المحذوفات بكل ردها، وتقدر ترجّعها في ٣٠ يوم.')
     )
     if (!ok) return
 
@@ -1237,6 +1254,8 @@ function Admin() {
     settings: t('إعدادات الموقع'),
     visits: t('زيارات الموقع'),
     monitoring: t('مراقبة النظام'),
+    trash: t('المحذوفات'),
+    broadcast: t('الإشعارات الجماعية'),
   }
 
   const subtitles = {
@@ -1248,6 +1267,8 @@ function Admin() {
     settings: t('الحجز والإشعارات والصلاحيات وبيانات الموقع'),
     visits: t('بدون كوكيز، وزياراتك إنت مش محسوبة'),
     monitoring: t('متابعة الأخطاء ومشاكل الموقع'),
+    trash: t('كل حاجة اتحذفت، وتقدر ترجّعها في ٣٠ يوم'),
+    broadcast: t('رسالة واحدة لكل الأجهزة المشتركة'),
   }
 
   return (
@@ -1991,6 +2012,10 @@ function Admin() {
         {section === 'settings' && <AdminSettings />}
 
         {section === 'monitoring' && <AdminMonitoring />}
+
+        {section === 'trash' && <AdminTrash />}
+
+        {section === 'broadcast' && <AdminBroadcast />}
 
         {section === 'visits' && !visits && (
           <p className="admin-empty">{t('بنجيب الأرقام...')}</p>

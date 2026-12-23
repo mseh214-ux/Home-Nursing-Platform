@@ -109,7 +109,8 @@ export function trackUrl(code) {
 export async function deleteBooking(id) {
   if (!supabase) throw new Error('supabase is not configured')
 
-  const { error } = await supabase.from('bookings').delete().eq('id', id)
+  /* الحذف بيوديه سلة المحذوفات، ومنها يترجع أو يتمسح نهائي */
+  const { error } = await supabase.rpc('admin_trash', { p_kind: 'booking', p_id: id })
   if (error) throw error
 }
 
