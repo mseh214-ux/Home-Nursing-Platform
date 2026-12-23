@@ -4,7 +4,7 @@
     "target": {
       "namespace": "android_app",
       "package_name": "com.medcare.nursing",
-      "sha256_cert_fingerprints": ["3D:06:72:41:6C:08:DA:78:5B:8F:39:48:E2:9C:BF:34:13:F5:C7:28:E4:64:F3:A3:21:C3:69:4C:11:31:0D:67"]
+      "sha256_cert_fingerprints": ["B0:D6:65:5D:55:7B:97:CA:8C:12:9D:E9:A1:5D:69:07:24:F2:2D:72:19:E5:14:7D:C1:27:5F:8C:5B:7A:D5:95"]
     }
   },
   {
