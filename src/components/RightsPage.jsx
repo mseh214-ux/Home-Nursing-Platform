@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLang } from '../i18n'
 import Navbar from './Navbar'
+import BackHome from './BackHome'
 import Footer from './Footer'
 import BottomBar from './BottomBar'
 import ChatBot from './ChatBot'
@@ -280,6 +281,7 @@ function RightsPage() {
       <Navbar />
 
       <main className={big ? 'rights-page rights-page-big' : 'rights-page'}>
+        <BackHome />
         <section className="rights-hero">
           <span className="rights-eyebrow">{t('حقوق وواجبات المريض')}</span>
           <h1>{t('حقوقك ورعايتك أولويتنا')}</h1>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLang } from '../i18n'
 import Navbar from './Navbar'
+import BackHome from './BackHome'
 import Footer from './Footer'
 import BottomBar from './BottomBar'
 import ChatBot from './ChatBot'
@@ -111,6 +112,7 @@ function AccountPage() {
 
       {ready && !user && (
         <main className="account-page">
+          <BackHome />
           <section className="account-card">
             <h1>{t('حسابك في ميدكير')}</h1>
             <p className="account-note">

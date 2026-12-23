@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useLang } from '../i18n'
 import Navbar from './Navbar'
+import BackHome from './BackHome'
 import Reviews from './Reviews'
 import Footer from './Footer'
 import BottomBar from './BottomBar'
@@ -18,6 +19,10 @@ function ReviewPage() {
   return (
     <div className="app" dir={ar ? 'rtl' : 'ltr'} lang={lang}>
       <Navbar />
+
+      <div className="back-home-wrap">
+        <BackHome />
+      </div>
 
       <Reviews />
 

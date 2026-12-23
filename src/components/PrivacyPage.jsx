@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useLang } from '../i18n'
 import Navbar from './Navbar'
+import BackHome from './BackHome'
 import Footer from './Footer'
 import BottomBar from './BottomBar'
 import ChatBot from './ChatBot'
@@ -195,6 +196,7 @@ function PrivacyPage() {
       <Navbar />
 
       <main className="rights-page">
+        <BackHome />
         <section className="rights-hero">
           <span className="rights-eyebrow">{t('سياسة الخصوصية')}</span>
           <h1>{L(['بياناتك في إيد أمينة', 'Your data, handled with care'])}</h1>

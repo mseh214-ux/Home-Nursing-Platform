@@ -777,6 +777,7 @@ function Admin() {
         </div>
 
         <div className="admin-head-actions">
+          <a className="admin-home" href="/">{t('الرئيسية')}</a>
           {pushOk && (
             <button
               type="button"

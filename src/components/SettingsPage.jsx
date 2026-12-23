@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLang } from '../i18n'
 import Navbar from './Navbar'
+import BackHome from './BackHome'
 import Footer from './Footer'
 import BottomBar from './BottomBar'
 import ChatBot from './ChatBot'
@@ -273,6 +274,7 @@ function SettingsPage() {
       <Navbar />
 
       <main className="settings-page">
+        <BackHome />
         <h1>{t('الإعدادات')}</h1>
 
         {sections.map((section) => (

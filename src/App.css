@@ -10191,3 +10191,53 @@ html[data-fontsize='large'] .app footer {
   height: 15px;
   flex: none;
 }
+
+/* «رجوع للرئيسية» — a quiet pill on pages that are not the home page */
+.back-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 16px 7% 0;
+  padding: 8px 14px 8px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 91, 132, 0.22);
+  background: var(--card, #fff);
+  color: inherit;
+  font-size: 13.5px;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.back-home:hover {
+  background: rgba(15, 91, 132, 0.08);
+  border-color: rgba(15, 91, 132, 0.4);
+}
+
+.back-home svg {
+  width: 15px;
+  height: 15px;
+  transform: rotate(180deg);
+}
+
+[dir='rtl'] .back-home svg {
+  transform: none;
+}
+
+.back-home-wrap {
+  padding: 4px 0 0;
+}
+
+.admin-home {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 91, 132, 0.25);
+  font-size: 13px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.admin-home:hover {
+  background: rgba(15, 91, 132, 0.08);
+}
