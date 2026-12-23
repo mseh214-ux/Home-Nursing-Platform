@@ -9892,3 +9892,129 @@ html[data-fontsize='large'] .app footer {
     padding-top: 10px;
   }
 }
+
+/* the management's reply, shown under a review on the site */
+.review-reply {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-inline-start: 3px solid var(--teal, #0f9b8e);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.review-reply-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.review-reply-avatar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.review-reply-avatar img {
+  width: 21px;
+  height: auto;
+  display: block;
+}
+
+.review-reply-who {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.25;
+}
+
+.review-reply-who strong {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.review-reply-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--teal, #0f9b8e);
+}
+
+.review-reply-badge::before {
+  content: "\2713 ";
+  font-weight: 900;
+}
+
+.review-reply p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+/* the reply box in the admin review list */
+.admin-review-reply {
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-inline-start: 3px solid var(--teal, #0f9b8e);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.admin-review-reply span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--teal, #0f9b8e);
+}
+
+.admin-review-reply p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.admin-review-reply-form textarea {
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+/* edit and clear sit on the reply itself */
+.admin-reply-tools {
+  margin-inline-start: auto;
+  display: flex;
+  gap: 6px;
+}
+
+.admin-reply-tools button {
+  padding: 4px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-reply-tools .admin-out {
+  color: #a63a3a;
+  border-color: #f3c9c9;
+  background: transparent;
+}

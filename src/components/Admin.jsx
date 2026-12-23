@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { currentPushSubscription, enablePush, pushSupported, saveSubscription } from '../lib/push'
 import { supabase } from '../lib/supabase.js'
 import { useLang } from '../i18n'
+import logoMark from '../assets/logo-mark.png'
 import { serviceLabel } from '../lib/serviceLabel'
 import { isAdminAccount } from '../lib/auth'
 import { toast } from '../lib/toast'
@@ -15,7 +16,7 @@ import {
   STATUSES,
   STATUS_LABEL,
 } from '../lib/bookings'
-import { deleteReview, listAllReviews, setReviewApproved } from '../lib/reviews'
+import { deleteReview, listAllReviews, setReviewApproved, setReviewReply } from '../lib/reviews'
 import AdminBanners from './AdminBanners'
 
 function formatWhen(value) {
@@ -373,6 +374,9 @@ function Admin() {
   const [savingId, setSavingId] = useState(null)
   const [reviews, setReviews] = useState([])
   const [reviewBusy, setReviewBusy] = useState(null)
+  const [replyFor, setReplyFor] = useState('')
+  const [replyDraft, setReplyDraft] = useState('')
+  const [replyBusy, setReplyBusy] = useState('')
   const [pushOk] = useState(() => pushSupported())
   const [pushOn, setPushOn] = useState(false)
   const [pushBusy, setPushBusy] = useState(false)
@@ -537,6 +541,33 @@ function Admin() {
     }
 
     setReviewBusy(null)
+  }
+
+  async function saveReply(review, text) {
+    setReplyBusy(review.id)
+
+    try {
+      await setReviewReply(review.id, text)
+      const clean = String(text || '').trim()
+      setReviews((rows) =>
+        rows.map((row) =>
+          row.id === review.id
+            ? {
+                ...row,
+                admin_reply: clean || null,
+                admin_reply_at: clean ? new Date().toISOString() : null,
+              }
+            : row
+        )
+      )
+      setReplyFor('')
+      setReplyDraft('')
+      toast.success(clean ? t('الرد اتحفظ') : t('الرد اتمسح'))
+    } catch (e) {
+      toast.error(t('مش قادر أحفظ الرد'))
+    }
+
+    setReplyBusy('')
   }
 
   async function removeReview(review) {
@@ -920,23 +951,106 @@ function Admin() {
 
                 <p>{review.comment}</p>
 
-                <div className="admin-review-actions">
-                  <button
-                    type="button"
-                    onClick={() => toggleReview(review)}
-                    disabled={reviewBusy === review.id}
-                  >
-                    {review.approved ? t('إخفاء') : t('إظهار')}
-                  </button>
-                  <button
-                    type="button"
-                    className="admin-out"
-                    onClick={() => removeReview(review)}
-                    disabled={reviewBusy === review.id}
-                  >
-                    {t('حذف')}
-                  </button>
-                </div>
+                {review.admin_reply && replyFor !== review.id && (
+                  <div className="admin-review-reply">
+                    <div className="review-reply-head">
+                      <span className="review-reply-avatar">
+                        <img src={logoMark} alt={t('ميدكير')} />
+                      </span>
+
+                      <span className="review-reply-who">
+                        <strong>{t('ميدكير')}</strong>
+                        <span className="review-reply-badge">{t('مسؤول')}</span>
+                      </span>
+
+                      <span className="admin-reply-tools">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setReplyFor(review.id)
+                            setReplyDraft(review.admin_reply || '')
+                          }}
+                        >
+                          {t('تعديل')}
+                        </button>
+                        <button
+                          type="button"
+                          className="admin-out"
+                          onClick={() => saveReply(review, '')}
+                          disabled={replyBusy === review.id}
+                        >
+                          {t('مسح')}
+                        </button>
+                      </span>
+                    </div>
+
+                    <p>{review.admin_reply}</p>
+                  </div>
+                )}
+
+                {replyFor === review.id ? (
+                  <div className="admin-review-reply-form">
+                    <textarea
+                      rows={3}
+                      maxLength={600}
+                      value={replyDraft}
+                      onChange={(e) => setReplyDraft(e.target.value)}
+                      placeholder={t('اكتب ردك على التقييم')}
+                    />
+
+                    <div className="admin-review-actions">
+                      <button
+                        type="button"
+                        onClick={() => saveReply(review, replyDraft)}
+                        disabled={replyBusy === review.id || !replyDraft.trim()}
+                      >
+                        {t('حفظ الرد')}
+                      </button>
+                      <button type="button" onClick={() => setReplyFor('')}>
+                        {t('إلغاء')}
+                      </button>
+                      {review.admin_reply && (
+                        <button
+                          type="button"
+                          className="admin-out"
+                          onClick={() => saveReply(review, '')}
+                          disabled={replyBusy === review.id}
+                        >
+                          {t('مسح الرد')}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="admin-review-actions">
+                    {!review.admin_reply && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setReplyFor(review.id)
+                          setReplyDraft('')
+                        }}
+                      >
+                        {t('رد')}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => toggleReview(review)}
+                      disabled={reviewBusy === review.id}
+                    >
+                      {review.approved ? t('إخفاء') : t('إظهار')}
+                    </button>
+                    <button
+                      type="button"
+                      className="admin-out"
+                      onClick={() => removeReview(review)}
+                      disabled={reviewBusy === review.id}
+                    >
+                      {t('حذف')}
+                    </button>
+                  </div>
+                )}
               </article>
             ))}
           </div>

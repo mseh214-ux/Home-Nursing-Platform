@@ -5,7 +5,7 @@ export async function listReviews() {
 
   const { data, error } = await supabase
     .from('reviews')
-    .select('id, name, rating, comment, created_at, user_id')
+    .select('id, name, rating, comment, created_at, user_id, admin_reply, admin_reply_at')
     .order('created_at', { ascending: false })
     .limit(60)
 
@@ -42,7 +42,7 @@ export async function listAllReviews() {
 
   const { data, error } = await supabase
     .from('reviews')
-    .select('id, name, rating, comment, approved, created_at')
+    .select('id, name, rating, comment, approved, created_at, admin_reply, admin_reply_at')
     .order('created_at', { ascending: false })
     .limit(200)
 
@@ -56,6 +56,24 @@ export async function setReviewApproved(id, approved) {
   const { error } = await supabase
     .from('reviews')
     .update({ approved })
+    .eq('id', id)
+
+  if (error) throw error
+}
+
+/* the management's answer to a review, shown under it on the site; an empty
+   text removes it again */
+export async function setReviewReply(id, reply) {
+  if (!supabase) throw new Error('supabase is not configured')
+
+  const text = String(reply || '').trim().slice(0, 600)
+
+  const { error } = await supabase
+    .from('reviews')
+    .update({
+      admin_reply: text || null,
+      admin_reply_at: text ? new Date().toISOString() : null,
+    })
     .eq('id', id)
 
   if (error) throw error

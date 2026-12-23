@@ -1,6 +1,19 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 
 const en = {
+  "مسح": "Clear",
+  "ميدكير": "Medcare",
+  "مسؤول": "Admin",
+  "رد ميدكير": "Medcare reply",
+  "ردك": "Your reply",
+  "رد": "Reply",
+  "تعديل الرد": "Edit reply",
+  "حفظ الرد": "Save reply",
+  "اكتب ردك على التقييم": "Write your reply to this review",
+  "مسح الرد": "Delete reply",
+  "الرد اتحفظ": "Reply saved",
+  "الرد اتمسح": "Reply removed",
+  "مش قادر أحفظ الرد": "Couldn't save the reply",
   "العمر": "Age",
   "سنة": "years",
   "عمر المريض": "Patient age",

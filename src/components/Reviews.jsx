@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useLang } from '../i18n'
+import logoMark from '../assets/logo-mark.png'
 import { toast } from '../lib/toast'
 import { createReview, deleteReview, listReviews, updateReview } from '../lib/reviews'
 import { accountName, currentSession, isAdminAccount } from '../lib/auth'
@@ -314,6 +315,23 @@ function Reviews() {
         </div>
 
         <p>{review.comment}</p>
+
+        {review.admin_reply && (
+          <div className="review-reply">
+            <div className="review-reply-head">
+              <span className="review-reply-avatar">
+                <img src={logoMark} alt={t('ميدكير')} />
+              </span>
+
+              <span className="review-reply-who">
+                <strong>{t('ميدكير')}</strong>
+                <span className="review-reply-badge">{t('مسؤول')}</span>
+              </span>
+            </div>
+
+            <p>{review.admin_reply}</p>
+          </div>
+        )}
       </>
     )}
   </div>
