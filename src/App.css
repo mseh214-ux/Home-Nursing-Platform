@@ -9769,3 +9769,47 @@ html[data-fontsize='large'] .app footer {
   margin: 0;
   width: 100%;
 }
+
+/* ---------- checkout summary: grouped rows ---------- */
+
+.booking-summary-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 10px;
+  margin-top: 2px;
+  border-top: 1px dashed var(--teal-line);
+}
+
+.booking-summary-group:first-of-type {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.booking-summary-sub {
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  color: var(--teal-dark);
+}
+
+.booking-summary-row strong {
+  max-width: 64%;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.booking-summary-row strong.is-ltr {
+  direction: ltr;
+  unicode-bidi: plaintext;
+}
+
+@media (max-width: 420px) {
+  .booking-summary-row {
+    font-size: 0.85rem;
+  }
+
+  .booking-summary-row strong {
+    max-width: 62%;
+  }
+}

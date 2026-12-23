@@ -916,6 +916,23 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
               <div className="booking-summary">
                 <span className="booking-summary-head">{t('ملخص الطلب')}</span>
 
+                {[
+                  [t('الاسم'), draft?.name],
+                  [t('الموبايل'), draft?.phone, 'ltr'],
+                  [t('العنوان'), draft?.address],
+                  draft?.notes ? [t('ملاحظات'), draft.notes] : null,
+                  docs.length ? [t('مرفقات'), String(docs.length)] : null,
+                ]
+                  .filter(Boolean)
+                  .map(([key, value, dir]) => (
+                    <div className="booking-summary-row" key={key}>
+                      <span>{key}</span>
+                      <strong className={dir === 'ltr' ? 'is-ltr' : undefined}>
+                        {value || '—'}
+                      </strong>
+                    </div>
+                  ))}
+
                 {pickedService && (
                   <div className="booking-summary-row">
                     <span>{t('الخدمة')}</span>
@@ -932,27 +949,31 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
                   </div>
                 )}
 
-                {[
-                  [t('الاسم'), draft?.name],
-                  [t('الموبايل'), draft?.phone],
-                  [t('العنوان'), draft?.address],
-                  [
-                    t('الميعاد'),
-                    urgency === 'scheduled' && draft?.date
-                      ? `${draft.date} ${draft.time || ''}`.trim()
-                      : t('طارئ الآن'),
-                  ],
-                  [t('الممرض'), draft?.nurse],
-                  draft?.notes ? [t('ملاحظات'), draft.notes] : null,
-                  docs.length ? [t('مرفقات'), String(docs.length)] : null,
-                ]
-                  .filter(Boolean)
-                  .map(([key, value]) => (
-                    <div className="booking-summary-row" key={key}>
-                      <span>{key}</span>
-                      <strong>{value || '—'}</strong>
+                <div className="booking-summary-row">
+                  <span>{t('الممرض')}</span>
+                  <strong>{draft?.nurse || '—'}</strong>
+                </div>
+
+                {urgency === 'scheduled' ? (
+                  <>
+                    <div className="booking-summary-row">
+                      <span>{t('التاريخ')}</span>
+                      <strong dir="ltr">{draft?.date || '—'}</strong>
                     </div>
-                  ))}
+
+                    {draft?.time && (
+                      <div className="booking-summary-row">
+                        <span>{t('الوقت')}</span>
+                        <strong dir="ltr">{draft.time}</strong>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <div className="booking-summary-row">
+                    <span>{t('الموعد')}</span>
+                    <strong>{t('طارئ الآن')}</strong>
+                  </div>
+                )}
 
                 <div className="booking-summary-total">
                   <span>{t('السعر')}</span>
