@@ -70,8 +70,10 @@ export function logVisit(pathname) {
         )
     }
 
-    if ('requestIdleCallback' in window) window.requestIdleCallback(send, { timeout: 2500 })
-    else window.setTimeout(send, 800)
+    /* a moment's delay: an owner who lands here from a sign-in link gets his
+       session a beat after the page starts, and the server then knows to skip
+       him instead of counting him as a visitor */
+    window.setTimeout(send, 1200)
   } catch (error) {
     /* counting must never break the page */
   }
