@@ -518,6 +518,8 @@ function ChatBot() {
     return []
   })
   const bodyRef = useRef(null)
+  const panelRef = useRef(null)
+  const launcherRef = useRef(null)
   const greeted = useRef(false)
 
   const welcome = ar
@@ -548,6 +550,20 @@ function ChatBot() {
   useEffect(() => {
     if (bodyRef.current) bodyRef.current.scrollTop = bodyRef.current.scrollHeight
   }, [messages, typing])
+
+  /* a tap anywhere outside the panel closes it */
+  useEffect(() => {
+    if (!open) return undefined
+
+    const onDown = (event) => {
+      const insidePanel = panelRef.current && panelRef.current.contains(event.target)
+      const onLauncher = launcherRef.current && launcherRef.current.contains(event.target)
+      if (!insidePanel && !onLauncher) setOpen(false)
+    }
+
+    document.addEventListener('pointerdown', onDown, true)
+    return () => document.removeEventListener('pointerdown', onDown, true)
+  }, [open])
 
   /* while the assistant is open the page behind it stays still: scrolling
      belongs to the conversation, not to what is under it */
@@ -621,6 +637,7 @@ function ChatBot() {
     <>
       <button
         type="button"
+        ref={launcherRef}
         className={open ? 'chat-launcher open' : 'chat-launcher'}
         onClick={() => setOpen(!open)}
         aria-label={open ? (ar ? 'إغلاق المساعد' : 'Close the assistant') : (ar ? 'افتح المساعد' : 'Open the assistant')}
@@ -631,7 +648,12 @@ function ChatBot() {
       </button>
 
       {open && (
-        <div className="chat-panel" role="dialog" aria-label={ar ? 'مساعد ميدكير' : 'Medcare assistant'}>
+        <div
+          className="chat-panel"
+          ref={panelRef}
+          role="dialog"
+          aria-label={ar ? 'مساعد ميدكير' : 'Medcare assistant'}
+        >
           <div className="chat-head">
             <div className="chat-head-avatar" aria-hidden="true">
               <ChatIcon />
@@ -642,6 +664,18 @@ function ChatBot() {
             </div>
 
             <div className="chat-head-actions">
+              <button
+                type="button"
+                className="chat-head-btn chat-close"
+                onClick={() => setOpen(false)}
+                aria-label={ar ? 'إغلاق المساعد' : 'Close the assistant'}
+                title={ar ? 'إغلاق' : 'Close'}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z" fill="currentColor" />
+                </svg>
+              </button>
+
               <a
                 className="chat-head-btn"
                 href={WA_LINK(ar ? 'مرحبًا، عايز أستفسر عن خدمة' : 'Hello, I would like to ask about a service')}

@@ -10298,3 +10298,20 @@ html[data-fontsize='large'] .app footer {
     font-size: 0.72rem;
   }
 }
+
+/* the assistant's close control sits with the other header actions */
+.chat-close {
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chat-close svg {
+  width: 17px;
+  height: 17px;
+}
