@@ -189,7 +189,7 @@ function NursePortal() {
       {selected ? (
         <div className="nurse-file">
           <button type="button" className="account-ghost" onClick={() => setSelected(null)}>← رجوع للمرضى</button>
-          <MedicalFilePanel patientId={selected.patient_id} patientName={selected.patient_name} onClose={() => setSelected(null)} />
+          <MedicalFilePanel patientId={selected.patient_id} patientName={selected.patient_name} onClose={() => setSelected(null)} source="nurse" />
         </div>
       ) : (
         <>

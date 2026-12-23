@@ -143,7 +143,7 @@ function Row({ label, value }) {
 
 /* Read-only view of one patient's medical file. Used by the medical page and
    by the booking panel, where it also shows the frozen booking snapshot. */
-export function MedicalFilePanel({ patientId, patientName, bookingId, onClose }) {
+export function MedicalFilePanel({ patientId, patientName, bookingId, onClose, source }) {
   const [file, setFile] = useState(null)
   const [loading, setLoading] = useState(true)
   const [docs, setDocs] = useState([])
@@ -170,7 +170,7 @@ export function MedicalFilePanel({ patientId, patientName, bookingId, onClose })
         .then(({ data: rows }) => { if (alive) setAssessments(rows || []) })
         .catch(() => {})
     }
-    logMedicalView(patientId, bookingId ? 'booking' : 'admin').catch(() => {})
+    logMedicalView(patientId, source || (bookingId ? 'booking' : 'admin')).catch(() => {})
 
     if (bookingId && supabase) {
       supabase
