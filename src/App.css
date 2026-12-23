@@ -14958,7 +14958,12 @@ html[data-fontsize='large'] .app footer {
   }
 
   .med-row {
-    grid-template-columns: minmax(0, 1fr) 34px;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+
+  .med-row .med-del {
+    justify-self: end;
   }
 }
 
