@@ -205,6 +205,12 @@ function BookingDetail({ booking, onClose, onNotesSaved }) {
         <dl className="booking-detail-facts">
           <div><dt>{t('الاسم')}</dt><dd>{booking.name}</dd></div>
           <div>
+            <dt>{t('العمر')}</dt>
+            <dd>{booking.patient_age || booking.patient_age === 0
+              ? `${booking.patient_age} ${t('سنة')}`
+              : '-'}</dd>
+          </div>
+          <div>
             <dt>{t('الهاتف')}</dt>
             <dd>
               <a href={`tel:${booking.phone}`} dir="ltr">{booking.phone}</a>

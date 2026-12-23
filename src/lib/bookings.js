@@ -37,6 +37,23 @@ export async function createBooking(booking) {
   return data
 }
 
+/* the patient's age is saved on its own once the booking exists; when the
+   database has no age column yet the call fails quietly and the booking
+   itself is untouched */
+export async function setBookingAge(code, age) {
+  if (!supabase || !code) return
+
+  const value = Number(age)
+  if (!Number.isFinite(value) || value < 0) return
+
+  const { error } = await supabase.rpc('set_booking_age', {
+    p_code: code,
+    p_age: Math.round(value),
+  })
+
+  if (error) return
+}
+
 export async function trackBooking(code) {
   if (!supabase) throw new Error('supabase is not configured')
 

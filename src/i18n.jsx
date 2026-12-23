@@ -1,6 +1,10 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 
 const en = {
+  "العمر": "Age",
+  "سنة": "years",
+  "عمر المريض": "Patient age",
+  "مثال: 45": "e.g. 45",
   "إتمام الطلب": "Complete your order",
   "إكمال الطلب": "Complete the order",
   "ابعت الرسالة هناك وطلبك يوصلنا على طول": "Send the message there and your request reaches us straight away",

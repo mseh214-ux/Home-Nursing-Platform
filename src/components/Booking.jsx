@@ -4,7 +4,7 @@ import LocationPicker from './LocationPicker'
 import logo from '../assets/logo-medcare-light.png'
 import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
-import { createBooking, trackUrl } from '../lib/bookings'
+import { createBooking, setBookingAge, trackUrl } from '../lib/bookings'
 import { takeBookingPick } from '../lib/bookingPick'
 import { saveLastRequest } from '../lib/lastRequest'
 import { enablePatientPush, pushSupported } from '../lib/push'
@@ -207,6 +207,7 @@ const nurseOptions = [
 
     const name = data.get('name')
     const phone = data.get('phone')
+    const patientAge = String(data.get('patient_age') || '').trim()
     const service = pickedService
       ? t(pickedService.title)
       : String(data.get('service') || '')
@@ -228,6 +229,8 @@ const nurseOptions = [
         head: 'طلب حجز خدمة تمريض منزلي',
         name: 'الاسم',
         phone: 'رقم الهاتف',
+        age: 'عمر المريض',
+        years: 'سنة',
         service: 'الخدمة المطلوبة',
         type: 'نوع الطلب',
         urgent: 'طارئة',
@@ -248,6 +251,8 @@ const nurseOptions = [
         head: 'Home nursing booking request',
         name: 'Name',
         phone: 'Phone',
+        age: 'Patient age',
+        years: 'years',
         service: 'Service',
         type: 'Request type',
         urgent: 'Urgent',
@@ -286,6 +291,7 @@ const nurseOptions = [
 
 ${L.name}: ${name}
 ${L.phone}: ${phone}
+${L.age}: ${patientAge} ${L.years}
 ${L.service}: ${service}
 ${L.type}: ${urgencyValue === 'scheduled' ? L.scheduled : L.urgent}
 ${L.duration}: ${durationValue}
@@ -317,6 +323,9 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
         notes: savedNotes,
         documents: docs,
       })
+      /* the age lives in its own column, so it is written once the booking
+         exists; an older database without the column simply ignores it */
+      if (savedCode) await setBookingAge(savedCode, patientAge)
     } catch (err) {
       /* the request still goes to WhatsApp even if saving failed */
       savedCode = null
@@ -563,6 +572,22 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
               placeholder="01xxxxxxxxx"
               pattern="01[0125][0-9]{8}"
               title={t('اكتب رقم هاتف مصري صحيح مكون من 11 رقمًا')}
+              required
+            />
+          </div>
+
+          <div className="booking-field">
+            <label htmlFor="booking-age">{t('عمر المريض')}</label>
+
+            <input
+              id="booking-age"
+              type="number"
+              name="patient_age"
+              inputMode="numeric"
+              min="0"
+              max="120"
+              step="1"
+              placeholder={t('مثال: 45')}
               required
             />
           </div>
@@ -896,6 +921,7 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
                 setDraft({
                   name: String(data.get('name') || ''),
                   phone: String(data.get('phone') || ''),
+                  age: String(data.get('patient_age') || ''),
                   address: String(data.get('address') || ''),
                   date: String(data.get('date') || ''),
                   time: String(data.get('time') || ''),
@@ -925,6 +951,7 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
                 {[
                   [t('الاسم'), draft?.name],
                   [t('الموبايل'), draft?.phone, 'ltr'],
+                  draft?.age ? [t('العمر'), `${draft.age} ${t('سنة')}`] : null,
                   [t('العنوان'), draft?.address],
                   draft?.notes ? [t('ملاحظات'), draft.notes] : null,
                   docs.length ? [t('مرفقات'), String(docs.length)] : null,
