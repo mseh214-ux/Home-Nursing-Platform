@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { setIntroPlaying } from '../lib/introAudio'
 
 /* آية "وإذا مرضت فهو يشفين" بصوت الشيخ ياسر الدوسري.
    بتشتغل مرة واحدة مع دخول الموقع، ومفيش لها زرار.
@@ -34,6 +35,14 @@ export default function IntroAudio() {
       step()
     }
 
+    const onPlay = () => setIntroPlaying(true)
+    const onStop = () => setIntroPlaying(false)
+
+    el.addEventListener('play', onPlay)
+    el.addEventListener('playing', onPlay)
+    el.addEventListener('pause', onStop)
+    el.addEventListener('ended', onStop)
+
     const markDone = () => {
       try { sessionStorage.setItem(KEY, '1') } catch { /* private mode */ }
       document.removeEventListener('pointerdown', onGesture)
@@ -61,6 +70,11 @@ export default function IntroAudio() {
     document.addEventListener('touchstart', onGesture, { passive: true })
 
     return () => {
+      el.removeEventListener('play', onPlay)
+      el.removeEventListener('playing', onPlay)
+      el.removeEventListener('pause', onStop)
+      el.removeEventListener('ended', onStop)
+      setIntroPlaying(false)
       document.removeEventListener('pointerdown', onGesture)
       document.removeEventListener('keydown', onGesture)
       document.removeEventListener('touchstart', onGesture)
