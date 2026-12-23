@@ -29,6 +29,7 @@ import {
 } from '../lib/reviews'
 import AdminBanners from './AdminBanners'
 import AdminFinance from './AdminFinance'
+import { addPayment, listPayments, removePayment } from '../lib/finance'
 
 function formatWhen(value) {
   if (!value) return ''
@@ -151,6 +152,23 @@ function BookingDetail({ booking, onClose, onNotesSaved }) {
     refund_status: booking.refund_status || '',
   })
   const [savingMoney, setSavingMoney] = useState(false)
+  const [payments, setPayments] = useState([])
+  const [newPayment, setNewPayment] = useState({ amount: '', method: 'cash', note: '' })
+  const [savingPayment, setSavingPayment] = useState(false)
+
+  useEffect(() => {
+    let alive = true
+
+    listPayments(booking.id)
+      .then((rows) => {
+        if (alive) setPayments(rows)
+      })
+      .catch(() => {})
+
+    return () => {
+      alive = false
+    }
+  }, [booking.id])
 
   useEffect(() => {
     let alive = true
@@ -180,6 +198,44 @@ function BookingDetail({ booking, onClose, onNotesSaved }) {
     }
 
     setSaving(false)
+  }
+
+  async function recordPayment() {
+    const amount = Number(newPayment.amount)
+    if (!amount) return
+
+    setSavingPayment(true)
+    try {
+      await addPayment({
+        bookingId: booking.id,
+        amount,
+        method: newPayment.method,
+        note: newPayment.note,
+      })
+      const rows = await listPayments(booking.id)
+      setPayments(rows)
+      const total = rows.reduce((sum, row) => sum + Number(row.amount || 0), 0)
+      setMoney((prev) => ({ ...prev, paid_amount: total }))
+      onMoneySaved({ paid_amount: total })
+      setNewPayment({ amount: '', method: newPayment.method, note: '' })
+      toast.success(t('الدفعة اتسجلت'))
+    } catch (e) {
+      toast.error(t('مش قادر أسجل الدفعة'))
+    }
+    setSavingPayment(false)
+  }
+
+  async function dropPayment(id) {
+    try {
+      await removePayment(id)
+      const rows = await listPayments(booking.id)
+      setPayments(rows)
+      const total = rows.reduce((sum, row) => sum + Number(row.amount || 0), 0)
+      setMoney((prev) => ({ ...prev, paid_amount: total }))
+      onMoneySaved({ paid_amount: total })
+    } catch (e) {
+      toast.error(t('مش قادر أمسح الدفعة'))
+    }
   }
 
   async function saveMoney() {
@@ -438,6 +494,50 @@ function BookingDetail({ booking, onClose, onNotesSaved }) {
           <button type="button" className="main-button" onClick={saveMoney} disabled={savingMoney}>
             {savingMoney ? t('بيتحفظ...') : t('احفظ بيانات الحساب')}
           </button>
+
+          <div className="booking-payments">
+            <h5>{t('سجل الدفعات')}</h5>
+
+            {payments.length > 0 && (
+              <ul>
+                {payments.map((row) => (
+                  <li key={row.id}>
+                    <strong dir="ltr">{Number(row.amount).toFixed(2)}</strong>
+                    <span>{t(row.method === 'wallet' ? 'محفظة إلكترونية' : row.method === 'card' ? 'بطاقة' : row.method === 'transfer' ? 'تحويل' : 'كاش')}</span>
+                    <small>{new Date(row.paid_at).toLocaleString('ar-EG')}</small>
+                    <button type="button" onClick={() => dropPayment(row.id)}>✕</button>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <div className="booking-payment-form">
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                placeholder={t('المبلغ')}
+                value={newPayment.amount}
+                onChange={(e) => setNewPayment({ ...newPayment, amount: e.target.value })}
+              />
+              <select
+                value={newPayment.method}
+                onChange={(e) => setNewPayment({ ...newPayment, method: e.target.value })}
+              >
+                <option value="cash">{t('كاش')}</option>
+                <option value="wallet">{t('محفظة إلكترونية')}</option>
+                <option value="card">{t('بطاقة')}</option>
+                <option value="transfer">{t('تحويل')}</option>
+              </select>
+              <button type="button" onClick={recordPayment} disabled={savingPayment || !newPayment.amount}>
+                {savingPayment ? t('بيسجل...') : t('سجل دفعة')}
+              </button>
+            </div>
+
+            <p className="admin-finance-note">
+              {t('المدفوع وحالة الدفع بيتحدثوا تلقائيًا مع كل دفعة تتسجل.')}
+            </p>
+          </div>
         </div>
 
         <div className="booking-detail-notes">

@@ -10579,3 +10579,84 @@ html[data-fontsize='large'] .app footer {
   cursor: pointer;
   color: #b42318;
 }
+
+/* سجل الدفعات في تفاصيل الحجز */
+.booking-payments {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.booking-payments h5 {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+  color: var(--heading);
+}
+
+.booking-payments ul {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.booking-payments li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 12.5px;
+  background: var(--card);
+}
+
+.booking-payments li strong {
+  color: var(--teal-dark);
+}
+
+.booking-payments li small {
+  color: var(--muted);
+  margin-inline-start: auto;
+}
+
+.booking-payments li button {
+  border: none;
+  background: transparent;
+  color: #b42318;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.booking-payment-form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.booking-payment-form input,
+.booking-payment-form select {
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.booking-payment-form input {
+  width: 120px;
+}
+
+.booking-payment-form button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 9px;
+  background: var(--teal-dark);
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
