@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { currentPushSubscription, enablePush, pushSupported, saveSubscription } from '../lib/push'
 import { supabase } from '../lib/supabase.js'
 import { useLang } from '../i18n'
+import { services } from '../data/services'
 import { isAdminAccount } from '../lib/auth'
 import { toast } from '../lib/toast'
 import { docLink } from '../lib/uploads'
@@ -238,7 +239,7 @@ function BookingDetail({ booking, onClose, onNotesSaved }) {
               )}
             </dd>
           </div>
-          <div><dt>{t('الخدمة')}</dt><dd>{booking.service || '-'}</dd></div>
+          <div><dt>{t('الخدمة')}</dt><dd>{serviceLabel(booking.service, t)}</dd></div>
           <div><dt>{t('المدة')}</dt><dd>{booking.duration || '-'}</dd></div>
           <div><dt>{t('نوع الممرض')}</dt><dd>{booking.nurse || '-'}</dd></div>
           <div>
@@ -253,8 +254,14 @@ function BookingDetail({ booking, onClose, onNotesSaved }) {
           </div>
           {booking.scheduled_date && (
             <div>
-              <dt>{t('الموعد')}</dt>
-              <dd dir="ltr">{booking.scheduled_date} {booking.scheduled_time || ''}</dd>
+              <dt>{t('التاريخ')}</dt>
+              <dd dir="ltr">{booking.scheduled_date}</dd>
+            </div>
+          )}
+          {booking.scheduled_date && booking.scheduled_time && (
+            <div>
+              <dt>{t('الوقت')}</dt>
+              <dd dir="ltr">{booking.scheduled_time}</dd>
             </div>
           )}
           <div><dt>{t('العنوان')}</dt><dd>{booking.address || '-'}</dd></div>
@@ -339,6 +346,15 @@ function BookingDetail({ booking, onClose, onNotesSaved }) {
       </div>
     </div>
   )
+}
+
+/* older rows stored the service name, newer ones could land with the id */
+function serviceLabel(value, t) {
+  if (value === null || value === undefined || value === '') return '-'
+  const found = services.find(
+    (s) => String(s.id) === String(value) || s.title === value || t(s.title) === value
+  )
+  return found ? t(found.title) : String(value)
 }
 
 function Admin() {

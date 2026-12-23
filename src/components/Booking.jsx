@@ -201,7 +201,9 @@ const nurseOptions = [
 
     const name = data.get('name')
     const phone = data.get('phone')
-    const service = data.get('service')
+    const service = pickedService
+      ? t(pickedService.title)
+      : String(data.get('service') || '')
     const durationValue = data.get('duration')
     const nurseChoice = data.get('nurse')
     const addressValue = data.get('address')
