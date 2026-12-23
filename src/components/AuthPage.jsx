@@ -14,13 +14,8 @@ import {
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PHONE_RE = /^01[0125]\d{8}$/
 
-const GOVERNORATES = [
-  'القاهرة', 'الجيزة', 'الإسكندرية', 'الدقهلية', 'الشرقية', 'المنوفية',
-  'القليوبية', 'البحيرة', 'الغربية', 'بورسعيد', 'دمياط', 'الإسماعيلية',
-  'السويس', 'كفر الشيخ', 'الفيوم', 'بني سويف', 'المنيا', 'أسيوط',
-  'سوهاج', 'قنا', 'الأقصر', 'أسوان', 'البحر الأحمر', 'الوادي الجديد',
-  'مطروح', 'شمال سيناء', 'جنوب سيناء',
-]
+import { GOVERNORATES } from '../data/egypt'
+import AreaField from './AreaField'
 
 function AuthPage({ mode }) {
   const { t, lang } = useLang()
@@ -30,6 +25,7 @@ function AuthPage({ mode }) {
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [governorate, setGovernorate] = useState('')
+  const [area, setArea] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -87,6 +83,7 @@ function AuthPage({ mode }) {
           name: name.trim(),
           phone: phone.replace(/\D/g, ''),
           governorate,
+          area,
           email: email.trim(),
           password,
         })
@@ -234,6 +231,16 @@ function AuthPage({ mode }) {
                     ))}
                   </select>
                 </label>
+
+                <AreaField
+                  governorate={governorate}
+                  value={area}
+                  onChange={setArea}
+                  label={t('المنطقة')}
+                  chooseLabel={t('اختار المنطقة')}
+                  placeholder={t('اكتب اسم المنطقة')}
+                  otherLabel={t('منطقة تانية')}
+                />
               </div>
             </>
           )}

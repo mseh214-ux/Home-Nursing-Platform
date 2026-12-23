@@ -3,13 +3,8 @@ import { toast } from '../lib/toast'
 import { fetchProfile, saveProfile, uploadAvatar } from '../lib/profile'
 import AvatarCrop from './account/AvatarCrop'
 
-const GOVERNORATES = [
-  'القاهرة', 'الجيزة', 'الإسكندرية', 'الدقهلية', 'الشرقية', 'المنوفية',
-  'القليوبية', 'البحيرة', 'الغربية', 'بورسعيد', 'دمياط', 'الإسماعيلية',
-  'السويس', 'كفر الشيخ', 'الفيوم', 'بني سويف', 'المنيا', 'أسيوط',
-  'سوهاج', 'قنا', 'الأقصر', 'أسوان', 'البحر الأحمر', 'الوادي الجديد',
-  'مطروح', 'شمال سيناء', 'جنوب سيناء',
-]
+import { GOVERNORATES } from '../data/egypt'
+import AreaField from './AreaField'
 
 const GENDERS = [
   { value: 'male', ar: 'ذكر', en: 'Male' },
@@ -274,10 +269,15 @@ function ProfileCard({ user, ar }) {
             </select>
           </label>
 
-          <label className="auth-field">
-            <span>{L('المنطقة', 'Area')}</span>
-            <input type="text" value={form.area} onChange={set('area')} />
-          </label>
+          <AreaField
+            governorate={form.governorate}
+            value={form.area || ''}
+            onChange={(area) => setForm((prev) => ({ ...prev, area }))}
+            label={L('المنطقة', 'Area')}
+            chooseLabel={L('اختار المنطقة', 'Select area')}
+            placeholder={L('اكتب اسم المنطقة', 'Type the area name')}
+            otherLabel={L('منطقة تانية', 'Another area')}
+          />
 
           <label className="auth-field profile-wide">
             <span>{L('العنوان بالتفصيل (اختياري)', 'Full address (optional)')}</span>
