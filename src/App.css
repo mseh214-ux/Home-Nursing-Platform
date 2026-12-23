@@ -14972,3 +14972,44 @@ html[data-fontsize='large'] .app footer {
   font-weight: 800;
   text-decoration: underline;
 }
+
+.med-assess {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+
+.med-assess-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+.med-assess-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.med-assess-list li {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 0.8rem;
+}
+
+.med-assess-list strong {
+  color: var(--heading);
+}
+
+.med-assess-list small {
+  color: var(--muted);
+}

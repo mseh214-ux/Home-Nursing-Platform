@@ -26,6 +26,111 @@ const ACTION_LABEL = {
   consent: 'موافقة',
 }
 
+const NURSING_FIELDS = [
+  { key: 'general_appearance', label: 'المظهر العام', type: 'select', options: [['good', 'كويس'], ['fair', 'متوسط'], ['poor', 'ضعيف']] },
+  { key: 'consciousness', label: 'درجة الوعي', type: 'select', options: [['alert', 'واعي'], ['drowsy', 'نعسان'], ['confused', 'مشوش'], ['unresponsive', 'لا يستجيب']] },
+  { key: 'vitals', label: 'العلامات الحيوية', type: 'text', hint: 'ضغط / نبض / حرارة / تنفس / سكر' },
+  { key: 'pain', label: 'تقييم الألم', type: 'select', options: [['none', 'مفيش'], ['mild', 'خفيف'], ['moderate', 'متوسط'], ['severe', 'شديد']] },
+  { key: 'skin', label: 'الجلد', type: 'select', options: [['intact', 'سليم'], ['rash', 'طفح'], ['wound', 'جرح'], ['pressure_ulcer', 'قرحة فراش']] },
+  { key: 'mobility', label: 'الحركة', type: 'select', options: [['independent', 'مستقل'], ['assisted', 'بمساعدة'], ['wheelchair', 'كرسي متحرك'], ['bedbound', 'ملازم للسرير']] },
+  { key: 'respiratory', label: 'الجهاز التنفسي', type: 'select', options: [['normal', 'طبيعي'], ['distress', 'ضيق نفس'], ['oxygen', 'على أكسجين']] },
+  { key: 'cardiovascular', label: 'القلب والدورة', type: 'select', options: [['normal', 'طبيعي'], ['edema', 'تورم'], ['arrhythmia', 'عدم انتظام ضربات']] },
+  { key: 'wound', label: 'الجروح والغرز', type: 'textarea' },
+  { key: 'interventions', label: 'التدخلات التمريضية', type: 'textarea' },
+  { key: 'response', label: 'استجابة المريض', type: 'textarea' },
+  { key: 'notes', label: 'ملاحظات الممرض', type: 'textarea' },
+]
+
+const emptyAssessment = () => NURSING_FIELDS.reduce((acc, f) => ({ ...acc, [f.key]: '' }), {})
+
+/* التقييم التمريضي: بيتسجل في الزيارة، وبيتقفل على اسم الممرض والتاريخ */
+function NursingAssessmentForm({ patientId, bookingId, onSaved, onClose }) {
+  const [nurses, setNurses] = useState([])
+  const [nurseId, setNurseId] = useState('')
+  const [nurseName, setNurseName] = useState('')
+  const [visitDate, setVisitDate] = useState(new Date().toISOString().slice(0, 10))
+  const [data, setData] = useState(emptyAssessment)
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    if (!supabase) return
+    supabase.rpc('admin_nurses_list').then(({ data: rows }) => {
+      setNurses((rows || []).filter((row) => !row.archived_at))
+    }).catch(() => {})
+  }, [])
+
+  const pickNurse = (id) => {
+    setNurseId(id)
+    const row = nurses.find((n) => n.id === id)
+    setNurseName(row ? row.name : '')
+  }
+
+  const save = async () => {
+    if (!nurseName) { toast.error('اختار الممرض'); return }
+    if (!visitDate) { toast.error('حدد تاريخ الزيارة'); return }
+    setSaving(true)
+    try {
+      const { data: row, error } = await supabase.rpc('nursing_assessment_save', {
+        p_patient: patientId,
+        p_data: data,
+        p_booking: bookingId || null,
+        p_nurse_id: nurseId || null,
+        p_nurse_name: nurseName,
+        p_visit_date: visitDate,
+      })
+      if (error) throw error
+      toast.success('التقييم التمريضي اتسجل')
+      if (onSaved) onSaved(row)
+      if (onClose) onClose()
+    } catch (err) {
+      toast.error('مش قادر أسجل التقييم', String(err.message || err))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div className="med-assess">
+      <div className="med-assess-grid">
+        <label className="auth-field">
+          <span>الممرض</span>
+          <select value={nurseId} onChange={(e) => pickNurse(e.target.value)}>
+            <option value="">اختار</option>
+            {nurses.map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
+          </select>
+        </label>
+        <label className="auth-field">
+          <span>تاريخ الزيارة</span>
+          <input type="date" value={visitDate} onChange={(e) => setVisitDate(e.target.value)} />
+        </label>
+      </div>
+
+      {NURSING_FIELDS.map((field) => (
+        <label className={`auth-field${field.type === 'textarea' ? ' profile-wide' : ''}`} key={field.key}>
+          <span>{field.label}{field.hint ? ` (${field.hint})` : ''}</span>
+          {field.type === 'select' ? (
+            <select value={data[field.key]} onChange={(e) => setData({ ...data, [field.key]: e.target.value })}>
+              <option value="">اختار</option>
+              {field.options.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          ) : field.type === 'textarea' ? (
+            <textarea rows={2} value={data[field.key]} onChange={(e) => setData({ ...data, [field.key]: e.target.value })} />
+          ) : (
+            <input type="text" value={data[field.key]} onChange={(e) => setData({ ...data, [field.key]: e.target.value })} />
+          )}
+        </label>
+      ))}
+
+      <div className="profile-actions">
+        <button type="button" className="main-button" onClick={save} disabled={saving}>
+          {saving ? 'بيتسجل…' : 'حفظ التقييم'}
+        </button>
+        <button type="button" className="account-ghost" onClick={onClose}>إلغاء</button>
+      </div>
+    </div>
+  )
+}
+
 function Row({ label, value }) {
   return (
     <div>
@@ -43,6 +148,8 @@ export function MedicalFilePanel({ patientId, patientName, bookingId, onClose })
   const [docs, setDocs] = useState([])
   const [log, setLog] = useState([])
   const [snapshot, setSnapshot] = useState(null)
+  const [assessments, setAssessments] = useState([])
+  const [assessing, setAssessing] = useState(false)
 
   useEffect(() => {
     let alive = true
@@ -53,6 +160,15 @@ export function MedicalFilePanel({ patientId, patientName, bookingId, onClose })
       .finally(() => { if (alive) setLoading(false) })
     listDocuments(patientId).then((rows) => { if (alive) setDocs(rows) }).catch(() => {})
     listAccessLog(patientId, 25).then((rows) => { if (alive) setLog(rows) }).catch(() => {})
+    if (supabase) {
+      supabase
+        .from('nursing_assessments')
+        .select('id, nurse_name, visit_date, data, created_at')
+        .eq('patient_id', patientId)
+        .order('created_at', { ascending: false })
+        .then(({ data: rows }) => { if (alive) setAssessments(rows || []) })
+        .catch(() => {})
+    }
     logMedicalView(patientId, bookingId ? 'booking' : 'admin').catch(() => {})
 
     if (bookingId && supabase) {
@@ -166,6 +282,36 @@ export function MedicalFilePanel({ patientId, patientName, bookingId, onClose })
                 <small>{doc.kind} · {Math.round((doc.byte_size || 0) / 1024)} KB</small>
               </div>
               <button type="button" className="account-ghost" onClick={() => openDoc(doc.storage_path)}>فتح</button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <h4 className="med-sub">التقييمات التمريضية ({assessments.length})</h4>
+      {!assessing && (
+        <button type="button" className="account-ghost" onClick={() => setAssessing(true)}>+ تسجيل تقييم تمريضي</button>
+      )}
+      {assessing && (
+        <NursingAssessmentForm
+          patientId={patientId}
+          bookingId={bookingId}
+          onClose={() => setAssessing(false)}
+          onSaved={(row) => { if (row) setAssessments((prev) => [row, ...prev]) }}
+        />
+      )}
+      {assessments.length === 0 ? (
+        <p className="admin-empty">مفيش تقييمات مسجلة.</p>
+      ) : (
+        <ul className="med-assess-list">
+          {assessments.map((row) => (
+            <li key={row.id}>
+              <strong>{row.nurse_name}</strong>
+              <span dir="ltr">{row.visit_date}</span>
+              <small>
+                {NURSING_FIELDS.filter((f) => row.data && row.data[f.key]).slice(0, 4)
+                  .map((f) => `${f.label}: ${(f.options && (f.options.find((o) => o[0] === row.data[f.key]) || [])[1]) || row.data[f.key]}`)
+                  .join(' · ')}
+              </small>
             </li>
           ))}
         </ul>
