@@ -10204,31 +10204,25 @@ html[data-fontsize='large'] .app footer {
   flex: none;
 }
 
-/* «رجوع للرئيسية» — a quiet pill on pages that are not the home page */
+/* «رجوع للرئيسية» — the same quiet arrow link the rights page already shows */
 .back-home {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin: 16px 7% 0;
-  padding: 8px 14px 8px 10px;
-  border-radius: 999px;
-  border: 1px solid rgba(15, 91, 132, 0.22);
-  background: var(--card, #fff);
-  color: inherit;
-  font-size: 13.5px;
+  margin: 18px 7% 0;
+  color: var(--teal-dark);
+  font-size: 0.9rem;
+  font-weight: 600;
   text-decoration: none;
-  transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .back-home:hover {
-  background: rgba(15, 91, 132, 0.08);
-  border-color: rgba(15, 91, 132, 0.4);
+  text-decoration: underline;
 }
 
 .back-home svg {
-  width: 15px;
-  height: 15px;
-  transform: rotate(180deg);
+  width: 16px;
+  height: 16px;
 }
 
 [dir='rtl'] .back-home svg {
@@ -10236,7 +10230,7 @@ html[data-fontsize='large'] .app footer {
 }
 
 .back-home-wrap {
-  padding: 4px 0 0;
+  padding: 6px 7% 0;
 }
 
 .admin-home {
