@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
+import { adminSetNotifyError } from '../lib/monitoring'
 import { DiscountsCard, HoursCard, PricesCard, ServicesCard } from './AdminSiteExtras'
 import {
   DAY_NAMES_AR,
@@ -231,7 +232,12 @@ export default function AdminSettings() {
           maintenance_message: form.general.maintenance_message,
         },
       })
-      apply(next)
+      /* مفتاح «أخطاء جديدة» ليه دالة صغيرة، وبترجّع الإعدادات بعد الحفظ
+         فالفورم بياخد القيمة الجديدة مش القديمة */
+      const fresh = form.notifications.new_error === undefined
+        ? next
+        : await adminSetNotifyError(Boolean(form.notifications.new_error))
+      apply(fresh)
       toast.success(t('تم حفظ الإعدادات'), t('التغييرات شغالة على الموقع دلوقتي'))
     } catch (e) {
       toast.error(t('مقدرناش نحفظ'), errorText(e.message, ar))
@@ -442,6 +448,13 @@ export default function AdminSettings() {
           onChange={(v) => patch('notifications', 'new_review', v)}
           label={t('تنبيه عند تقييم جديد')}
           hint={t('بيوصل على صفحة التقييمات.')}
+        />
+
+        <Toggle
+          checked={form.notifications.new_error}
+          onChange={(v) => patch('notifications', 'new_error', v)}
+          label={t('تنبيه عند خطأ جديد في الموقع')}
+          hint={t('بيوصل مرة واحدة مع أول ظهور للخطأ، مش مع كل تكرار. الأخطاء نفسها بتتجمع في «مراقبة النظام».')}
         />
 
         <div className="settings-grid">

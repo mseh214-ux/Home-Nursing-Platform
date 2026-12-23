@@ -29,6 +29,7 @@ import {
 } from '../lib/reviews'
 import AdminBanners from './AdminBanners'
 import AdminSettings from './AdminSettings'
+import AdminMonitoring from './AdminMonitoring'
 import {
   COMPLAINT_STATUS,
   COMPLAINT_STATUS_LABEL,
@@ -564,6 +565,11 @@ const NAV_ICONS = {
       <path d="M7 19.4v-5.2M12 19.4V8.6M17 19.4v-8" />
     </svg>
   ),
+  monitoring: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 12h3.6l2-5 3.2 10 2.2-5H21" />
+    </svg>
+  ),
 }
 
 const ADMIN_SECTIONS = [
@@ -574,6 +580,7 @@ const ADMIN_SECTIONS = [
   { key: 'banners', href: '/admin/banners', label: 'الإعلانات' },
   { key: 'settings', href: '/admin/settings', label: 'إعدادات الموقع' },
   { key: 'visits', href: '/admin/visits', label: 'الزيارات' },
+  { key: 'monitoring', href: '/admin/monitoring', label: 'المراقبة' },
 ]
 
 function adminSection(pathname) {
@@ -1229,6 +1236,7 @@ function Admin() {
     banners: t('الإعلانات'),
     settings: t('إعدادات الموقع'),
     visits: t('زيارات الموقع'),
+    monitoring: t('مراقبة النظام'),
   }
 
   const subtitles = {
@@ -1239,6 +1247,7 @@ function Admin() {
     banners: t('البانرات اللي بتظهر في الصفحة الرئيسية'),
     settings: t('الحجز والإشعارات والصلاحيات وبيانات الموقع'),
     visits: t('بدون كوكيز، وزياراتك إنت مش محسوبة'),
+    monitoring: t('متابعة الأخطاء ومشاكل الموقع'),
   }
 
   return (
@@ -1980,6 +1989,8 @@ function Admin() {
         {section === 'banners' && <AdminBanners />}
 
         {section === 'settings' && <AdminSettings />}
+
+        {section === 'monitoring' && <AdminMonitoring />}
 
         {section === 'visits' && !visits && (
           <p className="admin-empty">{t('بنجيب الأرقام...')}</p>

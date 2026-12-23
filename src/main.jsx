@@ -3,6 +3,10 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 import { logVisit } from './lib/visits'
+import { installErrorLogging } from './lib/errorLog'
+
+/* كل خطأ في الصفحة أو نداء فاشل بيتسجل في مراقبة النظام */
+installErrorLogging()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
