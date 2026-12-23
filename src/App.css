@@ -4118,17 +4118,19 @@ a {
 }
 
 @media (max-width: 850px) {
+  /* a card pinned under the header, not a sheet across the page */
   .notif-panel {
     position: fixed;
-    inset-inline: 12px;
     top: 78px;
-    width: auto;
-    max-width: none;
+    inset-inline-end: 12px;
+    inset-inline-start: auto;
+    width: min(340px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
     z-index: 140;
   }
 
   .notif-list {
-    max-height: 46vh;
+    max-height: 300px;
   }
 }
 
