@@ -9,6 +9,7 @@ import { toast } from '../lib/toast'
 import { currentSession, onAuthChange, signOutAccount, accountName, accountPhone, deleteAccount } from '../lib/auth'
 import { myBookings } from '../lib/bookings'
 import ProfileCard from './ProfileCard'
+import { fetchProfile } from '../lib/profile'
 import DashboardShell from './account/DashboardShell'
 import BookingsSection from './account/BookingsSection'
 import NotificationsSection from './account/NotificationsSection'
@@ -44,6 +45,7 @@ function AccountPage() {
   }, [])
 
   const user = session && session.user
+  const [profileName, setProfileName] = useState('')
 
   useEffect(() => {
     if (!user) {
@@ -79,6 +81,22 @@ function AccountPage() {
     setSession(null)
     toast.success(t('تم حذف حسابك'), '')
   }
+
+  /* the greeting uses the name from the profile, which is the one typed when
+     the account was created */
+  useEffect(() => {
+    let alive = true
+    if (!user) {
+      setProfileName('')
+      return () => { alive = false }
+    }
+    fetchProfile(user.id)
+      .then((row) => {
+        if (alive && row && row.full_name) setProfileName(row.full_name)
+      })
+      .catch(() => {})
+    return () => { alive = false }
+  }, [user && user.id])
 
   const content = () => {
     if (!section) return <ProfileCard user={user} ar={ar} />
@@ -147,7 +165,7 @@ function AccountPage() {
 
       {ready && user && !(section && section.slug === 'bookings') && (
         <DashboardShell
-          name={accountName(user)}
+          name={profileName || accountName(user)}
           ar={ar}
           onSignOut={signOut}
           onDeleteAccount={removeAccount}
