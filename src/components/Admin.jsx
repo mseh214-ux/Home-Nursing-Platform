@@ -519,6 +519,30 @@ const NAV_ICONS = {
       <path d="M16.4 9a4.2 4.2 0 0 1 0 6M18.8 6.4a7.6 7.6 0 0 1 0 11.2" />
     </svg>
   ),
+  team: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="8.6" r="2.6" />
+      <path d="M7.9 18.4c0-2.3 1.9-3.9 4.1-3.9s4.1 1.6 4.1 3.9" />
+      <circle cx="5.9" cy="10.4" r="1.9" />
+      <path d="M2.6 17.2c0-1.8 1.5-3 3.4-3" />
+      <circle cx="18.1" cy="10.4" r="1.9" />
+      <path d="M21.4 17.2c0-1.8-1.5-3-3.4-3" />
+    </svg>
+  ),
+  reports: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M6.4 3.6h6.8l4.4 4.4v11.4a1.4 1.4 0 0 1-1.4 1.4H6.4A1.4 1.4 0 0 1 5 19.4V5a1.4 1.4 0 0 1 1.4-1.4z" />
+      <path d="M13.2 3.8v4.2h4.2" />
+      <path d="M8.6 17v-2.4M11.6 17v-4.2M14.6 17v-1.4" />
+    </svg>
+  ),
+  followup: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M20 12a8 8 0 1 1-2.9-6.2" />
+      <path d="M20.4 4.2v4.4h-4.4" />
+      <path d="m8.8 12.1 2.3 2.3 4.1-4.6" />
+    </svg>
+  ),
 }
 
 const ADMIN_SECTIONS = [
@@ -604,6 +628,13 @@ function Admin() {
       const list = document.querySelector('.admin-nav-links')
       const active = list && list.querySelector('.admin-nav-link.active')
       if (!list || !active) return
+
+      /* على الموبايل الشريط بيبقى صف واحد بيتزحلق أفقيًا، فبنوصل للقسم المفتوح */
+      if (list.scrollWidth - list.clientWidth > 4) {
+        active.scrollIntoView({ inline: 'center', block: 'nearest' })
+        return
+      }
+
       const box = list.getBoundingClientRect()
       const item = active.getBoundingClientRect()
       if (item.top < box.top) {
