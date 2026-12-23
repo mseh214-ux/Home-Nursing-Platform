@@ -11,7 +11,7 @@ import {
   updateReview,
 } from '../lib/reviews'
 import { accountName, currentSession } from '../lib/auth'
-import { rememberReview, forgetReview, myReviewIds } from '../lib/myReviews'
+import { rememberReview, forgetReview } from '../lib/myReviews'
 import { enableReviewPush, pushSupported } from '../lib/push'
 import { fetchProfile } from '../lib/profile'
 
@@ -20,7 +20,6 @@ function Reviews() {
   const [reviews, setReviews] = useState([])
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
-  const [notifyFor, setNotifyFor] = useState({})
   const [name, setName] = useState('')
   const [signedIn, setSignedIn] = useState(false)
   const [me, setMe] = useState('')
@@ -121,9 +120,7 @@ function Reviews() {
 
       /* the answer reaches this device by itself: no button to press */
       if (id && pushSupported()) {
-        enableReviewPush(id)
-          .then(() => setNotifyFor((prev) => ({ ...prev, [id]: 'on' })))
-          .catch(() => {})
+        enableReviewPush(id).catch(() => {})
       }
 
       setReviews((rows) => [
@@ -371,12 +368,6 @@ function Reviews() {
           </div>
         )}
 
-        {(canManage(review) || myReviewIds().includes(review.id)) && !review.admin_reply && notifyFor[review.id] === 'on' && (
-          <p className="review-notify on">
-            <BellGlyph />
-            {t('هنبلغك أول ما يردوا')}
-          </p>
-        )}
       </>
     )}
   </div>
@@ -395,28 +386,6 @@ function Reviews() {
         </div>
       </div>
     </section>
-  )
-}
-
-/* the bell drawn here rather than an emoji, so it looks the same on every phone */
-function BellGlyph() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className="review-notify-icon">
-      <path
-        d="M12 3.2a5.6 5.6 0 0 0-5.6 5.6v3.1L4.7 15.4h14.6l-1.7-3.5V8.8A5.6 5.6 0 0 0 12 3.2z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M9.6 18.2a2.5 2.5 0 0 0 4.8 0"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-    </svg>
   )
 }
 
