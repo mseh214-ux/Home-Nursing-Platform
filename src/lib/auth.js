@@ -102,8 +102,8 @@ export function authErrorText(error, ar) {
   }
   if (code.includes('email_not_confirmed') || code.includes('email not confirmed')) {
     return ar
-      ? 'الإيميل ده لسه مش متفعل. افتح اللينك اللي بعتناه، أو ابعت الإيميل تاني.'
-      : 'This email is not activated yet. Open the link we sent, or send the email again.'
+      ? 'الإيميل ده لسه مش متفعل. اكتب كود التفعيل اللي بعتناه على الإيميل، أو ابعت كود جديد.'
+      : 'This email is not activated yet. Type the code we emailed you, or send a new code.'
   }
   if (code.includes('already registered') || code.includes('user_already_exists')) {
     return ar ? 'الإيميل ده مسجل عندنا بالفعل. جرب تدخل.' : 'This email is already registered. Try signing in.'
