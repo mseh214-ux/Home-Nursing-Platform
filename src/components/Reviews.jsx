@@ -9,7 +9,7 @@ import {
   requestAutoReply,
   updateReview,
 } from '../lib/reviews'
-import { accountName, currentSession, isAdminAccount } from '../lib/auth'
+import { accountName, currentSession } from '../lib/auth'
 import { fetchProfile } from '../lib/profile'
 
 function Reviews() {
@@ -20,7 +20,6 @@ function Reviews() {
   const [name, setName] = useState('')
   const [signedIn, setSignedIn] = useState(false)
   const [me, setMe] = useState('')
-  const [admin, setAdmin] = useState(false)
   const [menuFor, setMenuFor] = useState('')
   const [editing, setEditing] = useState(null)
   const [busyId, setBusyId] = useState('')
@@ -46,12 +45,6 @@ function Reviews() {
         if (!alive || !session || !session.user) return
         setSignedIn(true)
         setMe(session.user.id)
-        isAdminAccount()
-          .then((ok) => {
-            if (alive && ok) setAdmin(true)
-          })
-          .catch(() => {})
-
         /* the profile carries the real name; the auth metadata is the fallback */
         let fromAccount = accountName(session.user)
         if (!fromAccount) {
@@ -138,7 +131,9 @@ function Reviews() {
     setSending(false)
   }
 
-  const canManage = (review) => Boolean(review.user_id && review.user_id === me) || admin
+  /* only the visitor who wrote the review can change it here; the management
+     deletes and hides reviews from the admin page, not from the public list */
+  const canManage = (review) => Boolean(review.user_id && review.user_id === me)
 
   const startEdit = (review) => {
     setMenuFor('')
