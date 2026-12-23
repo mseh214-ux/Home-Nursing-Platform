@@ -629,9 +629,10 @@ function ChatBot() {
     })
   }
 
-  /* the assistant lives on the home page only */
+  /* the assistant sits on every page the visitor can reach, except the admin
+     panel */
   const path = window.location.pathname
-  if (path !== '/' && path !== '/index.html') return null
+  if (path === '/admin') return null
 
   return (
     <>
@@ -664,18 +665,6 @@ function ChatBot() {
             </div>
 
             <div className="chat-head-actions">
-              <button
-                type="button"
-                className="chat-head-btn chat-close"
-                onClick={() => setOpen(false)}
-                aria-label={ar ? 'إغلاق المساعد' : 'Close the assistant'}
-                title={ar ? 'إغلاق' : 'Close'}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z" fill="currentColor" />
-                </svg>
-              </button>
-
               <a
                 className="chat-head-btn"
                 href={WA_LINK(ar ? 'مرحبًا، عايز أستفسر عن خدمة' : 'Hello, I would like to ask about a service')}
@@ -787,13 +776,6 @@ function ChatBot() {
             </button>
           </form>
 
-          {/* إغلاق تحت المحادثة، ظاهر على طول */}
-          <button type="button" className="chat-close-under" onClick={() => setOpen(false)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z" fill="currentColor" />
-            </svg>
-            {ar ? 'إغلاق المساعد' : 'Close the assistant'}
-          </button>
         </div>
       )}
     </>

@@ -3663,7 +3663,7 @@ a {
   .chat-panel {
     inset-inline-start: auto;
     inset-inline-end: 14px;
-    bottom: calc(96px + env(safe-area-inset-bottom));
+    bottom: calc(142px + env(safe-area-inset-bottom));
     width: min(380px, calc(100vw - 28px));
     max-height: min(72vh, 620px);
     border-radius: 16px;
@@ -10297,49 +10297,4 @@ html[data-fontsize='large'] .app footer {
   .notif-item-date {
     font-size: 0.72rem;
   }
-}
-
-/* the assistant's close control sits with the other header actions */
-.chat-close {
-  background: transparent;
-  border: none;
-  color: inherit;
-  cursor: pointer;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.chat-close svg {
-  width: 17px;
-  height: 17px;
-}
-
-/* إغلاق تحت المحادثة: بيتشاف على طول مهما كان طول الرسايل */
-.chat-close-under {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  padding: 12px;
-  border: none;
-  border-top: 1px solid var(--line);
-  background: var(--surface-2);
-  color: var(--teal-dark);
-  font-family: inherit;
-  font-size: 0.88rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.chat-close-under:hover {
-  background: var(--teal-tint-soft);
-}
-
-.chat-close-under svg {
-  width: 15px;
-  height: 15px;
 }
