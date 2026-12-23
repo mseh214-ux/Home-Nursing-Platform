@@ -447,6 +447,32 @@ const TOPIC_MAP = {
   Contact: 'التواصل',
 }
 
+/* the visitor's own words, answered by the model from the site's facts */
+async function askChat(history) {
+  try {
+    const controller = new AbortController()
+    const timer = window.setTimeout(() => controller.abort(), 20000)
+
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: history }),
+      signal: controller.signal,
+    })
+
+    window.clearTimeout(timer)
+
+    const type = res.headers.get('content-type') || ''
+    if (!res.ok || !type.includes('json')) return null
+
+    const data = await res.json()
+    const text = data && data.text ? String(data.text).trim() : ''
+    return text || null
+  } catch (e) {
+    return null
+  }
+}
+
 async function askTopic(topic) {
   try {
     const controller = new AbortController()
@@ -530,21 +556,27 @@ function ChatBot() {
     setMessages((prev) => [...prev, { from: 'user', text }])
     setTyping(true)
 
-    const reply = buildReply(text, replyLang(text))
+    const history = messages
+      .filter((m) => m.text)
+      .slice(-6)
+      .map((m) => ({ role: m.from === 'bot' ? 'model' : 'user', text: m.text }))
+      .concat([{ role: 'user', text }])
 
-    if (reply.fallback) {
-      window.setTimeout(() => {
-        setTyping(false)
-        setMessages((prev) => [...prev, { ...reply, aiTopics: true }])
-      }, 450)
-
-      return
-    }
-
-    window.setTimeout(() => {
+    askChat(history).then((answer) => {
       setTyping(false)
-      setMessages((prev) => [...prev, { from: 'bot', ...reply }])
-    }, 450)
+
+      if (answer) {
+        setMessages((prev) => [...prev, { from: 'bot', text: answer }])
+        return
+      }
+
+      /* the model is unreachable: the prepared answer still helps */
+      const reply = buildReply(text, replyLang(text))
+      setMessages((prev) => [
+        ...prev,
+        reply.fallback ? { ...reply, aiTopics: true } : { from: 'bot', ...reply },
+      ])
+    })
   }
 
   function askTopicAnswer(topic) {

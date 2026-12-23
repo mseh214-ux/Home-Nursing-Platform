@@ -32,7 +32,10 @@ ${serviceLines()}
 - متخترعش أسعار ولا مواعيد ولا توفر ممرضين. لو مش متأكد، قول مش متأكد ووجّه للواتساب.
 - الرد قصير: من سطر لثلاثة أسطر، وبعامية، من غير قوائم طويلة.
 - اختم بسؤال أو خطوة عملية واحدة لما يكون مناسب.
-- متكلمش عن نفسك كـ"ذكاء اصطناعي" ولا تشرح إزاي شغال.`
+- متكلمش عن نفسك كـ"ذكاء اصطناعي" ولا تشرح إزاي شغال.
+- لو الزائر سلّم أو قال كلام عام (زي "عامل إيه" أو "صباح الخير")، رد بتحية قصيرة ودودة واسأله نقدر نساعده في إيه، ولو مناسب اذكر إننا تمريض منزلي.
+- لو سأل عن حاجة ملهاش علاقة بخدماتنا، اعتذر بجملة قصيرة ووجّهه لخدماتنا أو للواتساب.
+- متكررش الترحيب الطويل في كل رسالة، ومتسألش عن بيانات شخصية.`
 }
 
 /* Only a fixed topic label ever reaches Google. Visitor text, names, phone
@@ -95,24 +98,39 @@ export default async function handler(req, res) {
   }
   body = body || {}
 
+  /* the visitor's own words, newest last: [{ role: 'user' | 'model', text }] */
+  const messages = Array.isArray(body.messages)
+    ? body.messages
+        .slice(-8)
+        .map((m) => ({
+          role: m && m.role === 'model' ? 'model' : 'user',
+          text: String((m && m.text) || '').slice(0, 600).trim(),
+        }))
+        .filter((m) => m.text)
+    : []
+
   const topic = String(body.topic || '').trim()
-  if (!TOPICS.includes(topic)) {
+  if (!messages.length && !TOPICS.includes(topic)) {
     res.status(400).json({ error: 'unknown-topic' })
     return
   }
 
+  const contents = messages.length
+    ? messages.map((m) => ({ role: m.role, parts: [{ text: m.text }] }))
+    : [
+        {
+          role: 'user',
+          parts: [
+            {
+              text: `اكتب رد قصير (سطرين لتلاتة) بالعامية المصرية عن الموضوع ده، من الحقائق دي بس:\n${topicPrompt(topic)}`,
+            },
+          ],
+        },
+      ]
+
   const payload = {
     systemInstruction: { parts: [{ text: systemPrompt() }] },
-    contents: [
-      {
-        role: 'user',
-        parts: [
-          {
-            text: `اكتب رد قصير (سطرين لتلاتة) بالعامية المصرية عن الموضوع ده، من الحقائق دي بس:\n${topicPrompt(topic)}`,
-          },
-        ],
-      },
-    ],
+    contents,
     generationConfig: {
       temperature: 0.35,
       topP: 0.9,
@@ -160,7 +178,7 @@ export default async function handler(req, res) {
         continue
       }
 
-      res.status(200).json({ text, topic })
+      res.status(200).json({ text, topic: topic || null })
       return
     } catch (e) {
       lastError = 'ai-network'
