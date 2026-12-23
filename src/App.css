@@ -9813,3 +9813,28 @@ html[data-fontsize='large'] .app footer {
     max-width: 62%;
   }
 }
+
+/* رسوم الطلب الطارئ: تفصيل السعر */
+.booking-summary-fee-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--teal-tint-soft);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.booking-summary-fee-line .fee-plus {
+  color: var(--teal-dark);
+}
+
+.booking-summary-fee-line .fee-eq {
+  margin-inline-start: auto;
+  color: var(--teal-darker);
+  font-weight: 800;
+}

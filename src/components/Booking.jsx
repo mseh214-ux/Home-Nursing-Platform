@@ -180,6 +180,12 @@ const nurseOptions = [
       ? shiftPriceByLabel[shift] || null
       : pickedService.priceFrom || null
 
+  /* رسوم الطلب الطارئ: +٥٠٪ على سعر الخدمة لما العميل يختار «طارئ الآن» */
+  const URGENT_FEE_PCT = 0.5
+  const urgentFee =
+    urgency === 'urgent' && priceNow ? Math.round(priceNow * URGENT_FEE_PCT) : 0
+  const totalNow = priceNow ? priceNow + urgentFee : null
+
   async function handleBooking(e) {
     e.preventDefault()
 
@@ -978,10 +984,10 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
                 <div className="booking-summary-total">
                   <span>{t('السعر')}</span>
 
-                  {priceNow ? (
+                  {totalNow ? (
                     <span className="booking-summary-price">
                       <small>{t('يبدأ من')}</small>
-                      <b>{priceNow}</b>
+                      <b>{totalNow}</b>
                       <small>{t('ج.م')}</small>
                     </span>
                   ) : (
@@ -990,6 +996,20 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
                     </span>
                   )}
                 </div>
+
+                {urgentFee > 0 && priceNow && (
+                  <p className="booking-summary-fee-line">
+                    <span>
+                      {priceNow} {t('ج.م')}
+                    </span>
+                    <span className="fee-plus">
+                      + {t('٥٠٪ رسوم طارئ')}
+                    </span>
+                    <span className="fee-eq">
+                      = {totalNow} {t('ج.م')}
+                    </span>
+                  </p>
+                )}
 
                 <p className="booking-summary-note">
                   {t('المواصلات حسب المنطقة، والسعر النهائي بنأكده معاك قبل الزيارة.')}
