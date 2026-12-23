@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase.js'
 import { useLang } from '../i18n'
 import logoMark from '../assets/logo-mark.png'
 import { serviceLabel } from '../lib/serviceLabel'
-import { appointmentText, confirmLink, remindLink, waNumber } from '../lib/whatsapp'
+import { appointmentText, confirmLink, remindLink, reviewAskLink, waNumber } from '../lib/whatsapp'
 import { cachedAdminFlag, isAdminAccount, rememberAdminFlag } from '../lib/auth'
 import { toast } from '../lib/toast'
 import { visitsSummary } from '../lib/visits'
@@ -35,6 +35,9 @@ import AdminTrash from './AdminTrash'
 import AdminBroadcast from './AdminBroadcast'
 import AdminAccounts from './AdminAccounts'
 import AdminNewBooking from './AdminNewBooking'
+import AdminTeam from './AdminTeam'
+import AdminReports from './AdminReports'
+import AdminFollowup from './AdminFollowup'
 import {
   COMPLAINT_STATUS,
   COMPLAINT_STATUS_LABEL,
@@ -61,11 +64,6 @@ function formatWhen(value) {
 const canConfirm = (b) => Boolean(b.scheduled_date) && b.status !== 'cancelled' && b.status !== 'done'
 
 /* the review request the admin sends on WhatsApp once the service is done */
-function reviewAskLink(booking) {
-  const link = `${window.location.origin}/review`
-  const text = `شكرًا لتعاملك مع ميدكير.\nرأيك يهمنا ويساعدنا نحسّن الخدمة.\nقيّم الخدمة من هنا:\n${link}`
-  return `https://wa.me/${waNumber(booking.phone)}?text=${encodeURIComponent(text)}`
-}
 
 
 /* الطوارئ شغالة طول ما الخدمة ما تمتش، وبعد كده بتفضل مسجلة إنها كانت طارئة */
@@ -526,6 +524,9 @@ const ADMIN_SECTIONS = [
   { key: 'reviews', href: '/admin/reviews', label: 'التقييمات' },
   { key: 'complaints', href: '/admin/complaints', label: 'الشكاوى' },
   { key: 'accounts', href: '/admin/accounts', label: 'الحسابات' },
+  { key: 'team', href: '/admin/team', label: 'الفريق' },
+  { key: 'reports', href: '/admin/reports', label: 'التقارير' },
+  { key: 'followup', href: '/admin/followup', label: 'المتابعة' },
   { key: 'banners', href: '/admin/banners', label: 'الإعلانات' },
   { key: 'settings', href: '/admin/settings', label: 'إعدادات الموقع' },
   { key: 'visits', href: '/admin/visits', label: 'الزيارات' },
@@ -1186,6 +1187,9 @@ function Admin() {
     reviews: t('التقييمات'),
     complaints: t('الشكاوى والدعم'),
     accounts: t('حسابات العملاء'),
+    team: t('فريق التمريض'),
+    reports: t('تقرير المناطق والخدمات'),
+    followup: t('متابعة بعد الزيارة'),
     banners: t('الإعلانات'),
     settings: t('إعدادات الموقع'),
     visits: t('زيارات الموقع'),
@@ -1957,6 +1961,12 @@ function Admin() {
         {section === 'monitoring' && <AdminMonitoring />}
 
         {section === 'accounts' && <AdminAccounts />}
+
+        {section === 'team' && <AdminTeam />}
+
+        {section === 'reports' && <AdminReports />}
+
+        {section === 'followup' && <AdminFollowup />}
 
         {newBooking && (
           <AdminNewBooking

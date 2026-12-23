@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
 import { adminSetNotifyError } from '../lib/monitoring'
+import { adminFollowupsGet, setFollowupAuto } from '../lib/followup'
 import { DiscountsCard, HoursCard, PricesCard, ServicesCard } from './AdminSiteExtras'
 import {
   DAY_NAMES_AR,
@@ -130,6 +131,30 @@ export default function AdminSettings() {
   const [form, setForm] = useState(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [followupAuto, setFollowupAutoState] = useState(false)
+
+  useEffect(() => {
+    let alive = true
+    adminFollowupsGet()
+      .then((data) => {
+        if (alive) setFollowupAutoState(Boolean(data && data.auto))
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  async function toggleFollowupAuto(next) {
+    setFollowupAutoState(next)
+    try {
+      await setFollowupAuto(next)
+      toast.success(next ? t('الإرسال التلقائي اتفتح') : t('الإرسال التلقائي اتقفل'))
+    } catch (e) {
+      setFollowupAutoState(!next)
+      toast.error(t('مش قادر أغيّر الإعداد'))
+    }
+  }
   const [dirty, setDirty] = useState(false)
   const [admins, setAdmins] = useState([])
   const [newAdmin, setNewAdmin] = useState('')
@@ -455,6 +480,13 @@ export default function AdminSettings() {
           onChange={(v) => patch('notifications', 'new_error', v)}
           label={t('تنبيه عند خطأ جديد في الموقع')}
           hint={t('بيوصل مرة واحدة مع أول ظهور للخطأ، مش مع كل تكرار. الأخطاء نفسها بتتجمع في «مراقبة النظام».')}
+        />
+
+        <Toggle
+          checked={followupAuto}
+          onChange={toggleFollowupAuto}
+          label={t('إرسال متابعة تلقائي بعد الزيارة')}
+          hint={t('مقفول افتراضيًا: مفيش رسالة بتوصل لعميل من غير ما تدوس. لما يتفتح، المتابعة بتتبعت لوحدها بعد ما الزيارة تخلص.')}
         />
 
         <div className="settings-grid">

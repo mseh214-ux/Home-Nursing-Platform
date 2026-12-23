@@ -79,3 +79,10 @@ export function remindLink(booking) {
   ].join('\n')
   return `https://wa.me/${waNumber(booking.phone)}?text=${encodeURIComponent(text)}`
 }
+
+/* طلب التقييم بعد الزيارة: نص عام، من غير أي وعود أو أسعار */
+export function reviewAskLink(booking) {
+  const link = `${window.location.origin}/review`
+  const text = `شكرًا لتعاملك مع ميدكير.\nرأيك يهمنا ويساعدنا نحسّن الخدمة.\nقيّم الخدمة من هنا:\n${link}`
+  return `https://wa.me/${waNumber(booking.phone)}?text=${encodeURIComponent(text)}`
+}

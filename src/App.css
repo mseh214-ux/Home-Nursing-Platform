@@ -13032,3 +13032,324 @@ html[data-fontsize='large'] .app footer {
     grid-column: 1 / -1;
   }
 }
+
+/* ---------------------------------------------------- صفحة الفريق (الموقع) */
+.team-page {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 28px 18px 60px;
+}
+
+.team-head {
+  text-align: center;
+  margin-bottom: 26px;
+}
+
+.team-head .dash-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 14px;
+  color: #0f766e;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.team-head h1 {
+  margin: 0 0 8px;
+  font-size: 30px;
+}
+
+.team-head p {
+  margin: 0 auto;
+  max-width: 560px;
+  color: #475569;
+}
+
+.team-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+}
+
+.team-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 18px;
+  text-align: center;
+  box-shadow: 0 6px 18px rgba(6, 32, 40, 0.06);
+}
+
+.team-photo {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #e6f4f1;
+  color: #0f766e;
+  font-size: 26px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.team-card h2 {
+  margin: 6px 0;
+  font-size: 18px;
+}
+
+.team-cred {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: #475569;
+}
+
+.team-years {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: #0f766e;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.team-bio {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: #334155;
+}
+
+.team-empty {
+  text-align: center;
+  background: #fff;
+  border: 1px dashed #cbd5e1;
+  border-radius: 18px;
+  padding: 36px 20px;
+}
+
+.team-empty h2 {
+  margin: 0 0 8px;
+}
+
+.team-cta {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 11px 22px;
+  border-radius: 12px;
+  background: #0f766e;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.team-foot {
+  text-align: center;
+  margin-top: 26px;
+}
+
+/* ---------------------------------------------------- الفريق في اللوحة */
+.team-admin-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.team-admin-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.team-admin-row.is-off {
+  background: #f8fafc;
+  opacity: 0.75;
+}
+
+.team-admin-photo {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #e6f4f1;
+  color: #0f766e;
+  font-weight: 800;
+}
+
+.team-admin-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.team-admin-meta {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.team-example-chip {
+  margin-inline-start: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.team-admin-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.team-admin-actions button {
+  padding: 6px 12px;
+  border-radius: 9px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.team-admin-actions .team-del {
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
+
+/* ---------------------------------------------------- التقرير */
+.rp-range {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 12px 0 16px;
+}
+
+.rp-apply {
+  padding: 10px 20px;
+  border-radius: 11px;
+  border: 1px solid #0f766e;
+  background: #0f766e;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rp-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.rp-stats div {
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.rp-stats span {
+  display: block;
+  font-size: 12px;
+  color: #64748b;
+  margin-bottom: 4px;
+}
+
+.rp-stats strong {
+  font-size: 20px;
+}
+
+.rp-tables {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.rp-tables h3 {
+  margin: 4px 0 8px;
+  font-size: 16px;
+}
+
+.rp-empty {
+  background: #fff;
+  border: 1px dashed #cbd5e1;
+  border-radius: 14px;
+  padding: 24px;
+  text-align: center;
+}
+
+/* ---------------------------------------------------- المتابعة */
+.fu-row {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+
+.fu-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fu-send {
+  padding: 7px 14px;
+  border-radius: 10px;
+  background: #0f766e;
+  color: #fff;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.fu-skip {
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+@media (max-width: 860px) {
+  .rp-tables {
+    grid-template-columns: 1fr;
+  }
+
+  .fu-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 8px;
+  }
+
+  .fu-actions {
+    grid-column: 1 / -1;
+  }
+
+  .team-admin-row {
+    flex-wrap: wrap;
+  }
+
+  .team-admin-actions {
+    width: 100%;
+  }
+}

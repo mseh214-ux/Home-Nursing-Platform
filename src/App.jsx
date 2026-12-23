@@ -28,6 +28,7 @@ import PrivacyPage from './components/PrivacyPage'
 import NotFoundPage from './components/NotFoundPage'
 import AccountPage from './components/AccountPage'
 import SupportPage from './components/SupportPage'
+import TeamPage from './components/TeamPage'
 import { Analytics } from '@vercel/analytics/react'
 import { refreshPushSubscription } from './lib/push'
 import { loadSiteConfig, prettyPhone, telHref, useSiteConfig, waHref } from './lib/siteSettings'
@@ -114,6 +115,7 @@ function App() {
   const isSignupPage = path === '/signup'
   const isLoginPage = path === '/login'
   const isPrivacyPage = path === '/privacy'
+  const isTeamPage = path === '/team'
   const isAccountPage = /^\/account(\/[a-z-]+)?$/.test(path)
 
   if (siteConfig.maintenance.on && !isAdminPage) {
@@ -156,6 +158,15 @@ function App() {
     return (
       <LangProvider>
         <AccountPage />
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (isTeamPage) {
+    return (
+      <LangProvider>
+        <TeamPage />
         <Toaster />
       </LangProvider>
     )
