@@ -1888,7 +1888,34 @@ a {
 
 /* BOOKING RESPONSIVE */
 
-@media (max-width: 850px) {
+/* التابلت: الكارت جنب بيانات الحجز وبنفس طولها */
+@media (max-width: 850px) and (min-width: 701px) {
+  .booking-container {
+    grid-template-columns: 1fr 1.3fr;
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  .booking-info {
+    padding: 24px 20px;
+  }
+
+  .booking-info-logo {
+    width: 128px;
+  }
+
+  .booking-info h3 {
+    font-size: 1.15rem;
+  }
+
+  .booking-info p,
+  .booking-info-item,
+  .booking-info-steps li {
+    font-size: 0.88rem;
+  }
+}
+
+@media (max-width: 700px) {
   .booking-container {
     grid-template-columns: 1fr;
   }
