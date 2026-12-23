@@ -124,7 +124,8 @@ begin
     end if;
     if p->'notifications' ? 'telegram_chat_id' then
       update public.alert_config
-         set chat_id = nullif(btrim(coalesce(p->'notifications'->>'telegram_chat_id', '')), '');
+         set chat_id = nullif(btrim(coalesce(p->'notifications'->>'telegram_chat_id', '')), '')
+       where true;
     end if;
   end if;
 
