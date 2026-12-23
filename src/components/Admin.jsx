@@ -1041,7 +1041,6 @@ function Admin() {
     try {
       const result = await requestComplaintReply(item.id)
       if (result && result.ok && result.text) {
-        setComplaintReply((prev) => ({ ...prev, [item.id]: result.text }))
         await saveComplaintDraft(item.id, result.text)
         setComplaints((rows) =>
           rows.map((row) =>
@@ -1058,6 +1057,32 @@ function Admin() {
       toast.error(t('مقدرناش نكتب رد'), t('جرب تاني أو اكتب الرد بنفسك'))
     }
     setComplaintDraftBusy('')
+  }
+
+  async function publishComplaintDraft(item) {
+    const text = String(item.reply_draft || '').trim()
+    if (!text) return
+    setComplaintBusy(item.id)
+    try {
+      await replyToComplaint(item.id, { reply: text, status: 'replied' })
+      setComplaints((rows) =>
+        rows.map((row) =>
+          row.id === item.id
+            ? {
+                ...row,
+                reply: text,
+                replied_at: new Date().toISOString(),
+                reply_draft: null,
+                status: 'replied',
+              }
+            : row
+        )
+      )
+      toast.success(t('تم نشر الرد'), t('صاحب الشكوى هيوصله إشعار بالرد'))
+    } catch (e) {
+      toast.error(t('مقدرناش ننشر الرد'), t('جرب تاني'))
+    }
+    setComplaintBusy('')
   }
 
   async function dropComplaintDraft(item) {
@@ -1517,6 +1542,13 @@ function Admin() {
                         <div className="admin-complaint-draft-head">
                           <span>{t('مسودة رد تلقائي')}</span>
                           <span className="admin-reply-tools">
+                            <button
+                              type="button"
+                              onClick={() => publishComplaintDraft(item)}
+                              disabled={complaintBusy === item.id}
+                            >
+                              {t('نشر')}
+                            </button>
                             <button
                               type="button"
                               onClick={() =>
