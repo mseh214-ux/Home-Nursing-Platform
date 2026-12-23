@@ -11281,3 +11281,16 @@ html[data-fontsize='large'] .app footer {
   opacity: 0.55;
   cursor: default;
 }
+
+.admin-complaint-edit {
+  margin-top: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--teal-line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--accent-strong);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}

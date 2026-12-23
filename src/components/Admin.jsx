@@ -1449,32 +1449,45 @@ function Admin() {
                       <div className="admin-complaint-reply">
                         <span className="admin-complaint-reply-head">{t('الرد')}</span>
                         <p>{item.reply}</p>
+                        <button
+                          type="button"
+                          className="admin-complaint-edit"
+                          onClick={() =>
+                            setComplaintReply((prev) => ({ ...prev, [item.id]: item.reply }))
+                          }
+                        >
+                          {t('تعديل الرد')}
+                        </button>
                       </div>
                     )}
 
-                    <textarea
-                      className="admin-complaint-input"
-                      rows={3}
-                      maxLength={1500}
-                      value={complaintReply[item.id] ?? item.reply ?? ''}
-                      onChange={(e) =>
-                        setComplaintReply((prev) => ({ ...prev, [item.id]: e.target.value }))
-                      }
-                      placeholder={t('اكتب الرد اللي هيوصل لصاحب الشكوى')}
-                    />
+                    {(complaintReply[item.id] !== undefined || !item.reply) && (
+                      <textarea
+                        className="admin-complaint-input"
+                        rows={3}
+                        maxLength={1500}
+                        value={complaintReply[item.id] ?? ''}
+                        onChange={(e) =>
+                          setComplaintReply((prev) => ({ ...prev, [item.id]: e.target.value }))
+                        }
+                        placeholder={t('اكتب الرد اللي هيوصل لصاحب الشكوى')}
+                      />
+                    )}
 
                     <div className="admin-complaint-actions">
-                      <button
-                        type="button"
-                        className="admin-complaint-send"
-                        onClick={() => saveComplaintReply(item)}
-                        disabled={
-                          complaintBusy === item.id ||
-                          !String(complaintReply[item.id] ?? item.reply ?? '').trim()
-                        }
-                      >
-                        {complaintBusy === item.id ? t('بنحفظ...') : t('حفظ وإرسال الرد')}
-                      </button>
+                      {(complaintReply[item.id] !== undefined || !item.reply) && (
+                        <button
+                          type="button"
+                          className="admin-complaint-send"
+                          onClick={() => saveComplaintReply(item)}
+                          disabled={
+                            complaintBusy === item.id ||
+                            !String(complaintReply[item.id] ?? '').trim()
+                          }
+                        >
+                          {complaintBusy === item.id ? t('بنحفظ...') : t('حفظ وإرسال الرد')}
+                        </button>
+                      )}
 
                       {item.status !== 'closed' && (
                         <button
