@@ -2,7 +2,13 @@ import { useState, useEffect } from 'react'
 import { useLang } from '../i18n'
 import logoMark from '../assets/logo-mark.png'
 import { toast } from '../lib/toast'
-import { createReview, deleteReview, listReviews, updateReview } from '../lib/reviews'
+import {
+  createReview,
+  deleteReview,
+  listReviews,
+  requestAutoReply,
+  updateReview,
+} from '../lib/reviews'
 import { accountName, currentSession, isAdminAccount } from '../lib/auth'
 import { fetchProfile } from '../lib/profile'
 
@@ -100,6 +106,10 @@ function Reviews() {
         rating,
         comment: comment.trim(),
       })
+
+      /* the management's formal answer is written straight after the review
+         is saved; a lower rating comes back as a draft for the admin */
+      if (id) requestAutoReply(id)
 
       setReviews((rows) => [
         {

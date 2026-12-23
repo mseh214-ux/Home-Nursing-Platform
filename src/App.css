@@ -10018,3 +10018,29 @@ html[data-fontsize='large'] .app footer {
   border-color: #f3c9c9;
   background: transparent;
 }
+
+/* the reply the site wrote by itself, waiting for a person to read it */
+.admin-review-draft {
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.admin-review-draft-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.admin-review-draft p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}

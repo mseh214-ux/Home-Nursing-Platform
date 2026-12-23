@@ -5,7 +5,7 @@ export async function listReviews() {
 
   const { data, error } = await supabase
     .from('reviews')
-    .select('id, name, rating, comment, created_at, user_id, admin_reply, admin_reply_at')
+    .select('id, name, rating, comment, created_at, user_id, admin_reply, admin_reply_at, admin_reply_draft')
     .order('created_at', { ascending: false })
     .limit(60)
 
@@ -42,7 +42,7 @@ export async function listAllReviews() {
 
   const { data, error } = await supabase
     .from('reviews')
-    .select('id, name, rating, comment, approved, created_at, admin_reply, admin_reply_at')
+    .select('id, name, rating, comment, approved, created_at, admin_reply, admin_reply_at, admin_reply_draft, admin_reply_draft_at')
     .order('created_at', { ascending: false })
     .limit(200)
 
@@ -74,6 +74,71 @@ export async function setReviewReply(id, reply) {
       admin_reply: text || null,
       admin_reply_at: text ? new Date().toISOString() : null,
     })
+    .eq('id', id)
+
+  if (error) throw error
+}
+
+/* the site writes a formal answer itself; four and five star reviews go out
+   straight away, the rest wait here as a draft */
+export async function requestAutoReply(reviewId, mode) {
+  if (!reviewId) return null
+
+  try {
+    const response = await fetch('/api/review-reply', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(mode ? { reviewId, mode } : { reviewId }),
+    })
+
+    if (!response.ok) return null
+    return await response.json()
+  } catch (error) {
+    return null
+  }
+}
+
+/* publishing a draft answers the review and clears the draft in one go */
+export async function publishReviewDraft(id, text) {
+  if (!supabase) throw new Error('supabase is not configured')
+
+  const clean = String(text || '').trim().slice(0, 600)
+  if (!clean) throw new Error('empty reply')
+
+  const { error } = await supabase
+    .from('reviews')
+    .update({
+      admin_reply: clean,
+      admin_reply_at: new Date().toISOString(),
+      admin_reply_draft: null,
+      admin_reply_draft_at: null,
+    })
+    .eq('id', id)
+
+  if (error) throw error
+}
+
+/* a reply the admin asked the site to write but has not published yet */
+export async function saveReviewDraft(id, text) {
+  if (!supabase) throw new Error('supabase is not configured')
+
+  const clean = String(text || '').trim().slice(0, 600)
+  if (!clean) throw new Error('empty reply')
+
+  const { error } = await supabase
+    .from('reviews')
+    .update({ admin_reply_draft: clean, admin_reply_draft_at: new Date().toISOString() })
+    .eq('id', id)
+
+  if (error) throw error
+}
+
+export async function clearReviewDraft(id) {
+  if (!supabase) throw new Error('supabase is not configured')
+
+  const { error } = await supabase
+    .from('reviews')
+    .update({ admin_reply_draft: null, admin_reply_draft_at: null })
     .eq('id', id)
 
   if (error) throw error

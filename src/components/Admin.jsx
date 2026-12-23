@@ -16,7 +16,16 @@ import {
   STATUSES,
   STATUS_LABEL,
 } from '../lib/bookings'
-import { deleteReview, listAllReviews, setReviewApproved, setReviewReply } from '../lib/reviews'
+import {
+  clearReviewDraft,
+  deleteReview,
+  listAllReviews,
+  publishReviewDraft,
+  requestAutoReply,
+  saveReviewDraft,
+  setReviewApproved,
+  setReviewReply,
+} from '../lib/reviews'
 import AdminBanners from './AdminBanners'
 
 function formatWhen(value) {
@@ -547,7 +556,8 @@ function Admin() {
     setReplyBusy(review.id)
 
     try {
-      await setReviewReply(review.id, text)
+      if (review.admin_reply_draft) await publishReviewDraft(review.id, text)
+      else await setReviewReply(review.id, text)
       const clean = String(text || '').trim()
       setReviews((rows) =>
         rows.map((row) =>
@@ -563,6 +573,63 @@ function Admin() {
       setReplyFor('')
       setReplyDraft('')
       toast.success(clean ? t('الرد اتحفظ') : t('الرد اتمسح'))
+    } catch (e) {
+      toast.error(t('مش قادر أحفظ الرد'))
+    }
+
+    setReplyBusy('')
+  }
+
+  /* the site writes the reply itself; this runs it for a review that has none */
+  async function autoReply(review) {
+    setReplyBusy(review.id)
+
+    try {
+      const result = await requestAutoReply(review.id, 'manual')
+
+      if (!result || !result.ok || !result.text) {
+        toast.error(t('مش قادر أكتب الرد'))
+      } else {
+        if (result.draft) await saveReviewDraft(review.id, result.text)
+        else await setReviewReply(review.id, result.text)
+
+        setReviews(await listAllReviews())
+        toast.success(result.draft ? t('مسودة رد تلقائي') : t('الرد اتنشر'))
+      }
+    } catch (e) {
+      toast.error(t('مش قادر أكتب الرد'))
+    }
+
+    setReplyBusy('')
+  }
+
+  async function publishDraft(review) {
+    setReplyBusy(review.id)
+
+    try {
+      await publishReviewDraft(review.id, review.admin_reply_draft)
+      setReviews(await listAllReviews())
+      toast.success(t('الرد اتنشر'))
+    } catch (e) {
+      toast.error(t('مش قادر أحفظ الرد'))
+    }
+
+    setReplyBusy('')
+  }
+
+  async function dropDraft(review) {
+    setReplyBusy(review.id)
+
+    try {
+      await clearReviewDraft(review.id)
+      setReviews((rows) =>
+        rows.map((row) =>
+          row.id === review.id
+            ? { ...row, admin_reply_draft: null, admin_reply_draft_at: null }
+            : row
+        )
+      )
+      toast.success(t('المسودة اتمسحت'))
     } catch (e) {
       toast.error(t('مش قادر أحفظ الرد'))
     }
@@ -951,6 +1018,42 @@ function Admin() {
 
                 <p>{review.comment}</p>
 
+                {review.admin_reply_draft && !review.admin_reply && (
+                  <div className="admin-review-draft">
+                    <div className="admin-review-draft-head">
+                      <span>{t('مسودة رد تلقائي')}</span>
+                      <span className="admin-reply-tools">
+                        <button
+                          type="button"
+                          onClick={() => publishDraft(review)}
+                          disabled={replyBusy === review.id}
+                        >
+                          {t('نشر')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setReplyFor(review.id)
+                            setReplyDraft(review.admin_reply_draft || '')
+                          }}
+                        >
+                          {t('تعديل')}
+                        </button>
+                        <button
+                          type="button"
+                          className="admin-out"
+                          onClick={() => dropDraft(review)}
+                          disabled={replyBusy === review.id}
+                        >
+                          {t('مسح')}
+                        </button>
+                      </span>
+                    </div>
+
+                    <p>{review.admin_reply_draft}</p>
+                  </div>
+                )}
+
                 {review.admin_reply && replyFor !== review.id && (
                   <div className="admin-review-reply">
                     <div className="review-reply-head">
@@ -1023,16 +1126,25 @@ function Admin() {
                   </div>
                 ) : (
                   <div className="admin-review-actions">
-                    {!review.admin_reply && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setReplyFor(review.id)
-                          setReplyDraft('')
-                        }}
-                      >
-                        {t('رد')}
-                      </button>
+                    {!review.admin_reply && !review.admin_reply_draft && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setReplyFor(review.id)
+                            setReplyDraft('')
+                          }}
+                        >
+                          {t('رد')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => autoReply(review)}
+                          disabled={replyBusy === review.id}
+                        >
+                          {t('رد تلقائي')}
+                        </button>
+                      </>
                     )}
                     <button
                       type="button"

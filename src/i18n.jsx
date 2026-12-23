@@ -1,6 +1,14 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 
 const en = {
+  "مسودة رد تلقائي": "Automatic reply draft",
+  "نشر": "Publish",
+  "رد تلقائي": "Automatic reply",
+  "الرد اتنشر": "Reply published",
+  "المسودة اتمسحت": "Draft cleared",
+  "مش قادر أكتب الرد": "Couldn't write the reply",
+  "بيتكتب الرد...": "Writing the reply...",
+
   "مسح": "Clear",
   "ميدكير": "Medcare",
   "مسؤول": "Admin",
