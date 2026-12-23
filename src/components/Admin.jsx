@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase.js'
 import { useLang } from '../i18n'
 import logoMark from '../assets/logo-mark.png'
 import { serviceLabel } from '../lib/serviceLabel'
+import * as XLSX from 'xlsx'
 import { isAdminAccount } from '../lib/auth'
 import { toast } from '../lib/toast'
 import { docLink } from '../lib/uploads'
@@ -385,6 +386,37 @@ async function finishLateReplies(rows) {
       /* the next visit tries again */
     }
   }
+}
+
+/* تصدير الحجوزات لملف إكسل: كل صف حجز، والأعمدة عربية زي اللوحة */
+function exportBookings(bookings) {
+  const rows = (bookings || []).map((b) => ({
+    'كود الحجز': b.code || '',
+    'الاسم': b.name || '',
+    'الموبايل': b.phone || '',
+    'العمر': b.patient_age ?? '',
+    'الخدمة': serviceLabel(b.service),
+    'المدة': b.duration || '',
+    'الممرض': b.nurse || '',
+    'العنوان': b.address || '',
+    'التاريخ': b.scheduled_date || '',
+    'الوقت': b.scheduled_time || '',
+    'الحالة': STATUS_LABEL[b.status] || b.status || '',
+    'الدفع': b.payment_method || '',
+    'ملاحظات': b.notes || '',
+    'تاريخ الطلب': b.created_at ? new Date(b.created_at).toLocaleString('ar-EG') : '',
+  }))
+
+  const sheet = XLSX.utils.json_to_sheet(rows)
+  sheet['!cols'] = [
+    { wch: 12 }, { wch: 20 }, { wch: 14 }, { wch: 6 }, { wch: 26 },
+    { wch: 10 }, { wch: 10 }, { wch: 34 }, { wch: 12 }, { wch: 8 },
+    { wch: 16 }, { wch: 10 }, { wch: 30 }, { wch: 20 },
+  ]
+
+  const book = XLSX.utils.book_new()
+  XLSX.utils.book_append_sheet(book, sheet, 'الحجوزات')
+  XLSX.writeFile(book, `حجوزات-ميدكير-${new Date().toISOString().slice(0, 10)}.xlsx`)
 }
 
 function Admin() {
@@ -817,6 +849,14 @@ function Admin() {
                   : t('فعّل الإشعارات')}
             </button>
           )}
+          <button
+            type="button"
+            className="admin-export"
+            onClick={() => exportBookings(bookings)}
+            disabled={!bookings.length}
+          >
+            {t('تصدير Excel')}
+          </button>
           <button type="button" onClick={load} disabled={loadingList}>
             {loadingList ? t('بنجيب...') : t('تحديث')}
           </button>
