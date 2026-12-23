@@ -10372,3 +10372,50 @@ html[data-fontsize='large'] .app footer {
 [data-theme='dark'] .intro-verse-text {
   color: var(--teal);
 }
+
+/* بيانات الحساب والتنفيذ في تفاصيل الحجز */
+.booking-money {
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+
+.booking-money h4 {
+  margin: 0 0 12px;
+  font-size: 0.95rem;
+  color: var(--heading);
+}
+
+.booking-money-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.booking-money-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.booking-money-grid input,
+.booking-money-grid select {
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13.5px;
+}
+
+.booking-money-sum {
+  margin: 12px 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--teal-dark);
+}

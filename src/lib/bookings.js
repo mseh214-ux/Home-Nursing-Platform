@@ -123,6 +123,31 @@ export async function saveBookingNotes(id, notes) {
   if (error) throw error
 }
 
+/* بيانات الفلوس والتنفيذ اللي بتغذي ملف الإكسل */
+export async function saveBookingMoney(id, fields) {
+  if (!supabase) throw new Error('supabase is not configured')
+
+  const patch = {}
+  const numbers = ['price', 'urgent_fee', 'discount', 'paid_amount', 'nurse_wage', 'extra_expenses', 'refund_amount']
+  const texts = ['payment_method', 'payment_status', 'nurse_name', 'refund_status']
+  const ints = ['rating']
+
+  numbers.forEach((key) => {
+    if (key in fields) patch[key] = fields[key] === '' || fields[key] === null ? null : Number(fields[key])
+  })
+  texts.forEach((key) => {
+    if (key in fields) patch[key] = fields[key] === '' ? null : fields[key]
+  })
+  ints.forEach((key) => {
+    if (key in fields) patch[key] = fields[key] === '' || fields[key] === null ? null : Number(fields[key])
+  })
+
+  if (!Object.keys(patch).length) return
+
+  const { error } = await supabase.from('bookings').update(patch).eq('id', id)
+  if (error) throw error
+}
+
 /* who changed the status and when, newest first */
 export async function listStatusEvents(bookingId) {
   if (!supabase) throw new Error('supabase is not configured')
