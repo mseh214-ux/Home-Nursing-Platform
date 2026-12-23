@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
-import { adminNursesList, deleteNurse, saveNurse } from '../lib/team'
+import {
+  adminNursesList,
+  deleteNurse,
+  saveNurse,
+  uploadTeamFile,
+  removeTeamFile,
+  teamFileOk,
+  teamFileUrl,
+} from '../lib/team'
 
 /* فريق التمريض في اللوحة: إضافة وتعديل وصورة ومؤهلات وسنوات خبرة، ومفتاح
    النشر اللي بيخلي الممرض/ة يبانوا في صفحة «الفريق» على الموقع. */
@@ -17,6 +25,7 @@ const EMPTY = {
   active: true,
   sort_order: 100,
   is_example: false,
+  certificates: [],
 }
 
 export default function AdminTeam() {
@@ -42,7 +51,66 @@ export default function AdminTeam() {
     load()
   }, [load])
 
+  const [uploading, setUploading] = useState('')
+
   const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }))
+
+  const setCert = (index, key, value) =>
+    setForm((prev) => ({
+      ...prev,
+      certificates: prev.certificates.map((c, i) => (i === index ? { ...c, [key]: value } : c)),
+    }))
+
+  async function pickPhoto(file) {
+    if (!file) return
+    if (!teamFileOk(file)) {
+      toast.error(t('الملف كبير أو نوعه مش مدعوم'), t('الحد الأقصى ٥ ميجا، وصور JPG أو PNG أو WebP.'))
+      return
+    }
+    setUploading('photo')
+    try {
+      const uploaded = await uploadTeamFile(file)
+      set('photo_url', uploaded.url)
+      toast.success(t('الصورة اترفعت'))
+    } catch (e) {
+      toast.error(t('مش قادر أرفع الصورة'), t('جرب صورة تانية أو أصغر.'))
+    }
+    setUploading('')
+  }
+
+  async function clearPhoto() {
+    const path = form.photo_url
+    set('photo_url', '')
+    await removeTeamFile(path)
+  }
+
+  async function pickCert(index, file) {
+    if (!file) return
+    if (!teamFileOk(file)) {
+      toast.error(t('الملف كبير أو نوعه مش مدعوم'), t('الحد الأقصى ٥ ميجا، وصور أو PDF.'))
+      return
+    }
+    setUploading(`cert-${index}`)
+    try {
+      const uploaded = await uploadTeamFile(file)
+      setForm((prev) => ({
+        ...prev,
+        certificates: prev.certificates.map((c, i) =>
+          i === index ? { ...c, path: uploaded.path, type: uploaded.type } : c,
+        ),
+      }))
+      toast.success(t('الشهادة اترفعت'))
+    } catch (e) {
+      toast.error(t('مش قادر أرفع الشهادة'), t('جرب ملف تاني أو أصغر.'))
+    }
+    setUploading('')
+  }
+
+  async function removeCert(index) {
+    const cert = form.certificates[index]
+    setForm((prev) => ({ ...prev, certificates: prev.certificates.filter((_, i) => i !== index) }))
+    if (cert && cert.path) await removeTeamFile(cert.path)
+  }
 
   async function save() {
     if (!form || busy) return
@@ -52,7 +120,10 @@ export default function AdminTeam() {
     }
     setBusy(true)
     try {
-      await saveNurse(form)
+      await saveNurse({
+        ...form,
+        certificates: (form.certificates || []).filter((c) => (c.title || '').trim() || c.path),
+      })
       toast.success(form.id ? t('اتحفظت البيانات') : t('اتضاف للفريق'))
       setForm(null)
       await load()
@@ -143,7 +214,14 @@ export default function AdminTeam() {
               </span>
 
               <div className="team-admin-actions">
-                <button type="button" onClick={() => setForm({ ...EMPTY, ...row, experience_years: row.experience_years ?? '' })}>
+                <button type="button" onClick={() =>
+                    setForm({
+                      ...EMPTY,
+                      ...row,
+                      experience_years: row.experience_years ?? '',
+                      certificates: Array.isArray(row.certificates) ? row.certificates : [],
+                    })
+                  }>
                   {t('تعديل')}
                 </button>
                 <button type="button" onClick={() => toggleActive(row)} disabled={busy}>
@@ -194,16 +272,112 @@ export default function AdminTeam() {
                 />
               </label>
 
-              <label className="settings-field nb-wide">
-                <span>{t('رابط الصورة')}</span>
-                <input
-                  type="url"
-                  dir="ltr"
-                  value={form.photo_url}
-                  onChange={(e) => set('photo_url', e.target.value)}
-                  placeholder="https://..."
-                />
-              </label>
+              <div className="settings-field nb-wide team-upload">
+                <span>{t('الصورة')}</span>
+                <div className="team-upload-row">
+                  {form.photo_url ? (
+                    <img className="team-upload-preview" src={teamFileUrl(form.photo_url)} alt="" />
+                  ) : (
+                    <span className="team-upload-preview team-photo-empty" aria-hidden="true">
+                      {(form.name || '?').slice(0, 1)}
+                    </span>
+                  )}
+
+                  <div className="team-upload-actions">
+                    <label className="team-upload-pick">
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={(e) => pickPhoto(e.target.files && e.target.files[0])}
+                        disabled={uploading === 'photo'}
+                      />
+                      {uploading === 'photo'
+                        ? t('بيرفع...')
+                        : form.photo_url
+                          ? t('استبدال الصورة')
+                          : t('اختار صورة من جهازك')}
+                    </label>
+
+                    {form.photo_url ? (
+                      <button type="button" className="team-upload-remove" onClick={clearPhoto}>
+                        {t('مسح الصورة')}
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+                <small className="settings-note">{t('صورة واحدة، بحد أقصى ٥ ميجا (JPG أو PNG أو WebP).')}</small>
+              </div>
+
+              <div className="settings-field nb-wide team-certs">
+                <span>{t('الشهادات')}</span>
+                <small className="settings-note">
+                  {t('كل شهادة باسمها وصورتها أو ملفها، وبتظهر على كارت الفريق في الموقع.')}
+                </small>
+
+                {form.certificates.length === 0 ? (
+                  <p className="team-certs-empty">{t('مفيش شهادات مضافة.')}</p>
+                ) : (
+                  <ul className="team-certs-list">
+                    {form.certificates.map((cert, index) => (
+                      <li key={`${cert.path || 'new'}-${index}`} className="team-cert-row">
+                        <input
+                          type="text"
+                          className="team-cert-title"
+                          value={cert.title || ''}
+                          placeholder={t('اسم الشهادة')}
+                          onChange={(e) => setCert(index, 'title', e.target.value)}
+                        />
+
+                        {cert.path ? (
+                          <a
+                            className="team-cert-file"
+                            href={teamFileUrl(cert.path)}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            {cert.type === 'pdf' ? t('ملف PDF') : t('صورة')}
+                          </a>
+                        ) : null}
+
+                        <label className="team-upload-pick team-cert-pick">
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp,application/pdf"
+                            onChange={(e) => pickCert(index, e.target.files && e.target.files[0])}
+                            disabled={uploading === `cert-${index}`}
+                          />
+                          {uploading === `cert-${index}`
+                            ? t('بيرفع...')
+                            : cert.path
+                              ? t('استبدال')
+                              : t('ارفع صورة أو PDF')}
+                        </label>
+
+                        <button
+                          type="button"
+                          className="team-upload-remove"
+                          onClick={() => removeCert(index)}
+                        >
+                          {t('حذف')}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                <button
+                  type="button"
+                  className="team-cert-add"
+                  onClick={() =>
+                    setForm((prev) => ({
+                      ...prev,
+                      certificates: [...prev.certificates, { title: '', path: '', type: 'image' }],
+                    }))
+                  }
+                >
+                  + {t('شهادة جديدة')}
+                </button>
+              </div>
 
               <label className="settings-field nb-wide">
                 <span>{t('نبذة قصيرة')}</span>

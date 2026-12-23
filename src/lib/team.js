@@ -43,6 +43,7 @@ export async function saveNurse(row) {
     p_active: Boolean(row.active),
     p_sort_order: Number(row.sort_order) || 100,
     p_phone: row.phone || null,
+    p_certificates: Array.isArray(row.certificates) ? row.certificates : [],
   })
   if (error) fail(error)
   return data
@@ -52,4 +53,60 @@ export async function deleteNurse(id) {
   if (!supabase) throw new Error('not-configured')
   const { error } = await supabase.rpc('admin_nurse_delete', { p_id: id })
   if (error) fail(error)
+}
+
+/* صور الفريق وشهاداته بتترفع على باكت «team»: قراءة عامة عشان تظهر على
+   صفحة الفريق، والكتابة للأدمن بس. */
+export const TEAM_BUCKET = 'team'
+export const TEAM_MAX = 5 * 1024 * 1024
+export const TEAM_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
+
+export function teamFileOk(file) {
+  if (!file) return false
+  if (file.size > TEAM_MAX) return false
+  if (!TEAM_TYPES.includes(file.type)) return false
+  return true
+}
+
+export function teamFileUrl(path) {
+  if (!path) return ''
+  if (/^https?:\/\//i.test(path)) return path
+  if (!supabase) return ''
+  const { data } = supabase.storage.from(TEAM_BUCKET).getPublicUrl(path)
+  return data ? data.publicUrl : ''
+}
+
+export async function uploadTeamFile(file) {
+  if (!supabase) throw new Error('not-configured')
+  if (!teamFileOk(file)) throw new Error('file-rejected')
+
+  const id =
+    typeof crypto !== 'undefined' && crypto.randomUUID
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(16).slice(2)}`
+  const ext = (file.name || '').split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg'
+  const path = `${id}/file.${ext}`
+
+  const { error } = await supabase.storage.from(TEAM_BUCKET).upload(path, file, {
+    cacheControl: '3600',
+    upsert: false,
+    contentType: file.type,
+  })
+  if (error) throw error
+
+  return {
+    path,
+    url: teamFileUrl(path),
+    type: file.type === 'application/pdf' ? 'pdf' : 'image',
+    name: (file.name || '').slice(0, 120),
+  }
+}
+
+export async function removeTeamFile(path) {
+  if (!supabase || !path || /^https?:\/\//i.test(path)) return
+  try {
+    await supabase.storage.from(TEAM_BUCKET).remove([path])
+  } catch (e) {
+    /* الملف ممكن يكون اتشال قبل كده */
+  }
 }

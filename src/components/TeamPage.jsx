@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLang } from '../i18n'
-import { publicTeam } from '../lib/team'
+import { publicTeam, teamFileUrl } from '../lib/team'
 
 /* صفحة الفريق على الموقع: كل ممرض/ممرضة نشطة وليها صورة ومؤهلات وسنوات خبرة.
    المحتوى كله بييجي من اللوحة، ولو مفيش حد منشور بتظهر رسالة واضحة بدل
@@ -89,6 +89,33 @@ export default function TeamPage() {
               ) : null}
 
               {n.bio ? <p className="team-bio">{n.bio}</p> : null}
+
+              {Array.isArray(n.certificates) && n.certificates.length > 0 ? (
+                <div className="team-certs-block">
+                  <span className="team-certs-title">{ar ? 'الشهادات' : 'Certificates'}</span>
+                  <ul className="team-certs-public">
+                    {n.certificates.slice(0, 3).map((cert, index) => {
+                      const href = teamFileUrl(cert.path)
+                      return (
+                        <li key={`${cert.path || cert.title}-${index}`}>
+                          {href ? (
+                            <a href={href} target="_blank" rel="noreferrer" dir="auto">
+                              {cert.title || (cert.type === 'pdf' ? (ar ? 'ملف PDF' : 'PDF') : ar ? 'صورة' : 'Image')}
+                            </a>
+                          ) : (
+                            <span dir="auto">{cert.title}</span>
+                          )}
+                        </li>
+                      )
+                    })}
+                    {n.certificates.length > 3 ? (
+                      <li className="team-certs-more">
+                        {ar ? `+${n.certificates.length - 3} شهادة` : `+${n.certificates.length - 3} more`}
+                      </li>
+                    ) : null}
+                  </ul>
+                </div>
+              ) : null}
             </li>
           ))}
         </ul>
