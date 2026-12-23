@@ -1125,6 +1125,13 @@ const en = {
   "الشهادة اترفعت": "Certificate uploaded",
   "مش قادر أرفع الشهادة": "Could not upload the certificate",
   "جرب ملف تاني أو أصغر.": "Try another file or a smaller one.",
+  "اظبط الصورة": "Adjust the photo",
+  "كبّر وصغّر بالسلايدر أو بإصبعين، واسحب الصورة عشان تظبط مكان الوش جوه المربع.": "Zoom with the slider or two fingers, and drag the photo to frame the face inside the square.",
+  "تكبير": "Zoom",
+  "رجّع الأصل": "Reset",
+  "قص واستخدم الصورة": "Crop and use the photo",
+  "بيجهّز...": "Preparing...",
+  "الصورة اتقصت واترفعت": "Photo cropped and uploaded",
 }
 
 const LangContext = createContext({ lang: 'ar', setLang: () => {}, t: (s) => s })

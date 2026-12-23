@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
+import PhotoCrop from './PhotoCrop'
 import {
   adminNursesList,
   deleteNurse,
@@ -52,6 +53,7 @@ export default function AdminTeam() {
   }, [load])
 
   const [uploading, setUploading] = useState('')
+  const [crop, setCrop] = useState(null) /* { file, target: 'photo' | number } */
 
   const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }))
 
@@ -61,17 +63,23 @@ export default function AdminTeam() {
       certificates: prev.certificates.map((c, i) => (i === index ? { ...c, [key]: value } : c)),
     }))
 
-  async function pickPhoto(file) {
+  function pickPhoto(file) {
     if (!file) return
     if (!teamFileOk(file)) {
       toast.error(t('الملف كبير أو نوعه مش مدعوم'), t('الحد الأقصى ٥ ميجا، وصور JPG أو PNG أو WebP.'))
       return
     }
+    /* الصورة بتتفتح في خطوة قص الأول، ومبتترفعش غير بعد ما يتأكد */
+    setCrop({ file, target: 'photo' })
+  }
+
+  async function uploadPhoto(cropped) {
     setUploading('photo')
     try {
-      const uploaded = await uploadTeamFile(file)
+      const uploaded = await uploadTeamFile(cropped)
       set('photo_url', uploaded.url)
-      toast.success(t('الصورة اترفعت'))
+      setCrop(null)
+      toast.success(t('الصورة اتقصت واترفعت'))
     } catch (e) {
       toast.error(t('مش قادر أرفع الصورة'), t('جرب صورة تانية أو أصغر.'))
     }
@@ -84,12 +92,20 @@ export default function AdminTeam() {
     await removeTeamFile(path)
   }
 
-  async function pickCert(index, file) {
+  function pickCert(index, file) {
     if (!file) return
     if (!teamFileOk(file)) {
       toast.error(t('الملف كبير أو نوعه مش مدعوم'), t('الحد الأقصى ٥ ميجا، وصور أو PDF.'))
       return
     }
+    if (file.type === 'application/pdf') {
+      uploadCertFile(index, file)
+      return
+    }
+    setCrop({ file, target: index })
+  }
+
+  async function uploadCertFile(index, file) {
     setUploading(`cert-${index}`)
     try {
       const uploaded = await uploadTeamFile(file)
@@ -104,6 +120,11 @@ export default function AdminTeam() {
       toast.error(t('مش قادر أرفع الشهادة'), t('جرب ملف تاني أو أصغر.'))
     }
     setUploading('')
+  }
+
+  async function uploadCertCropped(index, cropped) {
+    setCrop(null)
+    await uploadCertFile(index, cropped)
   }
 
   async function removeCert(index) {
@@ -411,6 +432,18 @@ export default function AdminTeam() {
           </div>
         </div>
       )}
+
+      {crop ? (
+        <PhotoCrop
+          file={crop.file}
+          busy={Boolean(uploading)}
+          onCancel={() => setCrop(null)}
+          onDone={(cropped) =>
+            crop.target === 'photo' ? uploadPhoto(cropped) : uploadCertCropped(crop.target, cropped)
+          }
+        />
+      ) : null}
+
     </div>
   )
 }
