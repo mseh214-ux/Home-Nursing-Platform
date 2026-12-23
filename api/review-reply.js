@@ -3,7 +3,7 @@
    straight away; anything lower waits in the admin panel as a draft, so no
    answer goes out before a person has read it. The key stays on the server. */
 
-const MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash']
+const MODELS = ['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-2.5-flash']
 
 const SUPABASE_URL =
   process.env.VITE_SUPABASE_URL || 'https://ddemrmelqrelbikhzoxd.supabase.co'

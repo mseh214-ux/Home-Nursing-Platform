@@ -2,7 +2,7 @@ import { services } from '../src/data/services.js'
 
 /* The assistant answers from the site's own facts. The key lives in the Vercel
    environment, so nothing secret reaches the browser. */
-const MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash']
+const MODELS = ['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-2.5-flash']
 
 const WHATSAPP = '201021323348'
 
