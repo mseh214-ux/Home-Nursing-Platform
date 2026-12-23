@@ -925,6 +925,9 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
               >
                 {t('بنستقبل الحجوزات')} {openDaysText} {t('من')} {bookingRules.open}{' '}
                 {t('لـ')} {bookingRules.close}.
+                {bookingRules.min_notice_hours > 0
+                  ? ` ${t('وأقل مدة قبل الموعد')} ${bookingRules.min_notice_hours} ${t('ساعة.')}`
+                  : ''}
                 {dayInfo && dayInfo.ok === false && dayInfo.reason === 'full'
                   ? ` ${t('اليوم ده كامل — اختار يوم تاني.')}`
                   : dayInfo && dayInfo.remaining !== null && dayInfo.remaining !== undefined

@@ -11905,3 +11905,51 @@ html[data-fontsize='large'] .app footer {
   flex-wrap: wrap;
   gap: 4px 12px;
 }
+
+/* سجل تغييرات الإعدادات */
+.settings-audit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.settings-audit li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: 0.82rem;
+}
+
+.settings-audit li strong {
+  display: block;
+  color: var(--ink);
+  font-size: 0.84rem;
+}
+
+.settings-audit li small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.76rem;
+  word-break: break-all;
+}
+
+.settings-audit-meta {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: end;
+  color: var(--muted-soft);
+  font-size: 0.72rem;
+}

@@ -5,6 +5,7 @@ import {
   DAY_NAMES_AR,
   DAY_NAMES_EN,
   adminAddAdmin,
+  adminGetAudit,
   adminGetSettings,
   adminRemoveAdmin,
   adminSaveSettings,
@@ -15,6 +16,30 @@ import {
    وبيانات التواصل ووضع الصيانة. كل مفتاح هنا مربوط بحاجة الموقع بيعملها
    فعلًا: أيام ومواعيد الحجز بتتقفل في فورم الحجز وفي قاعدة البيانات،
    السويتشات بتوقف التنبيهات من عند مصدرها، ووضع الصيانة بيقفل الموقع. */
+
+/* أسماء المفاتيح بلغة مفهومة في سجل التغييرات */
+const AUDIT_LABELS = {
+  booking_work_days: 'أيام العمل',
+  booking_open: 'بداية مواعيد العمل',
+  booking_close: 'نهاية مواعيد العمل',
+  booking_capacity: 'أقصى عدد حجوزات في اليوم',
+  booking_horizon_days: 'أقصى مدة للحجز مقدمًا',
+  booking_cancel_window_hours: 'إلغاء الحجز قبل الموعد',
+  booking_min_notice_hours: 'أقل مدة قبل الموعد',
+  booking_auto_confirm: 'تأكيد الحجوزات تلقائيًا',
+  notify_new_booking: 'تنبيه حجز جديد',
+  notify_new_complaint: 'تنبيه شكوى جديدة',
+  notify_new_review: 'تنبيه تقييم جديد',
+  reviews_auto_approve: 'نشر التقييمات فورًا',
+  contact_phone: 'رقم التليفون',
+  contact_whatsapp: 'رقم الواتساب',
+  contact_email: 'البريد الإلكتروني',
+  social_facebook: 'لينك فيسبوك',
+  social_instagram: 'لينك إنستجرام',
+  social_tiktok: 'لينك تيك توك',
+  maintenance_on: 'وضع الصيانة',
+  maintenance_message: 'رسالة الصيانة',
+}
 
 const ERROR_TEXT = {
   'bad-work-days': { ar: 'اختار يوم عمل واحد على الأقل.', en: 'Pick at least one working day.' },
@@ -106,6 +131,7 @@ export default function AdminSettings() {
   const [adminBusy, setAdminBusy] = useState('')
   const [testing, setTesting] = useState(false)
   const [updatedAt, setUpdatedAt] = useState(null)
+  const [audit, setAudit] = useState([])
   const [failed, setFailed] = useState('')
 
   const apply = useCallback((data) => {
@@ -128,6 +154,11 @@ export default function AdminSettings() {
       apply(await adminGetSettings())
     } catch (e) {
       setFailed(String(e.message || ''))
+    }
+    try {
+      setAudit(await adminGetAudit(30))
+    } catch (e) {
+      /* the log simply stays empty */
     }
     setLoading(false)
   }, [apply])
@@ -175,6 +206,7 @@ export default function AdminSettings() {
           capacity: Number(form.booking.capacity) || 0,
           horizon_days: Number(form.booking.horizon_days) || 30,
           cancel_window_hours: Number(form.booking.cancel_window_hours) || 0,
+          min_notice_hours: Number(form.booking.min_notice_hours) || 0,
           auto_confirm: Boolean(form.booking.auto_confirm),
         },
         notifications: {
@@ -343,6 +375,16 @@ export default function AdminSettings() {
             suffix={t('يوم')}
             hint={t('التواريخ الأبعد من كده مش هتتقبل.')}
             onChange={(v) => patch('booking', 'horizon_days', v)}
+          />
+
+          <NumberField
+            label={t('أقل مدة قبل الموعد')}
+            value={form.booking.min_notice_hours}
+            min={0}
+            max={168}
+            suffix={t('ساعة')}
+            hint={t('صفر يعني من غير حد. لو ٢، مش هيقبل حجز قبل الموعد بأقل من ساعتين.')}
+            onChange={(v) => patch('booking', 'min_notice_hours', v)}
           />
 
           <NumberField
@@ -554,6 +596,34 @@ export default function AdminSettings() {
           />
           <small>{t('دي الرسالة اللي الزائر هيشوفها، ومعاها رقم التواصل بتاعك.')}</small>
         </label>
+      </section>
+
+      <section className="settings-card">
+        <header>
+          <h3>{t('سجل التغييرات')}</h3>
+          <p>{t('مين غيّر أي إعداد، من إيه لإيه، وامتى. آخر ٣٠ تغيير.')}</p>
+        </header>
+
+        {audit.length === 0 ? (
+          <p className="settings-note">{t('مفيش تغييرات مسجلة لسه.')}</p>
+        ) : (
+          <ul className="settings-audit">
+            {audit.map((row, index) => (
+              <li key={`${row.key}-${row.at}-${index}`}>
+                <div>
+                  <strong>{AUDIT_LABELS[row.key] ? t(AUDIT_LABELS[row.key]) : row.key}</strong>
+                  <small dir="ltr">
+                    {row.old === null || row.old === undefined ? '—' : row.old} → {row.new === null || row.new === undefined ? '—' : row.new}
+                  </small>
+                </div>
+                <div className="settings-audit-meta">
+                  <span dir="ltr">{row.by || ''}</span>
+                  <time dir="ltr">{new Date(row.at).toLocaleString(ar ? 'ar-EG' : 'en-GB')}</time>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <div className={dirty ? 'settings-savebar show' : 'settings-savebar'}>

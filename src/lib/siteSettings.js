@@ -23,6 +23,7 @@ export const DEFAULT_CONFIG = {
     horizon_days: 30,
     auto_confirm: false,
     cancel_window_hours: 0,
+    min_notice_hours: 0,
   },
 }
 
@@ -226,6 +227,10 @@ const RULE_ERRORS = {
     ar: 'التاريخ ده فات.',
     en: 'That date has already passed.',
   },
+  'booking-too-soon': {
+    ar: 'الموعد ده قريب جدًا. لازم تحجز قبل الموعد بمدة أطول.',
+    en: 'That slot is too soon. Please pick a later time.',
+  },
   'cancel-window': {
     ar: 'المهلة المسموح بها للإلغاء عدّت. كلمنا على واتساب وهنساعدك.',
     en: 'The cancellation window has passed. Message us on WhatsApp and we will help.',
@@ -294,6 +299,13 @@ export async function adminRemoveAdmin(email) {
   const { data, error } = await supabase.rpc('admin_remove_admin', { p_email: email })
   if (error) fail(error)
   return data
+}
+
+export async function adminGetAudit(limit = 40) {
+  if (!supabase) throw new Error('not-configured')
+  const { data, error } = await supabase.rpc('admin_settings_audit', { p_limit: limit })
+  if (error) fail(error)
+  return Array.isArray(data) ? data : []
 }
 
 export async function adminTestAlert() {
