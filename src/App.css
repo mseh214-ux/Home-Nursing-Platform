@@ -10419,3 +10419,163 @@ html[data-fontsize='large'] .app footer {
   font-weight: 700;
   color: var(--teal-dark);
 }
+
+/* لوحة الأسعار والممرضين والإعدادات في الأدمن */
+.admin-finance {
+  margin-top: 26px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.admin-finance-head h2 {
+  margin: 0 0 4px;
+  font-size: 1.1rem;
+  color: var(--heading);
+}
+
+.admin-finance-head p {
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.admin-finance-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.admin-finance-tabs button {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.admin-finance-tabs button.active {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+
+.admin-finance-card {
+  display: grid;
+  gap: 12px;
+}
+
+.admin-finance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.admin-finance-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.admin-finance-grid input {
+  padding: 9px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13.5px;
+}
+
+.admin-prices-scroll {
+  overflow-x: auto;
+}
+
+.admin-prices {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 620px;
+}
+
+.admin-prices th,
+.admin-prices td {
+  border: 1px solid var(--line);
+  padding: 6px;
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.admin-prices th {
+  background: var(--surface-2);
+  color: var(--heading);
+}
+
+.admin-prices td:first-child,
+.admin-prices th:first-child {
+  text-align: start;
+  min-width: 190px;
+}
+
+.admin-prices input {
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+  text-align: center;
+  padding: 4px;
+  border-radius: 6px;
+}
+
+.admin-prices input:focus {
+  border-color: var(--teal);
+  background: var(--card);
+  outline: none;
+}
+
+.admin-finance-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.admin-nurses {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.admin-nurses li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 13px;
+  background: var(--surface-2);
+}
+
+.admin-nurses li strong {
+  flex: 1;
+}
+
+.admin-nurses li button {
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  color: #b42318;
+}

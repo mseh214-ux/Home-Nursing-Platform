@@ -28,6 +28,7 @@ import {
   setReviewReply,
 } from '../lib/reviews'
 import AdminBanners from './AdminBanners'
+import AdminFinance from './AdminFinance'
 
 function formatWhen(value) {
   if (!value) return ''
@@ -1447,6 +1448,7 @@ function Admin() {
       </section>
 
       <AdminBanners />
+      <AdminFinance />
     </section>
   )
 }
