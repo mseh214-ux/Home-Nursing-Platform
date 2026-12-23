@@ -364,6 +364,30 @@ function BookingDetail({ booking, onClose, onNotesSaved }) {
   )
 }
 
+/* A review left on a page the visitor closed before the minute was up never
+   got its answer. Opening the panel finishes those, so no review sits without
+   the management's reply. */
+async function finishLateReplies(rows) {
+  const now = Date.now()
+  const late = (rows || [])
+    .filter(
+      (row) =>
+        !row.admin_reply &&
+        !row.admin_reply_draft &&
+        row.created_at &&
+        now - new Date(row.created_at).getTime() > 60 * 1000
+    )
+    .slice(0, 3)
+
+  for (const row of late) {
+    try {
+      await requestAutoReply(row.id)
+    } catch (e) {
+      /* the next visit tries again */
+    }
+  }
+}
+
 function Admin() {
   const { t, lang } = useLang()
   const [session, setSession] = useState(null)
@@ -399,7 +423,9 @@ function Admin() {
     }
 
     try {
-      setReviews(await listAllReviews())
+      const rows = await listAllReviews()
+      setReviews(rows)
+      finishLateReplies(rows)
     } catch (e) {
       /* the bookings list still shows */
     }
