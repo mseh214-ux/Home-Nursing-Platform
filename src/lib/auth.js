@@ -64,6 +64,32 @@ export async function signOutAccount() {
   await supabase.auth.signOut()
 }
 
+/* نتيجة فحص الصلاحية بتتحفظ للتاب، عشان التنقل بين صفحات الإدارة ما يعيدش
+   الفحص ويوري شاشة انتظار في كل مرة */
+const ADMIN_KEY = 'medcare-admin-flag'
+
+export function cachedAdminFlag(userId) {
+  if (!userId) return null
+  try {
+    const raw = sessionStorage.getItem(ADMIN_KEY)
+    if (!raw) return null
+    const data = JSON.parse(raw)
+    if (!data || data.id !== userId) return null
+    return Boolean(data.ok)
+  } catch (e) {
+    return null
+  }
+}
+
+export function rememberAdminFlag(userId, ok) {
+  if (!userId) return
+  try {
+    sessionStorage.setItem(ADMIN_KEY, JSON.stringify({ id: userId, ok: Boolean(ok) }))
+  } catch (e) {
+    /* private mode: the check just runs again */
+  }
+}
+
 /* true only for the accounts listed in the admins table, so the site can keep
    the admin entrance out of sight for everyone else */
 export async function isAdminAccount() {

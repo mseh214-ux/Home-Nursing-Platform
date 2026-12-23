@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase.js'
 import { useLang } from '../i18n'
 import logoMark from '../assets/logo-mark.png'
 import { serviceLabel } from '../lib/serviceLabel'
-import { isAdminAccount } from '../lib/auth'
+import { cachedAdminFlag, isAdminAccount, rememberAdminFlag } from '../lib/auth'
 import { toast } from '../lib/toast'
 import { visitsSummary } from '../lib/visits'
 import { docLink } from '../lib/uploads'
@@ -582,11 +582,29 @@ function adminSection(pathname) {
   return hit ? hit.key : 'home'
 }
 
+/* الجلسة المحفوظة بتتقرا فورًا عشان صفحة الإدارة ترسم على طول من غير شاشة انتظار */
+const SESSION_KEY = 'sb-ddemrmelqrelbikhzoxd-auth-token'
+
+function storedSession() {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY)
+    if (!raw) return null
+    const data = JSON.parse(raw)
+    return data && data.user ? data : null
+  } catch (e) {
+    return null
+  }
+}
+
 function Admin() {
   const { t, lang } = useLang()
-  const [session, setSession] = useState(null)
-  const [adminOk, setAdminOk] = useState(null)
-  const [checking, setChecking] = useState(true)
+  const [session, setSession] = useState(storedSession)
+  const [adminOk, setAdminOk] = useState(() => {
+    const saved = storedSession()
+    return saved ? cachedAdminFlag(saved.user && saved.user.id) : null
+  })
+  const [checking, setChecking] = useState(() => !storedSession())
+  const [path, setPath] = useState(() => window.location.pathname.replace(/\/+$/, '') || '/admin')
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -647,6 +665,32 @@ function Admin() {
   }, [t])
 
   useEffect(() => {
+    const onPop = () => setPath(window.location.pathname.replace(/\/+$/, '') || '/admin')
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+
+  /* التنقل داخل اللوحة بيحصل من غير تحميل صفحة جديدة، فمفيش فحص صلاحية
+     ولا شاشة انتظار بين قسم وقسم */
+  function onShellClick(event) {
+    const link =
+      event.target instanceof Element ? event.target.closest('a[href^="/admin"]') : null
+    if (!link) return
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+
+    const href = link.getAttribute('href')
+    if (!href) return
+
+    event.preventDefault()
+    const next = href.replace(/\/+$/, '') || '/admin'
+    if (next !== path) {
+      window.history.pushState({}, '', href)
+      setPath(next)
+      window.scrollTo({ top: 0 })
+    }
+  }
+
+  useEffect(() => {
     if (!supabase) {
       setChecking(false)
       return
@@ -676,7 +720,9 @@ function Admin() {
     let alive = true
     isAdminAccount()
       .then((ok) => {
-        if (alive) setAdminOk(ok)
+        if (!alive) return
+        setAdminOk(ok)
+        rememberAdminFlag(session.user && session.user.id, ok)
       })
       .catch(() => {
         if (alive) setAdminOk(false)
@@ -914,13 +960,7 @@ function Admin() {
   }
 
   if (checking) {
-    return (
-      <section className="admin-login" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-        <div className="admin-login-box">
-          <p>{t('بنتحقق من الدخول...')}</p>
-        </div>
-      </section>
-    )
+    return null
   }
 
   if (!session) {
@@ -959,13 +999,7 @@ function Admin() {
   }
 
   if (adminOk === null) {
-    return (
-      <section className="admin-login" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-        <div className="admin-login-box">
-          <p>{t('بنتحقق من الصلاحية...')}</p>
-        </div>
-      </section>
-    )
+    return null
   }
 
   if (!adminOk) {
@@ -1184,7 +1218,7 @@ function Admin() {
     setComplaintBusy('')
   }
 
-  const section = adminSection()
+  const section = adminSection(path)
   const current = ADMIN_SECTIONS.find((item) => item.key === section) || ADMIN_SECTIONS[0]
 
   const titles = {
@@ -1208,7 +1242,7 @@ function Admin() {
   }
 
   return (
-    <section className="admin-shell" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+    <section className="admin-shell" dir={lang === 'ar' ? 'rtl' : 'ltr'} onClick={onShellClick}>
       <aside className="admin-nav">
         <div className="admin-nav-brand">
           <img src={logoMark} alt="" aria-hidden="true" />
