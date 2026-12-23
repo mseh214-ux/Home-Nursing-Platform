@@ -14523,3 +14523,113 @@ html[data-fontsize='large'] .app footer {
   background: var(--teal-dark);
   color: #fff;
 }
+
+
+/* ---------------------------------------------- أدوات الفريق: السجل والصلاحيات */
+.team-tool-btn {
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--teal-dark, #0f766e);
+  background: #fff;
+  color: var(--teal-dark, #0f766e);
+  font-weight: 700;
+  cursor: pointer;
+  font: inherit;
+}
+
+.activity-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.activity-list li {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) 180px;
+  gap: 10px;
+  align-items: start;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 12.5px;
+}
+
+.activity-when {
+  color: #64748b;
+}
+
+.activity-what {
+  color: var(--heading, #0b2b33);
+}
+
+.activity-who {
+  color: #64748b;
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+
+.perm-block {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+
+.perm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 6px 14px;
+}
+
+.perm-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.nurse-file-head-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.booking-assign {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 6px;
+}
+
+.booking-assign select {
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  font: inherit;
+  max-width: 320px;
+}
+
+[data-theme='dark'] .team-tool-btn,
+[data-theme='dark'] .activity-list li,
+[data-theme='dark'] .perm-block,
+[data-theme='dark'] .booking-assign select {
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+[data-theme='dark'] .activity-what {
+  color: var(--heading);
+}
+
+@media (max-width: 600px) {
+  .activity-list li {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}

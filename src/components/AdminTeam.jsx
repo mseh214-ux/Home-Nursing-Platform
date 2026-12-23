@@ -3,6 +3,8 @@ import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
 import PhotoCrop from './PhotoCrop'
 import AdminNurseFile from './AdminNurseFile'
+import { AdminActivityLog, AdminPermissions } from './AdminTeamTools'
+import { exportRowsToExcel } from '../lib/teamExport'
 import { useScrollLock } from '../lib/scrollLock'
 import {
   adminNursesList,
@@ -105,8 +107,10 @@ export default function AdminTeam() {
   const [form, setForm] = useState(null)
   const [busy, setBusy] = useState(false)
   const [fileFor, setFileFor] = useState(null)
+  const [logOpen, setLogOpen] = useState(false)
+  const [permOpen, setPermOpen] = useState(false)
 
-  useScrollLock(Boolean(form) || Boolean(fileFor))
+  useScrollLock(Boolean(form) || Boolean(fileFor) || logOpen || permOpen)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -276,6 +280,39 @@ export default function AdminTeam() {
           <button type="button" className="admin-new-booking" onClick={() => setForm({ ...EMPTY })}>
             + {t('عضو جديد')}
           </button>
+          <button type="button" className="team-tool-btn" onClick={() => setLogOpen(true)}>
+            {t('سجل النشاطات')}
+          </button>
+          <button type="button" className="team-tool-btn" onClick={() => setPermOpen(true)}>
+            {t('الصلاحيات')}
+          </button>
+          <button
+            type="button"
+            className="team-tool-btn"
+            onClick={() =>
+              exportRowsToExcel(
+                `فريق-ميدكير-${new Date().toISOString().slice(0, 10)}.xlsx`,
+                t('الفريق'),
+                [t('الاسم'), t('المسمى الوظيفي'), t('التخصص التمريضي'), t('المؤهلات'), t('سنوات الخبرة'),
+                 t('التوفر'), t('معتمد'), t('ظاهر'), t('المناطق'), t('التصنيفات')],
+                rows.map((r) => [
+                  r.name,
+                  r.job_title || '',
+                  r.specialty || '',
+                  r.credentials || '',
+                  r.experience_years ?? '',
+                  availabilityLabel(r.availability, true),
+                  r.approved ? t('نعم') : t('لا'),
+                  r.active ? t('نعم') : t('لا'),
+                  (r.areas || []).join(' · '),
+                  (r.categories || []).join(' · '),
+                ]),
+                [24, 18, 18, 28, 12, 12, 10, 10, 24, 24]
+              )
+            }
+          >
+            {t('تصدير Excel')}
+          </button>
         </div>
 
         {failed ? (
@@ -359,6 +396,9 @@ export default function AdminTeam() {
           ))}
         </ul>
       </section>
+
+      {logOpen ? <AdminActivityLog onClose={() => setLogOpen(false)} /> : null}
+      {permOpen ? <AdminPermissions onClose={() => setPermOpen(false)} /> : null}
 
       {fileFor ? (
         <AdminNurseFile

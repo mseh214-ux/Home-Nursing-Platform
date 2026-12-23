@@ -3,6 +3,7 @@ import { enablePush, pushSupported } from '../lib/push'
 import { supabase } from '../lib/supabase.js'
 import { useLang } from '../i18n'
 import { useScrollLock } from '../lib/scrollLock'
+import { adminNursesList, assignBookingNurse } from '../lib/team'
 import logoMark from '../assets/logo-mark.png'
 import { serviceLabel } from '../lib/serviceLabel'
 import { appointmentText, confirmLink, remindLink, reviewAskLink, waNumber } from '../lib/whatsapp'
@@ -77,8 +78,37 @@ function BookingDetail({ booking, onClose, onNotesSaved, onConfirm }) {
   const [events, setEvents] = useState(null)
   const [notes, setNotes] = useState(booking.admin_notes || '')
   const [saving, setSaving] = useState(false)
+  const [nurses, setNurses] = useState([])
+  const [assigning, setAssigning] = useState(false)
+  const [assignedTo, setAssignedTo] = useState(booking.nurse_name || '')
+  const [assignedId, setAssignedId] = useState(booking.nurse_id || '')
 
   useScrollLock(true)
+
+  useEffect(() => {
+    let alive = true
+    adminNursesList()
+      .then((rows) => {
+        if (alive) setNurses(rows.filter((row) => !row.archived_at))
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  async function assignNurse(nurseId) {
+    setAssigning(true)
+    try {
+      const res = await assignBookingNurse(booking.code, nurseId || null)
+      setAssignedId(nurseId || '')
+      setAssignedTo(res && res.nurse_name ? res.nurse_name : '')
+      toast.success(nurseId ? t('اتعيّن الممرض على الحجز') : t('اتشال تعيين الممرض'))
+    } catch (e) {
+      toast.error(t('مش قادر أعيّن الممرض'), String(e.message || e))
+    }
+    setAssigning(false)
+  }
 
   useEffect(() => {
     let alive = true
@@ -209,6 +239,26 @@ function BookingDetail({ booking, onClose, onNotesSaved, onConfirm }) {
               <dd>{booking.requested_nurse_name}</dd>
             </div>
           ) : null}
+
+          <div className="booking-assign">
+            <dt>{t('الممرض المسؤول')}</dt>
+            <dd>
+              <select
+                value={assignedId}
+                disabled={assigning}
+                onChange={(e) => assignNurse(e.target.value)}
+              >
+                <option value="">{t('بدون تعيين')}</option>
+                {nurses.map((row) => (
+                  <option key={row.id} value={row.id}>
+                    {row.name}
+                    {row.approved ? '' : ` (${t('مش معتمد')})`}
+                  </option>
+                ))}
+              </select>
+              {assignedTo ? <span className="settings-note">{assignedTo}</span> : null}
+            </dd>
+          </div>
           <div>
             <dt>{t('نوع الطلب')}</dt>
             <dd>

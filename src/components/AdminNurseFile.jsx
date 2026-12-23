@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
 import { useScrollLock } from '../lib/scrollLock'
+import { AdminActivityLog } from './AdminTeamTools'
+import { exportRowsToExcel, printStatement } from '../lib/teamExport'
 import {
   addNurseAttendance,
   addNurseDocument,
@@ -47,6 +49,7 @@ export default function AdminNurseFile({ nurseId, onClose, onChanged }) {
   const [file, setFile] = useState(null)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
+  const [logOpen, setLogOpen] = useState(false)
 
   const [docTitle, setDocTitle] = useState('')
   const [docKind, setDocKind] = useState('licence')
@@ -140,10 +143,23 @@ export default function AdminNurseFile({ nurseId, onClose, onChanged }) {
       <div className="nb-card nurse-file-card">
         <div className="nb-head">
           <h3>{file?.nurse?.name || t('ملف العضو')}</h3>
-          <button type="button" className="nb-close" onClick={onClose} aria-label={t('إغلاق')}>
-            ×
-          </button>
+          <div className="nurse-file-head-tools">
+            <button type="button" className="team-tool-btn" onClick={() => setLogOpen(true)}>
+              {t('سجل العضو')}
+            </button>
+            <button type="button" className="nb-close" onClick={onClose} aria-label={t('إغلاق')}>
+              ×
+            </button>
+          </div>
         </div>
+
+        {logOpen ? (
+          <AdminActivityLog
+            entityId={nurseId}
+            title={t('سجل العضو')}
+            onClose={() => setLogOpen(false)}
+          />
+        ) : null}
 
         <div className="nurse-file-tabs" role="tablist">
           {[
@@ -532,6 +548,56 @@ export default function AdminNurseFile({ nurseId, onClose, onChanged }) {
               {t('المستحق')}: {money(summary.dues_total)} · {t('المدفوع')}: {money(summary.payments_total)} ·{' '}
               {t('الرصيد')}: <strong>{money(balance)}</strong>
             </p>
+
+            <div className="nurse-file-form">
+              <button
+                type="button"
+                className="team-tool-btn"
+                onClick={() =>
+                  exportRowsToExcel(
+                    `كشف-حساب-${file?.nurse?.name || 'member'}.xlsx`,
+                    t('كشف الحساب'),
+                    [t('التاريخ'), t('النوع'), t('المبلغ'), t('ملاحظة')],
+                    (file?.dues || [])
+                      .map((row) => [
+                        row.happened_on,
+                        row.kind === 'payment' ? t('دفعة') : row.kind === 'adjustment' ? t('تسوية') : t('مستحق'),
+                        Number(row.amount),
+                        row.note || '',
+                      ])
+                      .concat([[t('الرصيد'), '', balance, '']]),
+                    [14, 14, 14, 40]
+                  )
+                }
+              >
+                {t('تصدير كشف الحساب')}
+              </button>
+
+              <button
+                type="button"
+                className="team-tool-btn"
+                onClick={() => {
+                  const rowsHtml = (file?.dues || [])
+                    .map(
+                      (row) =>
+                        `<tr><td>${row.happened_on}</td><td>${
+                          row.kind === 'payment' ? t('دفعة') : row.kind === 'adjustment' ? t('تسوية') : t('مستحق')
+                        }</td><td>${money(row.amount)}</td><td>${(row.note || '').replace(/</g, '&lt;')}</td></tr>`
+                    )
+                    .join('')
+                  printStatement(
+                    `${t('كشف الحساب')} — ${file?.nurse?.name || ''}`,
+                    `<table><thead><tr><th>${t('التاريخ')}</th><th>${t('النوع')}</th><th>${t('المبلغ')}</th><th>${t('ملاحظة')}</th></tr></thead>
+                     <tbody>${rowsHtml}</tbody></table>
+                     <p class="total">${t('المستحق')}: ${money(summary.dues_total)} · ${t('المدفوع')}: ${money(
+                      summary.payments_total
+                    )} · ${t('الرصيد')}: ${money(balance)}</p>`
+                  )
+                }}
+              >
+                {t('طباعة / PDF')}
+              </button>
+            </div>
 
             {Array.isArray(file?.dues) && file.dues.length > 0 ? (
               <ul className="nurse-file-list">

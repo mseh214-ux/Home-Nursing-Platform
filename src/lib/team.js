@@ -105,6 +105,43 @@ export async function archiveNurse(id, archive = true) {
   if (error) fail(error)
 }
 
+export async function activityLog(limit = 100, entityId = null) {
+  if (!supabase) throw new Error('not-configured')
+  const { data, error } = await supabase.rpc('admin_activity_log', {
+    p_limit: limit,
+    p_entity_id: entityId,
+  })
+  if (error) fail(error)
+  return Array.isArray(data) ? data : []
+}
+
+export async function permissionsList() {
+  if (!supabase) throw new Error('not-configured')
+  const { data, error } = await supabase.rpc('admin_permissions_list')
+  if (error) fail(error)
+  return Array.isArray(data) ? data : []
+}
+
+export async function setPermission(userId, perm, value) {
+  if (!supabase) throw new Error('not-configured')
+  const { error } = await supabase.rpc('admin_permissions_set', {
+    p_user_id: userId,
+    p_perm: perm,
+    p_value: value,
+  })
+  if (error) fail(error)
+}
+
+export async function assignBookingNurse(code, nurseId) {
+  if (!supabase) throw new Error('not-configured')
+  const { data, error } = await supabase.rpc('admin_booking_assign_nurse', {
+    p_code: code,
+    p_nurse_id: nurseId || null,
+  })
+  if (error) fail(error)
+  return data
+}
+
 /* ملف العضو: مستندات، ملاحظات، مستحقات، جدول، حضور، وملخص أداء */
 export async function nurseFile(id) {
   if (!supabase) throw new Error('not-configured')
