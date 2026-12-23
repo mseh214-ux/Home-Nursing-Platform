@@ -217,6 +217,17 @@ export function MedicalFilePanel({ patientId, patientName, bookingId, onClose })
         <h3>{file.patient_name || patientName || 'المريض'}</h3>
         <span className={`med-badge ${file.status}`}>{file.status === 'complete' ? 'مكتمل' : 'مسودة'}</span>
         <span className="med-count">{pct}%</span>
+        <button
+          type="button"
+          className="account-ghost"
+          onClick={() => {
+            document.documentElement.classList.add('printing-medical')
+            window.print()
+            setTimeout(() => document.documentElement.classList.remove('printing-medical'), 500)
+          }}
+        >
+          طباعة
+        </button>
         {onClose && <button type="button" className="account-ghost" onClick={onClose}>إغلاق</button>}
       </div>
 
@@ -331,17 +342,26 @@ export function MedicalFilePanel({ patientId, patientName, bookingId, onClose })
 }
 
 /* The admin page: search patients, see completeness, open one file. */
+const MED_FILTERS = [
+  { id: '', label: 'الكل' },
+  { id: 'incomplete', label: 'محتاج استكمال' },
+  { id: 'alerts', label: 'فيه تنبيه طبي' },
+  { id: 'stale', label: 'محتاج تحديث' },
+]
+
 function AdminMedical() {
   const [rows, setRows] = useState([])
   const [search, setSearch] = useState('')
+  const [filter, setFilter] = useState('')
   const [loading, setLoading] = useState(true)
   const [selected, setSelected] = useState(null)
 
-  const load = () => {
+  const load = (nextFilter) => {
     if (!supabase) { setLoading(false); return }
     setLoading(true)
+    const active = nextFilter === undefined ? filter : nextFilter
     supabase
-      .rpc('medical_files_list', { p_search: search || null })
+      .rpc('medical_files_list', { p_search: search || null, p_filter: active || null })
       .then(({ data, error }) => {
         if (error) { setRows([]); return }
         setRows(data || [])
@@ -365,6 +385,19 @@ function AdminMedical() {
           />
           <button type="button" onClick={load}>بحث</button>
         </div>
+      </div>
+
+      <div className="dash-tabs med-admin-filters">
+        {MED_FILTERS.map((item) => (
+          <button
+            key={item.id || 'all'}
+            type="button"
+            className={`dash-tab${filter === item.id ? ' active' : ''}`}
+            onClick={() => { setFilter(item.id); load(item.id) }}
+          >
+            {item.label}
+          </button>
+        ))}
       </div>
 
       {loading ? (

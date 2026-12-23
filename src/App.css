@@ -15013,3 +15013,29 @@ html[data-fontsize='large'] .app footer {
 .med-assess-list small {
   color: var(--muted);
 }
+
+.med-admin-filters {
+  margin: 4px 0 14px;
+}
+
+@media print {
+  html.printing-medical .admin-side,
+  html.printing-medical .admin-head,
+  html.printing-medical .med-admin-list,
+  html.printing-medical .med-admin-filters,
+  html.printing-medical .med-view-head .account-ghost,
+  html.printing-medical .admin-topbar {
+    display: none !important;
+  }
+
+  html.printing-medical .med-admin-grid {
+    display: block;
+  }
+
+  html.printing-medical .med-admin-file {
+    border: 0;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+  }
+}
