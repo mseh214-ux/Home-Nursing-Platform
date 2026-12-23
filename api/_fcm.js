@@ -118,18 +118,29 @@ function audienceFor(tokens, code, reviewId) {
   })
 }
 
-export async function sendFcm({ secret, title, body, url, code, reviewId }) {
-  if (!secret) return { sent: 0, failed: 0, reason: 'no-secret' }
+/* work out who the app would reach, without sending yet: the caller uses this
+   to decide whether web push is still needed for this notification */
+export async function prepareFcm({ secret, code, reviewId }) {
+  if (!secret) return { ready: false, reason: 'no-secret', audience: [] }
 
   const config = await loadConfig(secret)
-  if (!config.account) return { sent: 0, failed: 0, reason: 'not-configured' }
+  if (!config.account) return { ready: false, reason: 'not-configured', audience: [] }
 
   const audience = audienceFor(config.tokens, code || '', reviewId || '')
+  return { ready: true, account: config.account, audience, secret }
+}
+
+export async function deliverFcm(prepared, { title, body, url }) {
+  if (!prepared || !prepared.ready) {
+    return { sent: 0, failed: 0, reason: (prepared && prepared.reason) || 'not-configured' }
+  }
+
+  const audience = prepared.audience || []
   if (audience.length === 0) return { sent: 0, failed: 0, reason: 'no-tokens' }
 
   let access = ''
   try {
-    access = await accessToken(config.account)
+    access = await accessToken(prepared.account)
   } catch (error) {
     return {
       sent: 0,
@@ -139,7 +150,7 @@ export async function sendFcm({ secret, title, body, url, code, reviewId }) {
     }
   }
 
-  const endpoint = `https://fcm.googleapis.com/v1/projects/${config.account.project_id}/messages:send`
+  const endpoint = `https://fcm.googleapis.com/v1/projects/${prepared.account.project_id}/messages:send`
   const data = {
     title: String(title || 'Medcare'),
     body: String(body || ''),
@@ -189,7 +200,7 @@ export async function sendFcm({ secret, title, body, url, code, reviewId }) {
 
   if (stale.length) {
     try {
-      await rpc('fcm_drop_tokens', { p_secret: secret, p_tokens: stale })
+      await rpc('fcm_drop_tokens', { p_secret: prepared.secret, p_tokens: stale })
     } catch (error) {
       /* a stale token that stays put only costs one failed send next time */
     }
@@ -201,4 +212,9 @@ export async function sendFcm({ secret, title, body, url, code, reviewId }) {
     reason: sent > 0 ? 'sent' : 'failed',
     ...(firstError ? { error: firstError } : {}),
   }
+}
+
+export async function sendFcm({ secret, title, body, url, code, reviewId }) {
+  const prepared = await prepareFcm({ secret, code, reviewId })
+  return deliverFcm(prepared, { title, body, url })
 }

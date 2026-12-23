@@ -1,6 +1,6 @@
 import crypto from 'node:crypto'
 import webpush from 'web-push'
-import { sendFcm } from './_fcm.js'
+import { prepareFcm, deliverFcm } from './_fcm.js'
 
 /* public half of the VAPID key pair; the private half is VAPID_PRIVATE_KEY in Vercel */
 const VAPID_PUBLIC_KEY =
@@ -11,17 +11,25 @@ const VAPID_PUBLIC_KEY =
    and out of the environment variables. */
 const SECRET_SHA256 = 'e65803c0579376117348bfd48960fcd0d5ea3d56f8203128d948bb2ddd18a88e'
 
-/* Sends the notification twice over: web push to every browser subscription in
-   the payload, and Firebase Cloud Messaging to the app tokens saved through
-   /api/fcm-register. The app gets its own token audience: a booking code or a
-   review id reaches only that code's or review's devices, and a plain alert
-   (a new booking) reaches the installs that asked for admin alerts.
+/* One notification per device.
+
+   Firebase first: the app tokens saved through /api/fcm-register are the
+   preferred route, and a token only hears about its own thing (a booking code
+   or a review id), while a plain alert such as a new booking goes to the
+   admin installs. When the app took the notification, the browser
+   subscriptions in the payload are skipped, so a phone with the app does not
+   also get the Chrome copy.
+
+   Web push stays the fallback: it runs whenever the app did not take the
+   notification (no tokens for this audience, FCM not configured, or every
+   send failed), so nothing that used to arrive stops arriving.
+
    Called by the Supabase triggers with the shared secret header. */
 export default async function handler(req, res) {
   if (req.method === 'GET') {
     res.status(200).json({
       ok: true,
-      version: 3,
+      version: 4,
       vapid: Boolean(process.env.VAPID_PRIVATE_KEY),
       fcm: process.env.FIREBASE_SERVICE_ACCOUNT ? 'env' : 'vault',
     })
@@ -52,11 +60,29 @@ export default async function handler(req, res) {
   const code = body.code ? String(body.code) : ''
   const reviewId = body.review_id ? String(body.review_id) : ''
 
+  let prepared = null
+  try {
+    prepared = await prepareFcm({ secret: provided, code, reviewId })
+  } catch (error) {
+    prepared = { ready: false, reason: 'error', audience: [] }
+  }
+
+  const appDevices = prepared && prepared.audience ? prepared.audience.length : 0
+
+  let fcm
+  try {
+    fcm = await deliverFcm(prepared, { title, body: text, url })
+  } catch (error) {
+    fcm = { sent: 0, failed: 0, reason: 'error' }
+  }
+
   let sent = 0
   let failed = 0
   let webReason = ''
 
-  if (subs.length === 0) {
+  if (fcm && fcm.sent > 0) {
+    webReason = 'app-handled'
+  } else if (subs.length === 0) {
     webReason = 'no-subscriptions'
   } else if (!process.env.VAPID_PRIVATE_KEY) {
     webReason = 'vapid-missing'
@@ -86,17 +112,11 @@ export default async function handler(req, res) {
     }
   }
 
-  let fcm
-  try {
-    fcm = await sendFcm({ secret: provided, title, body: text, url, code, reviewId })
-  } catch (error) {
-    fcm = { sent: 0, failed: 0, reason: 'error' }
-  }
-
   res.status(200).json({
     sent,
     failed,
     ...(webReason ? { reason: webReason } : {}),
+    appDevices,
     fcm,
   })
 }
