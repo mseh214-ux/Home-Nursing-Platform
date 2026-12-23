@@ -80,7 +80,17 @@ export default async function handler(req, res) {
   let failed = 0
   let webReason = ''
 
-  if (fcm && fcm.sent > 0) {
+  /* For a booking code or a review, the app only counts as handled when a
+     token tied to that same code or review took it: an admin install hearing
+     about someone else's request must not silence that person's browser. A
+     plain admin alert is the other way round: any app install that took it
+     means the phone already showed it, so the browser copy is skipped. */
+  const targeted = Boolean(code || reviewId)
+  const appHandled = targeted
+    ? Boolean(fcm && fcm.sentOwn > 0)
+    : Boolean(fcm && fcm.sent > 0)
+
+  if (appHandled) {
     webReason = 'app-handled'
   } else if (subs.length === 0) {
     webReason = 'no-subscriptions'

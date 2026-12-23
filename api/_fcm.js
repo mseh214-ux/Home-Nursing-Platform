@@ -131,7 +131,7 @@ export async function prepareFcm({ secret, code, reviewId }) {
   if (!config.account) return { ready: false, reason: 'not-configured', audience: [] }
 
   const audience = audienceFor(config.tokens, code || '', reviewId || '')
-  return { ready: true, account: config.account, audience, secret }
+  return { ready: true, account: config.account, audience, secret, code: code || '', reviewId: reviewId || '' }
 }
 
 export async function deliverFcm(prepared, { title, body, url }) {
@@ -161,7 +161,15 @@ export async function deliverFcm(prepared, { title, body, url }) {
     url: String(url || '/admin'),
   }
 
+  /* a token tied to this same code or review belongs to the person the
+     notification is about; the caller uses that count to decide whether the
+     browser copy is still needed */
+  const own = (row) =>
+    (Boolean(prepared.code) && row.code === prepared.code) ||
+    (Boolean(prepared.reviewId) && row.review_id === prepared.reviewId)
+
   let sent = 0
+  let sentOwn = 0
   let failed = 0
   let firstError = ''
   const stale = []
@@ -186,6 +194,7 @@ export async function deliverFcm(prepared, { title, body, url }) {
 
         if (response.ok) {
           sent += 1
+          if (own(row)) sentOwn += 1
           return
         }
 
@@ -212,6 +221,7 @@ export async function deliverFcm(prepared, { title, body, url }) {
 
   return {
     sent,
+    sentOwn,
     failed,
     reason: sent > 0 ? 'sent' : 'failed',
     ...(firstError ? { error: firstError } : {}),
