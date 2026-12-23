@@ -10329,3 +10329,12 @@ html[data-fontsize='large'] .app footer {
     font-size: 0.72rem;
   }
 }
+
+/* التابلت: كارت المساعدة جنب الفورم بنفس طوله (بعد قاعدة الـsticky القديمة) */
+@media (max-width: 850px) and (min-width: 701px) {
+  .booking-container .booking-info {
+    align-self: stretch;
+    position: static;
+    justify-content: center;
+  }
+}
