@@ -11,7 +11,7 @@ import {
   updateReview,
 } from '../lib/reviews'
 import { accountName, currentSession } from '../lib/auth'
-import { rememberReview, forgetReview } from '../lib/myReviews'
+import { rememberReview, forgetReview, myReviewIds } from '../lib/myReviews'
 import { enableReviewPush, pushSupported } from '../lib/push'
 import { fetchProfile } from '../lib/profile'
 
@@ -371,7 +371,7 @@ function Reviews() {
           </div>
         )}
 
-        {canManage(review) && !review.admin_reply && notifyFor[review.id] === 'on' && (
+        {(canManage(review) || myReviewIds().includes(review.id)) && !review.admin_reply && notifyFor[review.id] === 'on' && (
           <p className="review-notify on">
             <BellGlyph />
             {t('هنبلغك أول ما يردوا')}
