@@ -218,7 +218,7 @@ function Notifications() {
                   </span>
                   <span className="notif-live-dot" aria-hidden="true" />
                 </span>
-                <span className="notif-live-status">{row.admin_reply}</span>
+                <span className="notif-live-body">{row.admin_reply}</span>
                 <span className="notif-live-link">
                   {ar ? 'شوف الرد ←' : 'See the reply →'}
                 </span>
