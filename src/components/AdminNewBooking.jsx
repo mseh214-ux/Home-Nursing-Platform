@@ -5,6 +5,7 @@ import { useSiteConfig } from '../lib/siteSettings'
 import { createAdminBooking } from '../lib/bookings'
 import { confirmLink } from '../lib/whatsapp'
 import { toast } from '../lib/toast'
+import { useScrollLock } from '../lib/scrollLock'
 
 /* حجز جديد من اللوحة: العميل بيتصل، فالأدمن بيسجّل الحجز في ثواني.
    الحجز بيمشي على قواعد الموقع (أيام العمل، الساعات، العدد، أقل مدة قبل
@@ -29,6 +30,7 @@ function dayOfWeek(dateISO) {
 
 export default function AdminNewBooking({ bookings, onClose, onCreated }) {
   const { t } = useLang()
+  useScrollLock(true)
   const config = useSiteConfig()
   const rules = config.booking || {}
 

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
 import PhotoCrop from './PhotoCrop'
+import { useScrollLock } from '../lib/scrollLock'
 import {
   adminNursesList,
   deleteNurse,
@@ -36,6 +37,8 @@ export default function AdminTeam() {
   const [failed, setFailed] = useState('')
   const [form, setForm] = useState(null)
   const [busy, setBusy] = useState(false)
+
+  useScrollLock(Boolean(form))
 
   const load = useCallback(async () => {
     setLoading(true)

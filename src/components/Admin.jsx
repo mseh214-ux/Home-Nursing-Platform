@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { enablePush, pushSupported } from '../lib/push'
 import { supabase } from '../lib/supabase.js'
 import { useLang } from '../i18n'
+import { useScrollLock } from '../lib/scrollLock'
 import logoMark from '../assets/logo-mark.png'
 import { serviceLabel } from '../lib/serviceLabel'
 import { appointmentText, confirmLink, remindLink, reviewAskLink, waNumber } from '../lib/whatsapp'
@@ -76,6 +77,8 @@ function BookingDetail({ booking, onClose, onNotesSaved, onConfirm }) {
   const [events, setEvents] = useState(null)
   const [notes, setNotes] = useState(booking.admin_notes || '')
   const [saving, setSaving] = useState(false)
+
+  useScrollLock(true)
 
   useEffect(() => {
     let alive = true

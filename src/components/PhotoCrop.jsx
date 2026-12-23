@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLang } from '../i18n'
+import { useScrollLock } from '../lib/scrollLock'
 
 /* قص الصورة قبل الرفع: إطار مربع، الصورة جوّاه، تكبّر بالزرار أو بالسحب
    بإصبعين، وتحرّكها بالسحب. اللي بيتحفظ هو المربع بس، مش الصورة الأصلية. */
@@ -9,6 +10,7 @@ const OUT = 512
 
 export default function PhotoCrop({ file, onCancel, onDone, busy }) {
   const { t } = useLang()
+  useScrollLock(true)
   const [src, setSrc] = useState('')
   const [size, setSize] = useState(null)
   const [zoom, setZoom] = useState(1)

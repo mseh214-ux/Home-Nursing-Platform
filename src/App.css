@@ -12788,14 +12788,20 @@ html[data-fontsize='large'] .app footer {
   z-index: 90;
   background: rgba(6, 32, 40, 0.45);
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
-  padding: 24px 16px;
+  padding: 16px;
   overflow: auto;
+  overscroll-behavior: contain;
 }
 
 .nb-card {
   width: min(720px, 100%);
+  /* النافذة تفضل جوّه الشاشة: تتمركز، ولو المحتوى أطول من الشاشة بتمرّر هي بس */
+  margin: auto;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: #fff;
   border-radius: 18px;
   box-shadow: 0 24px 60px rgba(6, 32, 40, 0.28);
@@ -13574,6 +13580,24 @@ html[data-fontsize='large'] .app footer {
 /* ---------------------------------------------------- قص صورة الفريق */
 .crop-card {
   width: min(460px, 100%);
+  /* إطار + سلايدر + الزرار لازم يبانوا من غير سكرول على الشاشات العادية */
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.crop-backdrop {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* على الشاشات القصيرة الإطار يصغّر بدل ما النافذة تحتاج سكرول */
+@media (max-height: 640px) {
+  .crop-frame {
+    width: 190px;
+    height: 190px;
+    margin-bottom: 10px;
+  }
 }
 
 .crop-hint {
