@@ -11294,3 +11294,26 @@ html[data-fontsize='large'] .app footer {
   font-weight: 700;
   cursor: pointer;
 }
+
+.support-copy {
+  padding: 7px 14px;
+  border: 1px solid var(--teal-line);
+  border-radius: 999px;
+  background: var(--teal-tint);
+  color: var(--accent-strong);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.support-copy:hover {
+  background: var(--teal-tint-soft);
+}
+
+.support-copy.done {
+  border-color: var(--teal-dark);
+  background: var(--teal-dark);
+  color: #fff;
+}

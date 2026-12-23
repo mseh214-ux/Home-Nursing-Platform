@@ -40,6 +40,7 @@ function SupportPage() {
   const [lookState, setLookState] = useState('idle')
   const [sentCode, setSentCode] = useState('')
   const [pushState, setPushState] = useState('idle')
+  const [copied, setCopied] = useState(false)
 
   async function look(rawCode) {
     const value = String(rawCode || '').trim()
@@ -207,7 +208,21 @@ function SupportPage() {
           <section className="track-card support-sent">
             <div className="track-card-top">
               <span className="track-code" dir="ltr">{sentCode}</span>
-              <span className="track-badge">{t('جديدة')}</span>
+              <button
+                type="button"
+                className={copied ? 'support-copy done' : 'support-copy'}
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(sentCode)
+                    setCopied(true)
+                    window.setTimeout(() => setCopied(false), 2500)
+                  } catch (e) {
+                    /* clipboard blocked, the code is on screen anyway */
+                  }
+                }}
+              >
+                {copied ? t('تم النسخ') : t('نسخ الكود')}
+              </button>
             </div>
 
             <p className="support-sent-text">
