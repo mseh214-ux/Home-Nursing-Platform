@@ -549,6 +549,20 @@ function ChatBot() {
     if (bodyRef.current) bodyRef.current.scrollTop = bodyRef.current.scrollHeight
   }, [messages, typing])
 
+  /* while the assistant is open the page behind it stays still: scrolling
+     belongs to the conversation, not to what is under it */
+  useEffect(() => {
+    if (!open) return undefined
+
+    const root = document.documentElement
+    const previous = root.style.overflow
+    root.style.overflow = 'hidden'
+
+    return () => {
+      root.style.overflow = previous
+    }
+  }, [open])
+
   function ask(question) {
     const text = (question || '').trim()
     if (!text) return
