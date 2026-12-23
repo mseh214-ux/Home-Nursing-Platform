@@ -559,7 +559,7 @@ const ADMIN_SECTIONS = [
   { key: 'reviews', href: '/admin/reviews', label: 'التقييمات' },
   { key: 'complaints', href: '/admin/complaints', label: 'الشكاوى' },
   { key: 'banners', href: '/admin/banners', label: 'الإعلانات' },
-  { key: 'visits', href: '/admin/visits', label: 'زيارات الموقع' },
+  { key: 'visits', href: '/admin/visits', label: 'الزيارات' },
 ]
 
 function adminSection(pathname) {
