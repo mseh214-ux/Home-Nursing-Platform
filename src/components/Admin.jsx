@@ -97,17 +97,16 @@ export function confirmLink(booking) {
   return `https://wa.me/${waNumber(booking.phone)}?text=${encodeURIComponent(text)}`
 }
 
-/* تذكير قبل الموعد: نفس الشكل، والموعد أول حاجة العين تقع عليها */
+/* تذكير قبل الموعد: النسخة الرسمية اللي المستخدم اختارها */
 export function remindLink(booking) {
   const text = [
-    '*تذكير بموعدك*',
+    '*تذكير بموعد الزيارة*',
     '',
-    appointmentText(booking),
-    serviceLabel(booking.service),
-    '',
+    `الموعد: ${appointmentText(booking)}`,
+    `الخدمة: ${serviceLabel(booking.service)}`,
     `كود الحجز: ${booking.code || '-'}`,
     '',
-    'لو محتاج تأجيل، رد على الرسالة دي.',
+    'يسعدنا خدمتك، وسيصل الممرض في الموعد المتفق عليه. لأي استفسار أو تعديل، تواصلوا معنا عبر هذه الرسالة أو على واتساب الموقع.',
     '',
     WA_SIGN,
   ].join('\n')
