@@ -13283,8 +13283,13 @@ html[data-fontsize='large'] .app footer {
 
 .rp-tables {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 18px;
+}
+
+.rp-tables .admin-table {
+  width: 100%;
+  min-width: 0;
 }
 
 .rp-tables h3 {
