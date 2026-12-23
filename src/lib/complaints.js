@@ -68,7 +68,7 @@ export async function listComplaints() {
 
   const { data, error } = await supabase
     .from('complaints')
-    .select('id, code, name, phone, kind, booking_code, message, status, reply, replied_at, created_at, reply_auto')
+    .select('id, code, name, phone, kind, booking_code, message, status, reply, replied_at, reply_draft, created_at')
     .order('created_at', { ascending: false })
     .limit(300)
 
@@ -83,8 +83,8 @@ export async function replyToComplaint(id, { reply, status }) {
   const patch = {
     reply: text || null,
     replied_at: text ? new Date().toISOString() : null,
-    /* a real answer replaces the automatic one */
-    reply_auto: false,
+    reply_draft: null,
+    reply_draft_at: null,
   }
 
   if (status) patch.status = status
@@ -120,4 +120,51 @@ export async function saveAutoReply(text, on) {
 
   if (error) throw error
   return data
+}
+
+/* رد مكتوب على الشكوى نفسها، بيتولد في السيرفر والمفتاح بيفضل هناك */
+export async function requestComplaintReply(id) {
+  if (!id || !supabase) return null
+
+  try {
+    const { data } = await supabase.auth.getSession()
+    const token = data && data.session ? data.session.access_token : ''
+    if (!token) return null
+
+    const response = await fetch('/api/complaint-reply', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ complaintId: id }),
+    })
+
+    if (!response.ok) return null
+    return await response.json()
+  } catch (error) {
+    return null
+  }
+}
+
+export async function saveComplaintDraft(id, text) {
+  if (!supabase) throw new Error('supabase is not configured')
+
+  const clean = String(text || '').trim().slice(0, 1200)
+  if (!clean) throw new Error('empty reply')
+
+  const { error } = await supabase
+    .from('complaints')
+    .update({ reply_draft: clean, reply_draft_at: new Date().toISOString() })
+    .eq('id', id)
+
+  if (error) throw error
+}
+
+export async function clearComplaintDraft(id) {
+  if (!supabase) throw new Error('supabase is not configured')
+
+  const { error } = await supabase
+    .from('complaints')
+    .update({ reply_draft: null, reply_draft_at: null })
+    .eq('id', id)
+
+  if (error) throw error
 }

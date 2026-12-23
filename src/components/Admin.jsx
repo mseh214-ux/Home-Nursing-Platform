@@ -31,11 +31,12 @@ import AdminBanners from './AdminBanners'
 import {
   COMPLAINT_STATUS,
   COMPLAINT_STATUS_LABEL,
-  getAutoReply,
+  clearComplaintDraft,
   kindLabel,
   listComplaints,
   replyToComplaint,
-  saveAutoReply,
+  requestComplaintReply,
+  saveComplaintDraft,
   setComplaintStatus,
 } from '../lib/complaints'
 
@@ -600,8 +601,7 @@ function Admin() {
   const [complaintSearch, setComplaintSearch] = useState('')
   const [complaintReply, setComplaintReply] = useState({})
   const [complaintBusy, setComplaintBusy] = useState('')
-  const [autoReplyCfg, setAutoReplyCfg] = useState({ text: '', on: true })
-  const [autoReplySaving, setAutoReplySaving] = useState(false)
+  const [complaintDraftBusy, setComplaintDraftBusy] = useState('')
 
   const load = useCallback(async () => {
     setLoadingList(true)
@@ -631,11 +631,6 @@ function Admin() {
       /* the section stays empty until the account is confirmed as admin */
     }
 
-    try {
-      setAutoReplyCfg(await getAutoReply())
-    } catch (e) {
-      /* the auto-reply card keeps its default text */
-    }
 
     setLoadingList(false)
   }, [t])
@@ -1009,7 +1004,7 @@ function Admin() {
     })
 
   async function saveComplaintReply(item, nextStatus) {
-    const draft = String(complaintReply[item.id] ?? item.reply ?? '').trim()
+    const draft = String(complaintReply[item.id] ?? item.reply_draft ?? item.reply ?? '').trim()
     setComplaintBusy(item.id)
     try {
       await replyToComplaint(item.id, {
@@ -1023,6 +1018,7 @@ function Admin() {
                 ...row,
                 reply: draft || null,
                 replied_at: draft ? new Date().toISOString() : null,
+                reply_draft: null,
                 status: nextStatus || (draft ? 'replied' : row.status),
               }
             : row
@@ -1040,16 +1036,48 @@ function Admin() {
     setComplaintBusy('')
   }
 
-  async function saveAutoReplyText() {
-    setAutoReplySaving(true)
+  async function generateComplaintReply(item) {
+    setComplaintDraftBusy(item.id)
     try {
-      const saved = await saveAutoReply(autoReplyCfg.text, autoReplyCfg.on)
-      if (saved) setAutoReplyCfg(saved)
-      toast.success(t('تم حفظ الرد التلقائي'), t('هيتطبق على الشكاوى الجديدة'))
+      const result = await requestComplaintReply(item.id)
+      if (result && result.ok && result.text) {
+        setComplaintReply((prev) => ({ ...prev, [item.id]: result.text }))
+        await saveComplaintDraft(item.id, result.text)
+        setComplaints((rows) =>
+          rows.map((row) =>
+            row.id === item.id ? { ...row, reply_draft: result.text } : row
+          )
+        )
+        toast.success(t('اتكتب رد تلقائي'), t('راجعه وعدّله قبل ما تنشره'))
+      } else if (result && result.skipped) {
+        toast.info(t('الشكوى دي عليها رد بالفعل'), t('امسح الرد الأول لو عايز تكتب واحد جديد'))
+      } else {
+        toast.error(t('مقدرناش نكتب رد'), t('جرب تاني أو اكتب الرد بنفسك'))
+      }
     } catch (e) {
-      toast.error(t('مقدرناش نحفظ الرد التلقائي'), t('جرب تاني'))
+      toast.error(t('مقدرناش نكتب رد'), t('جرب تاني أو اكتب الرد بنفسك'))
     }
-    setAutoReplySaving(false)
+    setComplaintDraftBusy('')
+  }
+
+  async function dropComplaintDraft(item) {
+    setComplaintDraftBusy(item.id)
+    try {
+      await clearComplaintDraft(item.id)
+      setComplaintReply((prev) => {
+        const next = { ...prev }
+        delete next[item.id]
+        return next
+      })
+      setComplaints((rows) =>
+        rows.map((row) =>
+          row.id === item.id ? { ...row, reply_draft: null } : row
+        )
+      )
+    } catch (e) {
+      toast.error(t('مقدرناش نمسح المسودة'), t('جرب تاني'))
+    }
+    setComplaintDraftBusy('')
   }
 
   async function changeComplaintStatus(item, status) {
@@ -1396,50 +1424,6 @@ function Admin() {
 
         {section === 'complaints' && (
           <>
-            <section className="admin-autoreply">
-              <div className="admin-autoreply-head">
-                <div>
-                  <strong>{t('الرد التلقائي')}</strong>
-                  <span>
-                    {t('بيتبعت فورًا مع كل شكوى جديدة، والحالة بتفضل «جديدة» لحد ما ترد إنت.')}
-                  </span>
-                </div>
-
-                <label className="admin-autoreply-toggle">
-                  <input
-                    type="checkbox"
-                    checked={autoReplyCfg.on}
-                    onChange={(e) =>
-                      setAutoReplyCfg((prev) => ({ ...prev, on: e.target.checked }))
-                    }
-                  />
-                  <span>{autoReplyCfg.on ? t('مفعّل') : t('مقفول')}</span>
-                </label>
-              </div>
-
-              <textarea
-                className="admin-complaint-input"
-                rows={3}
-                maxLength={600}
-                value={autoReplyCfg.text}
-                onChange={(e) =>
-                  setAutoReplyCfg((prev) => ({ ...prev, text: e.target.value }))
-                }
-                placeholder={t('نص الرد التلقائي')}
-              />
-
-              <div className="admin-complaint-actions">
-                <button
-                  type="button"
-                  className="admin-complaint-send"
-                  onClick={saveAutoReplyText}
-                  disabled={autoReplySaving}
-                >
-                  {autoReplySaving ? t('بنحفظ...') : t('حفظ الرد التلقائي')}
-                </button>
-              </div>
-            </section>
-
             <div className="admin-search">
               <input
                 type="search"
@@ -1513,10 +1497,8 @@ function Admin() {
 
 
                     {item.reply && complaintReply[item.id] === undefined && (
-                      <div className={item.reply_auto ? 'admin-complaint-reply auto' : 'admin-complaint-reply'}>
-                        <span className="admin-complaint-reply-head">
-                          {item.reply_auto ? t('الرد (تلقائي)') : t('الرد')}
-                        </span>
+                      <div className="admin-complaint-reply">
+                        <span className="admin-complaint-reply-head">{t('الرد')}</span>
                         <p>{item.reply}</p>
                         <button
                           type="button"
@@ -1530,7 +1512,37 @@ function Admin() {
                       </div>
                     )}
 
-                    {(complaintReply[item.id] !== undefined || !item.reply) && (
+                    {item.reply_draft && complaintReply[item.id] === undefined && (
+                      <div className="admin-complaint-draft">
+                        <div className="admin-complaint-draft-head">
+                          <span>{t('مسودة رد تلقائي')}</span>
+                          <span className="admin-reply-tools">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setComplaintReply((prev) => ({
+                                  ...prev,
+                                  [item.id]: item.reply_draft,
+                                }))
+                              }
+                            >
+                              {t('تعديل')}
+                            </button>
+                            <button
+                              type="button"
+                              className="admin-out"
+                              onClick={() => dropComplaintDraft(item)}
+                              disabled={complaintDraftBusy === item.id}
+                            >
+                              {t('مسح')}
+                            </button>
+                          </span>
+                        </div>
+                        <p>{item.reply_draft}</p>
+                      </div>
+                    )}
+
+                    {complaintReply[item.id] !== undefined && (
                       <textarea
                         className="admin-complaint-input"
                         rows={3}
@@ -1543,19 +1555,63 @@ function Admin() {
                       />
                     )}
 
+                    {complaintReply[item.id] === undefined && !item.reply_draft && (
+                      <button
+                        type="button"
+                        className="admin-complaint-write"
+                        onClick={() =>
+                          setComplaintReply((prev) => ({ ...prev, [item.id]: item.reply || '' }))
+                        }
+                      >
+                        {t('اكتب رد بنفسك')}
+                      </button>
+                    )}
+
                     <div className="admin-complaint-actions">
-                      {(complaintReply[item.id] !== undefined || !item.reply) && (
-                        <button
-                          type="button"
-                          className="admin-complaint-send"
-                          onClick={() => saveComplaintReply(item)}
-                          disabled={
-                            complaintBusy === item.id ||
-                            !String(complaintReply[item.id] ?? '').trim()
-                          }
-                        >
-                          {complaintBusy === item.id ? t('بنحفظ...') : t('حفظ وإرسال الرد')}
-                        </button>
+                      <button
+                        type="button"
+                        className="admin-complaint-auto"
+                        onClick={() => generateComplaintReply(item)}
+                        disabled={
+                          complaintDraftBusy === item.id ||
+                          complaintBusy === item.id ||
+                          Boolean(item.reply) ||
+                          Boolean(item.reply_draft) ||
+                          complaintReply[item.id] !== undefined
+                        }
+                      >
+                        {complaintDraftBusy === item.id ? t('بيكتب...') : t('رد تلقائي')}
+                      </button>
+
+                      {complaintReply[item.id] !== undefined && (
+                        <>
+                          <button
+                            type="button"
+                            className="admin-complaint-send"
+                            onClick={() => saveComplaintReply(item)}
+                            disabled={
+                              complaintBusy === item.id ||
+                              !String(complaintReply[item.id] ?? '').trim()
+                            }
+                          >
+                            {complaintBusy === item.id ? t('بنحفظ...') : t('حفظ وإرسال الرد')}
+                          </button>
+
+                          <button
+                            type="button"
+                            className="admin-out"
+                            onClick={() => {
+                              setComplaintReply((prev) => {
+                                const next = { ...prev }
+                                delete next[item.id]
+                                return next
+                              })
+                              if (item.reply_draft) dropComplaintDraft(item)
+                            }}
+                          >
+                            {t('إلغاء')}
+                          </button>
+                        </>
                       )}
 
                       {item.status !== 'closed' && (
