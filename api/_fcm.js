@@ -111,10 +111,14 @@ async function loadConfig(secret) {
    devices, everything else goes to the app installs that asked for admin
    alerts. Patient details never fan out to every install. */
 function audienceFor(tokens, code, reviewId) {
+  const admin = (row) => !row.code && !row.review_id
   return tokens.filter((row) => {
+    /* an admin install hears everything: new bookings, every status change
+       and every review answer, not only the plain alert */
+    if (admin(row)) return true
     if (code) return row.code === code
     if (reviewId) return row.review_id === reviewId
-    return !row.code && !row.review_id
+    return false
   })
 }
 
