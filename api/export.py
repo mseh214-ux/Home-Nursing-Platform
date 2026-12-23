@@ -54,7 +54,9 @@ def num(value):
 
 def build(rows, settings):
     commission = num(settings.get('commission')) or 20
-    urgent = num(settings.get('urgent_fee')) or 50
+    urgent_pct = num(settings.get('urgent_fee_pct'))
+    if not urgent_pct:
+        urgent_pct = 50
 
     wb = Workbook()
 
@@ -72,7 +74,7 @@ def build(rows, settings):
 
     rows_settings = [
         ('نسبة عمولة ميدكير %', commission, 'النسبة اللي بتتخصم من كل حجز كعمولة للشركة'),
-        ('رسوم الطلب العاجل (ج.م)', urgent, 'تتضاف تلقائيًا على الطلبات العاجلة'),
+        ('رسوم الطلب العاجل %', urgent_pct, 'نسبة من سعر الخدمة تتضاف على الطلبات العاجلة'),
         ('أجر الممرض الافتراضي (ج.م)', num(settings.get('nurse_wage')) or 100, 'يستخدم لو الحجز مالوش أجر محدد'),
         ('العملة', 'الجنيه المصري (ج.م)', 'العملة المستخدمة في كل الملف'),
     ]
@@ -165,7 +167,13 @@ def build(rows, settings):
         ws.cell(row=r, column=12, value=b.get('scheduled_time') or '')
         ws.cell(row=r, column=13, value=status_map.get(b.get('status'), b.get('status') or ''))
         ws.cell(row=r, column=14, value=price).number_format = MONEY
-        ws.cell(row=r, column=15, value=urgent_fee if urgent_fee else (urgent if is_urgent else 0)).number_format = MONEY
+        if urgent_fee:
+            fee_value = urgent_fee
+        elif is_urgent and price:
+            fee_value = round(price * urgent_pct / 100, 2)
+        else:
+            fee_value = 0
+        ws.cell(row=r, column=15, value=fee_value).number_format = MONEY
         ws.cell(row=r, column=16, value=discount).number_format = MONEY
         ws.cell(row=r, column=17, value=f'=N{r}+O{r}-P{r}').number_format = MONEY
         ws.cell(row=r, column=18, value=paid).number_format = MONEY

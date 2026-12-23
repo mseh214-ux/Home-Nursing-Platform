@@ -19,7 +19,7 @@ function AdminFinance() {
   const { t } = useLang()
   const [tab, setTab] = useState('prices')
 
-  const [settings, setSettings] = useState({ commission: '20', urgent_fee: '50', default_wage: '120' })
+  const [settings, setSettings] = useState({ commission: '20', urgent_fee_pct: '50', default_wage: '120' })
   const [prices, setPrices] = useState({})
   const [nurses, setNurses] = useState([])
   const [newNurse, setNewNurse] = useState({ name: '', phone: '', default_wage: '' })
@@ -30,7 +30,7 @@ function AdminFinance() {
       .then((rows) => {
         setSettings((prev) => ({ ...prev, ...rows }))
         localStorage.setItem('medcare-commission', rows.commission || '20')
-        localStorage.setItem('medcare-urgent-fee', rows.urgent_fee || '50')
+        localStorage.setItem('medcare-urgent-fee-pct', rows.urgent_fee_pct || '50')
         localStorage.setItem('medcare-nurse-wage', rows.default_wage || '120')
       })
       .catch(() => {})
@@ -52,10 +52,10 @@ function AdminFinance() {
     setBusy(true)
     try {
       await saveSetting('commission', settings.commission)
-      await saveSetting('urgent_fee', settings.urgent_fee)
+      await saveSetting('urgent_fee_pct', settings.urgent_fee_pct)
       await saveSetting('default_wage', settings.default_wage)
       localStorage.setItem('medcare-commission', settings.commission)
-      localStorage.setItem('medcare-urgent-fee', settings.urgent_fee)
+      localStorage.setItem('medcare-urgent-fee-pct', settings.urgent_fee_pct)
       localStorage.setItem('medcare-nurse-wage', settings.default_wage)
       toast.success(t('الإعدادات اتحفظت'))
     } catch (e) {
@@ -138,11 +138,11 @@ function AdminFinance() {
               />
             </label>
             <label>
-              <span>{t('رسوم الطلب العاجل (ج.م)')}</span>
+              <span>{t('رسوم الطلب العاجل % من سعر الخدمة')}</span>
               <input
                 type="number"
-                value={settings.urgent_fee ?? ''}
-                onChange={(e) => setSettings({ ...settings, urgent_fee: e.target.value })}
+                value={settings.urgent_fee_pct ?? ''}
+                onChange={(e) => setSettings({ ...settings, urgent_fee_pct: e.target.value })}
               />
             </label>
             <label>

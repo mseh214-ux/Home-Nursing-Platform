@@ -616,7 +616,7 @@ async function finishLateReplies(rows) {
 async function exportBookings(bookings) {
   const settings = {
     commission: Number(localStorage.getItem('medcare-commission') || 20),
-    urgent_fee: Number(localStorage.getItem('medcare-urgent-fee') || 50),
+    urgent_fee_pct: Number(localStorage.getItem('medcare-urgent-fee-pct') || 50),
     nurse_wage: Number(localStorage.getItem('medcare-nurse-wage') || 120),
   }
 
