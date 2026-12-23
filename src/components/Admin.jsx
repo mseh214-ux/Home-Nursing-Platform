@@ -4,7 +4,6 @@ import { supabase } from '../lib/supabase.js'
 import { useLang } from '../i18n'
 import logoMark from '../assets/logo-mark.png'
 import { serviceLabel } from '../lib/serviceLabel'
-import * as XLSX from 'xlsx'
 import { isAdminAccount } from '../lib/auth'
 import { toast } from '../lib/toast'
 import { docLink } from '../lib/uploads'
@@ -388,35 +387,92 @@ async function finishLateReplies(rows) {
   }
 }
 
-/* تصدير الحجوزات لملف إكسل: كل صف حجز، والأعمدة عربية زي اللوحة */
-function exportBookings(bookings) {
-  const rows = (bookings || []).map((b) => ({
-    'كود الحجز': b.code || '',
-    'الاسم': b.name || '',
-    'الموبايل': b.phone || '',
-    'العمر': b.patient_age ?? '',
-    'الخدمة': serviceLabel(b.service),
-    'المدة': b.duration || '',
-    'الممرض': b.nurse || '',
-    'العنوان': b.address || '',
-    'التاريخ': b.scheduled_date || '',
-    'الوقت': b.scheduled_time || '',
-    'الحالة': STATUS_LABEL[b.status] || b.status || '',
-    'الدفع': b.payment_method || '',
-    'ملاحظات': b.notes || '',
-    'تاريخ الطلب': b.created_at ? new Date(b.created_at).toLocaleString('ar-EG') : '',
-  }))
+/* تصدير الحجوزات لملف إكسل بنفس تنسيق الملف اللي المستخدم عايزه:
+   ورقة من اليمين للشمال، عنوان ملوّن، أعمدة بعرض مناسب، وفلاتر */
+async function exportBookings(bookings) {
+  const rows = (bookings || []).map((b) => [
+    b.code || '',
+    b.name || '',
+    b.phone || '',
+    b.patient_age ?? '',
+    serviceLabel(b.service),
+    b.request_type === 'urgent' ? 'طلب عاجل' : b.request_type === 'scheduled' ? 'موعد محدد' : (b.request_type || ''),
+    b.duration || '',
+    b.nurse || '',
+    b.address || '',
+    b.scheduled_date || '',
+    b.scheduled_time || '',
+    STATUS_LABEL[b.status] || b.status || '',
+    b.notes || '',
+    b.admin_notes || '',
+    b.created_at ? new Date(b.created_at).toLocaleString('ar-EG') : '',
+  ])
 
-  const sheet = XLSX.utils.json_to_sheet(rows)
-  sheet['!cols'] = [
-    { wch: 12 }, { wch: 20 }, { wch: 14 }, { wch: 6 }, { wch: 26 },
-    { wch: 10 }, { wch: 10 }, { wch: 34 }, { wch: 12 }, { wch: 8 },
-    { wch: 16 }, { wch: 10 }, { wch: 30 }, { wch: 20 },
+  const headers = [
+    'كود الحجز', 'الاسم', 'الموبايل', 'العمر', 'الخدمة', 'نوع الطلب', 'المدة',
+    'الممرض', 'العنوان', 'التاريخ', 'الوقت', 'الحالة', 'ملاحظات', 'ملاحظات الإدارة',
+    'تاريخ الطلب',
   ]
 
-  const book = XLSX.utils.book_new()
-  XLSX.utils.book_append_sheet(book, sheet, 'الحجوزات')
-  XLSX.writeFile(book, `حجوزات-ميدكير-${new Date().toISOString().slice(0, 10)}.xlsx`)
+  const widths = [12, 18, 14, 7, 28, 12, 10, 10, 34, 12, 9, 16, 34, 24, 20]
+
+  const { default: ExcelJS } = await import('exceljs')
+  const book = new ExcelJS.Workbook()
+  const sheet = book.addWorksheet('الحجوزات', {
+    views: [{ rightToLeft: true, state: 'frozen', ySplit: 1 }],
+  })
+
+  sheet.addRow(headers)
+
+  const head = sheet.getRow(1)
+  head.height = 26
+  head.eachCell((cell) => {
+    cell.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 11 }
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F5B84' } }
+    cell.alignment = { horizontal: 'center', vertical: 'middle' }
+    cell.border = {
+      top: { style: 'thin', color: { argb: 'FFD6E2EA' } },
+      left: { style: 'thin', color: { argb: 'FFD6E2EA' } },
+      bottom: { style: 'thin', color: { argb: 'FFD6E2EA' } },
+      right: { style: 'thin', color: { argb: 'FFD6E2EA' } },
+    }
+  })
+
+  rows.forEach((values) => {
+    const row = sheet.addRow(values)
+    row.height = 42
+    row.eachCell((cell) => {
+      cell.alignment = { horizontal: 'right', vertical: 'middle', wrapText: true }
+      cell.border = {
+        top: { style: 'thin', color: { argb: 'FFD6E2EA' } },
+        left: { style: 'thin', color: { argb: 'FFD6E2EA' } },
+        bottom: { style: 'thin', color: { argb: 'FFD6E2EA' } },
+        right: { style: 'thin', color: { argb: 'FFD6E2EA' } },
+      }
+    })
+  })
+
+  widths.forEach((width, index) => {
+    sheet.getColumn(index + 1).width = width
+  })
+
+  sheet.autoFilter = {
+    from: { row: 1, column: 1 },
+    to: { row: 1, column: headers.length },
+  }
+
+  const buffer = await book.xlsx.writeBuffer()
+  const blob = new Blob([buffer], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `حجوزات-ميدكير-${new Date().toISOString().slice(0, 10)}.xlsx`
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  URL.revokeObjectURL(url)
 }
 
 function Admin() {
