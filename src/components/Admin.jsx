@@ -1015,9 +1015,6 @@ function Admin() {
           })}
         </nav>
 
-        <div className="admin-nav-foot">
-          <a className="admin-home" href="/">{t('الموقع')}</a>
-        </div>
       </aside>
 
       <div className="admin-main">
