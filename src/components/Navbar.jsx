@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import logo from '../assets/logo-medcare-horizontal.webp'
 import logoLight from '../assets/logo-medcare-horizontal-light.webp'
-import logoAr from '../assets/logo-medcare-ar-mark.png'
-import logoArLight from '../assets/logo-medcare-ar-mark-light.png'
 import { useLang } from '../i18n'
 import Notifications from './Notifications'
 import NavSettings from './NavSettings'
@@ -14,7 +12,7 @@ import { currentSession, onAuthChange } from '../lib/auth'
 
 
 function Navbar() {
-  const { t, lang } = useLang()
+  const { t } = useLang()
   const [menuOpen, setMenuOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [openRow, setOpenRow] = useState(null)
@@ -183,7 +181,7 @@ function Navbar() {
         aria-label={t('Medcare Home Healthcare - الرئيسية')}
       >
         <img
-          src={lang === 'ar' ? (dark ? logoArLight : logoAr) : (dark ? logoLight : logo)}
+          src={dark ? logoLight : logo}
           alt={t('Medcare Home Healthcare - تمريض منزلي')}
           width="603"
           height="168"

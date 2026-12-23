@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
 import logo from '../assets/logo-medcare-light.png'
-import logoArLight from '../assets/logo-medcare-ar-light.png'
 import { useLang } from '../i18n'
 import { currentSession, isAdminAccount } from '../lib/auth'
 
 function Footer() {
-  const { t, lang } = useLang()
+  const { t } = useLang()
   const [admin, setAdmin] = useState(false)
 
   useEffect(() => {
@@ -30,7 +29,7 @@ function Footer() {
         <div className="footer-brand">
           <div className="footer-logo">
             <img
-              src={lang === 'ar' ? logoArLight : logo}
+              src={logo}
               alt={t('Medcare Home Healthcare - تمريض منزلي')}
               width="345"
               height="320"

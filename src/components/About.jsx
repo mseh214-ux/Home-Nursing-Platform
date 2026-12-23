@@ -1,9 +1,8 @@
 import logo from '../assets/logo-medcare-light.png'
-import logoArLight from '../assets/logo-medcare-ar-light.png'
 import { useLang } from '../i18n'
 
 function About() {
-  const { t, lang } = useLang()
+  const { t } = useLang()
   return (
     <section className="about section" id="about">
 
@@ -54,7 +53,7 @@ function About() {
 
           <img
             className="about-box-logo"
-            src={lang === 'ar' ? logoArLight : logo}
+            src={logo}
             alt="Medcare Home Healthcare"
           />
 
