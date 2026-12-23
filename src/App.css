@@ -10335,7 +10335,7 @@ html[data-fontsize='large'] .app footer {
   .booking-container .booking-info {
     align-self: stretch;
     position: static;
-    justify-content: center;
+    justify-content: flex-start;
   }
 }
 
