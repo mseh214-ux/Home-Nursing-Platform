@@ -5,7 +5,7 @@ export async function listReviews() {
 
   const { data, error } = await supabase
     .from('reviews')
-    .select('id, name, rating, comment, created_at, user_id, admin_reply, admin_reply_at, admin_reply_draft')
+    .select('id, name, rating, comment, created_at, user_id, admin_reply, admin_reply_at')
     .order('created_at', { ascending: false })
     .limit(60)
 
