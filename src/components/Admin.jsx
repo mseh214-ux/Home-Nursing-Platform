@@ -1247,11 +1247,6 @@ function Admin() {
           })}
         </nav>
 
-        <div className="admin-nav-foot">
-          <a className="admin-back" href="/">
-            <span aria-hidden="true">→</span> {t('رجوع للموقع')}
-          </a>
-        </div>
       </aside>
 
       <div className="admin-main">
@@ -1262,15 +1257,15 @@ function Admin() {
           </div>
 
           <div className="admin-head-actions">
+            <a className="admin-back-inline" href="/">
+              <span aria-hidden="true">→</span> {t('رجوع للموقع')}
+            </a>
             <button type="button" className="admin-out" onClick={signOut}>
               {t('خروج')}
             </button>
           </div>
         </header>
 
-        <a className="admin-back-mobile" href="/">
-          <span aria-hidden="true">→</span> {t('رجوع للموقع')}
-        </a>
 
         {section === 'home' && (
           <div className="admin-home-section">
