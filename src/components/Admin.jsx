@@ -28,6 +28,14 @@ import {
   setReviewReply,
 } from '../lib/reviews'
 import AdminBanners from './AdminBanners'
+import {
+  COMPLAINT_STATUS,
+  COMPLAINT_STATUS_LABEL,
+  kindLabel,
+  listComplaints,
+  replyToComplaint,
+  setComplaintStatus,
+} from '../lib/complaints'
 
 function formatWhen(value) {
   if (!value) return ''
@@ -530,6 +538,13 @@ const NAV_ICONS = {
       <path d="M17.5 8.6a4.6 4.6 0 0 1 0 6.8" />
     </svg>
   ),
+  complaints: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M20 12.4c0 3.7-3.6 6.7-8 6.7-1 0-2-.15-2.9-.42L4.4 20l1.2-3.3A6.3 6.3 0 0 1 4 12.4C4 8.7 7.6 5.7 12 5.7s8 3 8 6.7z" />
+      <path d="M12 9.4v3.1" />
+      <circle cx="12" cy="14.9" r=".9" fill="currentColor" stroke="none" />
+    </svg>
+  ),
   visits: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
       <path d="M4 19.4h16" />
@@ -542,6 +557,7 @@ const ADMIN_SECTIONS = [
   { key: 'home', href: '/admin', label: 'الرئيسية' },
   { key: 'bookings', href: '/admin/bookings', label: 'الحجوزات' },
   { key: 'reviews', href: '/admin/reviews', label: 'التقييمات' },
+  { key: 'complaints', href: '/admin/complaints', label: 'الشكاوى' },
   { key: 'banners', href: '/admin/banners', label: 'الإعلانات' },
   { key: 'visits', href: '/admin/visits', label: 'زيارات الموقع' },
 ]
@@ -577,6 +593,11 @@ function Admin() {
   const [pushOk] = useState(() => pushSupported())
   const [pushOff, setPushOff] = useState(false)
   const [visits, setVisits] = useState(null)
+  const [complaints, setComplaints] = useState([])
+  const [complaintFilter, setComplaintFilter] = useState('all')
+  const [complaintSearch, setComplaintSearch] = useState('')
+  const [complaintReply, setComplaintReply] = useState({})
+  const [complaintBusy, setComplaintBusy] = useState('')
 
   const load = useCallback(async () => {
     setLoadingList(true)
@@ -598,6 +619,12 @@ function Admin() {
       setVisits(await visitsSummary())
     } catch (e) {
       /* the counter card simply stays hidden */
+    }
+
+    try {
+      setComplaints(await listComplaints())
+    } catch (e) {
+      /* the section stays empty until the account is confirmed as admin */
     }
 
     setLoadingList(false)
@@ -955,6 +982,67 @@ function Admin() {
     .filter((b) => b.status === 'received')
     .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
 
+  const complaintNew = complaints.filter((c) => c.status === 'new').length
+
+  const complaintTerm = complaintSearch.trim().toLowerCase()
+  const complaintList = complaints
+    .filter((c) => complaintFilter === 'all' || c.status === complaintFilter)
+    .filter((c) => {
+      if (!complaintTerm) return true
+      return (
+        String(c.code || '').toLowerCase().includes(complaintTerm) ||
+        String(c.name || '').toLowerCase().includes(complaintTerm) ||
+        String(c.phone || '').includes(complaintTerm) ||
+        String(c.booking_code || '').toLowerCase().includes(complaintTerm) ||
+        String(c.message || '').toLowerCase().includes(complaintTerm)
+      )
+    })
+
+  async function saveComplaintReply(item, nextStatus) {
+    const draft = String(complaintReply[item.id] ?? item.reply ?? '').trim()
+    setComplaintBusy(item.id)
+    try {
+      await replyToComplaint(item.id, {
+        reply: draft,
+        status: nextStatus || (draft ? 'replied' : undefined),
+      })
+      setComplaints((rows) =>
+        rows.map((row) =>
+          row.id === item.id
+            ? {
+                ...row,
+                reply: draft || null,
+                replied_at: draft ? new Date().toISOString() : null,
+                status: nextStatus || (draft ? 'replied' : row.status),
+              }
+            : row
+        )
+      )
+      setComplaintReply((prev) => {
+        const next = { ...prev }
+        delete next[item.id]
+        return next
+      })
+      toast.success(t('تم حفظ الرد'), t('الشكوى اتحدثت'))
+    } catch (e) {
+      toast.error(t('مقدرناش نحفظ الرد'), t('جرب تاني'))
+    }
+    setComplaintBusy('')
+  }
+
+  async function changeComplaintStatus(item, status) {
+    setComplaintBusy(item.id)
+    try {
+      await setComplaintStatus(item.id, status)
+      setComplaints((rows) =>
+        rows.map((row) => (row.id === item.id ? { ...row, status } : row))
+      )
+    } catch (e) {
+      toast.error(t('مقدرناش نغيّر الحالة'), t('جرب تاني'))
+    }
+    setComplaintBusy('')
+  }
+
   const section = adminSection()
   const current = ADMIN_SECTIONS.find((item) => item.key === section) || ADMIN_SECTIONS[0]
 
@@ -962,6 +1050,7 @@ function Admin() {
     home: t('لوحة الإدارة'),
     bookings: t('الحجوزات'),
     reviews: t('التقييمات'),
+    complaints: t('الشكاوى والدعم'),
     banners: t('الإعلانات'),
     visits: t('زيارات الموقع'),
   }
@@ -970,6 +1059,7 @@ function Admin() {
     home: t('نظرة سريعة على الموقع'),
     bookings: `${bookings.length} ${t('طلب')}${newCount > 0 ? ` · ${newCount} ${t('جديد')}` : ''}`,
     reviews: `${reviews.length} ${t('تقييم')}`,
+    complaints: `${complaints.length} ${t('شكوى')}${complaintNew > 0 ? ` · ${complaintNew} ${t('جديدة')}` : ''}`,
     banners: t('البانرات اللي بتظهر في الصفحة الرئيسية'),
     visits: t('بدون كوكيز، وزياراتك إنت مش محسوبة'),
   }
@@ -989,7 +1079,9 @@ function Admin() {
                 ? newCount
                 : item.key === 'reviews' && reviews.length > 0
                   ? reviews.length
-                  : null
+                  : item.key === 'complaints' && complaintNew > 0
+                    ? complaintNew
+                    : null
 
             return (
               <a
@@ -1277,6 +1369,138 @@ function Admin() {
           />
         )}
 
+          </>
+        )}
+
+        {section === 'complaints' && (
+          <>
+            <div className="admin-search">
+              <input
+                type="search"
+                value={complaintSearch}
+                onChange={(e) => setComplaintSearch(e.target.value)}
+                placeholder={t('ابحث بالكود أو الاسم أو رقم الهاتف أو نص الشكوى')}
+                aria-label={t('بحث في الشكاوى')}
+              />
+              {complaintSearch && (
+                <button type="button" onClick={() => setComplaintSearch('')}>
+                  {t('مسح')}
+                </button>
+              )}
+            </div>
+
+            <div className="admin-filters">
+              <button
+                type="button"
+                className={complaintFilter === 'all' ? 'active' : ''}
+                onClick={() => setComplaintFilter('all')}
+              >
+                {t('الكل')}
+              </button>
+              {COMPLAINT_STATUS.map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  className={complaintFilter === status ? 'active' : ''}
+                  onClick={() => setComplaintFilter(status)}
+                >
+                  {t(COMPLAINT_STATUS_LABEL[status])}
+                </button>
+              ))}
+            </div>
+
+            {complaintList.length === 0 ? (
+              <p className="admin-empty">{t('مفيش شكاوى في القسم ده.')}</p>
+            ) : (
+              <div className="admin-complaint-list">
+                {complaintList.map((item) => (
+                  <article className="admin-complaint" key={item.id}>
+                    <header>
+                      <strong>{item.name}</strong>
+                      <span className={'admin-complaint-kind ' + item.kind}>
+                        {t(kindLabel(item.kind))}
+                      </span>
+                      <span className={'admin-complaint-status ' + item.status}>
+                        {t(COMPLAINT_STATUS_LABEL[item.status] || COMPLAINT_STATUS_LABEL.new)}
+                      </span>
+                      <small dir="ltr">{formatWhen(item.created_at)}</small>
+                    </header>
+
+                    <div className="admin-complaint-meta">
+                      <span dir="ltr">{item.code}</span>
+                      <a href={`tel:${item.phone}`} dir="ltr">{item.phone}</a>
+                      <a
+                        href={`https://wa.me/${waNumber(item.phone)}`}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {t('واتساب')}
+                      </a>
+                      {item.booking_code && (
+                        <span className="admin-complaint-booking" dir="ltr">
+                          {t('حجز')}: {item.booking_code}
+                        </span>
+                      )}
+                    </div>
+
+                    <p className="admin-complaint-text">{item.message}</p>
+
+                    {item.reply && complaintReply[item.id] === undefined && (
+                      <div className="admin-complaint-reply">
+                        <span className="admin-complaint-reply-head">{t('الرد')}</span>
+                        <p>{item.reply}</p>
+                      </div>
+                    )}
+
+                    <textarea
+                      className="admin-complaint-input"
+                      rows={3}
+                      maxLength={1500}
+                      value={complaintReply[item.id] ?? item.reply ?? ''}
+                      onChange={(e) =>
+                        setComplaintReply((prev) => ({ ...prev, [item.id]: e.target.value }))
+                      }
+                      placeholder={t('اكتب الرد اللي هيوصل لصاحب الشكوى')}
+                    />
+
+                    <div className="admin-complaint-actions">
+                      <button
+                        type="button"
+                        className="admin-complaint-send"
+                        onClick={() => saveComplaintReply(item)}
+                        disabled={
+                          complaintBusy === item.id ||
+                          !String(complaintReply[item.id] ?? item.reply ?? '').trim()
+                        }
+                      >
+                        {complaintBusy === item.id ? t('بنحفظ...') : t('حفظ وإرسال الرد')}
+                      </button>
+
+                      {item.status !== 'closed' && (
+                        <button
+                          type="button"
+                          className="admin-out"
+                          onClick={() => changeComplaintStatus(item, 'closed')}
+                          disabled={complaintBusy === item.id}
+                        >
+                          {t('إغلاق الشكوى')}
+                        </button>
+                      )}
+
+                      {item.status === 'closed' && (
+                        <button
+                          type="button"
+                          onClick={() => changeComplaintStatus(item, 'replying')}
+                          disabled={complaintBusy === item.id}
+                        >
+                          {t('إعادة فتح')}
+                        </button>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
           </>
         )}
 

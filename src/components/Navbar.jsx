@@ -94,6 +94,11 @@ function Navbar() {
       return
     }
 
+    if (path === '/support') {
+      setActive('support')
+      return
+    }
+
     if (path !== '') {
       setActive('')
       return
@@ -236,6 +241,12 @@ function Navbar() {
           aria-current={active === 'track' ? 'page' : undefined}
           onClick={closeMenu}
         >{t('متابعة الطلب')}</a>
+        <a
+          href="/support"
+          className={active === 'support' ? 'nav-link-active' : ''}
+          aria-current={active === 'support' ? 'page' : undefined}
+          onClick={closeMenu}
+        >{t('الشكاوى والدعم')}</a>
         <a
           href="/account"
           className={active === 'account' ? 'nav-link-active' : ''}

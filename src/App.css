@@ -10975,3 +10975,309 @@ html[data-fontsize='large'] .app footer {
   color: var(--muted);
   font-size: 0.82rem;
 }
+
+/* ---------- الشكاوى والدعم: صفحة الموقع ---------- */
+.support-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 26px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.support-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.support-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--heading);
+}
+
+.support-form input,
+.support-form select,
+.support-form textarea {
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--bg);
+  font-family: inherit;
+  font-size: 0.98rem;
+  outline: none;
+  resize: vertical;
+}
+
+.support-form input:focus,
+.support-form select:focus,
+.support-form textarea:focus {
+  border-color: var(--teal);
+}
+
+.support-message {
+  width: 100%;
+}
+
+.support-submit {
+  align-self: flex-start;
+}
+
+.support-sent-text {
+  margin: 14px 0 8px;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.support-lookup {
+  margin-top: 8px;
+}
+
+.support-lookup h2 {
+  margin: 0 0 12px;
+  font-size: 1.15rem;
+  color: var(--heading);
+}
+
+.support-body {
+  margin: 16px 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--surface-alt, rgba(0, 0, 0, 0.03));
+}
+
+.support-body-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.support-body p {
+  margin: 0;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+.support-reply {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--teal-line);
+  border-radius: 12px;
+  background: var(--teal-tint);
+}
+
+.support-reply p {
+  margin: 8px 0 0;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+.support-reply small {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+.support-wait {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+@media (max-width: 640px) {
+  .support-row {
+    grid-template-columns: 1fr;
+  }
+
+  .support-submit {
+    width: 100%;
+  }
+}
+
+/* ---------- الشكاوى: لوحة الإدارة ---------- */
+.admin-complaint-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-complaint {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.admin-complaint header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.admin-complaint header strong {
+  font-size: 1rem;
+  color: var(--heading);
+}
+
+.admin-complaint header small {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.admin-complaint-kind,
+.admin-complaint-status {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.admin-complaint-kind {
+  background: rgba(0, 0, 0, 0.05);
+  color: var(--muted);
+}
+
+.admin-complaint-kind.complaint {
+  background: rgba(200, 60, 60, 0.12);
+  color: #a33232;
+}
+
+.admin-complaint-kind.inquiry {
+  background: rgba(30, 110, 190, 0.12);
+  color: #1d5c9e;
+}
+
+.admin-complaint-kind.support {
+  background: var(--teal-tint);
+  color: var(--accent-strong);
+}
+
+.admin-complaint-status.new {
+  background: rgba(200, 140, 20, 0.16);
+  color: #8a5f00;
+}
+
+.admin-complaint-status.replying {
+  background: rgba(30, 110, 190, 0.14);
+  color: #1d5c9e;
+}
+
+.admin-complaint-status.replied {
+  background: rgba(30, 150, 90, 0.14);
+  color: #1c7a4c;
+}
+
+.admin-complaint-status.closed {
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--muted);
+}
+
+.admin-complaint-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.admin-complaint-meta a {
+  color: var(--accent-strong);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.admin-complaint-booking {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--teal-tint);
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+.admin-complaint-text {
+  margin: 0 0 12px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+.admin-complaint-reply {
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--teal-line);
+  border-radius: 12px;
+  background: var(--teal-tint);
+}
+
+.admin-complaint-reply-head {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--accent-strong);
+}
+
+.admin-complaint-reply p {
+  margin: 0;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+.admin-complaint-input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--bg);
+  font-family: inherit;
+  font-size: 0.95rem;
+  resize: vertical;
+  outline: none;
+}
+
+.admin-complaint-input:focus {
+  border-color: var(--teal);
+}
+
+.admin-complaint-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.admin-complaint-actions button {
+  padding: 10px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--card);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.admin-complaint-actions .admin-complaint-send {
+  border-color: transparent;
+  background: var(--teal-dark);
+  color: #fff;
+}
+
+.admin-complaint-actions button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

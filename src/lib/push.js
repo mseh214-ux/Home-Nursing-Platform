@@ -98,6 +98,38 @@ export async function enablePatientPush(code) {
   return true
 }
 
+/* Support side: subscribe this device to the answer on one complaint.
+   The row is keyed by the follow-up code, so only that person's device is
+   pushed when the reply is written. */
+export async function enableComplaintPush(code) {
+  if (!pushSupported()) throw new Error('push-unsupported')
+  if (!code) throw new Error('missing-code')
+
+  const permission = await Notification.requestPermission()
+  if (permission !== 'granted') throw new Error('permission-denied')
+
+  const registration = await navigator.serviceWorker.ready
+  const existing = await registration.pushManager.getSubscription()
+
+  const subscription =
+    existing ||
+    (await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+    }))
+
+  const json = subscription.toJSON()
+  const { error } = await supabase.rpc('save_complaint_push', {
+    p_code: code,
+    p_endpoint: json.endpoint,
+    p_p256dh: json.keys.p256dh,
+    p_auth: json.keys.auth,
+  })
+
+  if (error) throw error
+  return true
+}
+
 /* Visitor side: subscribe this device to the management's answer on one review.
    The row is keyed by the review id, so only the visitor who wrote it is pushed
    when a reply is posted. */

@@ -27,6 +27,7 @@ import AuthPage from './components/AuthPage'
 import PrivacyPage from './components/PrivacyPage'
 import NotFoundPage from './components/NotFoundPage'
 import AccountPage from './components/AccountPage'
+import SupportPage from './components/SupportPage'
 import { Analytics } from '@vercel/analytics/react'
 import { refreshPushSubscription } from './lib/push'
 import { runDueAutoReplies, sweepLateReplies } from './lib/autoReply'
@@ -62,6 +63,7 @@ function App() {
   const serviceMatch = path.match(/^\/services\/([^/]+)$/)
   const isBookingPage = path === '/booking'
   const isTrackPage = path === '/track'
+  const isSupportPage = path === '/support'
   const isReviewPage = path === '/review'
   const isAllReviewsPage = path === '/reviews'
   const isRightsPage = path === '/rights'
@@ -150,6 +152,15 @@ function App() {
     return (
       <LangProvider>
         <TrackPage />
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (isSupportPage) {
+    return (
+      <LangProvider>
+        <SupportPage />
         <Toaster />
       </LangProvider>
     )
