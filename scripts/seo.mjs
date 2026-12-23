@@ -49,6 +49,9 @@ function head({ title, description, ogDescription = description, url, jsonLd, im
       /(<meta\s+property="og:image"\s+content=")[\s\S]*?(")/,
       `$1${escapeHtml(image)}$2`
     )
+    /* صورة العضو مش ١٢٠٠×٦٣٠، فبنشيل الأبعاد الثابتة عشان المعاينة تبان صح */
+    html = html
+      .replace(/\s*<meta\s+property="og:image:(width|height|alt)"[\s\S]*?\/>/g, '')
   }
 
   const extra = [
