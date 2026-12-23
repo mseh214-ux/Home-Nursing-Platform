@@ -1015,6 +1015,11 @@ function Admin() {
           })}
         </nav>
 
+        <div className="admin-nav-foot">
+          <a className="admin-back" href="/">
+            <span aria-hidden="true">→</span> {t('رجوع للموقع')}
+          </a>
+        </div>
       </aside>
 
       <div className="admin-main">
@@ -1025,28 +1030,15 @@ function Admin() {
           </div>
 
           <div className="admin-head-actions">
-            <a className="admin-home" href="/">{t('الموقع')}</a>
-
-            {section === 'bookings' && (
-              <button
-                type="button"
-                className="admin-export"
-                onClick={() => exportBookings(bookings)}
-                disabled={!bookings.length}
-              >
-                {t('تصدير Excel')}
-              </button>
-            )}
-
-            <button type="button" onClick={load} disabled={loadingList}>
-              {loadingList ? t('بنجيب...') : t('تحديث')}
-            </button>
-
             <button type="button" className="admin-out" onClick={signOut}>
               {t('خروج')}
             </button>
           </div>
         </header>
+
+        <a className="admin-back-mobile" href="/">
+          <span aria-hidden="true">→</span> {t('رجوع للموقع')}
+        </a>
 
         {section === 'home' && (
           <div className="admin-home-section">
@@ -1095,6 +1087,21 @@ function Admin() {
 
         {section === 'bookings' && (
           <>
+            <div className="admin-section-tools">
+              <button type="button" onClick={load} disabled={loadingList}>
+                {loadingList ? t('بنجيب...') : t('تحديث')}
+              </button>
+
+              <button
+                type="button"
+                className="admin-export"
+                onClick={() => exportBookings(bookings)}
+                disabled={!bookings.length}
+              >
+                {t('تصدير Excel')}
+              </button>
+            </div>
+
         {confirmQueue.length > 0 && (
           <div className="admin-confirm-bar">
             <div className="admin-confirm-text">
@@ -1295,7 +1302,13 @@ function Admin() {
 
         {section === 'reviews' && (
           <>
-        <section className="admin-reviews">
+            <div className="admin-section-tools">
+              <button type="button" onClick={load} disabled={loadingList}>
+                {loadingList ? t('بنجيب...') : t('تحديث')}
+              </button>
+            </div>
+
+            <section className="admin-reviews">
 
           {reviews.length === 0 ? (
             <p className="admin-empty">{t('مفيش تقييمات لسه.')}</p>
@@ -1479,6 +1492,12 @@ function Admin() {
 
         {section === 'visits' && visits && (
           <div className="admin-visits-page">
+            <div className="admin-section-tools">
+              <button type="button" onClick={load} disabled={loadingList}>
+                {loadingList ? t('بنجيب...') : t('تحديث')}
+              </button>
+            </div>
+
             <div className="admin-visits">
             <div className="admin-visits-grid">
               <div className="admin-visit-stat">
