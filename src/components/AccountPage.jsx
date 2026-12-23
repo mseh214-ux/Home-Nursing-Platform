@@ -130,6 +130,7 @@ function AccountPage() {
           loading={bookingsLoading}
           error={bookingsError}
           ar={ar}
+          user={user}
         />
       )
     }

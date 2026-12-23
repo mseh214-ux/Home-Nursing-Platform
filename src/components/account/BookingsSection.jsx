@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { STATUS_LABEL } from '../../lib/bookings'
+import { fetchMedicalFile } from '../../lib/medical'
 
 const TABS = [
   { id: 'all', ar: 'الكل', en: 'All' },
@@ -7,9 +8,21 @@ const TABS = [
   { id: 'done', ar: 'المكتملة', en: 'Completed' },
 ]
 
-function BookingsSection({ bookings, loading, error, ar }) {
+function BookingsSection({ bookings, loading, error, ar, user }) {
   const L = (a, e) => (ar ? a : e)
   const [tab, setTab] = useState('all')
+  const [medical, setMedical] = useState(null)
+
+  /* الحجز محتاج ملف طبي: لو المريض عنده حجز شغّال وملفه ناقص، بنقوله من هنا */
+  useEffect(() => {
+    const userId = user && user.id
+    if (!userId) return
+    let alive = true
+    fetchMedicalFile(userId)
+      .then((row) => { if (alive) setMedical(row) })
+      .catch(() => {})
+    return () => { alive = false }
+  }, [user])
 
   /* a cancelled booking is gone from the customer's list entirely */
   const live = useMemo(() => bookings.filter((b) => b.status !== 'cancelled'), [bookings])
@@ -36,6 +49,16 @@ function BookingsSection({ bookings, loading, error, ar }) {
           </button>
         ))}
       </div>
+
+      {!loading && live.some((b) => b.status !== 'done') && (!medical || (medical.completeness || 0) < 60) && (
+        <div className="med-alert med-booking-hint">
+          <strong>{L('ملفك الطبي ناقص', 'Your medical file is incomplete')}: </strong>
+          {L('عندك حجز جاي، والممرض محتاج يعرف التاريخ المرضي والحساسية والأدوية قبل الزيارة.',
+             'You have an upcoming booking and the nurse needs your history, allergies and medications before the visit.')}
+          {' '}
+          <a href="/account/medical">{L('استكمل الملف', 'Complete the file')}</a>
+        </div>
+      )}
 
       {loading && <p className="account-note">{L('بنحضر حجوزاتك…', 'Loading your bookings…')}</p>}
 

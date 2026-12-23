@@ -14961,3 +14961,9 @@ html[data-fontsize='large'] .app footer {
     grid-template-columns: minmax(0, 1fr) 34px;
   }
 }
+
+.med-booking-hint a {
+  color: var(--teal-dark);
+  font-weight: 800;
+  text-decoration: underline;
+}
