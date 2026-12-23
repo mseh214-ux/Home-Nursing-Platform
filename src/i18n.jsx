@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 
 const en = {
+  "سجّل دخولك الأول عشان تقدر تعدّل تقييمك أو تحذفه بعد ما تكتبه.": "Sign in first so you can edit or delete your review after posting it.",
   "مسودة رد تلقائي": "Automatic reply draft",
   "نشر": "Publish",
   "رد تلقائي": "Automatic reply",

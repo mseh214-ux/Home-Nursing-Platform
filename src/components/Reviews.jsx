@@ -193,6 +193,13 @@ function Reviews() {
           <form className="review-form" onSubmit={handleSubmit}>
 
             {!signedIn && (
+              <p className="review-login-note">
+                {t('سجّل دخولك الأول عشان تقدر تعدّل تقييمك أو تحذفه بعد ما تكتبه.')}{' '}
+                <a href="/login">{t('تسجيل الدخول')}</a>
+              </p>
+            )}
+
+            {!signedIn && (
               <>
                 <label>{t('اسم العميل')}</label>
                 <input
