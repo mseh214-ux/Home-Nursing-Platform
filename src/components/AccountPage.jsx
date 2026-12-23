@@ -7,6 +7,7 @@ import BottomBar from './BottomBar'
 import ChatBot from './ChatBot'
 import { toast } from '../lib/toast'
 import { currentSession, onAuthChange, signOutAccount, accountName, accountPhone, deleteAccount } from '../lib/auth'
+import { myAccountStatus } from '../lib/accounts'
 import { myBookings } from '../lib/bookings'
 import ProfileCard from './ProfileCard'
 import { fetchProfile } from '../lib/profile'
@@ -24,6 +25,7 @@ function AccountPage() {
   const ar = lang === 'ar'
   const [session, setSession] = useState(null)
   const [ready, setReady] = useState(false)
+  const [blocked, setBlocked] = useState(false)
   const [bookings, setBookings] = useState([])
   const [bookingsLoading, setBookingsLoading] = useState(true)
   const [bookingsError, setBookingsError] = useState(false)
@@ -38,7 +40,15 @@ function AccountPage() {
 
   useEffect(() => {
     currentSession()
-      .then((s) => setSession(s))
+      .then(async (s) => {
+        setSession(s)
+        /* حساب موقوف بيتقفل على طول، حتى لو الجلسة كانت محفوظة */
+        if (s && (await myAccountStatus()) === 'stopped') {
+          await signOutAccount()
+          setSession(null)
+          setBlocked(true)
+        }
+      })
       .catch(() => {})
       .finally(() => setReady(true))
     return onAuthChange(setSession)
@@ -99,6 +109,18 @@ function AccountPage() {
   }, [user && user.id])
 
   const content = () => {
+    if (blocked) {
+      return (
+        <div className="acc-blocked">
+          <h2>{ar ? 'الحساب ده موقوف' : 'This account is stopped'}</h2>
+          <p>
+            {ar
+              ? 'مش قادر تستخدم حسابك دلوقتي. كلمنا على واتساب الموقع وبنشوف المشكلة.'
+              : 'You cannot use this account right now. Message us on the site WhatsApp and we will sort it out.'}
+          </p>
+        </div>
+      )
+    }
     if (!section) return <ProfileCard user={user} ar={ar} />
     if (section.slug === 'personal') return <ProfileCard user={user} ar={ar} />
     if (section.slug === 'bookings') {

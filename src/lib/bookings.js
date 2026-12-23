@@ -174,3 +174,29 @@ export async function myBookings() {
   if (error) throw error
   return data || []
 }
+
+/* حجز من اللوحة: نفس قواعد الموقع، إلا لو الأدمن قرر يتجاوزها بنفسه.
+   بيرجع { id, code, status, price, discount, overridden }. */
+export async function createAdminBooking(payload) {
+  if (!supabase) throw new Error('supabase is not configured')
+
+  const { data, error } = await supabase.rpc('admin_create_booking', {
+    p_name: payload.name,
+    p_phone: payload.phone,
+    p_service: payload.service,
+    p_duration: payload.duration || null,
+    p_date: payload.date || null,
+    p_time: payload.time || null,
+    p_address: payload.address || null,
+    p_notes: payload.notes || null,
+    p_discount_code: payload.discountCode || null,
+    p_price: payload.price === '' || payload.price === null || payload.price === undefined
+      ? null
+      : Number(payload.price),
+    p_override: Boolean(payload.override),
+    p_override_note: payload.overrideNote || null,
+  })
+
+  if (error) throw error
+  return data
+}

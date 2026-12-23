@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase.js'
 import { useLang } from '../i18n'
 import logoMark from '../assets/logo-mark.png'
 import { serviceLabel } from '../lib/serviceLabel'
+import { appointmentText, confirmLink, remindLink, waNumber } from '../lib/whatsapp'
 import { cachedAdminFlag, isAdminAccount, rememberAdminFlag } from '../lib/auth'
 import { toast } from '../lib/toast'
 import { visitsSummary } from '../lib/visits'
@@ -32,6 +33,8 @@ import AdminSettings from './AdminSettings'
 import AdminMonitoring from './AdminMonitoring'
 import AdminTrash from './AdminTrash'
 import AdminBroadcast from './AdminBroadcast'
+import AdminAccounts from './AdminAccounts'
+import AdminNewBooking from './AdminNewBooking'
 import {
   COMPLAINT_STATUS,
   COMPLAINT_STATUS_LABEL,
@@ -52,83 +55,6 @@ function formatWhen(value) {
   if (Number.isNaN(d.getTime())) return ''
   const pad = (n) => String(n).padStart(2, '0')
   return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} · ${pad(d.getHours())}:${pad(d.getMinutes())}`
-}
-
-/* a local number becomes an international one: 01001234567 -> 201001234567 */
-export function waNumber(phone) {
-  const digits = String(phone || '').replace(/\D/g, '')
-  if (!digits) return ''
-  if (digits.startsWith('20')) return digits
-  if (digits.startsWith('0')) return `20${digits.slice(1)}`
-  return `20${digits}`
-}
-
-/* الموعد بشكل مقروء: 2026-12-21 + 17:00 -> "السبت 21/12 · 5:00 م" */
-const AR_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
-
-export function appointmentText(booking) {
-  const rawDate = String(booking.scheduled_date || '')
-  const rawTime = String(booking.scheduled_time || '')
-  let out = ''
-
-  if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
-    const [y, m, d] = rawDate.split('-').map(Number)
-    const dt = new Date(y, m - 1, d)
-    const day = AR_DAYS[dt.getDay()] || ''
-    out = `${day} ${d}/${m}`
-  } else if (rawDate) {
-    out = rawDate
-  }
-
-  const t = rawTime.match(/^(\d{1,2}):(\d{2})/)
-  if (t) {
-    let h = Number(t[1])
-    const suffix = h >= 12 ? 'م' : 'ص'
-    if (h === 0) h = 12
-    else if (h > 12) h -= 12
-    out = out ? `${out} · ${h}:${t[2]} ${suffix}` : `${h}:${t[2]} ${suffix}`
-  } else if (rawTime) {
-    out = out ? `${out} · ${rawTime}` : rawTime
-  }
-
-  return out || 'حسب الاتفاق'
-}
-
-/* رسايل الواتساب: سطر عريض واحد للعنوان، وبعده التفاصيل سادة.
-   من غير إيموجي على كل سطر، ومن غير أي تفاصيل طبية. */
-const WA_SIGN = 'ميدكير | للتمريض المنزلي'
-
-/* تأكيد الحجز */
-export function confirmLink(booking) {
-  const text = [
-    '*تم تأكيد حجزك*',
-    '',
-    `الموعد: ${appointmentText(booking)}`,
-    `الخدمة: ${serviceLabel(booking.service)}`,
-    `الاسم: ${booking.name || '-'}`,
-    `كود الحجز: ${booking.code || '-'}`,
-    '',
-    'لو محتاج تعدّل أو تلغي، رد على الرسالة دي وهنظبطها.',
-    '',
-    WA_SIGN,
-  ].join('\n')
-  return `https://wa.me/${waNumber(booking.phone)}?text=${encodeURIComponent(text)}`
-}
-
-/* تذكير قبل الموعد: النسخة الرسمية اللي المستخدم اختارها */
-export function remindLink(booking) {
-  const text = [
-    '*تذكير بموعد الزيارة*',
-    '',
-    `الموعد: ${appointmentText(booking)}`,
-    `الخدمة: ${serviceLabel(booking.service)}`,
-    `كود الحجز: ${booking.code || '-'}`,
-    '',
-    'يسعدنا خدمتك، وسيصل الممرض في الموعد المتفق عليه. لأي استفسار أو تعديل، تواصلوا معنا عبر هذه الرسالة أو على واتساب الموقع.',
-    '',
-    WA_SIGN,
-  ].join('\n')
-  return `https://wa.me/${waNumber(booking.phone)}?text=${encodeURIComponent(text)}`
 }
 
 /* الحجز اللي لسه محتاج تأكيد أو تذكير: عنده موعد ومش متأكد ولا ملغي */
@@ -542,6 +468,13 @@ const NAV_ICONS = {
       <path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.8l5.9-.8z" />
     </svg>
   ),
+  accounts: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="9.5" cy="8.2" r="3.2" />
+      <path d="M3.6 19.4c0-3.1 2.6-5.2 5.9-5.2s5.9 2.1 5.9 5.2" />
+      <path d="M16.2 6.1a2.7 2.7 0 0 1 0 5.2M18 14.6c1.6.6 2.6 1.9 2.6 3.6" />
+    </svg>
+  ),
   banners: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
       <path d="M4 10v4a1 1 0 0 0 1 1h2.5l6.5 3.6V5.4L7.5 9H5a1 1 0 0 0-1 1z" />
@@ -592,6 +525,7 @@ const ADMIN_SECTIONS = [
   { key: 'bookings', href: '/admin/bookings', label: 'الحجوزات' },
   { key: 'reviews', href: '/admin/reviews', label: 'التقييمات' },
   { key: 'complaints', href: '/admin/complaints', label: 'الشكاوى' },
+  { key: 'accounts', href: '/admin/accounts', label: 'الحسابات' },
   { key: 'banners', href: '/admin/banners', label: 'الإعلانات' },
   { key: 'settings', href: '/admin/settings', label: 'إعدادات الموقع' },
   { key: 'visits', href: '/admin/visits', label: 'الزيارات' },
@@ -655,6 +589,7 @@ function Admin() {
   const [complaintReply, setComplaintReply] = useState({})
   const [complaintBusy, setComplaintBusy] = useState('')
   const [complaintDraftBusy, setComplaintDraftBusy] = useState('')
+  const [newBooking, setNewBooking] = useState(false)
 
   const load = useCallback(async () => {
     setLoadingList(true)
@@ -1250,6 +1185,7 @@ function Admin() {
     bookings: t('الحجوزات'),
     reviews: t('التقييمات'),
     complaints: t('الشكاوى والدعم'),
+    accounts: t('حسابات العملاء'),
     banners: t('الإعلانات'),
     settings: t('إعدادات الموقع'),
     visits: t('زيارات الموقع'),
@@ -1371,6 +1307,13 @@ function Admin() {
         {section === 'bookings' && (
           <>
             <div className="admin-section-tools">
+              <button
+                type="button"
+                className="admin-new-booking"
+                onClick={() => setNewBooking(true)}
+              >
+                + {t('حجز جديد')}
+              </button>
               <button
                 type="button"
                 className="admin-export"
@@ -2012,6 +1955,20 @@ function Admin() {
         {section === 'settings' && <AdminSettings />}
 
         {section === 'monitoring' && <AdminMonitoring />}
+
+        {section === 'accounts' && <AdminAccounts />}
+
+        {newBooking && (
+          <AdminNewBooking
+            bookings={bookings}
+            onClose={() => setNewBooking(false)}
+            onCreated={(row) => {
+              if (row && row.code) {
+                load()
+              }
+            }}
+          />
+        )}
 
         {section === 'trash' && <AdminTrash />}
 

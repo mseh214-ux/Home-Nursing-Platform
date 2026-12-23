@@ -10,7 +10,9 @@ import {
   resendConfirmation,
   verifySignupCode,
   authErrorText,
+  signOutAccount,
 } from '../lib/auth'
+import { myAccountStatus } from '../lib/accounts'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PHONE_RE = /^01[0125]\d{8}$/
@@ -105,6 +107,14 @@ function AuthPage({ mode }) {
         setSentTo(email.trim())
       } else {
         await signInAccount(email.trim(), password)
+
+        /* الحساب الموقوف مينفعش يدخل: بنسجّل خروجه على طول وبنقوله السبب */
+        if ((await myAccountStatus()) === 'stopped') {
+          await signOutAccount()
+          setError(t('الحساب ده موقوف. كلمنا على واتساب لو فيه مشكلة.'))
+          return
+        }
+
         toast.success(t('تم تسجيل الدخول'))
         window.location.replace('/')
         return
