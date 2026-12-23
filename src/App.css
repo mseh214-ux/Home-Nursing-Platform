@@ -3656,6 +3656,19 @@ a {
     padding: 0;
   }
 
+  /* on a tablet the panel stays a tall card at the side, not a bar across
+     the page */
+  .chat-panel {
+    inset-inline-start: auto;
+    inset-inline-end: 14px;
+    bottom: calc(96px + env(safe-area-inset-bottom));
+    width: min(380px, calc(100vw - 28px));
+    max-height: min(72vh, 620px);
+    border-radius: 16px;
+  }
+}
+
+@media (max-width: 520px) {
   .chat-panel {
     inset-inline: 10px;
     bottom: calc(136px + env(safe-area-inset-bottom));
