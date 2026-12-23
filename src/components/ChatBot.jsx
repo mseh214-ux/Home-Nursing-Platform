@@ -665,6 +665,16 @@ function ChatBot() {
             </div>
 
             <div className="chat-head-actions">
+              <button
+                type="button"
+                className="chat-head-btn chat-close"
+                onClick={() => setOpen(false)}
+                aria-label={ar ? 'إغلاق المساعد' : 'Close the assistant'}
+                title={ar ? 'إغلاق' : 'Close'}
+              >
+                <span aria-hidden="true">✕</span>
+              </button>
+
               <a
                 className="chat-head-btn"
                 href={WA_LINK(ar ? 'مرحبًا، عايز أستفسر عن خدمة' : 'Hello, I would like to ask about a service')}

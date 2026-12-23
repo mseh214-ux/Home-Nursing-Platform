@@ -3702,12 +3702,20 @@ a {
 }
 
 @media (max-width: 520px) {
+  /* on a phone the assistant is a bottom sheet: full width, sitting right on
+     the action bar, with its own close button in the header */
   .chat-panel {
-    inset-inline: 10px;
-    bottom: calc(136px + env(safe-area-inset-bottom));
+    inset-inline: 0;
+    bottom: calc(68px + env(safe-area-inset-bottom));
     width: auto;
-    max-height: calc(100vh - 190px);
-    border-radius: 14px;
+    max-height: none;
+    height: calc(100dvh - 68px - env(safe-area-inset-bottom));
+    border-radius: 18px 18px 0 0;
+    border-bottom: none;
+  }
+
+  .chat-launcher.open {
+    display: none;
   }
 }
 
@@ -3724,6 +3732,17 @@ a {
   gap: 6px;
   margin-inline-start: auto;
   flex: none;
+}
+
+.chat-head-btn.chat-close {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  border: none;
+  background: rgba(255, 255, 255, 0.16);
+  cursor: pointer;
+  font-family: inherit;
 }
 
 .chat-head-btn {
