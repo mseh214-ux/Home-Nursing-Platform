@@ -144,7 +144,7 @@ const isUrgent = (b) => b.request_type === 'urgent' && b.status !== 'done'
 const wasUrgent = (b) => b.request_type === 'urgent' && b.status === 'done'
 
 /* the full booking, opened from the table: details, map, notes and the status log */
-function BookingDetail({ booking, onClose, onNotesSaved }) {
+function BookingDetail({ booking, onClose, onNotesSaved, onConfirm }) {
   const { t } = useLang()
   const [events, setEvents] = useState(null)
   const [notes, setNotes] = useState(booking.admin_notes || '')
@@ -254,6 +254,7 @@ function BookingDetail({ booking, onClose, onNotesSaved }) {
                     href={confirmLink(booking)}
                     target="_blank"
                     rel="noreferrer"
+                    onClick={() => onConfirm && onConfirm(booking)}
                   >
                     {t('تأكيد الحجز')}
                   </a>
@@ -756,6 +757,21 @@ function Admin() {
     }
 
     setSavingId(null)
+  }
+
+  /* «أكّد على واتساب» بيفتح الرسالة الجاهزة وبيحوّل الحجز «مؤكد» في نفس
+     اللحظة، فالحجز بيخرج من قائمة الانتظار والعداد بيتغير من غير تحديث الصفحة */
+  async function confirmOnWhatsApp(booking) {
+    if (!booking) return
+
+    if (booking.status !== 'confirmed') {
+      await changeStatus(booking, 'confirmed')
+      setDetail((row) => (row && row.id === booking.id ? { ...row, status: 'confirmed' } : row))
+      toast.success(
+        t('اتأكد الحجز'),
+        `${booking.code || ''} ${t('بقى في خانة المؤكد')}`.trim(),
+      )
+    }
   }
 
   async function removeBooking(booking) {
@@ -1315,6 +1331,7 @@ function Admin() {
               href={confirmLink(confirmQueue[0])}
               target="_blank"
               rel="noreferrer"
+              onClick={() => confirmOnWhatsApp(confirmQueue[0])}
             >
               {t('أكّد على واتساب')}
             </a>
@@ -1408,6 +1425,7 @@ function Admin() {
                             href={confirmLink(b)}
                             target="_blank"
                             rel="noreferrer"
+                            onClick={() => confirmOnWhatsApp(b)}
                           >
                             {t('تأكيد الحجز')}
                           </a>
@@ -1485,6 +1503,7 @@ function Admin() {
 
         {detail && (
           <BookingDetail
+            onConfirm={confirmOnWhatsApp}
             booking={detail}
             onClose={() => setDetail(null)}
             onNotesSaved={(notes) => {

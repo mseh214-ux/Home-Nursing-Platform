@@ -703,6 +703,8 @@ const en = {
   "بنجيب الإعلانات...": "Loading announcements...",
   "مفيش إعلانات لسه. اضغط \"إعلان جديد\" واكتب أول واحد.": "No announcements yet. Tap \"New announcement\" and write the first one.",
   "تعديل": "Edit",
+  "اتأكد الحجز": "Booking confirmed",
+  "بقى في خانة المؤكد": "moved to confirmed",
   "سعر كل خدمة حسب المدة، ونسبة رسوم الطلب الطارئ. الأرقام دي هي اللي بتتحسب على الحجز وبتظهر في تصدير الإكسل.": "The price of each service by duration, and the urgent-request fee. These numbers are what a booking is charged and what the Excel export shows.",
   "رسوم الطلب الطارئ": "Urgent request fee",
   "بتتضاف على سعر الخدمة لما العميل يختار «طارئ الآن».": "Added to the service price when the customer picks “urgent now”.",
