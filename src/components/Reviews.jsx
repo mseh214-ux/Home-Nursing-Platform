@@ -376,11 +376,12 @@ function Reviews() {
             onClick={() => turnOnReplyAlert(review)}
             disabled={notifyFor[review.id] === 'loading' || notifyFor[review.id] === 'on'}
           >
+            <BellGlyph />
             {notifyFor[review.id] === 'on'
-              ? `🔔 ${t('هنبلغك أول ما يردوا')}`
+              ? t('هنبلغك أول ما يردوا')
               : notifyFor[review.id] === 'loading'
                 ? t('بنجهز الإشعارات...')
-                : `🔔 ${t('بلّغني لما يردوا على تقييمي')}`}
+                : t('بلّغني لما يردوا على تقييمي')}
           </button>
         )}
       </>
@@ -401,6 +402,28 @@ function Reviews() {
         </div>
       </div>
     </section>
+  )
+}
+
+/* the bell drawn here rather than an emoji, so it looks the same on every phone */
+function BellGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className="review-notify-icon">
+      <path
+        d="M12 3.2a5.6 5.6 0 0 0-5.6 5.6v3.1L4.7 15.4h14.6l-1.7-3.5V8.8A5.6 5.6 0 0 0 12 3.2z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M9.6 18.2a2.5 2.5 0 0 0 4.8 0"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </svg>
   )
 }
 

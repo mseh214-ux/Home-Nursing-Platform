@@ -10143,6 +10143,10 @@ html[data-fontsize='large'] .app footer {
 /* «بلّغني لما يردوا» — the visitor's own review, before the management answers */
 .review-notify {
   margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   width: 100%;
   border: 1px solid rgba(15, 91, 132, 0.35);
   background: transparent;
@@ -10167,4 +10171,10 @@ html[data-fontsize='large'] .app footer {
 
 .review-notify:disabled {
   opacity: 0.85;
+}
+
+.review-notify-icon {
+  width: 15px;
+  height: 15px;
+  flex: none;
 }
