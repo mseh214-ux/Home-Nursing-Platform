@@ -260,7 +260,7 @@ function Reviews() {
               <p className="no-reviews">{t('لا توجد تقييمات حتى الآن. كن أول من يشارك تجربته معنا!')}</p>
             ) : (
               <div className="reviews-scroll">
-              {reviews.map((review) => (
+              {reviews.slice(0, 2).map((review) => (
   <div className="review-card" key={review.id}>
     {canManage(review) && !(editing && editing.id === review.id) && (
       <div className="review-menu-wrap">
@@ -349,6 +349,13 @@ function Reviews() {
   </div>
 ))}
               </div>
+            )}
+
+            {reviews.length > 2 && (
+              <a className="reviews-more" href="/reviews">
+                {t('عرض المزيد')}
+                <span>{reviews.length - 2}</span>
+              </a>
             )}
           </div>
 

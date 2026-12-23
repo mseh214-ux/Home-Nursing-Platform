@@ -294,6 +294,31 @@ const reviewHtml = head({
 mkdirSync(resolve(dist, 'review'), { recursive: true })
 writeFileSync(resolve(dist, 'review', 'index.html'), reviewHtml)
 
+/* every review on its own page */
+const reviewsUrl = `${SITE}/reviews`
+const reviewsDescription =
+  'كل تقييمات عملاء ميدكير في مكان واحد: تجارب حقيقية في التمريض المنزلي وردود الإدارة عليها.'
+
+mkdirSync(resolve(dist, 'reviews'), { recursive: true })
+writeFileSync(
+  resolve(dist, 'reviews', 'index.html'),
+  head({
+    title: `كل التقييمات | ${BUSINESS}`,
+    description: reviewsDescription,
+    url: reviewsUrl,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: 'كل التقييمات',
+        url: reviewsUrl,
+        description: reviewsDescription,
+        isPartOf: { '@type': 'WebSite', name: BUSINESS, url: homeUrl },
+      },
+    ],
+  })
+)
+
 /* the admin page: sign-in only, never indexed */
 const adminHtml = template
   .replace(/<title>[\s\S]*?<\/title>/, `<title>لوحة الإدارة | ${BUSINESS}</title>`)
@@ -317,6 +342,7 @@ const today = new Date().toISOString().slice(0, 10)
 const urls = [
   `  <url><loc>${homeUrl}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>`,
   `  <url><loc>${bookingUrl}</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>`,
+  `  <url><loc>${SITE}/reviews</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>`,
   `  <url><loc>${rightsUrl}</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>`,
   ...services.map(
     (service) =>

@@ -19,6 +19,7 @@ import IntroAudio from './components/IntroAudio'
 import ServicePage from './components/ServicePage'
 import TrackPage from './components/TrackPage'
 import ReviewPage from './components/ReviewPage'
+import AllReviewsPage from './components/AllReviewsPage'
 import RightsPage from './components/RightsPage'
 import SettingsPage from './components/SettingsPage'
 import AuthPage from './components/AuthPage'
@@ -58,6 +59,7 @@ function App() {
   const isBookingPage = path === '/booking'
   const isTrackPage = path === '/track'
   const isReviewPage = path === '/review'
+  const isAllReviewsPage = path === '/reviews'
   const isRightsPage = path === '/rights'
   const isSettingsPage = path === '/settings'
   const isSignupPage = path === '/signup'
@@ -69,6 +71,15 @@ function App() {
     return (
       <LangProvider>
         <Admin />
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (isAllReviewsPage) {
+    return (
+      <LangProvider>
+        <AllReviewsPage />
         <Toaster />
       </LangProvider>
     )

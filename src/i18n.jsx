@@ -1,6 +1,12 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 
 const en = {
+  "عرض المزيد": "Show more",
+  "كل التقييمات": "All reviews",
+  "رجوع للرئيسية": "Back to home",
+  "تقييم": "reviews",
+  "عايز تقيّم خدمتك؟": "Want to review your visit?",
+
   "سجّل دخولك الأول عشان تقدر تعدّل تقييمك أو تحذفه بعد ما تكتبه.": "Sign in first so you can edit or delete your review after posting it.",
   "مسودة رد تلقائي": "Automatic reply draft",
   "نشر": "Publish",
