@@ -78,7 +78,7 @@ export function appointmentText(booking) {
 
 /* رسايل الواتساب: سطر عريض واحد للعنوان، وبعده التفاصيل سادة.
    من غير إيموجي على كل سطر، ومن غير أي تفاصيل طبية. */
-const WA_SIGN = 'ميدكير · تمريض منزلي'
+const WA_SIGN = 'ميدكير | للتمريض المنزلي'
 
 /* تأكيد الحجز */
 export function confirmLink(booking) {
