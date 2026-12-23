@@ -2,9 +2,11 @@ import { useCallback, useEffect, useState } from 'react'
 import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
 import PhotoCrop from './PhotoCrop'
+import AdminNurseFile from './AdminNurseFile'
 import { useScrollLock } from '../lib/scrollLock'
 import {
   adminNursesList,
+  archiveNurse,
   deleteNurse,
   saveNurse,
   uploadTeamFile,
@@ -102,8 +104,9 @@ export default function AdminTeam() {
   const [failed, setFailed] = useState('')
   const [form, setForm] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [fileFor, setFileFor] = useState(null)
 
-  useScrollLock(Boolean(form))
+  useScrollLock(Boolean(form) || Boolean(fileFor))
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -234,6 +237,18 @@ export default function AdminTeam() {
     setBusy(false)
   }
 
+  async function toggleArchive(row) {
+    setBusy(true)
+    try {
+      await archiveNurse(row.id, !row.archived_at)
+      toast.success(row.archived_at ? t('رجع للفريق') : t('اتأرشف واتشال من الموقع'))
+      await load()
+    } catch (e) {
+      toast.error(t('مش قادر أغيّر حالة الأرشفة'))
+    }
+    setBusy(false)
+  }
+
   async function remove(row) {
     const sure = window.confirm(t('تحذف العضو ده من الفريق؟'))
     if (!sure) return
@@ -290,6 +305,7 @@ export default function AdminTeam() {
                 <strong>
                   {row.name}
                   {row.is_example ? <span className="team-example-chip">{t('قالب')}</span> : null}
+                  {row.archived_at ? <span className="team-archived-chip">{t('مؤرشف')}</span> : null}
                   <span className={row.approved ? 'team-approved-chip' : 'team-unapproved-chip'}>
                     {row.approved ? t('معتمد') : t('مش معتمد')}
                   </span>
@@ -322,14 +338,35 @@ export default function AdminTeam() {
                 <button type="button" onClick={() => toggleActive(row)} disabled={busy}>
                   {row.active ? t('اخفيه') : t('انشره')}
                 </button>
-                <button type="button" className="team-del" onClick={() => remove(row)} disabled={busy}>
-                  {t('حذف')}
+                <button type="button" onClick={() => setFileFor(row.id)}>
+                  {t('ملف العضو')}
                 </button>
+                {row.archived_at ? (
+                  <button type="button" onClick={() => toggleArchive(row)} disabled={busy}>
+                    {t('استرجاع')}
+                  </button>
+                ) : row.has_bookings ? (
+                  <button type="button" onClick={() => toggleArchive(row)} disabled={busy}>
+                    {t('أرشفة')}
+                  </button>
+                ) : (
+                  <button type="button" className="team-del" onClick={() => remove(row)} disabled={busy}>
+                    {t('حذف')}
+                  </button>
+                )}
               </div>
             </li>
           ))}
         </ul>
       </section>
+
+      {fileFor ? (
+        <AdminNurseFile
+          nurseId={fileFor}
+          onClose={() => setFileFor(null)}
+          onChanged={load}
+        />
+      ) : null}
 
       {form && (
         <div className="nb-backdrop" role="dialog" aria-modal="true">
