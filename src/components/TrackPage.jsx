@@ -4,6 +4,8 @@ import { STATUS_FLOW, STATUS_LABEL, cancelBooking, trackBooking } from '../lib/b
 import { readLastRequests } from '../lib/lastRequest'
 import logo from '../assets/logo-medcare-horizontal.webp'
 import logoLight from '../assets/logo-medcare-horizontal-light.webp'
+import logoAr from '../assets/logo-medcare-ar-mark.png'
+import logoArLight from '../assets/logo-medcare-ar-mark-light.png'
 import Countdown from './Countdown'
 import { serviceLabel } from '../lib/serviceLabel'
 
@@ -98,7 +100,7 @@ function TrackPage() {
     <div className="track-page" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
       <header className="track-top">
         <a href="/" className="track-logo">
-          <img src={dark ? logoLight : logo} alt="Medcare" />
+          <img src={lang === 'ar' ? (dark ? logoArLight : logoAr) : (dark ? logoLight : logo)} alt="Medcare" />
         </a>
         <a href="/" className="track-back">{t('الرئيسية')}</a>
       </header>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { services } from '../data/services'
 import LocationPicker from './LocationPicker'
 import logo from '../assets/logo-medcare-light.png'
+import logoArLight from '../assets/logo-medcare-ar-light.png'
 import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
 import { createBooking, trackUrl } from '../lib/bookings'
@@ -402,7 +403,7 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
 
           <img
             className="booking-info-logo"
-            src={logo}
+            src={lang === 'ar' ? logoArLight : logo}
             alt="Medcare Home Healthcare"
           />
 
