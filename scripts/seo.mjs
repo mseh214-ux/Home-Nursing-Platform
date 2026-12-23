@@ -199,6 +199,17 @@ const trackHtml = head({
 mkdirSync(resolve(dist, 'track'), { recursive: true })
 writeFileSync(resolve(dist, 'track', 'index.html'), trackHtml)
 
+/* complaints and support: a real page so a shared or refreshed link works */
+const supportHtml = head({
+  title: `الشكاوى والدعم | ${BUSINESS}`,
+  description: 'ابعت شكوتك أو استفسارك وتابع الرد بكود المتابعة.',
+  url: `${SITE}/support`,
+  jsonLd: [],
+}).replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>')
+
+mkdirSync(resolve(dist, 'support'), { recursive: true })
+writeFileSync(resolve(dist, 'support', 'index.html'), supportHtml)
+
 /* the settings page: reachable from the menu, nothing to index */
 const settingsHtml = head({
   title: `الإعدادات | ${BUSINESS}`,
