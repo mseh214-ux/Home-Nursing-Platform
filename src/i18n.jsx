@@ -1,6 +1,14 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 
 const en = {
+  "زيارات الموقع": "Site visits",
+  "بدون كوكيز، وزياراتك إنت مش محسوبة": "No cookies, and your own visits are not counted",
+  "زوار النهاردة": "Visitors today",
+  "زائر فريد": "unique",
+  "آخر ٧ أيام": "Last 7 days",
+  "الإجمالي": "Total",
+  "زوار فريدين": "Unique visitors",
+  "أكتر الصفحات زيارة": "Most visited pages",
   "كود التأكيد": "Confirmation code",
   "حمّل تطبيق ميدكير": "Get the Medcare app",
   "تطبيق ميدكير لأندرويد: احجز خدمتك وتابع طلبك من الموبايل.": "The Medcare Android app: book a service and follow your request from your phone.",

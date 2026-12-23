@@ -6,6 +6,7 @@ import logoMark from '../assets/logo-mark.png'
 import { serviceLabel } from '../lib/serviceLabel'
 import { isAdminAccount } from '../lib/auth'
 import { toast } from '../lib/toast'
+import { visitsSummary } from '../lib/visits'
 import { docLink } from '../lib/uploads'
 import {
   listBookings,
@@ -189,6 +190,54 @@ function BookingDetail({ booking, onClose, onNotesSaved }) {
             {t('إغلاق')}
           </button>
         </header>
+
+      {visits && (
+        <div className="admin-visits">
+          <div className="admin-visits-head">
+            <h3>{t('زيارات الموقع')}</h3>
+            <span>{t('بدون كوكيز، وزياراتك إنت مش محسوبة')}</span>
+          </div>
+
+          <div className="admin-visits-grid">
+            <div className="admin-visit-stat">
+              <strong>{visits.today ?? 0}</strong>
+              <span>{t('زوار النهاردة')}</span>
+              <small>
+                {visits.today_unique ?? 0} {t('زائر فريد')}
+              </small>
+            </div>
+
+            <div className="admin-visit-stat">
+              <strong>{visits.week ?? 0}</strong>
+              <span>{t('آخر ٧ أيام')}</span>
+            </div>
+
+            <div className="admin-visit-stat">
+              <strong>{visits.total ?? 0}</strong>
+              <span>{t('الإجمالي')}</span>
+            </div>
+
+            <div className="admin-visit-stat">
+              <strong>{visits.total_unique ?? 0}</strong>
+              <span>{t('زوار فريدين')}</span>
+            </div>
+          </div>
+
+          {Array.isArray(visits.top_pages) && visits.top_pages.length > 0 && (
+            <div className="admin-visits-pages">
+              <h4>{t('أكتر الصفحات زيارة')}</h4>
+              <ul>
+                {visits.top_pages.map((row) => (
+                  <li key={row.path}>
+                    <span dir="ltr">{row.path}</span>
+                    <b>{row.hits}</b>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
 
         <div className="booking-detail-badges">
           <span className="booking-detail-status">
@@ -527,6 +576,7 @@ function Admin() {
   const [pushOk] = useState(() => pushSupported())
   const [pushOn, setPushOn] = useState(false)
   const [pushBusy, setPushBusy] = useState(false)
+  const [visits, setVisits] = useState(null)
 
   const load = useCallback(async () => {
     setLoadingList(true)
@@ -542,6 +592,12 @@ function Admin() {
       finishLateReplies(rows)
     } catch (e) {
       /* the bookings list still shows */
+    }
+
+    try {
+      setVisits(await visitsSummary())
+    } catch (e) {
+      /* the counter card simply stays hidden */
     }
 
     setLoadingList(false)

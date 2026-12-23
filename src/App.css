@@ -10588,3 +10588,106 @@ html[data-fontsize='large'] .app footer {
     text-align: center;
   }
 }
+
+/* the visitor counter card in the admin panel */
+.admin-visits {
+  margin: 0 0 18px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.admin-visits-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.admin-visits-head h3 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--navy);
+}
+
+.admin-visits-head span {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.admin-visits-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.admin-visit-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid var(--line-soft);
+}
+
+.admin-visit-stat strong {
+  font-size: 1.5rem;
+  color: var(--teal-dark);
+  line-height: 1.2;
+}
+
+.admin-visit-stat span {
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+
+.admin-visit-stat small {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.admin-visits-pages {
+  margin-top: 14px;
+}
+
+.admin-visits-pages h4 {
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+  color: var(--label);
+}
+
+.admin-visits-pages ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.admin-visits-pages li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid var(--line-soft);
+  font-size: 0.82rem;
+  color: var(--ink);
+}
+
+.admin-visits-pages b {
+  color: var(--teal-dark);
+}
+
+@media (max-width: 720px) {
+  .admin-visits-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
