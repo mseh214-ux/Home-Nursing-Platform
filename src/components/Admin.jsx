@@ -387,16 +387,46 @@ async function finishLateReplies(rows) {
   }
 }
 
-/* تصدير الحجوزات لملف إكسل بنفس تنسيق الملف اللي المستخدم عايزه:
-   ورقة من اليمين للشمال، عنوان ملوّن، أعمدة بعرض مناسب، وفلاتر */
+/* تصدير الحجوزات: الملف بيتبني على السيرفر بمعادلات إكسل حقيقية
+   (حجوزات + حسابات مالية + حسابات ممرضين + مؤشرات ورسوم + إعدادات)،
+   ولو السيرفر وقع بنرجع لملف بسيط من المتصفح عشان التصدير ما يقفش. */
 async function exportBookings(bookings) {
+  const settings = {
+    commission: Number(localStorage.getItem('medcare-commission') || 20),
+    urgent_fee: Number(localStorage.getItem('medcare-urgent-fee') || 50),
+    nurse_wage: Number(localStorage.getItem('medcare-nurse-wage') || 120),
+  }
+
+  try {
+    const response = await fetch('/api/export', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bookings, settings }),
+    })
+
+    if (!response.ok) throw new Error('export-failed')
+
+    const blob = await response.blob()
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `حجوزات-ميدكير-${new Date().toISOString().slice(0, 10)}.xlsx`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+    return
+  } catch (error) {
+    /* fall through to the browser build */
+  }
+
   const rows = (bookings || []).map((b) => [
     b.code || '',
     b.name || '',
     b.phone || '',
     b.patient_age ?? '',
     serviceLabel(b.service),
-    b.request_type === 'urgent' ? 'طلب عاجل' : b.request_type === 'scheduled' ? 'موعد محدد' : (b.request_type || ''),
+    b.request_type === 'urgent' ? 'طلب عاجل' : 'موعد محدد',
     b.duration || '',
     b.nurse || '',
     b.address || '',
@@ -456,10 +486,7 @@ async function exportBookings(bookings) {
     sheet.getColumn(index + 1).width = width
   })
 
-  sheet.autoFilter = {
-    from: { row: 1, column: 1 },
-    to: { row: 1, column: headers.length },
-  }
+  sheet.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: headers.length } }
 
   const buffer = await book.xlsx.writeBuffer()
   const blob = new Blob([buffer], {
