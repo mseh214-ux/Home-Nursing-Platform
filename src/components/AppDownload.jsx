@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react'
 import { useLang } from '../i18n'
+import { inAppShell } from '../lib/appShell'
 
 function AndroidIcon() {
   return (
@@ -26,6 +28,17 @@ function DownloadIcon() {
    page, plus the footer link, and the file itself sits in public/ */
 function AppDownload() {
   const { t } = useLang()
+
+  /* nobody inside the installed app needs a link to install it. The check runs
+     on mount and the strip stays hidden until it says otherwise, so the card
+     never flashes in the app. */
+  const [hidden, setHidden] = useState(true)
+
+  useEffect(() => {
+    setHidden(inAppShell())
+  }, [])
+
+  if (hidden) return null
 
   return (
     <section className="app-download" id="app">

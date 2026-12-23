@@ -2,10 +2,17 @@ import { useEffect, useState } from 'react'
 import logo from '../assets/logo-medcare-light.png'
 import { useLang } from '../i18n'
 import { currentSession, isAdminAccount } from '../lib/auth'
+import { inAppShell } from '../lib/appShell'
 
 function Footer() {
   const { t } = useLang()
   const [admin, setAdmin] = useState(false)
+  /* the app download link makes no sense inside the app itself */
+  const [hideApp, setHideApp] = useState(true)
+
+  useEffect(() => {
+    setHideApp(inAppShell())
+  }, [])
 
   useEffect(() => {
     let alive = true
@@ -44,7 +51,9 @@ function Footer() {
           <a href="/#services">{t('خدماتنا')}</a>
           <a href="/#about">{t('من نحن')}</a>
           <a href="/booking">{t('احجز الآن')}</a>
-          <a href="/medcare.apk" download="Medcare.apk">{t('تحميل التطبيق')}</a>
+          {!hideApp && (
+            <a href="/medcare.apk" download="Medcare.apk">{t('تحميل التطبيق')}</a>
+          )}
         </div>
 
         <div className="footer-col footer-contact">
