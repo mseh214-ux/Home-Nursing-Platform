@@ -397,11 +397,13 @@ export default function AdminSettings() {
             label={t('شات تيليجرام للتنبيهات')}
             value={form.notifications.telegram_chat_id || ''}
             dir="ltr"
-            placeholder="123456789"
+            placeholder=""
             hint={
-              form.notifications.telegram_ready
-                ? t('البوت متظبط، والرسايل بتوصل على الشات ده.')
-                : t('البوت لسه مش متظبط على السيرفر، فالشات ده مش هيبعت لوحده.')
+              !form.notifications.telegram_ready
+                ? t('البوت لسه مش متظبط على السيرفر، فالشات ده مش هيبعت لوحده.')
+                : form.notifications.telegram_chat_id
+                  ? t('البوت متظبط، والرسايل بتوصل على الشات ده.')
+                  : t('البوت متظبط، بس محتاج تحدد شات الإدارة عشان التنبيهات تتبعت.')
             }
             onChange={(v) => patch('notifications', 'telegram_chat_id', v)}
           />
