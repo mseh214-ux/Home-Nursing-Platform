@@ -13393,3 +13393,23 @@ html[data-fontsize='large'] .app footer {
     width: 100%;
   }
 }
+
+/* كارت اللينك اللي بيفضل في إعدادات الموقع بعد ما الإشعارات اتنقلت */
+.settings-link-card .settings-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1px solid var(--teal-line);
+  background: var(--teal-tint-soft);
+  color: var(--teal-dark);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.settings-link-card .settings-link:hover {
+  background: var(--teal-tint);
+  color: var(--navy);
+}

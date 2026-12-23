@@ -32,7 +32,7 @@ import AdminBanners from './AdminBanners'
 import AdminSettings from './AdminSettings'
 import AdminMonitoring from './AdminMonitoring'
 import AdminTrash from './AdminTrash'
-import AdminBroadcast from './AdminBroadcast'
+import AdminNotifications from './AdminNotifications'
 import AdminAccounts from './AdminAccounts'
 import AdminNewBooking from './AdminNewBooking'
 import AdminTeam from './AdminTeam'
@@ -510,7 +510,7 @@ const NAV_ICONS = {
       <path d="M10.2 11v4.6M13.8 11v4.6" />
     </svg>
   ),
-  broadcast: (
+  notifications: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
       <path d="M4 9.6v4.8h3l6 3.6V6L7 9.6z" />
       <path d="M16.4 9a4.2 4.2 0 0 1 0 6M18.8 6.4a7.6 7.6 0 0 1 0 11.2" />
@@ -532,11 +532,13 @@ const ADMIN_SECTIONS = [
   { key: 'visits', href: '/admin/visits', label: 'الزيارات' },
   { key: 'monitoring', href: '/admin/monitoring', label: 'المراقبة' },
   { key: 'trash', href: '/admin/trash', label: 'المحذوفات' },
-  { key: 'broadcast', href: '/admin/broadcast', label: 'إشعارات' },
+  { key: 'notifications', href: '/admin/notifications', label: 'إشعارات' },
 ]
 
 function adminSection(pathname) {
   const path = String(pathname || window.location.pathname || '/admin').replace(/\/+$/, '')
+  /* الرابط القديم بتاع الإشعارات الجماعية بيفضل يفتح قسم الإشعارات */
+  if (path === '/admin/broadcast') return 'notifications'
   const hit = ADMIN_SECTIONS.find((item) => item.href === path)
   return hit ? hit.key : 'home'
 }
@@ -1219,7 +1221,7 @@ function Admin() {
     visits: t('زيارات الموقع'),
     monitoring: t('مراقبة النظام'),
     trash: t('المحذوفات'),
-    broadcast: t('الإشعارات الجماعية'),
+    notifications: t('الإشعارات'),
   }
 
   const subtitles = {
@@ -1232,7 +1234,7 @@ function Admin() {
     visits: t('بدون كوكيز، وزياراتك إنت مش محسوبة'),
     monitoring: t('متابعة الأخطاء ومشاكل الموقع'),
     trash: t('كل حاجة اتحذفت، وتقدر ترجّعها في ٣٠ يوم'),
-    broadcast: t('رسالة واحدة لكل الأجهزة المشتركة'),
+    notifications: t('تنبيهات الموقع، وشات تيليجرام، والإشعارات الجماعية'),
   }
 
   return (
@@ -2001,7 +2003,7 @@ function Admin() {
 
         {section === 'trash' && <AdminTrash />}
 
-        {section === 'broadcast' && <AdminBroadcast />}
+        {section === 'notifications' && <AdminNotifications />}
 
         {section === 'visits' && !visits && (
           <p className="admin-empty">{t('بنجيب الأرقام...')}</p>

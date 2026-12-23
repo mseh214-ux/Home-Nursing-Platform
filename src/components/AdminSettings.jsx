@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react'
 import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
 import { adminSetNotifyError } from '../lib/monitoring'
-import { adminFollowupsGet, setFollowupAuto } from '../lib/followup'
 import { DiscountsCard, HoursCard, PricesCard, ServicesCard } from './AdminSiteExtras'
 import {
   DAY_NAMES_AR,
@@ -131,30 +130,6 @@ export default function AdminSettings() {
   const [form, setForm] = useState(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [followupAuto, setFollowupAutoState] = useState(false)
-
-  useEffect(() => {
-    let alive = true
-    adminFollowupsGet()
-      .then((data) => {
-        if (alive) setFollowupAutoState(Boolean(data && data.auto))
-      })
-      .catch(() => {})
-    return () => {
-      alive = false
-    }
-  }, [])
-
-  async function toggleFollowupAuto(next) {
-    setFollowupAutoState(next)
-    try {
-      await setFollowupAuto(next)
-      toast.success(next ? t('الإرسال التلقائي اتفتح') : t('الإرسال التلقائي اتقفل'))
-    } catch (e) {
-      setFollowupAutoState(!next)
-      toast.error(t('مش قادر أغيّر الإعداد'))
-    }
-  }
   const [dirty, setDirty] = useState(false)
   const [admins, setAdmins] = useState([])
   const [newAdmin, setNewAdmin] = useState('')
@@ -447,78 +422,15 @@ export default function AdminSettings() {
 
       <HoursCard />
 
-      {/* ---------------------------------------------------- الإشعارات */}
-      <section className="settings-card">
+      {/* الإشعارات انتقلت لقسم «إشعارات» المستقل، وده لينك سريع ليها */}
+      <section className="settings-card settings-link-card">
         <header>
           <h3>{t('الإشعارات')}</h3>
-          <p>{t('كل سويتش بيوقف التنبيه من مصدره: مش بيتبعت أصلًا، مش بس بيتخفي.')}</p>
+          <p>{t('تنبيهات الحجز والشكاوى والتقييمات والأخطاء، وشات تيليجرام، والإشعارات الجماعية — كلها في قسم «إشعارات».')}</p>
         </header>
-
-        <Toggle
-          checked={form.notifications.new_booking}
-          onChange={(v) => patch('notifications', 'new_booking', v)}
-          label={t('تنبيه عند حجز جديد')}
-          hint={t('إشعار على المتصفح + رسالة على تيليجرام.')}
-        />
-
-        <Toggle
-          checked={form.notifications.new_complaint}
-          onChange={(v) => patch('notifications', 'new_complaint', v)}
-          label={t('تنبيه عند شكوى أو استفسار جديد')}
-          hint={t('بيوصل على صفحة الشكاوى.')}
-        />
-
-        <Toggle
-          checked={form.notifications.new_review}
-          onChange={(v) => patch('notifications', 'new_review', v)}
-          label={t('تنبيه عند تقييم جديد')}
-          hint={t('بيوصل على صفحة التقييمات.')}
-        />
-
-        <Toggle
-          checked={form.notifications.new_error}
-          onChange={(v) => patch('notifications', 'new_error', v)}
-          label={t('تنبيه عند خطأ جديد في الموقع')}
-          hint={t('بيوصل مرة واحدة مع أول ظهور للخطأ، مش مع كل تكرار. الأخطاء نفسها بتتجمع في «مراقبة النظام».')}
-        />
-
-        <Toggle
-          checked={followupAuto}
-          onChange={toggleFollowupAuto}
-          label={t('إرسال متابعة تلقائي بعد الزيارة')}
-          hint={t('مقفول افتراضيًا: مفيش رسالة بتوصل لعميل من غير ما تدوس. لما يتفتح، المتابعة بتتبعت لوحدها بعد ما الزيارة تخلص.')}
-        />
-
-        <div className="settings-grid">
-          <TextField
-            label={t('شات تيليجرام للتنبيهات')}
-            value={form.notifications.telegram_chat_id || ''}
-            dir="ltr"
-            placeholder=""
-            hint={
-              !form.notifications.telegram_ready
-                ? t('البوت لسه مش متظبط على السيرفر، فالشات ده مش هيبعت لوحده.')
-                : form.notifications.telegram_chat_id
-                  ? t('البوت متظبط، والرسايل بتوصل على الشات ده.')
-                  : t('البوت متظبط، بس محتاج تحدد شات الإدارة عشان التنبيهات تتبعت.')
-            }
-            onChange={(v) => patch('notifications', 'telegram_chat_id', v)}
-          />
-        </div>
-
-        <div className="settings-inline">
-          <button
-            type="button"
-            className="settings-secondary"
-            onClick={testAlert}
-            disabled={testing}
-          >
-            {testing ? t('بنبعت...') : t('ابعت إشعار تجربة')}
-          </button>
-          <small className="settings-note">
-            {t('بيتبعت على القنوات المتظبطة، عشان تتأكد إن الإشعارات بتوصلك.')}
-          </small>
-        </div>
+        <a className="settings-link" href="/admin/notifications">
+          {t('إدارة الإشعارات')} <span aria-hidden="true">←</span>
+        </a>
       </section>
 
       {/* ---------------------------------------------------- الصلاحيات */}

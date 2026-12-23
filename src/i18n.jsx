@@ -1095,6 +1095,15 @@ const en = {
   "الإشعارات محتاجة تليجرام متظبط أو جهاز مشترك في الإشعارات.": "الإشعارات محتاجة تليجرام متظبط أو جهاز مشترك في الإشعارات.",
   "إرسال متابعة تلقائي بعد الزيارة": "Send a follow-up automatically after a visit",
   "مقفول افتراضيًا: مفيش رسالة بتوصل لعميل من غير ما تدوس. لما يتفتح، المتابعة بتتبعت لوحدها بعد ما الزيارة تخلص.": "Off by default: nothing reaches a customer without your press. When on, the follow-up goes out automatically once the visit is done.",
+  "إدارة الإشعارات": "Manage notifications",
+  "تنبيهات الحجز والشكاوى والتقييمات والأخطاء، وشات تيليجرام، والإشعارات الجماعية — كلها في قسم «إشعارات».": "Booking, complaint, review and error alerts, the Telegram chat, and broadcasts all live in the Notifications section.",
+  "تنبيهات الموقع، وشات تيليجرام، والإشعارات الجماعية": "Site alerts, the Telegram chat, and broadcasts",
+  "التنبيه اتفتح": "Alert turned on",
+  "التنبيه اتقفل": "Alert turned off",
+  "مش قادر أحفظ الإعداد": "Could not save the setting",
+  "اتحفظ شات تيليجرام": "Telegram chat saved",
+  "حفظ شات تيليجرام": "Save Telegram chat",
+  "مقدرناش نجيب الإعدادات": "Could not load the settings",
 }
 
 const LangContext = createContext({ lang: 'ar', setLang: () => {}, t: (s) => s })
