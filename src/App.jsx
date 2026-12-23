@@ -58,7 +58,7 @@ function App() {
   }, [])
 
   const path = window.location.pathname.replace(/\/+$/, '')
-  const isAdminPage = path === '/admin'
+  const isAdminPage = path === '/admin' || path.startsWith('/admin/')
   const serviceMatch = path.match(/^\/services\/([^/]+)$/)
   const isBookingPage = path === '/booking'
   const isTrackPage = path === '/track'

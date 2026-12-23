@@ -503,6 +503,55 @@ async function exportBookings(bookings) {
   URL.revokeObjectURL(url)
 }
 
+/* every section of the panel has its own address, so a refresh lands on the
+   same place and the link can be shared */
+const NAV_ICONS = {
+  home: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 10.8 12 4l8 6.8V19a1.4 1.4 0 0 1-1.4 1.4h-3.9v-5.2H9.3v5.2H5.4A1.4 1.4 0 0 1 4 19z" />
+    </svg>
+  ),
+  bookings: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M8 6h12M8 12h12M8 18h12" />
+      <circle cx="4" cy="6" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="4" cy="12" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="4" cy="18" r="1.2" fill="currentColor" stroke="none" />
+    </svg>
+  ),
+  reviews: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.8l5.9-.8z" />
+    </svg>
+  ),
+  banners: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 10v4a1 1 0 0 0 1 1h2.5l6.5 3.6V5.4L7.5 9H5a1 1 0 0 0-1 1z" />
+      <path d="M17.5 8.6a4.6 4.6 0 0 1 0 6.8" />
+    </svg>
+  ),
+  visits: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 19.4h16" />
+      <path d="M7 19.4v-5.2M12 19.4V8.6M17 19.4v-8" />
+    </svg>
+  ),
+}
+
+const ADMIN_SECTIONS = [
+  { key: 'home', href: '/admin', label: 'الرئيسية' },
+  { key: 'bookings', href: '/admin/bookings', label: 'الحجوزات' },
+  { key: 'reviews', href: '/admin/reviews', label: 'التقييمات' },
+  { key: 'banners', href: '/admin/banners', label: 'الإعلانات' },
+  { key: 'visits', href: '/admin/visits', label: 'زيارات الموقع' },
+]
+
+function adminSection(pathname) {
+  const path = String(pathname || window.location.pathname || '/admin').replace(/\/+$/, '')
+  const hit = ADMIN_SECTIONS.find((item) => item.href === path)
+  return hit ? hit.key : 'home'
+}
+
 function Admin() {
   const { t, lang } = useLang()
   const [session, setSession] = useState(null)
@@ -913,468 +962,577 @@ function Admin() {
     .filter((b) => b.status === 'received')
     .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
 
+  const section = adminSection()
+  const current = ADMIN_SECTIONS.find((item) => item.key === section) || ADMIN_SECTIONS[0]
+
+  const titles = {
+    home: t('لوحة الإدارة'),
+    bookings: t('الحجوزات'),
+    reviews: t('التقييمات'),
+    banners: t('الإعلانات'),
+    visits: t('زيارات الموقع'),
+  }
+
+  const subtitles = {
+    home: t('نظرة سريعة على الموقع'),
+    bookings: `${bookings.length} ${t('طلب')}${newCount > 0 ? ` · ${newCount} ${t('جديد')}` : ''}`,
+    reviews: `${reviews.length} ${t('تقييم')}`,
+    banners: t('البانرات اللي بتظهر في الصفحة الرئيسية'),
+    visits: t('بدون كوكيز، وزياراتك إنت مش محسوبة'),
+  }
+
   return (
-    <section className="admin-panel" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-      <header className="admin-head">
-        <div>
-          <h2>{t('الحجوزات')}</h2>
-          <p>
-            {bookings.length} {t('طلب')}
-            {newCount > 0 ? ` · ${newCount} ${t('جديد')}` : ''}
-          </p>
+    <section className="admin-shell" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+      <aside className="admin-nav">
+        <div className="admin-nav-brand">
+          <img src={logoMark} alt="" aria-hidden="true" />
+          <span>{t('ميدكير')}</span>
         </div>
 
-        <div className="admin-head-actions">
-          <a className="admin-home" href="/">{t('الرئيسية')}</a>
-          {pushOk && (
-            <button
-              type="button"
-              className={pushOn ? 'admin-push on' : 'admin-push'}
-              onClick={turnOnPush}
-              disabled={pushBusy || pushOn}
+        <nav className="admin-nav-links">
+          {ADMIN_SECTIONS.map((item) => {
+            const badge =
+              item.key === 'bookings' && newCount > 0
+                ? newCount
+                : item.key === 'reviews' && reviews.length > 0
+                  ? reviews.length
+                  : null
+
+            return (
+              <a
+                key={item.key}
+                href={item.href}
+                className={item.key === section ? 'admin-nav-link active' : 'admin-nav-link'}
+                aria-current={item.key === section ? 'page' : undefined}
+              >
+                <span className="admin-nav-icon" aria-hidden="true">
+                  {NAV_ICONS[item.key]}
+                </span>
+                <span className="admin-nav-label">{t(item.label)}</span>
+                {badge ? <b className="admin-nav-badge">{badge}</b> : null}
+              </a>
+            )
+          })}
+        </nav>
+
+        <div className="admin-nav-foot">
+          <a className="admin-home" href="/">{t('الموقع')}</a>
+        </div>
+      </aside>
+
+      <div className="admin-main">
+        <header className="admin-head">
+          <div>
+            <h2>{titles[section]}</h2>
+            <p>{subtitles[section]}</p>
+          </div>
+
+          <div className="admin-head-actions">
+            <a className="admin-home" href="/">{t('الموقع')}</a>
+
+            {section === 'bookings' && (
+              <button
+                type="button"
+                className="admin-export"
+                onClick={() => exportBookings(bookings)}
+                disabled={!bookings.length}
+              >
+                {t('تصدير Excel')}
+              </button>
+            )}
+
+            {section !== 'visits' && (
+              <button type="button" onClick={load} disabled={loadingList}>
+                {loadingList ? t('بنجيب...') : t('تحديث')}
+              </button>
+            )}
+
+            <button type="button" className="admin-out" onClick={signOut}>
+              {t('خروج')}
+            </button>
+          </div>
+        </header>
+
+        {section === 'home' && (
+          <div className="admin-home">
+            <div className="admin-home-grid">
+              <a className="admin-tile" href="/admin/bookings">
+                <strong>{bookings.length}</strong>
+                <span>{t('إجمالي الحجوزات')}</span>
+                {newCount > 0 && (
+                  <small>{newCount} {t('جديد')}</small>
+                )}
+              </a>
+
+              <a className="admin-tile" href="/admin/bookings">
+                <strong>{confirmQueue.length}</strong>
+                <span>{t('حجز مستني تأكيد')}</span>
+              </a>
+
+              <a className="admin-tile" href="/admin/reviews">
+                <strong>{reviews.length}</strong>
+                <span>{t('التقييمات')}</span>
+              </a>
+
+              <a className="admin-tile" href="/admin/visits">
+                <strong>{visits ? visits.today : '—'}</strong>
+                <span>{t('زوار النهاردة')}</span>
+                <small>{visits ? visits.total : 0} {t('الإجمالي')}</small>
+              </a>
+            </div>
+
+            {pushOk && (
+              <button
+                type="button"
+                className={pushOn ? 'admin-push on admin-home-push' : 'admin-push admin-home-push'}
+                onClick={turnOnPush}
+                disabled={pushBusy || pushOn}
+              >
+                {pushBusy
+                  ? t('بنجرب...')
+                  : pushOn
+                    ? t('الإشعارات مفعّلة')
+                    : t('فعّل الإشعارات')}
+              </button>
+            )}
+          </div>
+        )}
+
+        {section === 'bookings' && (
+          <>
+        {confirmQueue.length > 0 && (
+          <div className="admin-confirm-bar">
+            <div className="admin-confirm-text">
+              <strong>
+                {confirmQueue.length} {t('حجز مستني تأكيد')}
+              </strong>
+              <span>{t('الرسالة جاهزة — افتح واتساب وابعت')}</span>
+            </div>
+
+            <a
+              className="admin-confirm-go"
+              href={confirmLink(confirmQueue[0])}
+              target="_blank"
+              rel="noreferrer"
             >
-              {pushBusy
-                ? t('بنجرب...')
-                : pushOn
-                  ? t('الإشعارات مفعّلة')
-                  : t('فعّل الإشعارات')}
+              {t('أكّد على واتساب')}
+            </a>
+          </div>
+        )}
+
+        <div className="admin-search">
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={t('ابحث بالكود أو اسم العميل أو رقم الهاتف')}
+            aria-label={t('بحث في الحجوزات')}
+          />
+          {search && (
+            <button type="button" onClick={() => setSearch('')}>
+              {t('مسح')}
             </button>
           )}
+        </div>
+
+        <div className="admin-filters">
           <button
             type="button"
-            className="admin-export"
-            onClick={() => exportBookings(bookings)}
-            disabled={!bookings.length}
+            className={filter === 'all' ? 'active' : ''}
+            onClick={() => setFilter('all')}
           >
-            {t('تصدير Excel')}
+            {t('الكل')}
           </button>
-          <button type="button" onClick={load} disabled={loadingList}>
-            {loadingList ? t('بنجيب...') : t('تحديث')}
-          </button>
-          <button type="button" className="admin-out" onClick={signOut}>
-            {t('خروج')}
-          </button>
+          {STATUSES.map((status) => (
+            <button
+              key={status}
+              type="button"
+              className={filter === status ? 'active' : ''}
+              onClick={() => setFilter(status)}
+            >
+              {t(STATUS_LABEL[status])}
+            </button>
+          ))}
         </div>
-      </header>
 
-      {visits && (
-        <div className="admin-visits">
-          <div className="admin-visits-head">
-            <h3>{t('زيارات الموقع')}</h3>
-            <span>{t('بدون كوكيز، وزياراتك إنت مش محسوبة')}</span>
-          </div>
+        {rows.length === 0 ? (
+          <p className="admin-empty">{t('مفيش حجوزات هنا لسه.')}</p>
+        ) : (
+          <div className="admin-table-wrap">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>{t('الكود')}</th>
+                  <th>{t('العميل')}</th>
+                  <th>{t('الخدمة')}</th>
+                  <th>{t('الموعد')}</th>
+                  <th>{t('العنوان')}</th>
+                  <th>{t('الحالة')}</th>
+                </tr>
+              </thead>
 
-          <div className="admin-visits-grid">
-            <div className="admin-visit-stat">
-              <strong>{visits.today ?? 0}</strong>
-              <span>{t('زوار النهاردة')}</span>
-              <small>
-                {visits.today_unique ?? 0} {t('زائر فريد')}
-              </small>
-            </div>
+              <tbody>
+                {rows.map((b) => (
+                  <tr key={b.id} className={isUrgent(b) ? 'urgent-row' : ''}>
+                    <td>
+                      <a href={`/track?code=${b.code}`} target="_blank" rel="noreferrer" dir="ltr">
+                        {b.code}
+                      </a>
+                      <small dir="ltr">{formatWhen(b.created_at)}</small>
 
-            <div className="admin-visit-stat">
-              <strong>{visits.week ?? 0}</strong>
-              <span>{t('آخر ٧ أيام')}</span>
-            </div>
-
-            <div className="admin-visit-stat">
-              <strong>{visits.total ?? 0}</strong>
-              <span>{t('الإجمالي')}</span>
-            </div>
-
-            <div className="admin-visit-stat">
-              <strong>{visits.total_unique ?? 0}</strong>
-              <span>{t('زوار فريدين')}</span>
-            </div>
-          </div>
-
-          {Array.isArray(visits.top_pages) && visits.top_pages.length > 0 && (
-            <div className="admin-visits-pages">
-              <h4>{t('أكتر الصفحات زيارة')}</h4>
-              <ul>
-                {visits.top_pages.map((row) => (
-                  <li key={row.path}>
-                    <span dir="ltr">{row.path}</span>
-                    <b>{row.hits}</b>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
-      )}
-
-      {confirmQueue.length > 0 && (
-        <div className="admin-confirm-bar">
-          <div className="admin-confirm-text">
-            <strong>
-              {confirmQueue.length} {t('حجز مستني تأكيد')}
-            </strong>
-            <span>{t('الرسالة جاهزة — افتح واتساب وابعت')}</span>
-          </div>
-
-          <a
-            className="admin-confirm-go"
-            href={confirmLink(confirmQueue[0])}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {t('أكّد على واتساب')}
-          </a>
-        </div>
-      )}
-
-      <div className="admin-search">
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder={t('ابحث بالكود أو اسم العميل أو رقم الهاتف')}
-          aria-label={t('بحث في الحجوزات')}
-        />
-        {search && (
-          <button type="button" onClick={() => setSearch('')}>
-            {t('مسح')}
-          </button>
-        )}
-      </div>
-
-      <div className="admin-filters">
-        <button
-          type="button"
-          className={filter === 'all' ? 'active' : ''}
-          onClick={() => setFilter('all')}
-        >
-          {t('الكل')}
-        </button>
-        {STATUSES.map((status) => (
-          <button
-            key={status}
-            type="button"
-            className={filter === status ? 'active' : ''}
-            onClick={() => setFilter(status)}
-          >
-            {t(STATUS_LABEL[status])}
-          </button>
-        ))}
-      </div>
-
-      {rows.length === 0 ? (
-        <p className="admin-empty">{t('مفيش حجوزات هنا لسه.')}</p>
-      ) : (
-        <div className="admin-table-wrap">
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>{t('الكود')}</th>
-                <th>{t('العميل')}</th>
-                <th>{t('الخدمة')}</th>
-                <th>{t('الموعد')}</th>
-                <th>{t('العنوان')}</th>
-                <th>{t('الحالة')}</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {rows.map((b) => (
-                <tr key={b.id} className={isUrgent(b) ? 'urgent-row' : ''}>
-                  <td>
-                    <a href={`/track?code=${b.code}`} target="_blank" rel="noreferrer" dir="ltr">
-                      {b.code}
-                    </a>
-                    <small dir="ltr">{formatWhen(b.created_at)}</small>
-
-                    <button
-                      type="button"
-                      className="admin-detail"
-                      onClick={() => setDetail(b)}
-                    >
-                      {t('تفاصيل')}
-                    </button>
-                  </td>
-                  <td>
-                    <strong>{b.name}</strong>
-                    <a href={`tel:${b.phone}`} dir="ltr">{b.phone}</a>
-                    <a
-                      className="admin-wa"
-                      href={`https://wa.me/${waNumber(b.phone)}`}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      واتساب
-                    </a>
-
-                    {canConfirm(b) && (
-                      <>
-                        <a
-                          className="admin-wa admin-confirm-ask"
-                          href={confirmLink(b)}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          {t('تأكيد الحجز')}
-                        </a>
-                        <a
-                          className="admin-wa admin-remind-ask"
-                          href={remindLink(b)}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          {t('تذكير')}
-                        </a>
-                      </>
-                    )}
-
-                    {b.status === 'done' && (
+                      <button
+                        type="button"
+                        className="admin-detail"
+                        onClick={() => setDetail(b)}
+                      >
+                        {t('تفاصيل')}
+                      </button>
+                    </td>
+                    <td>
+                      <strong>{b.name}</strong>
+                      <a href={`tel:${b.phone}`} dir="ltr">{b.phone}</a>
                       <a
-                        className="admin-wa admin-review-ask"
-                        href={reviewAskLink(b)}
+                        className="admin-wa"
+                        href={`https://wa.me/${waNumber(b.phone)}`}
                         target="_blank"
                         rel="noreferrer"
                       >
-                        {t('ابعت طلب تقييم')}
+                        واتساب
                       </a>
-                    )}
-                  </td>
-                  <td>
-                    {serviceLabel(b.service, t)}
-                    <small>
-                      {b.duration || '-'} · {b.nurse || '-'}
-                    </small>
-                    <small>
-                      {b.request_type === 'scheduled'
-                        ? t('موعد مسبق')
-                        : wasUrgent(b)
-                          ? t('كانت طارئة')
-                          : t('طارئ الآن')}
-                    </small>
-                  </td>
-                  <td dir="ltr">
-                    {b.scheduled_date ? `${b.scheduled_date} ${b.scheduled_time || ''}` : '—'}
-                  </td>
-                  <td className="admin-address">{b.address || '-'}</td>
-                  <td>
-                    {isUrgent(b) && (
-                      <span className="urgent-flag">{t('طارئ')}</span>
-                    )}
 
-                    <select
-                      value={b.status}
-                      disabled={savingId === b.id}
-                      onChange={(e) => changeStatus(b, e.target.value)}
-                    >
-                      {STATUSES.map((status) => (
-                        <option key={status} value={status}>
-                          {t(STATUS_LABEL[status])}
-                        </option>
-                      ))}
-                    </select>
+                      {canConfirm(b) && (
+                        <>
+                          <a
+                            className="admin-wa admin-confirm-ask"
+                            href={confirmLink(b)}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            {t('تأكيد الحجز')}
+                          </a>
+                          <a
+                            className="admin-wa admin-remind-ask"
+                            href={remindLink(b)}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            {t('تذكير')}
+                          </a>
+                        </>
+                      )}
 
-                    <button
-                      type="button"
-                      className="admin-del"
-                      onClick={() => removeBooking(b)}
-                      disabled={savingId === b.id}
-                    >
-                      {t('حذف')}
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {detail && (
-        <BookingDetail
-          booking={detail}
-          onClose={() => setDetail(null)}
-          onNotesSaved={(notes) => {
-            setBookings((list) =>
-              list.map((row) => (row.id === detail.id ? { ...row, admin_notes: notes } : row))
-            )
-            setDetail((row) => (row ? { ...row, admin_notes: notes } : row))
-          }}
-        />
-      )}
-
-      <section className="admin-reviews">
-        <h3>{t('التقييمات')}</h3>
-
-        {reviews.length === 0 ? (
-          <p className="admin-empty">{t('مفيش تقييمات لسه.')}</p>
-        ) : (
-          <div className="admin-review-list">
-            {reviews.map((review) => (
-              <article
-                key={review.id}
-                className={review.approved ? 'admin-review' : 'admin-review hidden'}
-              >
-                <header>
-                  <strong>{review.name}</strong>
-                  <span className="admin-review-stars">
-                    {'★'.repeat(review.rating)}
-                    {'☆'.repeat(5 - review.rating)}
-                  </span>
-                  <small dir="ltr">{formatWhen(review.created_at)}</small>
-                </header>
-
-                <p>{review.comment}</p>
-
-                {review.admin_reply_draft && !review.admin_reply && (
-                  <div className="admin-review-draft">
-                    <div className="admin-review-draft-head">
-                      <span>{t('مسودة رد تلقائي')}</span>
-                      <span className="admin-reply-tools">
-                        <button
-                          type="button"
-                          onClick={() => publishDraft(review)}
-                          disabled={replyBusy === review.id}
+                      {b.status === 'done' && (
+                        <a
+                          className="admin-wa admin-review-ask"
+                          href={reviewAskLink(b)}
+                          target="_blank"
+                          rel="noreferrer"
                         >
-                          {t('نشر')}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setReplyFor(review.id)
-                            setReplyDraft(review.admin_reply_draft || '')
-                          }}
-                        >
-                          {t('تعديل')}
-                        </button>
-                        <button
-                          type="button"
-                          className="admin-out"
-                          onClick={() => dropDraft(review)}
-                          disabled={replyBusy === review.id}
-                        >
-                          {t('مسح')}
-                        </button>
-                      </span>
-                    </div>
+                          {t('ابعت طلب تقييم')}
+                        </a>
+                      )}
+                    </td>
+                    <td>
+                      {serviceLabel(b.service, t)}
+                      <small>
+                        {b.duration || '-'} · {b.nurse || '-'}
+                      </small>
+                      <small>
+                        {b.request_type === 'scheduled'
+                          ? t('موعد مسبق')
+                          : wasUrgent(b)
+                            ? t('كانت طارئة')
+                            : t('طارئ الآن')}
+                      </small>
+                    </td>
+                    <td dir="ltr">
+                      {b.scheduled_date ? `${b.scheduled_date} ${b.scheduled_time || ''}` : '—'}
+                    </td>
+                    <td className="admin-address">{b.address || '-'}</td>
+                    <td>
+                      {isUrgent(b) && (
+                        <span className="urgent-flag">{t('طارئ')}</span>
+                      )}
 
-                    <p>{review.admin_reply_draft}</p>
-                  </div>
-                )}
+                      <select
+                        value={b.status}
+                        disabled={savingId === b.id}
+                        onChange={(e) => changeStatus(b, e.target.value)}
+                      >
+                        {STATUSES.map((status) => (
+                          <option key={status} value={status}>
+                            {t(STATUS_LABEL[status])}
+                          </option>
+                        ))}
+                      </select>
 
-                {review.admin_reply && replyFor !== review.id && (
-                  <div className="admin-review-reply">
-                    <div className="review-reply-head">
-                      <span className="review-reply-avatar">
-                        <img src={logoMark} alt={t('ميدكير')} />
-                      </span>
-
-                      <span className="review-reply-who">
-                        <strong>{t('ميدكير')}</strong>
-                        <span className="review-reply-badge">{t('مسؤول')}</span>
-                      </span>
-
-                      <span className="admin-reply-tools">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setReplyFor(review.id)
-                            setReplyDraft(review.admin_reply || '')
-                          }}
-                        >
-                          {t('تعديل')}
-                        </button>
-                        <button
-                          type="button"
-                          className="admin-out"
-                          onClick={() => saveReply(review, '')}
-                          disabled={replyBusy === review.id}
-                        >
-                          {t('مسح')}
-                        </button>
-                      </span>
-                    </div>
-
-                    <p>{review.admin_reply}</p>
-                  </div>
-                )}
-
-                {replyFor === review.id ? (
-                  <div className="admin-review-reply-form">
-                    <textarea
-                      rows={3}
-                      maxLength={600}
-                      value={replyDraft}
-                      onChange={(e) => setReplyDraft(e.target.value)}
-                      placeholder={t('اكتب ردك على التقييم')}
-                    />
-
-                    <div className="admin-review-actions">
                       <button
                         type="button"
-                        onClick={() => saveReply(review, replyDraft)}
-                        disabled={replyBusy === review.id || !replyDraft.trim()}
+                        className="admin-del"
+                        onClick={() => removeBooking(b)}
+                        disabled={savingId === b.id}
                       >
-                        {t('حفظ الرد')}
+                        {t('حذف')}
                       </button>
-                      <button type="button" onClick={() => setReplyFor('')}>
-                        {t('إلغاء')}
-                      </button>
-                      {review.admin_reply && (
-                        <button
-                          type="button"
-                          className="admin-out"
-                          onClick={() => saveReply(review, '')}
-                          disabled={replyBusy === review.id}
-                        >
-                          {t('مسح الرد')}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="admin-review-actions">
-                    {!review.admin_reply && !review.admin_reply_draft && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setReplyFor(review.id)
-                            setReplyDraft('')
-                          }}
-                        >
-                          {t('رد')}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => autoReply(review)}
-                          disabled={replyBusy === review.id}
-                        >
-                          {t('رد تلقائي')}
-                        </button>
-                      </>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => toggleReview(review)}
-                      disabled={reviewBusy === review.id}
-                    >
-                      {review.approved ? t('إخفاء') : t('إظهار')}
-                    </button>
-                    <button
-                      type="button"
-                      className="admin-out"
-                      onClick={() => removeReview(review)}
-                      disabled={reviewBusy === review.id}
-                    >
-                      {t('حذف')}
-                    </button>
-                  </div>
-                )}
-              </article>
-            ))}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
-      </section>
 
-      <AdminBanners />
+        {detail && (
+          <BookingDetail
+            booking={detail}
+            onClose={() => setDetail(null)}
+            onNotesSaved={(notes) => {
+              setBookings((list) =>
+                list.map((row) => (row.id === detail.id ? { ...row, admin_notes: notes } : row))
+              )
+              setDetail((row) => (row ? { ...row, admin_notes: notes } : row))
+            }}
+          />
+        )}
+
+          </>
+        )}
+
+        {section === 'reviews' && (
+          <>
+        <section className="admin-reviews">
+          <h3>{t('التقييمات')}</h3>
+
+          {reviews.length === 0 ? (
+            <p className="admin-empty">{t('مفيش تقييمات لسه.')}</p>
+          ) : (
+            <div className="admin-review-list">
+              {reviews.map((review) => (
+                <article
+                  key={review.id}
+                  className={review.approved ? 'admin-review' : 'admin-review hidden'}
+                >
+                  <header>
+                    <strong>{review.name}</strong>
+                    <span className="admin-review-stars">
+                      {'★'.repeat(review.rating)}
+                      {'☆'.repeat(5 - review.rating)}
+                    </span>
+                    <small dir="ltr">{formatWhen(review.created_at)}</small>
+                  </header>
+
+                  <p>{review.comment}</p>
+
+                  {review.admin_reply_draft && !review.admin_reply && (
+                    <div className="admin-review-draft">
+                      <div className="admin-review-draft-head">
+                        <span>{t('مسودة رد تلقائي')}</span>
+                        <span className="admin-reply-tools">
+                          <button
+                            type="button"
+                            onClick={() => publishDraft(review)}
+                            disabled={replyBusy === review.id}
+                          >
+                            {t('نشر')}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setReplyFor(review.id)
+                              setReplyDraft(review.admin_reply_draft || '')
+                            }}
+                          >
+                            {t('تعديل')}
+                          </button>
+                          <button
+                            type="button"
+                            className="admin-out"
+                            onClick={() => dropDraft(review)}
+                            disabled={replyBusy === review.id}
+                          >
+                            {t('مسح')}
+                          </button>
+                        </span>
+                      </div>
+
+                      <p>{review.admin_reply_draft}</p>
+                    </div>
+                  )}
+
+                  {review.admin_reply && replyFor !== review.id && (
+                    <div className="admin-review-reply">
+                      <div className="review-reply-head">
+                        <span className="review-reply-avatar">
+                          <img src={logoMark} alt={t('ميدكير')} />
+                        </span>
+
+                        <span className="review-reply-who">
+                          <strong>{t('ميدكير')}</strong>
+                          <span className="review-reply-badge">{t('مسؤول')}</span>
+                        </span>
+
+                        <span className="admin-reply-tools">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setReplyFor(review.id)
+                              setReplyDraft(review.admin_reply || '')
+                            }}
+                          >
+                            {t('تعديل')}
+                          </button>
+                          <button
+                            type="button"
+                            className="admin-out"
+                            onClick={() => saveReply(review, '')}
+                            disabled={replyBusy === review.id}
+                          >
+                            {t('مسح')}
+                          </button>
+                        </span>
+                      </div>
+
+                      <p>{review.admin_reply}</p>
+                    </div>
+                  )}
+
+                  {replyFor === review.id ? (
+                    <div className="admin-review-reply-form">
+                      <textarea
+                        rows={3}
+                        maxLength={600}
+                        value={replyDraft}
+                        onChange={(e) => setReplyDraft(e.target.value)}
+                        placeholder={t('اكتب ردك على التقييم')}
+                      />
+
+                      <div className="admin-review-actions">
+                        <button
+                          type="button"
+                          onClick={() => saveReply(review, replyDraft)}
+                          disabled={replyBusy === review.id || !replyDraft.trim()}
+                        >
+                          {t('حفظ الرد')}
+                        </button>
+                        <button type="button" onClick={() => setReplyFor('')}>
+                          {t('إلغاء')}
+                        </button>
+                        {review.admin_reply && (
+                          <button
+                            type="button"
+                            className="admin-out"
+                            onClick={() => saveReply(review, '')}
+                            disabled={replyBusy === review.id}
+                          >
+                            {t('مسح الرد')}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="admin-review-actions">
+                      {!review.admin_reply && !review.admin_reply_draft && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setReplyFor(review.id)
+                              setReplyDraft('')
+                            }}
+                          >
+                            {t('رد')}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => autoReply(review)}
+                            disabled={replyBusy === review.id}
+                          >
+                            {t('رد تلقائي')}
+                          </button>
+                        </>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => toggleReview(review)}
+                        disabled={reviewBusy === review.id}
+                      >
+                        {review.approved ? t('إخفاء') : t('إظهار')}
+                      </button>
+                      <button
+                        type="button"
+                        className="admin-out"
+                        onClick={() => removeReview(review)}
+                        disabled={reviewBusy === review.id}
+                      >
+                        {t('حذف')}
+                      </button>
+                    </div>
+                  )}
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+
+          </>
+        )}
+
+        {section === 'banners' && <AdminBanners />}
+
+        {section === 'visits' && !visits && (
+          <p className="admin-empty">{t('بنجيب الأرقام...')}</p>
+        )}
+
+        {section === 'visits' && visits && (
+          <div className="admin-visits-page">
+            <div className="admin-visits">
+            <div className="admin-visits-head">
+              <h3>{t('زيارات الموقع')}</h3>
+              <span>{t('بدون كوكيز، وزياراتك إنت مش محسوبة')}</span>
+            </div>
+
+            <div className="admin-visits-grid">
+              <div className="admin-visit-stat">
+                <strong>{visits.today ?? 0}</strong>
+                <span>{t('زوار النهاردة')}</span>
+                <small>
+                  {visits.today_unique ?? 0} {t('زائر فريد')}
+                </small>
+              </div>
+
+              <div className="admin-visit-stat">
+                <strong>{visits.week ?? 0}</strong>
+                <span>{t('آخر ٧ أيام')}</span>
+              </div>
+
+              <div className="admin-visit-stat">
+                <strong>{visits.total ?? 0}</strong>
+                <span>{t('الإجمالي')}</span>
+              </div>
+
+              <div className="admin-visit-stat">
+                <strong>{visits.total_unique ?? 0}</strong>
+                <span>{t('زوار فريدين')}</span>
+              </div>
+            </div>
+
+            {Array.isArray(visits.top_pages) && visits.top_pages.length > 0 && (
+              <div className="admin-visits-pages">
+                <h4>{t('أكتر الصفحات زيارة')}</h4>
+                <ul>
+                  {visits.top_pages.map((row) => (
+                    <li key={row.path}>
+                      <span dir="ltr">{row.path}</span>
+                      <b>{row.hits}</b>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+                </div>
+        )}
+      </div>
     </section>
   )
 }

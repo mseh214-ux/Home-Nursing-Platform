@@ -1,6 +1,11 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 
 const en = {
+  "بنجيب الأرقام...": "Fetching the numbers…",
+  "نظرة سريعة على الموقع": "A quick look at the site",
+  "البانرات اللي بتظهر في الصفحة الرئيسية": "The banners shown on the home page",
+  "الموقع": "Site",
+  "إجمالي الحجوزات": "Total bookings",
   "زيارات الموقع": "Site visits",
   "بدون كوكيز، وزياراتك إنت مش محسوبة": "No cookies, and your own visits are not counted",
   "زوار النهاردة": "Visitors today",
