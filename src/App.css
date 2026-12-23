@@ -10875,3 +10875,8 @@ html[data-fontsize='large'] .app footer {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* the dashboard summary keeps its own name: .admin-home is the old header link */
+.admin-home-section {
+  display: block;
+}

@@ -1054,7 +1054,7 @@ function Admin() {
         </header>
 
         {section === 'home' && (
-          <div className="admin-home">
+          <div className="admin-home-section">
             <div className="admin-home-grid">
               <a className="admin-tile" href="/admin/bookings">
                 <strong>{bookings.length}</strong>
