@@ -31,9 +31,11 @@ import AdminBanners from './AdminBanners'
 import {
   COMPLAINT_STATUS,
   COMPLAINT_STATUS_LABEL,
+  getAutoReply,
   kindLabel,
   listComplaints,
   replyToComplaint,
+  saveAutoReply,
   setComplaintStatus,
 } from '../lib/complaints'
 
@@ -598,6 +600,8 @@ function Admin() {
   const [complaintSearch, setComplaintSearch] = useState('')
   const [complaintReply, setComplaintReply] = useState({})
   const [complaintBusy, setComplaintBusy] = useState('')
+  const [autoReply, setAutoReply] = useState({ text: '', on: true })
+  const [autoReplySaving, setAutoReplySaving] = useState(false)
 
   const load = useCallback(async () => {
     setLoadingList(true)
@@ -625,6 +629,12 @@ function Admin() {
       setComplaints(await listComplaints())
     } catch (e) {
       /* the section stays empty until the account is confirmed as admin */
+    }
+
+    try {
+      setAutoReply(await getAutoReply())
+    } catch (e) {
+      /* the auto-reply card keeps its default text */
     }
 
     setLoadingList(false)
@@ -1030,6 +1040,18 @@ function Admin() {
     setComplaintBusy('')
   }
 
+  async function saveAutoReplyText() {
+    setAutoReplySaving(true)
+    try {
+      const saved = await saveAutoReply(autoReply.text, autoReply.on)
+      if (saved) setAutoReply(saved)
+      toast.success(t('تم حفظ الرد التلقائي'), t('هيتطبق على الشكاوى الجديدة'))
+    } catch (e) {
+      toast.error(t('مقدرناش نحفظ الرد التلقائي'), t('جرب تاني'))
+    }
+    setAutoReplySaving(false)
+  }
+
   async function changeComplaintStatus(item, status) {
     setComplaintBusy(item.id)
     try {
@@ -1374,6 +1396,50 @@ function Admin() {
 
         {section === 'complaints' && (
           <>
+            <section className="admin-autoreply">
+              <div className="admin-autoreply-head">
+                <div>
+                  <strong>{t('الرد التلقائي')}</strong>
+                  <span>
+                    {t('بيتبعت فورًا مع كل شكوى جديدة، والحالة بتفضل «جديدة» لحد ما ترد إنت.')}
+                  </span>
+                </div>
+
+                <label className="admin-autoreply-toggle">
+                  <input
+                    type="checkbox"
+                    checked={autoReply.on}
+                    onChange={(e) =>
+                      setAutoReply((prev) => ({ ...prev, on: e.target.checked }))
+                    }
+                  />
+                  <span>{autoReply.on ? t('مفعّل') : t('مقفول')}</span>
+                </label>
+              </div>
+
+              <textarea
+                className="admin-complaint-input"
+                rows={3}
+                maxLength={600}
+                value={autoReply.text}
+                onChange={(e) =>
+                  setAutoReply((prev) => ({ ...prev, text: e.target.value }))
+                }
+                placeholder={t('نص الرد التلقائي')}
+              />
+
+              <div className="admin-complaint-actions">
+                <button
+                  type="button"
+                  className="admin-complaint-send"
+                  onClick={saveAutoReplyText}
+                  disabled={autoReplySaving}
+                >
+                  {autoReplySaving ? t('بنحفظ...') : t('حفظ الرد التلقائي')}
+                </button>
+              </div>
+            </section>
+
             <div className="admin-search">
               <input
                 type="search"
@@ -1444,6 +1510,15 @@ function Admin() {
                     </div>
 
                     <p className="admin-complaint-text">{item.message}</p>
+
+                    {item.auto_reply && (
+                      <div className="admin-complaint-reply auto">
+                        <span className="admin-complaint-reply-head">
+                          {t('الرد التلقائي')}
+                        </span>
+                        <p>{item.auto_reply}</p>
+                      </div>
+                    )}
 
                     {item.reply && complaintReply[item.id] === undefined && (
                       <div className="admin-complaint-reply">

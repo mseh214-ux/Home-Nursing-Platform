@@ -11317,3 +11317,71 @@ html[data-fontsize='large'] .app footer {
   background: var(--teal-dark);
   color: #fff;
 }
+
+.support-auto-tag {
+  margin-inline-start: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.support-reply.auto {
+  border-style: dashed;
+}
+
+.admin-autoreply {
+  margin-bottom: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.admin-autoreply-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.admin-autoreply-head strong {
+  display: block;
+  color: var(--heading);
+  font-size: 1rem;
+}
+
+.admin-autoreply-head span {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+.admin-autoreply-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--heading);
+  white-space: nowrap;
+}
+
+.admin-autoreply-toggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--teal-dark);
+}
+
+.admin-complaint-reply.auto {
+  border-style: dashed;
+  background: rgba(0, 0, 0, 0.03);
+}

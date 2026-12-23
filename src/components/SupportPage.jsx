@@ -320,6 +320,25 @@ function SupportPage() {
                 <p>{complaint.message}</p>
               </div>
 
+              {complaint.auto_reply && (
+                <div className="support-reply auto">
+                  <div className="review-reply-head">
+                    <span className="review-reply-avatar">
+                      <img src={logoMark} alt={t('ميدكير')} />
+                    </span>
+                    <span className="review-reply-who">
+                      <strong>{t('ميدكير')}</strong>
+                      <span className="review-reply-badge">{t('الدعم')}</span>
+                    </span>
+                    <span className="support-auto-tag">{t('رد تلقائي')}</span>
+                  </div>
+                  <p>{complaint.auto_reply}</p>
+                  {complaint.auto_reply_at && (
+                    <small dir="ltr">{formatWhen(complaint.auto_reply_at)}</small>
+                  )}
+                </div>
+              )}
+
               {complaint.reply ? (
                 <div className="support-reply">
                   <div className="review-reply-head">

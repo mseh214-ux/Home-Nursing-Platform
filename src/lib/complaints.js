@@ -68,7 +68,7 @@ export async function listComplaints() {
 
   const { data, error } = await supabase
     .from('complaints')
-    .select('id, code, name, phone, kind, booking_code, message, status, reply, replied_at, created_at')
+    .select('id, code, name, phone, kind, booking_code, message, status, reply, replied_at, created_at, auto_reply, auto_reply_at')
     .order('created_at', { ascending: false })
     .limit(300)
 
@@ -97,4 +97,25 @@ export async function setComplaintStatus(id, status) {
 
   const { error } = await supabase.from('complaints').update({ status }).eq('id', id)
   if (error) throw error
+}
+
+/* الرد التلقائي: نص واحد بيستخدمه الموقع، والأدمن بس هو اللي بيعدله */
+export async function getAutoReply() {
+  if (!supabase) return { text: '', on: true }
+
+  const { data, error } = await supabase.rpc('complaint_auto_reply_get')
+  if (error) throw error
+  return data || { text: '', on: true }
+}
+
+export async function saveAutoReply(text, on) {
+  if (!supabase) throw new Error('supabase is not configured')
+
+  const { data, error } = await supabase.rpc('complaint_auto_reply_save', {
+    p_text: String(text || '').trim().slice(0, 600),
+    p_on: Boolean(on),
+  })
+
+  if (error) throw error
+  return data
 }
