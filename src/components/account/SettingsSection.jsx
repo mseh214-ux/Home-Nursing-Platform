@@ -98,7 +98,7 @@ function SettingsSection({ user, ar, onSignOut }) {
         <h2>{L('اللغة', 'Language')}</h2>
         <div className="dash-tabs">
           <button type="button" className={`dash-tab${lang === 'ar' ? ' active' : ''}`} onClick={() => setLang('ar')}>
-            العربية
+            {L('العربية', 'Arabic')}
           </button>
           <button type="button" className={`dash-tab${lang === 'en' ? ' active' : ''}`} onClick={() => setLang('en')}>
             English

@@ -230,7 +230,7 @@ function AuthPage({ mode }) {
                   <select value={governorate} onChange={(e) => setGovernorate(e.target.value)}>
                     <option value="">{t('اختار المحافظة')}</option>
                     {GOVERNORATES.map((g) => (
-                      <option key={g} value={g}>{g}</option>
+                      <option key={g} value={g}>{t(g)}</option>
                     ))}
                   </select>
                 </label>

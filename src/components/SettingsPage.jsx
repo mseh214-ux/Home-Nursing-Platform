@@ -191,7 +191,7 @@ function SettingsPage() {
           value={lang}
           onChange={setLang}
           options={[
-            { value: 'ar', label: 'العربية' },
+            { value: 'ar', label: t('العربية') },
             { value: 'en', label: 'English' },
           ]}
         />

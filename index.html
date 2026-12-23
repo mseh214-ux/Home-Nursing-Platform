@@ -2,6 +2,15 @@
 <html lang="ar" dir="rtl">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      /* اللغة المحفوظة تتطبق قبل الرسم، فالتحميل يظهر بلغة الصفحة نفسها */
+      try {
+        if (localStorage.getItem('lang') === 'en') {
+          document.documentElement.lang = 'en'
+          document.documentElement.dir = 'ltr'
+        }
+      } catch (e) {}
+    </script>
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -76,6 +85,18 @@
         letter-spacing: 2px;
         font-size: 18px;
       }
+      #boot-loader .boot-sub-en {
+        display: none;
+      }
+
+      html[lang='en'] #boot-loader .boot-sub-ar {
+        display: none;
+      }
+
+      html[lang='en'] #boot-loader .boot-sub-en {
+        display: inline;
+      }
+
       #boot-loader .boot-sub {
         color: rgba(27, 43, 63, 0.55);
         font-size: 12.5px;
@@ -122,7 +143,7 @@
       <div class="boot-inner">
         <span class="boot-ring"></span>
         <span class="boot-word">Medcare</span>
-        <span class="boot-sub">لحظة...</span>
+        <span class="boot-sub"><span class="boot-sub-ar">لحظة...</span><span class="boot-sub-en">One moment...</span></span>
       </div>
     </div>
     <div id="root"></div>
