@@ -150,3 +150,16 @@ export async function deleteReview(id) {
   const { error } = await supabase.from('reviews').delete().eq('id', id)
   if (error) throw error
 }
+
+/* the day a review was written, the way it is shown under it on the site */
+export function reviewDate(iso, ar) {
+  try {
+    const date = new Date(iso)
+    if (Number.isNaN(date.getTime())) return ''
+    const options = { day: 'numeric', month: 'long' }
+    if (date.getFullYear() !== new Date().getFullYear()) options.year = 'numeric'
+    return date.toLocaleDateString(ar ? 'ar-EG' : 'en-GB', options)
+  } catch (e) {
+    return ''
+  }
+}

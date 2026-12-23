@@ -2195,6 +2195,19 @@ a {
   font-size: 20px;
 }
 
+/* the day the review was written, kept quiet under the stars */
+.review-date {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: #6b7b88;
+  opacity: 0.9;
+}
+
+[data-theme='dark'] .review-date {
+  color: #9fb0bd;
+}
+
 .review-card p {
   line-height: 1.8;
   color: var(--muted);

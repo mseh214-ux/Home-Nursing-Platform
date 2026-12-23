@@ -4,7 +4,7 @@ import Navbar from './Navbar'
 import Footer from './Footer'
 import BottomBar from './BottomBar'
 import ChatBot from './ChatBot'
-import { listReviews } from '../lib/reviews'
+import { listReviews, reviewDate } from '../lib/reviews'
 import logoMark from '../assets/logo-mark.png'
 
 /* every review on one page; the home page shows only the newest two */
@@ -67,6 +67,9 @@ function AllReviewsPage() {
                 <div className="review-rating">
                   {'★'.repeat(review.rating)}
                   {'☆'.repeat(5 - review.rating)}
+                  {review.created_at && (
+                    <span className="review-date">{reviewDate(review.created_at, lang === 'ar')}</span>
+                  )}
                 </div>
 
                 <p>{review.comment}</p>

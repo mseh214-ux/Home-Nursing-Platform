@@ -5,6 +5,7 @@ import { toast } from '../lib/toast'
 import {
   createReview,
   deleteReview,
+  reviewDate,
   listReviews,
   requestAutoReply,
   updateReview,
@@ -348,6 +349,9 @@ function Reviews() {
         <div className="review-rating">
           {'★'.repeat(review.rating)}
           {'☆'.repeat(5 - review.rating)}
+          {review.created_at && (
+            <span className="review-date">{reviewDate(review.created_at, lang === 'ar')}</span>
+          )}
         </div>
 
         <p>{review.comment}</p>
