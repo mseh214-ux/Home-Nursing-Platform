@@ -199,7 +199,13 @@ function SupportPage() {
           </label>
 
           <button type="submit" className="main-button support-submit" disabled={sending}>
-            {sending ? t('بنبعت...') : t('ابعت الشكوى')}
+            {sending
+              ? t('بنبعت...')
+              : kind === 'inquiry'
+                ? t('أبعت الاستفسار')
+                : kind === 'support'
+                  ? t('أبعت طلب الدعم')
+                  : t('أبعت الشكوى')}
             <span> ← </span>
           </button>
         </form>
