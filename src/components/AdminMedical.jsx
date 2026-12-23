@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { toast } from '../lib/toast'
+import AdminNurseAccounts from './AdminNurseAccounts'
 import {
   activeMedications,
   allergyAlerts,
@@ -355,6 +356,7 @@ function AdminMedical() {
   const [filter, setFilter] = useState('')
   const [loading, setLoading] = useState(true)
   const [selected, setSelected] = useState(null)
+  const [tab, setTab] = useState('files')
 
   const load = (nextFilter) => {
     if (!supabase) { setLoading(false); return }
@@ -371,6 +373,21 @@ function AdminMedical() {
 
   useEffect(() => { load() }, [])
 
+  if (tab === 'accounts') {
+    return (
+      <section className="admin-section">
+        <div className="admin-head">
+          <h2>حسابات الممرضات</h2>
+        </div>
+        <div className="dash-tabs med-admin-filters">
+          <button type="button" className="dash-tab" onClick={() => setTab('files')}>الملفات الطبية</button>
+          <button type="button" className="dash-tab active" onClick={() => setTab('accounts')}>حسابات الممرضات</button>
+        </div>
+        <AdminNurseAccounts />
+      </section>
+    )
+  }
+
   return (
     <section className="admin-section">
       <div className="admin-head">
@@ -385,6 +402,11 @@ function AdminMedical() {
           />
           <button type="button" onClick={load}>بحث</button>
         </div>
+      </div>
+
+      <div className="dash-tabs med-admin-filters">
+        <button type="button" className="dash-tab active" onClick={() => setTab('files')}>الملفات الطبية</button>
+        <button type="button" className="dash-tab" onClick={() => setTab('accounts')}>حسابات الممرضات</button>
       </div>
 
       <div className="dash-tabs med-admin-filters">

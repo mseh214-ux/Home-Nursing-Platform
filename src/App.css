@@ -15039,3 +15039,146 @@ html[data-fontsize='large'] .app footer {
     padding: 0;
   }
 }
+
+/* بوابة الممرضة وحساباتها */
+.nurse-page {
+  min-height: 100vh;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding: 24px 18px 60px;
+  background: var(--bg, #f4f8f9);
+}
+
+.nurse-card {
+  width: min(420px, 100%);
+  margin: 8vh auto 0;
+  display: grid;
+  gap: 14px;
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+}
+
+.nurse-card h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--heading);
+}
+
+.nurse-wide {
+  width: min(1100px, 100%);
+  margin: 0 auto;
+}
+
+.nurse-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.nurse-head h1 {
+  margin: 0;
+  font-size: 1.2rem;
+  color: var(--heading);
+}
+
+.nurse-sub {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--heading);
+}
+
+.nurse-patients {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nurse-patient {
+  width: 100%;
+  display: grid;
+  gap: 5px;
+  justify-items: start;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  cursor: pointer;
+  text-align: start;
+}
+
+.nurse-patient strong {
+  color: var(--heading);
+  font-size: 0.95rem;
+}
+
+.nurse-patient small {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.nurse-patient em {
+  font-style: normal;
+  font-size: 0.75rem;
+  color: #9c2c20;
+}
+
+.nurse-file {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+}
+
+.nurse-cred {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--teal-dark);
+  border-radius: 14px;
+  background: rgba(15, 122, 108, 0.07);
+}
+
+.nurse-cred-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 0.9rem;
+}
+
+.nurse-cred-row code {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.nurse-cred-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.nurse-acc-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.nurse-acc-actions input {
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 0.85rem;
+}

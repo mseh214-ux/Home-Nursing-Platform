@@ -13,6 +13,7 @@ import Reviews from './components/Reviews'
 import AppDownload from './components/AppDownload'
 import Faq from './components/Faq'
 import Admin from './components/Admin'
+import NursePortal from './components/NursePortal'
 import BottomBar from './components/BottomBar'
 import ChatBot from './components/ChatBot'
 import Toaster from './components/Toaster'
@@ -119,6 +120,7 @@ function App() {
   const isTeamPage = path === '/team'
   const teamMemberMatch = path.match(/^\/team\/([^/]+)$/)
   const isAccountPage = /^\/account(\/[a-z-]+)?$/.test(path)
+  const isNursePage = path === '/nurse' || path.startsWith('/nurse/')
 
   if (siteConfig.maintenance.on && !isAdminPage) {
     return (
@@ -151,6 +153,15 @@ function App() {
     return (
       <LangProvider>
         <ReviewPage />
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (isNursePage) {
+    return (
+      <LangProvider>
+        <NursePortal />
         <Toaster />
       </LangProvider>
     )
