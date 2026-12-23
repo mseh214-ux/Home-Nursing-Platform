@@ -49,12 +49,13 @@ export default function TeamMemberPage({ slug }) {
 
   useEffect(() => {
     if (!member) return
+    const role = member.job_title || member.credentials
     const title = ar
-      ? `${member.name}${member.credentials ? ` - ${member.credentials}` : ''} | فريق ميدكير`
-      : `${member.name}${member.credentials ? ` - ${member.credentials}` : ''} | Medcare team`
+      ? `${member.name}${role ? ` - ${role}` : ''} | فريق ميدكير`
+      : `${member.name}${role ? ` - ${role}` : ''} | Medcare team`
     document.title = title
 
-    const bits = [member.name, member.credentials]
+    const bits = [member.name, member.job_title, member.credentials]
     if (member.experience_years) {
       bits.push(ar ? `${member.experience_years} سنة خبرة` : `${member.experience_years} years of experience`)
     }
@@ -104,6 +105,8 @@ export default function TeamMemberPage({ slug }) {
 
             <h1>{member.name}</h1>
 
+            {member.job_title ? <p className="team-member-job">{member.job_title}</p> : null}
+
             {member.credentials ? <p className="team-member-cred">{member.credentials}</p> : null}
 
             {member.experience_years ? (
@@ -114,9 +117,47 @@ export default function TeamMemberPage({ slug }) {
 
             {member.bio ? <p className="team-member-bio">{member.bio}</p> : null}
 
+            {(() => {
+              const facts = []
+              if (member.specialty) facts.push({ label: ar ? 'التخصص التمريضي' : 'Nursing specialty', value: member.specialty })
+              if (Array.isArray(member.categories) && member.categories.length)
+                facts.push({ label: ar ? 'التصنيفات' : 'Categories', list: member.categories.map((c) => t(c)) })
+              if (Array.isArray(member.languages) && member.languages.length)
+                facts.push({ label: ar ? 'اللغات' : 'Languages', list: member.languages })
+              if (Array.isArray(member.areas) && member.areas.length)
+                facts.push({ label: ar ? 'مناطق العمل' : 'Areas covered', list: member.areas })
+              if (Array.isArray(member.services) && member.services.length)
+                facts.push({ label: ar ? 'الخدمات' : 'Services', list: member.services })
+
+              if (facts.length === 0) return null
+
+              return (
+                <dl className="team-member-facts">
+                  {facts.map((fact) => (
+                    <div key={fact.label} className="team-member-fact">
+                      <dt>{fact.label}</dt>
+                      <dd>
+                        {fact.list ? (
+                          <span className="team-member-chips">
+                            {fact.list.map((item) => (
+                              <span key={item} className="team-tag" dir="auto">
+                                {item}
+                              </span>
+                            ))}
+                          </span>
+                        ) : (
+                          <span dir="auto">{fact.value}</span>
+                        )}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )
+            })()}
+
             {certs.length > 0 ? (
               <section className="team-member-certs">
-                <h2>{ar ? 'الشهادات' : 'Certificates'}</h2>
+                <h2>{ar ? 'الشهادات والدورات المعتمدة' : 'Certificates and courses'}</h2>
                 <ul>
                   {certs.map((cert, index) => {
                     const href = teamFileUrl(cert.path)

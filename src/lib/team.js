@@ -3,6 +3,18 @@
 
 import { supabase } from './supabase.js'
 
+/* تصنيفات الفريق المعتمدة — نفس التمانية اللي بتظهر في اللوحة وفي فلتر الموقع */
+export const TEAM_CATEGORIES = [
+  'تمريض عام',
+  'تمريض منزلي',
+  'رعاية كبار السن',
+  'رعاية حديثي الولادة',
+  'تمريض الحالات الحرجة',
+  'تمريض ما بعد العمليات',
+  'تمريض الجروح',
+  'تمريض الأطفال',
+]
+
 function fail(error) {
   const message = String((error && error.message) || '')
   if (message.includes('not-admin')) throw new Error('not-admin')
@@ -55,6 +67,12 @@ export async function saveNurse(row) {
     p_sort_order: Number(row.sort_order) || 100,
     p_phone: row.phone || null,
     p_certificates: Array.isArray(row.certificates) ? row.certificates : [],
+    p_job_title: row.job_title || null,
+    p_specialty: row.specialty || null,
+    p_languages: Array.isArray(row.languages) ? row.languages : [],
+    p_areas: Array.isArray(row.areas) ? row.areas : [],
+    p_services: Array.isArray(row.services) ? row.services : [],
+    p_categories: Array.isArray(row.categories) ? row.categories : [],
   })
   if (error) fail(error)
   return data

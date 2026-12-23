@@ -11,6 +11,7 @@ import {
   removeTeamFile,
   teamFileOk,
   teamFileUrl,
+  TEAM_CATEGORIES,
 } from '../lib/team'
 
 /* فريق التمريض في اللوحة: إضافة وتعديل وصورة ومؤهلات وسنوات خبرة، ومفتاح
@@ -28,6 +29,66 @@ const EMPTY = {
   sort_order: 100,
   is_example: false,
   certificates: [],
+  job_title: '',
+  specialty: '',
+  languages: [],
+  areas: [],
+  services: [],
+  categories: [],
+}
+
+/* قايمة قيم بيضيفها ويشيلها كشرائح، عشان تفضل نضيفة للفلترة */
+function ChipField({ label, hint, values, onChange, placeholder }) {
+  const { t } = useLang()
+  const [draft, setDraft] = useState('')
+  const list = Array.isArray(values) ? values : []
+
+  const add = () => {
+    const value = draft.trim()
+    if (!value) return
+    if (!list.includes(value)) onChange([...list, value])
+    setDraft('')
+  }
+
+  return (
+    <div className="settings-field nb-wide chip-field">
+      <span>{label}</span>
+      {hint ? <small className="settings-note">{hint}</small> : null}
+      {list.length > 0 ? (
+        <div className="chip-row">
+          {list.map((value) => (
+            <span key={value} className="chip">
+              {value}
+              <button
+                type="button"
+                onClick={() => onChange(list.filter((item) => item !== value))}
+                aria-label={t('حذف')}
+              >
+                ×
+              </button>
+            </span>
+          ))}
+        </div>
+      ) : null}
+      <div className="chip-add">
+        <input
+          type="text"
+          value={draft}
+          placeholder={placeholder}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              add()
+            }
+          }}
+        />
+        <button type="button" className="chip-add-btn" onClick={add}>
+          + {t('إضافة')}
+        </button>
+      </div>
+    </div>
+  )
 }
 
 export default function AdminTeam() {
@@ -286,6 +347,26 @@ export default function AdminTeam() {
                 />
               </label>
 
+              <label className="settings-field">
+                <span>{t('المسمى الوظيفي')}</span>
+                <input
+                  type="text"
+                  value={form.job_title || ''}
+                  onChange={(e) => set('job_title', e.target.value)}
+                  placeholder={t('مثال: ممرض منزلي')}
+                />
+              </label>
+
+              <label className="settings-field">
+                <span>{t('التخصص التمريضي')}</span>
+                <input
+                  type="text"
+                  value={form.specialty || ''}
+                  onChange={(e) => set('specialty', e.target.value)}
+                  placeholder={t('مثال: رعاية كبار السن')}
+                />
+              </label>
+
               <label className="settings-field nb-wide">
                 <span>{t('المؤهلات')}</span>
                 <input
@@ -295,6 +376,60 @@ export default function AdminTeam() {
                   placeholder={t('مثال: بكالوريوس تمريض · ترخيص نقابة التمريض')}
                 />
               </label>
+
+              <div className="settings-field nb-wide team-cats">
+                <span>{t('تصنيفات الفريق')}</span>
+                <small className="settings-note">
+                  {t('اختار تصنيف أو أكتر، والزائر بيفلتر بيهم في صفحة الفريق.')}
+                </small>
+                <div className="cat-row">
+                  {TEAM_CATEGORIES.map((cat) => {
+                    const on = (form.categories || []).includes(cat)
+                    return (
+                      <button
+                        type="button"
+                        key={cat}
+                        className={`cat-chip${on ? ' is-on' : ''}`}
+                        aria-pressed={on}
+                        onClick={() =>
+                          set(
+                            'categories',
+                            on
+                              ? (form.categories || []).filter((item) => item !== cat)
+                              : [...(form.categories || []), cat]
+                          )
+                        }
+                      >
+                        {t(cat)}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+
+              <ChipField
+                label={t('اللغات')}
+                hint={t('مثال: العربية، الإنجليزية.')}
+                values={form.languages}
+                onChange={(next) => set('languages', next)}
+                placeholder={t('اكتب لغة واضغط إضافة')}
+              />
+
+              <ChipField
+                label={t('مناطق العمل المتاحة')}
+                hint={t('المناطق اللي العضو بيغطيها؛ الزائر بيفلتر بيها في صفحة الفريق.')}
+                values={form.areas}
+                onChange={(next) => set('areas', next)}
+                placeholder={t('مثال: مدينة نصر')}
+              />
+
+              <ChipField
+                label={t('الخدمات التي يستطيع تقديمها')}
+                hint={t('مثال: حقن ومحاليل، غيار جروح.')}
+                values={form.services}
+                onChange={(next) => set('services', next)}
+                placeholder={t('اكتب خدمة واضغط إضافة')}
+              />
 
               <div className="settings-field nb-wide team-upload">
                 <span>{t('الصورة')}</span>
