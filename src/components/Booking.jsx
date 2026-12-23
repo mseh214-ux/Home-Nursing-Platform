@@ -361,28 +361,30 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
     }
   }
 
-  async function turnOnNotifications(code) {
-    if (!code) return
-    setPushState('loading')
-    try {
-      await enablePatientPush(code)
-      setPushState('on')
-      toast.success(
-        lang === 'ar' ? 'الإشعارات اتفعّلت' : 'Notifications are on',
-        lang === 'ar'
-          ? 'هنبلغك أول ما حالة الطلب تتغير'
-          : 'We will tell you when the request status changes'
-      )
-    } catch (e) {
-      setPushState('denied')
-      toast.info(
-        lang === 'ar' ? 'مقدرناش نفعّل الإشعارات' : 'Could not turn on notifications',
-        lang === 'ar'
-          ? 'تقدر تتابع الطلب بالكود من صفحة متابعة الطلب'
-          : 'You can still follow the request with your code'
-      )
+  /* notifications for this request switch themselves on: once the code is on
+     screen the device is subscribed quietly and the row is keyed to the code.
+     If the person has notifications switched off for this site, all that is
+     left is one quiet line saying so. */
+  useEffect(() => {
+    if (!result || !result.code) return
+    if (!pushSupported()) return
+    let alive = true
+
+    const run = async () => {
+      try {
+        await enablePatientPush(result.code)
+        if (alive) setPushState('on')
+      } catch (e) {
+        const denied = String((e && e.message) || '') === 'permission-denied'
+        if (alive && denied) setPushState('denied')
+      }
     }
-  }
+
+    run()
+    return () => {
+      alive = false
+    }
+  }, [result])
 
   /* after the request is saved, bring the code card into view so it is the
      first thing the patient sees, instead of leaving them at the form */
@@ -479,19 +481,10 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
                   {t('تابع حالة الطلب')} ←
                 </a>
 
-                {pushSupported() && pushState !== 'on' && (
-                  <button
-                    type="button"
-                    className="success-notify"
-                    onClick={() => turnOnNotifications(result.code)}
-                    disabled={pushState === 'loading'}
-                  >
-                    {pushState === 'loading'
-                      ? t('بنجهز الإشعارات...')
-                      : pushState === 'denied'
-                        ? t('الإشعارات مقفولة من المتصفح')
-                        : t('بلّغني لما حالة الطلب تتغير')}
-                  </button>
+                {pushSupported() && pushState === 'denied' && (
+                  <p className="success-notify-off">
+                    {t('الإشعارات مقفولة من إعدادات المتصفح. تقدر تتابع الطلب بالكود في أي وقت.')}
+                  </p>
                 )}
 
                 {pushState === 'on' && (
