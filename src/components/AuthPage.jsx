@@ -172,6 +172,10 @@ function AuthPage({ mode }) {
               {t('بعتنا كود من 6 أرقام على الإيميل ده. اكتب الكود تحت وهنفعّل حسابك على طول. لو مش لاقي الرسالة بص في الـ Spam.')}
             </p>
 
+            <p className="auth-sent-hint">
+              {t('ولو الرسالة فيها لينك، اضغط عليه وهيفعّل حسابك على طول من غير كود.')}
+            </p>
+
             <form className="auth-code-form" onSubmit={confirmCode} noValidate>
               <label className="auth-field auth-code-field">
                 <span>{t('كود التأكيد')}</span>
