@@ -29,6 +29,7 @@ import NotFoundPage from './components/NotFoundPage'
 import AccountPage from './components/AccountPage'
 import SupportPage from './components/SupportPage'
 import TeamPage from './components/TeamPage'
+import TeamMemberPage from './components/TeamMemberPage'
 import { Analytics } from '@vercel/analytics/react'
 import { refreshPushSubscription } from './lib/push'
 import { loadSiteConfig, prettyPhone, telHref, useSiteConfig, waHref } from './lib/siteSettings'
@@ -116,6 +117,7 @@ function App() {
   const isLoginPage = path === '/login'
   const isPrivacyPage = path === '/privacy'
   const isTeamPage = path === '/team'
+  const teamMemberMatch = path.match(/^\/team\/([^/]+)$/)
   const isAccountPage = /^\/account(\/[a-z-]+)?$/.test(path)
 
   if (siteConfig.maintenance.on && !isAdminPage) {
@@ -158,6 +160,21 @@ function App() {
     return (
       <LangProvider>
         <AccountPage />
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (teamMemberMatch) {
+    let memberSlug = teamMemberMatch[1]
+    try {
+      memberSlug = decodeURIComponent(memberSlug)
+    } catch (e) {
+      /* اللينك ممكن يكون متشفر بشكل غلط، بنستخدمه زي ما هو */
+    }
+    return (
+      <LangProvider>
+        <TeamMemberPage slug={memberSlug} />
         <Toaster />
       </LangProvider>
     )

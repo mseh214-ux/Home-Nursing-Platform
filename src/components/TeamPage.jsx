@@ -70,6 +70,7 @@ export default function TeamPage() {
         <ul className="team-grid">
           {rows.map((n) => (
             <li key={n.id} className="team-card">
+              <a className="team-card-link" href={`/team/${encodeURIComponent(n.slug || n.id)}`}>
               {n.photo_url ? (
                 <img className="team-photo" src={n.photo_url} alt={n.name || ''} loading="lazy" />
               ) : (
@@ -116,6 +117,7 @@ export default function TeamPage() {
                   </ul>
                 </div>
               ) : null}
+              </a>
             </li>
           ))}
         </ul>

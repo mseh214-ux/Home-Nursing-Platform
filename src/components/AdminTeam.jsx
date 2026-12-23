@@ -352,6 +352,14 @@ export default function AdminTeam() {
                           onChange={(e) => setCert(index, 'title', e.target.value)}
                         />
 
+                        <input
+                          type="text"
+                          className="team-cert-issuer"
+                          value={cert.issuer || ''}
+                          placeholder={t('الجهة المانحة')}
+                          onChange={(e) => setCert(index, 'issuer', e.target.value)}
+                        />
+
                         {cert.path ? (
                           <a
                             className="team-cert-file"
@@ -395,7 +403,7 @@ export default function AdminTeam() {
                   onClick={() =>
                     setForm((prev) => ({
                       ...prev,
-                      certificates: [...prev.certificates, { title: '', path: '', type: 'image' }],
+                      certificates: [...prev.certificates, { title: '', issuer: '', path: '', type: 'image' }],
                     }))
                   }
                 >

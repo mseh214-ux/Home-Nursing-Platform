@@ -21,6 +21,17 @@ export async function publicTeam() {
   }
 }
 
+export async function publicTeamMember(slug) {
+  if (!supabase || !slug) return null
+  try {
+    const { data, error } = await supabase.rpc('public_team_member', { p_slug: slug })
+    if (error) return null
+    return data && data.id ? data : null
+  } catch (e) {
+    return null
+  }
+}
+
 export async function adminNursesList() {
   if (!supabase) throw new Error('not-configured')
   const { data, error } = await supabase.rpc('admin_nurses_list')

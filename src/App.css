@@ -13518,6 +13518,14 @@ html[data-fontsize='large'] .app footer {
   font: inherit;
 }
 
+.team-cert-issuer {
+  flex: 1 1 150px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  font: inherit;
+}
+
 .team-cert-file {
   font-size: 12px;
   color: #0f766e;
@@ -13665,5 +13673,186 @@ html[data-fontsize='large'] .app footer {
   .crop-frame {
     width: 220px;
     height: 220px;
+  }
+}
+
+
+/* ------------------------------------------- كارت الفريق بيفتح صفحة العضو */
+.team-card-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 14px;
+}
+
+.team-card {
+  transition: box-shadow 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+}
+
+.team-card:hover,
+.team-card:focus-within {
+  border-color: #0f766e;
+  box-shadow: 0 12px 26px rgba(6, 32, 40, 0.14);
+  transform: translateY(-2px);
+}
+
+.team-card-link:focus-visible {
+  outline: 3px solid #0f766e;
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------------- صفحة عضو الفريق /team/<slug> */
+.team-member-page {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 28px 18px 60px;
+}
+
+.team-member-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.team-member-wrap .dash-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #0f766e;
+  text-decoration: none;
+  font-weight: 700;
+  align-self: flex-start;
+}
+
+.team-member-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 22px;
+  padding: 28px 24px 26px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(6, 32, 40, 0.08);
+}
+
+.team-member-photo {
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #e6f4f1;
+  color: #0f766e;
+  font-size: 42px;
+  font-weight: 800;
+}
+
+.team-member-card h1 {
+  margin: 14px 0 6px;
+  font-size: 28px;
+  color: var(--heading, #0b2b33);
+}
+
+.team-member-cred {
+  margin: 0 0 10px;
+  color: #475569;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.team-member-bio {
+  margin: 16px auto 0;
+  max-width: 620px;
+  color: #334155;
+  font-size: 15px;
+  line-height: 1.9;
+  text-align: start;
+  white-space: pre-line;
+}
+
+.team-member-certs {
+  margin: 22px auto 0;
+  max-width: 620px;
+  text-align: start;
+}
+
+.team-member-certs h2 {
+  margin: 0 0 10px;
+  font-size: 17px;
+  color: var(--heading, #0b2b33);
+}
+
+.team-member-certs ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.team-member-certs li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.team-member-cert-title {
+  font-weight: 700;
+  color: #0b2b33;
+}
+
+.team-member-cert-issuer {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.team-member-certs li a {
+  margin-inline-start: auto;
+  color: #0f766e;
+  font-weight: 700;
+  font-size: 13px;
+  text-decoration: underline;
+}
+
+.team-member-cta {
+  display: inline-block;
+  margin-top: 26px;
+  padding: 12px 26px;
+  border-radius: 12px;
+  background: #0f766e;
+  color: #fff;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+@media (max-width: 480px) {
+  .team-member-page {
+    padding: 18px 14px 90px;
+  }
+
+  .team-member-card {
+    padding: 22px 16px 22px;
+  }
+
+  .team-member-card h1 {
+    font-size: 23px;
+  }
+
+  .team-member-photo {
+    width: 116px;
+    height: 116px;
+    font-size: 34px;
+  }
+
+  .team-member-cta {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
   }
 }
