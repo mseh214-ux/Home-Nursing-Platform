@@ -10738,6 +10738,10 @@ html[data-fontsize='large'] .app footer {
   padding: 18px 14px;
   background: #ffffff;
   border-inline-end: 1px solid var(--line);
+  /* الشريط نفسه ثابت في مكانه: البراند فوق، وعناصر التنقل بتتزحلق جواه
+     لو أطول من الشاشة، فأي قسم في آخر القايمة بيوصل له */
+  overflow: hidden;
+  min-height: 0;
 }
 
 .admin-nav-brand {
@@ -10759,6 +10763,12 @@ html[data-fontsize='large'] .app footer {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding-inline-end: 4px;
 }
 
 .admin-nav-link {
@@ -10864,6 +10874,7 @@ html[data-fontsize='large'] .app footer {
     height: auto;
     flex-direction: row;
     align-items: center;
+    overflow: visible;
     padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
     border-inline-end: none;
     border-top: 1px solid var(--line);
@@ -10877,8 +10888,11 @@ html[data-fontsize='large'] .app footer {
   .admin-nav-links {
     flex-direction: row;
     width: 100%;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: 2px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-inline-end: 0;
   }
 
   .admin-nav-link {

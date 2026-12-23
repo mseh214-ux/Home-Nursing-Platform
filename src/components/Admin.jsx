@@ -592,6 +592,30 @@ function Admin() {
   const [complaintDraftBusy, setComplaintDraftBusy] = useState('')
   const [newBooking, setNewBooking] = useState(false)
 
+  /* القسم المفتوح يفضل ظاهر في الشريط الجانبي، حتى لو القايمة أطول من الشاشة.
+     بيتشغّل مرة عند الفتح، وكل ما المستخدم يرجع لصفحة بالزرار بتاع المتصفح. */
+  useEffect(() => {
+    const reveal = () => {
+      const list = document.querySelector('.admin-nav-links')
+      const active = list && list.querySelector('.admin-nav-link.active')
+      if (!list || !active) return
+      const box = list.getBoundingClientRect()
+      const item = active.getBoundingClientRect()
+      if (item.top < box.top) {
+        list.scrollTop -= box.top - item.top + 8
+      } else if (item.bottom > box.bottom) {
+        list.scrollTop += item.bottom - box.bottom + 8
+      }
+    }
+
+    const timer = setTimeout(reveal, 60)
+    window.addEventListener('popstate', reveal)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('popstate', reveal)
+    }
+  }, [])
+
   const load = useCallback(async () => {
     setLoadingList(true)
     try {
