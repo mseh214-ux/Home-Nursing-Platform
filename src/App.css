@@ -9753,3 +9753,19 @@ html[data-fontsize='large'] .app footer {
 .booking.is-checkout .booking-info {
   display: none;
 }
+
+/* checkout on a wide screen: one centred column, options stacked */
+.booking.is-checkout .booking-container {
+  grid-template-columns: 1fr;
+  max-width: 760px;
+}
+
+.booking-pay .nurse-choice.pay-choice {
+  grid-template-columns: 1fr;
+}
+
+/* auto margins stop a grid item stretching, which left the checkout narrow */
+.booking.is-checkout .booking-form {
+  margin: 0;
+  width: 100%;
+}
