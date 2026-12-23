@@ -24,7 +24,7 @@ const escapeHtml = (value) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
 
-function head({ title, description, ogDescription = description, url, jsonLd }) {
+function head({ title, description, ogDescription = description, url, jsonLd, image }) {
   let html = template
 
   html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`)
@@ -44,9 +44,17 @@ function head({ title, description, ogDescription = description, url, jsonLd }) 
     `$1${escapeHtml(ogDescription)}$2`
   )
 
+  if (image) {
+    html = html.replace(
+      /(<meta\s+property="og:image"\s+content=")[\s\S]*?(")/,
+      `$1${escapeHtml(image)}$2`
+    )
+  }
+
   const extra = [
     `<link rel="canonical" href="${url}" />`,
     `<meta property="og:url" content="${url}" />`,
+    ...(image ? [`<meta name="twitter:card" content="summary_large_image" />`] : []),
     ...jsonLd.map(
       (data) =>
         `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`
@@ -348,6 +356,77 @@ writeFileSync(resolve(dist, '404.html'), notFoundHtml)
 mkdirSync(resolve(dist, 'admin'), { recursive: true })
 writeFileSync(resolve(dist, 'admin', 'index.html'), adminHtml)
 
+
+/* صفحة لكل عضو فريق منشور: اللينك اللي بيتشارك لازم يبان فيه اسمه ووصفه.
+   البيانات بتتجاب وقت البناء من نفس الدالة العامة اللي الصفحة بتقرأ منها،
+   ولو الاتصال فشل البناء بيكمل عادي من غير الصفحات دي. */
+const SUPABASE_URL = 'https://ddemrmelqrelbikhzoxd.supabase.co'
+const SUPABASE_KEY = 'sb_publishable_5REeJUkChR3LNUQSyByrEw_cyLGHTMe'
+let teamMembers = []
+try {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/public_team`, {
+    method: 'POST',
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json',
+      'Accept-Profile': 'public',
+      'Content-Profile': 'public',
+    },
+    body: '{}',
+  })
+  if (res.ok) {
+    const rows = await res.json()
+    teamMembers = Array.isArray(rows) ? rows.filter((row) => row && row.slug) : []
+  }
+} catch (e) {
+  teamMembers = []
+}
+
+const teamMemberUrls = []
+
+for (const member of teamMembers) {
+  const url = `${SITE}/team/${encodeURIComponent(member.slug)}`
+  const title = `${member.name}${member.credentials ? ` - ${member.credentials}` : ''} | فريق ميدكير`
+  const bits = [member.name, member.credentials]
+  if (member.experience_years) bits.push(`${member.experience_years} سنة خبرة`)
+  if (member.bio) bits.push(String(member.bio).replace(/\s+/g, ' ').trim())
+  const description = bits.filter(Boolean).join(' - ').slice(0, 158)
+
+  const html = head({
+    title,
+    description,
+    url,
+    image: member.photo_url || undefined,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Person',
+        name: member.name,
+        jobTitle: member.credentials || 'Nurse',
+        description,
+        url,
+        ...(member.photo_url ? { image: member.photo_url } : {}),
+        worksFor: { '@type': 'MedicalBusiness', name: BUSINESS, url: homeUrl },
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: homeUrl },
+          { '@type': 'ListItem', position: 2, name: 'الفريق', item: `${SITE}/team` },
+          { '@type': 'ListItem', position: 3, name: member.name, item: url },
+        ],
+      },
+    ],
+  })
+
+  const dir = resolve(dist, 'team', member.slug)
+  mkdirSync(dir, { recursive: true })
+  writeFileSync(resolve(dir, 'index.html'), html)
+  teamMemberUrls.push(url)
+}
+
 /* sitemap + robots */
 const today = new Date().toISOString().slice(0, 10)
 const urls = [
@@ -358,6 +437,11 @@ const urls = [
   ...services.map(
     (service) =>
       `  <url><loc>${SITE}/services/${service.slug}</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`
+  ),
+  `  <url><loc>${SITE}/team</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>`,
+  ...teamMemberUrls.map(
+    (url) =>
+      `  <url><loc>${url}</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>`
   ),
 ]
 
