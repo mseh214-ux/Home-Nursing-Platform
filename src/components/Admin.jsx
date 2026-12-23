@@ -13,7 +13,6 @@ import {
   deleteBooking,
   saveBookingNotes,
   listStatusEvents,
-  saveBookingMoney,
   STATUSES,
   STATUS_LABEL,
 } from '../lib/bookings'
@@ -28,8 +27,6 @@ import {
   setReviewReply,
 } from '../lib/reviews'
 import AdminBanners from './AdminBanners'
-import AdminFinance from './AdminFinance'
-import { addPayment, listPayments, removePayment } from '../lib/finance'
 
 function formatWhen(value) {
   if (!value) return ''
@@ -137,38 +134,6 @@ function BookingDetail({ booking, onClose, onNotesSaved }) {
   const [events, setEvents] = useState(null)
   const [notes, setNotes] = useState(booking.admin_notes || '')
   const [saving, setSaving] = useState(false)
-  const [money, setMoney] = useState({
-    price: booking.price ?? '',
-    urgent_fee: booking.urgent_fee ?? '',
-    discount: booking.discount ?? '',
-    paid_amount: booking.paid_amount ?? '',
-    payment_method: booking.payment_method || '',
-    payment_status: booking.payment_status || 'unpaid',
-    nurse_name: booking.nurse_name || '',
-    nurse_wage: booking.nurse_wage ?? '',
-    extra_expenses: booking.extra_expenses ?? '',
-    rating: booking.rating ?? '',
-    refund_amount: booking.refund_amount ?? '',
-    refund_status: booking.refund_status || '',
-  })
-  const [savingMoney, setSavingMoney] = useState(false)
-  const [payments, setPayments] = useState([])
-  const [newPayment, setNewPayment] = useState({ amount: '', method: 'cash', note: '' })
-  const [savingPayment, setSavingPayment] = useState(false)
-
-  useEffect(() => {
-    let alive = true
-
-    listPayments(booking.id)
-      .then((rows) => {
-        if (alive) setPayments(rows)
-      })
-      .catch(() => {})
-
-    return () => {
-      alive = false
-    }
-  }, [booking.id])
 
   useEffect(() => {
     let alive = true
@@ -199,63 +164,6 @@ function BookingDetail({ booking, onClose, onNotesSaved }) {
 
     setSaving(false)
   }
-
-  async function recordPayment() {
-    const amount = Number(newPayment.amount)
-    if (!amount) return
-
-    setSavingPayment(true)
-    try {
-      await addPayment({
-        bookingId: booking.id,
-        amount,
-        method: newPayment.method,
-        note: newPayment.note,
-      })
-      const rows = await listPayments(booking.id)
-      setPayments(rows)
-      const total = rows.reduce((sum, row) => sum + Number(row.amount || 0), 0)
-      setMoney((prev) => ({ ...prev, paid_amount: total }))
-      onMoneySaved({ paid_amount: total })
-      setNewPayment({ amount: '', method: newPayment.method, note: '' })
-      toast.success(t('الدفعة اتسجلت'))
-    } catch (e) {
-      toast.error(t('مش قادر أسجل الدفعة'))
-    }
-    setSavingPayment(false)
-  }
-
-  async function dropPayment(id) {
-    try {
-      await removePayment(id)
-      const rows = await listPayments(booking.id)
-      setPayments(rows)
-      const total = rows.reduce((sum, row) => sum + Number(row.amount || 0), 0)
-      setMoney((prev) => ({ ...prev, paid_amount: total }))
-      onMoneySaved({ paid_amount: total })
-    } catch (e) {
-      toast.error(t('مش قادر أمسح الدفعة'))
-    }
-  }
-
-  async function saveMoney() {
-    setSavingMoney(true)
-
-    try {
-      await saveBookingMoney(booking.id, money)
-      toast.success(t('بيانات الحساب اتحفظت'))
-      onMoneySaved(money)
-    } catch (e) {
-      toast.error(t('مش قادر أحفظ بيانات الحساب'), t('جرب تاني بعد شوية'))
-    }
-
-    setSavingMoney(false)
-  }
-
-  const n = (v) => (v === '' || v === null || Number.isNaN(Number(v)) ? 0 : Number(v))
-  const moneyTotal = n(money.price) + n(money.urgent_fee) - n(money.discount)
-  const moneyLeft = moneyTotal - n(money.paid_amount)
-  const moneyNet = moneyTotal - n(money.nurse_wage) - n(money.extra_expenses) - moneyTotal * 0.2
 
   const mapUrl =
     booking.lat && booking.lng
@@ -408,137 +316,6 @@ function BookingDetail({ booking, onClose, onNotesSaved }) {
             {t('اعرض موقع المريض على الخريطة')}
           </a>
         )}
-
-        <div className="booking-money">
-          <h4>{t('بيانات الحساب والتنفيذ')}</h4>
-
-          <div className="booking-money-grid">
-            {[
-              ['price', t('سعر الخدمة')],
-              ['urgent_fee', t('رسوم الطلب العاجل')],
-              ['discount', t('الخصم')],
-              ['paid_amount', t('المبلغ المدفوع')],
-              ['nurse_wage', t('أجر الممرض')],
-              ['extra_expenses', t('مصروفات إضافية')],
-              ['refund_amount', t('المبلغ المسترد')],
-              ['rating', t('تقييم العميل (١-٥)')],
-            ].map(([key, label]) => (
-              <label key={key}>
-                <span>{label}</span>
-                <input
-                  type="number"
-                  min="0"
-                  step={key === 'rating' ? '1' : '0.01'}
-                  value={money[key]}
-                  onChange={(e) => setMoney({ ...money, [key]: e.target.value })}
-                />
-              </label>
-            ))}
-
-            <label>
-              <span>{t('الممرض المسؤول')}</span>
-              <input
-                type="text"
-                value={money.nurse_name}
-                onChange={(e) => setMoney({ ...money, nurse_name: e.target.value })}
-                placeholder={t('اسم الممرض اللي نفّذ الزيارة')}
-              />
-            </label>
-
-            <label>
-              <span>{t('طريقة الدفع')}</span>
-              <select
-                value={money.payment_method}
-                onChange={(e) => setMoney({ ...money, payment_method: e.target.value })}
-              >
-                <option value="">-</option>
-                <option value="cash">{t('كاش')}</option>
-                <option value="wallet">{t('محفظة إلكترونية')}</option>
-                <option value="card">{t('بطاقة')}</option>
-                <option value="transfer">{t('تحويل')}</option>
-              </select>
-            </label>
-
-            <label>
-              <span>{t('حالة الدفع')}</span>
-              <select
-                value={money.payment_status}
-                onChange={(e) => setMoney({ ...money, payment_status: e.target.value })}
-              >
-                <option value="unpaid">{t('غير مدفوع')}</option>
-                <option value="partial">{t('مدفوع جزئيًا')}</option>
-                <option value="paid">{t('مدفوع')}</option>
-                <option value="refunded">{t('مسترد')}</option>
-              </select>
-            </label>
-
-            <label>
-              <span>{t('حالة الاسترداد')}</span>
-              <select
-                value={money.refund_status}
-                onChange={(e) => setMoney({ ...money, refund_status: e.target.value })}
-              >
-                <option value="">-</option>
-                <option value="requested">{t('مطلوب')}</option>
-                <option value="approved">{t('معتمد')}</option>
-                <option value="rejected">{t('مرفوض')}</option>
-                <option value="done">{t('تم الاسترداد')}</option>
-              </select>
-            </label>
-          </div>
-
-          <p className="booking-money-sum">
-            {t('الإجمالي')}: {moneyTotal} · {t('المتبقي')}: {moneyLeft} · {t('صافي الربح')}: {moneyNet}
-          </p>
-
-          <button type="button" className="main-button" onClick={saveMoney} disabled={savingMoney}>
-            {savingMoney ? t('بيتحفظ...') : t('احفظ بيانات الحساب')}
-          </button>
-
-          <div className="booking-payments">
-            <h5>{t('سجل الدفعات')}</h5>
-
-            {payments.length > 0 && (
-              <ul>
-                {payments.map((row) => (
-                  <li key={row.id}>
-                    <strong dir="ltr">{Number(row.amount).toFixed(2)}</strong>
-                    <span>{t(row.method === 'wallet' ? 'محفظة إلكترونية' : row.method === 'card' ? 'بطاقة' : row.method === 'transfer' ? 'تحويل' : 'كاش')}</span>
-                    <small>{new Date(row.paid_at).toLocaleString('ar-EG')}</small>
-                    <button type="button" onClick={() => dropPayment(row.id)}>✕</button>
-                  </li>
-                ))}
-              </ul>
-            )}
-
-            <div className="booking-payment-form">
-              <input
-                type="number"
-                min="0"
-                step="0.01"
-                placeholder={t('المبلغ')}
-                value={newPayment.amount}
-                onChange={(e) => setNewPayment({ ...newPayment, amount: e.target.value })}
-              />
-              <select
-                value={newPayment.method}
-                onChange={(e) => setNewPayment({ ...newPayment, method: e.target.value })}
-              >
-                <option value="cash">{t('كاش')}</option>
-                <option value="wallet">{t('محفظة إلكترونية')}</option>
-                <option value="card">{t('بطاقة')}</option>
-                <option value="transfer">{t('تحويل')}</option>
-              </select>
-              <button type="button" onClick={recordPayment} disabled={savingPayment || !newPayment.amount}>
-                {savingPayment ? t('بيسجل...') : t('سجل دفعة')}
-              </button>
-            </div>
-
-            <p className="admin-finance-note">
-              {t('المدفوع وحالة الدفع بيتحدثوا تلقائيًا مع كل دفعة تتسجل.')}
-            </p>
-          </div>
-        </div>
 
         <div className="booking-detail-notes">
           <label htmlFor="admin-notes">{t('ملاحظات إدارية')}</label>
@@ -1358,12 +1135,6 @@ function Admin() {
         <BookingDetail
           booking={detail}
           onClose={() => setDetail(null)}
-          onMoneySaved={(fields) => {
-            setBookings((list) =>
-              list.map((row) => (row.id === detail.id ? { ...row, ...fields } : row))
-            )
-            setDetail((row) => (row ? { ...row, ...fields } : row))
-          }}
           onNotesSaved={(notes) => {
             setBookings((list) =>
               list.map((row) => (row.id === detail.id ? { ...row, admin_notes: notes } : row))
@@ -1548,7 +1319,6 @@ function Admin() {
       </section>
 
       <AdminBanners />
-      <AdminFinance />
     </section>
   )
 }
