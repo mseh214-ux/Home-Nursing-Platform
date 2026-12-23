@@ -104,4 +104,12 @@ function AllReviewsPage() {
   )
 }
 
+/* 1 تقييم، 2 تقييمين، 3–10 تقييمات، وأكتر من كده تقييم */
+function countLabel(n, t) {
+  if (n === 1) return t('تقييم واحد')
+  if (n === 2) return t('تقييمين')
+  if (n >= 3 && n <= 10) return `${n} ${t('تقييمات')}`
+  return `${n} ${t('تقييم')}`
+}
+
 export default AllReviewsPage
