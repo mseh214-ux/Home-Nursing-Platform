@@ -97,6 +97,16 @@ function Reviews() {
 
     setSending(true)
 
+    /* asking here keeps it a tap: the browser only offers notifications right
+       after the visitor presses something */
+    if (pushSupported() && typeof Notification !== 'undefined' && Notification.permission === 'default') {
+      try {
+        Notification.requestPermission()
+      } catch (e) {
+        /* the browser refused to ask, the bell still carries the answer */
+      }
+    }
+
     try {
       const id = await createReview({
         name: name.trim(),
@@ -109,11 +119,11 @@ function Reviews() {
       if (id) requestAutoReply(id)
       if (id) rememberReview(id)
 
-      /* the visitor already allowed notifications on this device, so the answer
-         can reach them without asking again */
-      if (id && pushSupported() && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-        enableReviewPush(id).catch(() => {})
-        setNotifyFor((prev) => ({ ...prev, [id]: 'on' }))
+      /* the answer reaches this device by itself: no button to press */
+      if (id && pushSupported()) {
+        enableReviewPush(id)
+          .then(() => setNotifyFor((prev) => ({ ...prev, [id]: 'on' })))
+          .catch(() => {})
       }
 
       setReviews((rows) => [
@@ -189,18 +199,6 @@ function Reviews() {
       toast.error(t('مش قادر أحذف التقييم'))
     }
     setBusyId('')
-  }
-
-  async function turnOnReplyAlert(review) {
-    setNotifyFor((prev) => ({ ...prev, [review.id]: 'loading' }))
-    try {
-      await enableReviewPush(review.id)
-      setNotifyFor((prev) => ({ ...prev, [review.id]: 'on' }))
-      toast.success(t('تم'), t('هنبلغك على الجهاز ده أول ما يردوا على تقييمك.'))
-    } catch (e) {
-      setNotifyFor((prev) => ({ ...prev, [review.id]: 'off' }))
-      toast.error(t('مقدرناش نشغّل الإشعارات'), t('جرب تاني بعد شوية'))
-    }
   }
 
   return (
@@ -373,20 +371,11 @@ function Reviews() {
           </div>
         )}
 
-        {canManage(review) && !review.admin_reply && pushSupported() && (
-          <button
-            type="button"
-            className={notifyFor[review.id] === 'on' ? 'review-notify on' : 'review-notify'}
-            onClick={() => turnOnReplyAlert(review)}
-            disabled={notifyFor[review.id] === 'loading' || notifyFor[review.id] === 'on'}
-          >
+        {canManage(review) && !review.admin_reply && notifyFor[review.id] === 'on' && (
+          <p className="review-notify on">
             <BellGlyph />
-            {notifyFor[review.id] === 'on'
-              ? t('هنبلغك أول ما يردوا')
-              : notifyFor[review.id] === 'loading'
-                ? t('بنجهز الإشعارات...')
-                : t('بلّغني لما يردوا على تقييمي')}
-          </button>
+            {t('هنبلغك أول ما يردوا')}
+          </p>
         )}
       </>
     )}
