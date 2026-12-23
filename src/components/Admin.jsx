@@ -32,6 +32,8 @@ import {
   COMPLAINT_STATUS,
   COMPLAINT_STATUS_LABEL,
   clearComplaintDraft,
+  clearComplaintReply,
+  deleteComplaint,
   kindLabel,
   listComplaints,
   replyToComplaint,
@@ -1105,6 +1107,46 @@ function Admin() {
     setComplaintDraftBusy('')
   }
 
+  async function wipeComplaintReply(item) {
+    setComplaintBusy(item.id)
+    try {
+      await clearComplaintReply(item.id)
+      setComplaints((rows) =>
+        rows.map((row) =>
+          row.id === item.id
+            ? { ...row, reply: null, replied_at: null, status: 'new' }
+            : row
+        )
+      )
+      setComplaintReply((prev) => {
+        const next = { ...prev }
+        delete next[item.id]
+        return next
+      })
+      toast.success(t('تم مسح الرد'), t('الشكوى رجعت «جديدة»'))
+    } catch (e) {
+      toast.error(t('مقدرناش نمسح الرد'), t('جرب تاني'))
+    }
+    setComplaintBusy('')
+  }
+
+  async function removeComplaint(item) {
+    const ok = window.confirm(
+      t('تحذف الشكوى نهائي؟ هيتمسح الرد واشتراكات الإشعارات بتاعتها كمان.')
+    )
+    if (!ok) return
+
+    setComplaintBusy(item.id)
+    try {
+      await deleteComplaint(item.id)
+      setComplaints((rows) => rows.filter((row) => row.id !== item.id))
+      toast.success(t('تم حذف الشكوى'))
+    } catch (e) {
+      toast.error(t('مقدرناش نحذف الشكوى'), t('جرب تاني'))
+    }
+    setComplaintBusy('')
+  }
+
   async function changeComplaintStatus(item, status) {
     setComplaintBusy(item.id)
     try {
@@ -1645,6 +1687,26 @@ function Admin() {
                           </button>
                         </>
                       )}
+
+                      {item.reply && (
+                        <button
+                          type="button"
+                          className="admin-out"
+                          onClick={() => wipeComplaintReply(item)}
+                          disabled={complaintBusy === item.id}
+                        >
+                          {t('مسح الرد')}
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        className="admin-complaint-delete"
+                        onClick={() => removeComplaint(item)}
+                        disabled={complaintBusy === item.id}
+                      >
+                        {t('حذف الشكوى')}
+                      </button>
 
                       {item.status !== 'closed' && (
                         <button

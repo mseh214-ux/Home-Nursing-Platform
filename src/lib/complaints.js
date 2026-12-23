@@ -168,3 +168,23 @@ export async function clearComplaintDraft(id) {
 
   if (error) throw error
 }
+
+/* مسح الرد بيرجّع الشكوى «جديدة» ويشيل الرد من صفحة المتابعة */
+export async function clearComplaintReply(id) {
+  if (!supabase) throw new Error('supabase is not configured')
+
+  const { error } = await supabase
+    .from('complaints')
+    .update({ reply: null, replied_at: null, status: 'new' })
+    .eq('id', id)
+
+  if (error) throw error
+}
+
+/* حذف الشكوى مع اشتراكات إشعارها */
+export async function deleteComplaint(id) {
+  if (!supabase) throw new Error('supabase is not configured')
+
+  const { error } = await supabase.rpc('admin_delete_complaint', { p_id: id })
+  if (error) throw error
+}

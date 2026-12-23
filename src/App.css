@@ -11429,3 +11429,8 @@ html[data-fontsize='large'] .app footer {
   background: var(--teal-tint);
   color: var(--accent-strong);
 }
+
+.admin-complaint-actions .admin-complaint-delete {
+  border-color: rgba(200, 60, 60, 0.35);
+  color: #a33232;
+}
