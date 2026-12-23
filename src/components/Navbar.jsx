@@ -99,6 +99,11 @@ function Navbar() {
       return
     }
 
+    if (path === '/team') {
+      setActive('team')
+      return
+    }
+
     if (path !== '') {
       setActive('')
       return
@@ -223,6 +228,12 @@ function Navbar() {
           className={active === 'about' ? 'nav-link-active' : ''}
           aria-current={active === 'about' ? 'true' : undefined}
         >{t('من نحن')}</a>
+        <a
+          href="/team"
+          className={active === 'team' ? 'nav-link-active' : ''}
+          aria-current={active === 'team' ? 'page' : undefined}
+          onClick={closeMenu}
+        >{t('الفريق')}</a>
         <a
           href="/#contact"
           onClick={(event) => goToSection(event, 'contact')}
