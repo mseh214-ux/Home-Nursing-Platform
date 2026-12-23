@@ -15,7 +15,7 @@ createRoot(document.getElementById('root')).render(
 logVisit(window.location.pathname)
 
 /* شاشة الافتتاح بتتقفل بعد أول رسم، بعد ما حركتها تخلص */
-requestAnimationFrame(() => requestAnimationFrame(() => scheduleSplashDismiss(1100)))
+requestAnimationFrame(() => requestAnimationFrame(() => scheduleSplashDismiss(2250)))
 
 /* the app is installable: register the service worker behind the built site */
 if ('serviceWorker' in navigator && import.meta.env.PROD) {

@@ -76,7 +76,7 @@
         display: grid;
         place-items: center;
         background: #ffffff;
-        transition: opacity 0.36s ease, transform 0.36s ease;
+        transition: opacity 0.5s ease, transform 0.5s ease;
         --mark-1: #002868;
         --mark-2: #008890;
       }
@@ -95,7 +95,7 @@
         display: grid;
         justify-items: center;
         gap: 14px;
-        animation: splash-settle 0.9s cubic-bezier(0.22, 0.75, 0.3, 1) both;
+        animation: splash-settle 1.7s cubic-bezier(0.22, 0.75, 0.3, 1) both;
       }
 
       #splash .splash-mark {
@@ -107,13 +107,13 @@
       #splash .s-head {
         fill: var(--mark-1);
         transform-origin: 36px 30px;
-        animation: splash-pop 0.4s cubic-bezier(0.2, 0.8, 0.3, 1.3) both;
+        animation: splash-pop 0.62s cubic-bezier(0.2, 0.8, 0.3, 1.3) both;
       }
 
       #splash .s-head-2 {
         fill: var(--mark-2);
         transform-origin: 66px 45px;
-        animation: splash-pop 0.36s cubic-bezier(0.2, 0.8, 0.3, 1.3) 0.26s both;
+        animation: splash-pop 0.58s cubic-bezier(0.2, 0.8, 0.3, 1.3) 0.5s both;
       }
 
       #splash .s-body,
@@ -127,12 +127,12 @@
 
       #splash .s-body {
         stroke: var(--mark-1);
-        animation: splash-draw 0.52s ease-out 0.1s both;
+        animation: splash-draw 0.9s ease-out 0.16s both;
       }
 
       #splash .s-body-2 {
         stroke: var(--mark-2);
-        animation: splash-draw 0.46s ease-out 0.36s both;
+        animation: splash-draw 0.85s ease-out 0.72s both;
       }
 
       #splash .splash-word {
@@ -140,7 +140,7 @@
         justify-items: center;
         gap: 2px;
         opacity: 0;
-        animation: splash-word 0.34s ease-out 0.5s both;
+        animation: splash-word 0.6s ease-out 1.18s both;
         font-family: 'Cairo', system-ui, -apple-system, sans-serif;
       }
 
@@ -207,7 +207,7 @@
 
       /* لو الجافاسكريبت ما اشتغلش خالص */
       #splash {
-        animation: splash-failsafe 0.4s ease 4s forwards;
+        animation: splash-failsafe 0.6s ease 6s forwards;
       }
 
       @keyframes splash-failsafe {

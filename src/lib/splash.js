@@ -20,11 +20,11 @@ export function dismissSplash(immediate = false) {
   }
 
   el.classList.add('is-leaving')
-  window.setTimeout(() => el.remove(), 420)
+  window.setTimeout(() => el.remove(), 560)
 }
 
 /* بتتقفل بعد ما التطبيق يرسم، وبعد مدة قصيرة عشان الحركة تكمل */
-export function scheduleSplashDismiss(minHold = 1100) {
+export function scheduleSplashDismiss(minHold = 2250) {
   if (typeof window === 'undefined') return
 
   const reduced =
