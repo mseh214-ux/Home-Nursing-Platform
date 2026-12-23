@@ -1088,10 +1088,6 @@ function Admin() {
         {section === 'bookings' && (
           <>
             <div className="admin-section-tools">
-              <button type="button" onClick={load} disabled={loadingList}>
-                {loadingList ? t('بنجيب...') : t('تحديث')}
-              </button>
-
               <button
                 type="button"
                 className="admin-export"
@@ -1302,12 +1298,6 @@ function Admin() {
 
         {section === 'reviews' && (
           <>
-            <div className="admin-section-tools">
-              <button type="button" onClick={load} disabled={loadingList}>
-                {loadingList ? t('بنجيب...') : t('تحديث')}
-              </button>
-            </div>
-
             <section className="admin-reviews">
 
           {reviews.length === 0 ? (
@@ -1492,11 +1482,6 @@ function Admin() {
 
         {section === 'visits' && visits && (
           <div className="admin-visits-page">
-            <div className="admin-section-tools">
-              <button type="button" onClick={load} disabled={loadingList}>
-                {loadingList ? t('بنجيب...') : t('تحديث')}
-              </button>
-            </div>
 
             <div className="admin-visits">
             <div className="admin-visits-grid">
