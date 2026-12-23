@@ -3,6 +3,7 @@ import { services } from '../data/services'
 import LocationPicker from './LocationPicker'
 import logo from '../assets/logo-medcare-light.png'
 import { useLang } from '../i18n'
+import { priceFor } from '../lib/finance'
 import { toast } from '../lib/toast'
 import { createBooking, setBookingAge, trackUrl } from '../lib/bookings'
 import { takeBookingPick } from '../lib/bookingPick'
@@ -51,6 +52,7 @@ const nurseOptions = [
   const [nurse, setNurse] = useState('')
   const [position, setPosition] = useState(null)
   const [duration, setDuration] = useState('')
+  const [quote, setQuote] = useState(null)
   const [shift, setShift] = useState('')
   const [docs, setDocs] = useState(() => takeBookingPick().docs || [])
   const [urgency, setUrgency] = useState('')
@@ -173,17 +175,46 @@ const nurseOptions = [
     [t('شهر كامل')]: 13000,
   }
   const pickedService = services.find((s) => s.id === serviceId) || null
-  const isShiftService = serviceId === SHIFTS_SERVICE_ID
-  const priceNow = !pickedService
-    ? null
-    : isShiftService
-      ? shiftPriceByLabel[shift] || null
-      : pickedService.priceFrom || null
 
-  /* رسوم الطلب الطارئ: +٥٠٪ على سعر الخدمة لما العميل يختار «طارئ الآن» */
+  /* السعر المتوقع بيتجاب من قائمة الأسعار اللي في اللوحة */
+  const quoteDuration = isShifts ? shift : duration
+  useEffect(() => {
+    let alive = true
+    if (!pickedService || !quoteDuration) {
+      setQuote(null)
+      return () => { alive = false }
+    }
+
+    priceFor(pickedService.title, quoteDuration)
+      .then((row) => {
+        if (alive) setQuote(row && Number(row.price) > 0 ? row : null)
+      })
+      .catch(() => {
+        if (alive) setQuote(null)
+      })
+
+    return () => { alive = false }
+  }, [pickedService && pickedService.title, quoteDuration])
+  const isShiftService = serviceId === SHIFTS_SERVICE_ID
+  /* السعر من قائمة الأسعار اللي في اللوحة لو متسجل فيها، وإلا السعر المبدئي
+     اللي في بيانات الخدمة */
+  const priceNow = quote && Number(quote.price) > 0
+    ? Number(quote.price)
+    : !pickedService
+      ? null
+      : isShiftService
+        ? shiftPriceByLabel[shift] || null
+        : pickedService.priceFrom || null
+
+  /* رسوم الطلب الطارئ: من الإعدادات لو متسجلة، وإلا ٥٠٪ من سعر الخدمة */
   const URGENT_FEE_PCT = 0.5
-  const urgentFee =
-    urgency === 'urgent' && priceNow ? Math.round(priceNow * URGENT_FEE_PCT) : 0
+  const urgentFee = urgency === 'urgent'
+    ? quote && Number(quote.urgent_fee) > 0
+      ? Number(quote.urgent_fee)
+      : priceNow
+        ? Math.round(priceNow * URGENT_FEE_PCT)
+        : 0
+    : 0
   const totalNow = priceNow ? priceNow + urgentFee : null
 
   async function handleBooking(e) {
