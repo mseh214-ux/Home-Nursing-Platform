@@ -10880,3 +10880,21 @@ html[data-fontsize='large'] .app footer {
 .admin-home-section {
   display: block;
 }
+
+.admin-home-push {
+  margin-top: 14px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--teal-dark);
+  background: transparent;
+  color: var(--teal-dark);
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.admin-home-push.on {
+  background: var(--teal-tint);
+  border-color: var(--teal-line);
+  color: var(--teal-darker);
+}
