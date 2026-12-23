@@ -132,8 +132,10 @@ export function labelForUrl(value) {
 export function scrubText(value, max = 300) {
   let text = String(value == null ? '' : value)
 
-  text = text.replace(/https?:\/\/[^\s"'<>)]*/gi, (url) => labelForUrl(url))
-  text = text.replace(/\?[^\s"'<>)]*/g, '')
+  /* الروابط بتفضل زي ما هي (اسم الملف ومسار react.dev مفيدين في التشخيص)،
+     واللي بيتشال منها الـquery string والـhash بس */
+  text = text.replace(/https?:\/\/[^\s"'<>)]*/gi, (url) => url.split('#')[0].split('?')[0])
+  text = text.replace(/([^\s"'<>)]*)\?[^\s"'<>)]*/g, '$1')
   text = text.replace(/\b[\w.+-]+@[\w-]+\.[\w.-]+\b/g, '[email]')
   text = text.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '[id]')
   text = text.replace(/\+?\d[\d\s()-]{6,}\d/g, '[number]')
