@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 
 const en = {
+  "الإشعارات مقفولة من إعدادات المتصفح. لو حابب تشغّلها، افتح إعدادات الموقع في المتصفح واسمح بالإشعارات.": "Notifications are switched off in your browser settings. To turn them on, open this site's settings in the browser and allow notifications.",
   "رجوع للموقع": "Back to the site",
   "بنجيب الأرقام...": "Fetching the numbers…",
   "نظرة سريعة على الموقع": "A quick look at the site",

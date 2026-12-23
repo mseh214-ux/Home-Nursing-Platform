@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { currentPushSubscription, enablePush, pushSupported, saveSubscription } from '../lib/push'
+import { enablePush, pushSupported } from '../lib/push'
 import { supabase } from '../lib/supabase.js'
 import { useLang } from '../i18n'
 import logoMark from '../assets/logo-mark.png'
@@ -575,8 +575,7 @@ function Admin() {
   const [replyDraft, setReplyDraft] = useState('')
   const [replyBusy, setReplyBusy] = useState('')
   const [pushOk] = useState(() => pushSupported())
-  const [pushOn, setPushOn] = useState(false)
-  const [pushBusy, setPushBusy] = useState(false)
+  const [pushOff, setPushOff] = useState(false)
   const [visits, setVisits] = useState(null)
 
   const load = useCallback(async () => {
@@ -644,23 +643,29 @@ function Admin() {
     }
   }, [session])
 
+  /* notifications switch themselves on: the browser is asked once, the
+     subscription is made quietly, and the row is saved. If the person has
+     notifications switched off for this site, all that is left is one quiet
+     line saying so. */
   useEffect(() => {
+    if (!adminOk || !pushOk) return
     let alive = true
-    currentPushSubscription()
-      .then(async (sub) => {
-        if (!alive || !sub) return
-        try {
-          await saveSubscription(sub)
-          if (alive) setPushOn(true)
-        } catch (e) {
-          if (alive) setPushOn(false)
-        }
-      })
-      .catch(() => {})
+
+    const run = async () => {
+      try {
+        await enablePush()
+        if (alive) setPushOff(false)
+      } catch (e) {
+        const denied = String((e && e.message) || '') === 'permission-denied'
+        if (alive) setPushOff(denied)
+      }
+    }
+
+    run()
     return () => {
       alive = false
     }
-  }, [])
+  }, [adminOk, pushOk])
 
   async function handleLogin(e) {
     e.preventDefault()
@@ -919,18 +924,6 @@ function Admin() {
     )
   }
 
-  async function turnOnPush() {
-    setPushBusy(true)
-    try {
-      await enablePush()
-      setPushOn(true)
-    } catch (e) {
-      /* the browser refused or the save failed; the button stays available */
-    } finally {
-      setPushBusy(false)
-    }
-  }
-
   const term = search.trim().toLowerCase()
   const termDigits = term.replace(/\D/g, '')
 
@@ -1068,19 +1061,10 @@ function Admin() {
               </a>
             </div>
 
-            {pushOk && (
-              <button
-                type="button"
-                className={pushOn ? 'admin-push on admin-home-push' : 'admin-push admin-home-push'}
-                onClick={turnOnPush}
-                disabled={pushBusy || pushOn}
-              >
-                {pushBusy
-                  ? t('بنجرب...')
-                  : pushOn
-                    ? t('الإشعارات مفعّلة')
-                    : t('فعّل الإشعارات')}
-              </button>
+            {pushOff && (
+              <p className="admin-push-off">
+                {t('الإشعارات مقفولة من إعدادات المتصفح. لو حابب تشغّلها، افتح إعدادات الموقع في المتصفح واسمح بالإشعارات.')}
+              </p>
             )}
           </div>
         )}

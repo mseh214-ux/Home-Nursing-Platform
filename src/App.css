@@ -10962,3 +10962,9 @@ html[data-fontsize='large'] .app footer {
     text-decoration: none;
   }
 }
+
+.admin-push-off {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
