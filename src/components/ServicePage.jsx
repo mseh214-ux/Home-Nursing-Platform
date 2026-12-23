@@ -7,8 +7,7 @@ import BottomBar from './BottomBar'
 import ChatBot from './ChatBot'
 import { toast } from '../lib/toast'
 import DocUpload from './DocUpload'
-
-const WHATSAPP_NUMBER = '201021323348'
+import { getSiteConfig, waNumber } from '../lib/siteSettings'
 
 function ServicePage({ slug }) {
   const { t, lang } = useLang()
@@ -94,7 +93,7 @@ function ServicePage({ slug }) {
     window.location.href = '/booking'
   }
 
-  const askOnWhatsApp = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+  const askOnWhatsApp = `https://wa.me/${waNumber(getSiteConfig())}?text=${encodeURIComponent(
     ar
       ? `مرحبًا، عايز أعرف تفاصيل وسعر خدمة: ${title}${activeShift ? ` (${activeShift.ar})` : ''}`
       : `Hello, I would like the details and price for: ${title}${activeShift ? ` (${activeShift.en})` : ''}`,

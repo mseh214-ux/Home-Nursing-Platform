@@ -11,11 +11,27 @@ import { enablePatientPush, pushSupported } from '../lib/push'
 import { currentSession, accountName, accountPhone } from '../lib/auth'
 import { fetchProfile } from '../lib/profile'
 import DocUpload from './DocUpload'
+import {
+  addDays,
+  bookingDayInfo,
+  bookingErrorText,
+  scheduleProblem,
+  todayISO,
+  useSiteConfig,
+  waHref,
+  waNumber,
+  workDaysOf,
+  DAY_NAMES_AR,
+  DAY_NAMES_EN,
+} from '../lib/siteSettings'
 
 
 function Booking() {
   const { t, lang } = useLang()
+  const siteConfig = useSiteConfig()
   const [pushState, setPushState] = useState('idle')
+  const [dateValue, setDateValue] = useState('')
+  const [dayInfo, setDayInfo] = useState(null)
 
 const durationOptions = [
   { value: t('زيارة'), label: t('زيارة') },
@@ -41,7 +57,7 @@ const nurseOptions = [
   },
 ]
 
-  const WHATSAPP_NUMBER = '201021323348'
+  const whatsappNumber = waNumber(siteConfig)
 
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState(null)
@@ -163,6 +179,39 @@ const nurseOptions = [
   }, [])
 
   const serviceValue = serviceId ? String(serviceId) : ''
+
+  /* أيام ومواعيد الحجز بتيجي من إعدادات الموقع، والقواعد دي بتتنفذ هنا
+     للتوضيح وفي قاعدة البيانات للحسم */
+  const bookingRules = siteConfig.booking
+  const openDays = workDaysOf(siteConfig)
+  const dayNames = lang === 'ar' ? DAY_NAMES_AR : DAY_NAMES_EN
+  const openDaysText =
+    openDays.length === 7
+      ? t('كل أيام الأسبوع')
+      : openDays.map((d) => dayNames[d]).join('، ')
+  const minBookingDate = todayISO()
+  const maxBookingDate = addDays(minBookingDate, bookingRules.horizon_days)
+
+  async function onDateChange(value) {
+    setDateValue(value)
+    setDayInfo(null)
+    if (!value) return
+
+    const problem = scheduleProblem(siteConfig, value, '', lang === 'ar')
+    if (problem) {
+      toast.error(t('الموعد مش متاح'), problem)
+      return
+    }
+
+    const info = await bookingDayInfo(value)
+    setDayInfo(info)
+    if (info && info.ok === false && info.reason === 'full') {
+      toast.error(
+        t('اليوم ده كامل'),
+        t('اختار يوم تاني، أو كلمنا على واتساب ونشوف بديل.'),
+      )
+    }
+  }
 
   /* the price that follows the pick: a shift price on the shift service,
      otherwise the service's starting price */
@@ -327,7 +376,16 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
          exists; an older database without the column simply ignores it */
       if (savedCode) await setBookingAge(savedCode, patientAge)
     } catch (err) {
-      /* the request still goes to WhatsApp even if saving failed */
+      /* a booking the site rules reject is not sent on to WhatsApp: the person
+         picks another slot instead */
+      const rule = bookingErrorText(err, lang === 'ar')
+      if (rule) {
+        setLoading(false)
+        toast.error(t('الموعد مش متاح'), rule)
+        return
+      }
+
+      /* any other failure still goes to WhatsApp */
       savedCode = null
     }
 
@@ -336,7 +394,7 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
       : message
 
     const whatsappURL =
-  `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(fullMessage)}`
+  `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(fullMessage)}`
 
     setLoading(false)
     setCopied(false)
@@ -438,7 +496,7 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
 
           <a
             className="booking-info-wa"
-            href="https://wa.me/201021323348"
+            href={waHref(siteConfig, t('مرحبًا، محتاج مساعدة في حجز خدمة تمريض منزلي.'))}
             target="_blank"
             rel="noreferrer"
           >
@@ -837,7 +895,10 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
                   id="booking-date"
                   type="date"
                   name="date"
-                  min={new Date().toLocaleDateString('en-CA')}
+                  min={minBookingDate}
+                  max={maxBookingDate}
+                  value={dateValue}
+                  onChange={(e) => onDateChange(e.target.value)}
                   required
                 />
               </div>
@@ -849,9 +910,27 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
                   id="booking-time"
                   type="time"
                   name="time"
+                  min={bookingRules.open}
+                  max={bookingRules.close}
                   required
                 />
               </div>
+
+              <p
+                className={
+                  dayInfo && dayInfo.ok === false && dayInfo.reason === 'full'
+                    ? 'booking-schedule-note is-full'
+                    : 'booking-schedule-note'
+                }
+              >
+                {t('بنستقبل الحجوزات')} {openDaysText} {t('من')} {bookingRules.open}{' '}
+                {t('لـ')} {bookingRules.close}.
+                {dayInfo && dayInfo.ok === false && dayInfo.reason === 'full'
+                  ? ` ${t('اليوم ده كامل — اختار يوم تاني.')}`
+                  : dayInfo && dayInfo.remaining !== null && dayInfo.remaining !== undefined
+                    ? ` ${t('فاضل')} ${dayInfo.remaining} ${t('أماكن في اليوم ده.')}`
+                    : ''}
+              </p>
 
             </div>
           )}
@@ -911,6 +990,19 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
                 const form = event.currentTarget.closest('form')
                 if (!form || !form.reportValidity()) return
                 const data = new FormData(form)
+
+                if (String(data.get('urgency') || '') === 'scheduled') {
+                  const problem = scheduleProblem(
+                    siteConfig,
+                    String(data.get('date') || ''),
+                    String(data.get('time') || ''),
+                    lang === 'ar',
+                  )
+                  if (problem) {
+                    toast.error(t('الموعد مش متاح'), problem)
+                    return
+                  }
+                }
                 setDraft({
                   name: String(data.get('name') || ''),
                   phone: String(data.get('phone') || ''),

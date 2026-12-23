@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { toast } from '../../lib/toast'
 import { createTicket, myTickets } from '../../lib/support'
 
-const WHATSAPP = '201021323348'
+import { getSiteConfig, prettyPhone, telHref, waHref } from '../../lib/siteSettings'
 
 function SupportSection({ user, ar, phone }) {
   const L = (a, e) => (ar ? a : e)
@@ -59,8 +59,10 @@ function SupportSection({ user, ar, phone }) {
              'Send us your question or complaint and we will reply. For emergencies, call us.')}
         </p>
         <div className="dash-contact">
-          <a href={`tel:+${WHATSAPP}`} className="account-ghost" dir="ltr">01021323348</a>
-          <a href={`https://wa.me/${WHATSAPP}`} className="account-ghost" target="_blank" rel="noreferrer">
+          <a href={telHref(getSiteConfig())} className="account-ghost" dir="ltr">
+            {prettyPhone(getSiteConfig().contact.phone)}
+          </a>
+          <a href={waHref(getSiteConfig())} className="account-ghost" target="_blank" rel="noreferrer">
             {L('واتساب', 'WhatsApp')}
           </a>
         </div>

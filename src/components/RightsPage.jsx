@@ -4,8 +4,9 @@ import Navbar from './Navbar'
 import Footer from './Footer'
 import BottomBar from './BottomBar'
 import ChatBot from './ChatBot'
+import { getSiteConfig, waNumber } from '../lib/siteSettings'
 
-const WA = '201021323348'
+
 
 const RIGHTS = [
   {
@@ -168,7 +169,7 @@ function ComplaintForm() {
       form.details,
     ].filter(Boolean)
 
-    const url = `https://wa.me/${WA}?text=${encodeURIComponent(lines.join('\n'))}`
+    const url = `https://wa.me/${waNumber(getSiteConfig())}?text=${encodeURIComponent(lines.join('\n'))}`
     window.open(url, '_blank', 'noopener')
     setSent(true)
   }

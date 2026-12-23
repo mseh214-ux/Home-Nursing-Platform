@@ -30,6 +30,8 @@ import AccountPage from './components/AccountPage'
 import SupportPage from './components/SupportPage'
 import { Analytics } from '@vercel/analytics/react'
 import { refreshPushSubscription } from './lib/push'
+import { loadSiteConfig, prettyPhone, telHref, useSiteConfig, waHref } from './lib/siteSettings'
+import logoMark from './assets/logo-mark.png'
 import { runDueAutoReplies, sweepLateReplies } from './lib/autoReply'
 
 /* The rights page is left exactly as it is; the way back sits in the gap
@@ -49,13 +51,54 @@ function RightsBackBar() {
   )
 }
 
+/* وضع الصيانة: الزوار بيشوفوا رسالة بدل الموقع، ولوحة الإدارة بتفضل شغالة.
+   الإعداد بيتقري من صفحة إعدادات الموقع، والافتراضي إنه مقفول. */
+function MaintenanceScreen({ config }) {
+  const { lang } = useLang()
+  const ar = lang !== 'en'
+
+  return (
+    <div className="maintenance-shell" dir={ar ? 'rtl' : 'ltr'} lang={ar ? 'ar' : 'en'}>
+      <div className="maintenance-card">
+        <img src={logoMark} alt="" aria-hidden="true" />
+
+        <h1>{ar ? 'الموقع تحت الصيانة' : 'The site is under maintenance'}</h1>
+
+        <p>
+          {config.maintenance.message ||
+            (ar
+              ? 'الموقع بيتحدّث دلوقتي، وهنرجع نستقبل الحجوزات في أقرب وقت.'
+              : 'The site is being updated. Bookings will be back shortly.')}
+        </p>
+
+        <div className="maintenance-actions">
+          <a className="maintenance-wa" href={waHref(config)} target="_blank" rel="noreferrer">
+            {ar ? 'كلمنا على واتساب' : 'Message us on WhatsApp'}
+          </a>
+
+          <a className="maintenance-call" href={telHref(config)} dir="ltr">
+            {prettyPhone(config.contact.phone)}
+          </a>
+        </div>
+
+        <a className="maintenance-admin" href="/admin">
+          {ar ? 'دخول الإدارة' : 'Admin sign in'}
+        </a>
+      </div>
+    </div>
+  )
+}
+
 function App() {
   /* a saved subscription that is missing from the database would leave the
      device silent, so it is re-saved quietly on every load */
+  const siteConfig = useSiteConfig()
+
   useEffect(() => {
     refreshPushSubscription()
     runDueAutoReplies()
     sweepLateReplies()
+    loadSiteConfig()
   }, [])
 
   const path = window.location.pathname.replace(/\/+$/, '')
@@ -72,6 +115,15 @@ function App() {
   const isLoginPage = path === '/login'
   const isPrivacyPage = path === '/privacy'
   const isAccountPage = /^\/account(\/[a-z-]+)?$/.test(path)
+
+  if (siteConfig.maintenance.on && !isAdminPage) {
+    return (
+      <LangProvider>
+        <MaintenanceScreen config={siteConfig} />
+        <Toaster />
+      </LangProvider>
+    )
+  }
 
   if (isAdminPage) {
     return (

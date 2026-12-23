@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { services } from '../data/services'
 import { useLang, translateToEnglish } from '../i18n'
+import { getSiteConfig, prettyPhone, telHref, waNumber } from '../lib/siteSettings'
 
-const PHONE_NUMBER = '+201021323348'
-const WHATSAPP_NUMBER = '201021323348'
-
+/* الرقمين بيتقروا من إعدادات الموقع، فالردود بتفضل متطابقة مع اللي في الفوتر */
 const WA_LINK = (text) =>
-  `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`
+  `https://wa.me/${waNumber(getSiteConfig())}?text=${encodeURIComponent(text)}`
+const CALL_LINK = () => telHref(getSiteConfig())
 
 /* ---------- normalising arabic so a typed question matches ---------- */
 function normalize(raw) {
@@ -281,10 +281,10 @@ function buildReply(input, lang) {
   if (has(q, ['تواصل', 'رقم', 'تليفون', 'واتساب', 'ايميل', 'contact', 'phone', 'whatsapp', 'email'])) {
     return {
       text: ar
-        ? 'تقدر تكلمنا على 01021323348، أو تبعت واتساب على نفس الرقم، أو تراسلنا على medcare048@gmail.com.'
-        : 'You can call us on 01021323348, send WhatsApp to the same number, or email medcare048@gmail.com.',
+        ? `تقدر تكلمنا على ${prettyPhone(getSiteConfig().contact.phone)}، أو تبعت واتساب على نفس الرقم، أو تراسلنا على ${getSiteConfig().contact.email}.`
+        : `You can call us on ${prettyPhone(getSiteConfig().contact.phone)}, send WhatsApp to the same number, or email ${getSiteConfig().contact.email}.`,
       actions: [
-        { label: ar ? 'اتصل الآن' : 'Call now', href: `tel:${PHONE_NUMBER}` },
+        { label: ar ? 'اتصل الآن' : 'Call now', href: CALL_LINK() },
         { label: ar ? 'واتساب' : 'WhatsApp', href: WA_LINK(ar ? 'مرحبًا، عايز أستفسر عن خدمة' : 'Hello, I would like to ask about a service') },
       ],
     }

@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useLang } from '../i18n'
+import { getSiteConfig, prettyPhone, waHref } from '../lib/siteSettings'
 import Navbar from './Navbar'
 import BackHome from './BackHome'
 import Footer from './Footer'
@@ -239,12 +240,12 @@ function PrivacyPage() {
           </p>
           <ul className="privacy-list">
             <li>
-              <a href="https://wa.me/201021323348" target="_blank" rel="noreferrer">
-                WhatsApp: 01021323348
+              <a href={waHref(getSiteConfig())} target="_blank" rel="noreferrer">
+                WhatsApp: {prettyPhone(getSiteConfig().contact.whatsapp)}
               </a>
             </li>
             <li>
-              <a href="mailto:medcare048@gmail.com">medcare048@gmail.com</a>
+              <a href={`mailto:${getSiteConfig().contact.email}`}>{getSiteConfig().contact.email}</a>
             </li>
           </ul>
         </section>

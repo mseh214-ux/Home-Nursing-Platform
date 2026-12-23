@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLang } from '../i18n'
+import { getSiteConfig, waHref } from '../lib/siteSettings'
 import { STATUS_FLOW, STATUS_LABEL, cancelBooking, trackBooking } from '../lib/bookings'
 import { readLastRequests } from '../lib/lastRequest'
 import logo from '../assets/logo-medcare-horizontal.webp'
@@ -137,7 +138,7 @@ function TrackPage() {
             <li>{t('شكله زي MC-XXXXX، وبتقدر تلاقيه في رسالة التأكيد.')}</li>
             <li>{t('لو ضاع، كلمنا على واتساب وابعت اسمك ورقم الموبايل اللي حجزت بيه.')}</li>
           </ul>
-          <a href="https://wa.me/201021323348" target="_blank" rel="noreferrer">
+          <a href={waHref(getSiteConfig())} target="_blank" rel="noreferrer">
             {t('كلمنا على واتساب')}
           </a>
         </div>
@@ -254,7 +255,7 @@ function TrackPage() {
 
             <a
               className="track-whatsapp"
-              href="https://wa.me/201021323348"
+              href={waHref(getSiteConfig())}
               target="_blank"
               rel="noreferrer"
             >

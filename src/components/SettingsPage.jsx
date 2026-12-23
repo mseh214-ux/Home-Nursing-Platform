@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLang } from '../i18n'
+import { getSiteConfig, waHref } from '../lib/siteSettings'
 import Navbar from './Navbar'
 import BackHome from './BackHome'
 import Footer from './Footer'
@@ -261,7 +262,7 @@ function SettingsPage() {
           <a href="/rights">{t('حقوق وواجبات المريض')}</a>
           <a href="/privacy">{t('سياسة الخصوصية')}</a>
           <a href="/track">{t('متابعة الطلب')}</a>
-          <a href="https://wa.me/201021323348" target="_blank" rel="noreferrer">{t('تواصل واتساب')}</a>
+          <a href={waHref(getSiteConfig())} target="_blank" rel="noreferrer">{t('تواصل واتساب')}</a>
           <a href="mailto:medcare048@gmail.com">medcare048@gmail.com</a>
           <span className="settings-note">© 2026 {t('ميدكير')}</span>
         </div>

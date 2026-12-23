@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useLang } from '../i18n'
+import { getSiteConfig, waHref } from '../lib/siteSettings'
 import Navbar from './Navbar'
 import Footer from './Footer'
 import BottomBar from './BottomBar'
@@ -31,7 +32,7 @@ function NotFoundPage() {
 
           <p className="nf-help">
             {t('محتاج مساعدة؟')}{' '}
-            <a href="https://wa.me/201021323348" target="_blank" rel="noreferrer">
+            <a href={waHref(getSiteConfig())} target="_blank" rel="noreferrer">
               {t('كلمنا واتساب')}
             </a>
           </p>

@@ -3,9 +3,12 @@ import logo from '../assets/logo-medcare-light.png'
 import { useLang } from '../i18n'
 import { currentSession, isAdminAccount } from '../lib/auth'
 import { inAppShell } from '../lib/appShell'
+import { prettyPhone, socialLinks, telHref, useSiteConfig, waHref } from '../lib/siteSettings'
 
 function Footer() {
   const { t } = useLang()
+  const config = useSiteConfig()
+  const socials = socialLinks(config)
   const [admin, setAdmin] = useState(false)
   /* the app download link makes no sense inside the app itself */
   const [hideApp, setHideApp] = useState(true)
@@ -61,18 +64,31 @@ function Footer() {
 
           <p className="footer-contact-row">
             <span className="footer-label">{t('الهاتف:')}</span>
-            <a href="tel:+201021323348" dir="ltr">+20 102 132 3348</a>
+            <a href={telHref(config)} dir="ltr">{prettyPhone(config.contact.phone)}</a>
           </p>
 
           <p className="footer-contact-row">
             <span className="footer-label">{t('واتساب:')}</span>
-            <a href="https://wa.me/201021323348" dir="ltr">+20 102 132 3348</a>
+            <a href={waHref(config)} dir="ltr">{prettyPhone(config.contact.whatsapp)}</a>
           </p>
 
           <p className="footer-contact-row">
             <span className="footer-label">{t('البريد الإلكتروني:')}</span>
-            <a href="mailto:medcare048@gmail.com" dir="ltr">medcare048@gmail.com</a>
+            <a href={`mailto:${config.contact.email}`} dir="ltr">{config.contact.email}</a>
           </p>
+
+          {socials.length > 0 && (
+            <p className="footer-contact-row">
+              <span className="footer-label">{t('تابعنا:')}</span>
+              <span className="footer-social">
+                {socials.map((item) => (
+                  <a key={item.key} href={item.href} target="_blank" rel="noreferrer">
+                    {t(item.ar)}
+                  </a>
+                ))}
+              </span>
+            </p>
+          )}
         </div>
 
       </div>

@@ -28,6 +28,7 @@ import {
   setReviewReply,
 } from '../lib/reviews'
 import AdminBanners from './AdminBanners'
+import AdminSettings from './AdminSettings'
 import {
   COMPLAINT_STATUS,
   COMPLAINT_STATUS_LABEL,
@@ -550,6 +551,12 @@ const NAV_ICONS = {
       <circle cx="12" cy="14.9" r=".9" fill="currentColor" stroke="none" />
     </svg>
   ),
+  settings: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="3.1" />
+      <path d="M19.2 13.4a7.6 7.6 0 0 0 0-2.8l1.9-1.3-1.9-3.3-2.2.9a7.4 7.4 0 0 0-2.4-1.4L14.2 3h-3.8l-.4 2.5a7.4 7.4 0 0 0-2.4 1.4l-2.2-.9-1.9 3.3 1.9 1.3a7.6 7.6 0 0 0 0 2.8l-1.9 1.3 1.9 3.3 2.2-.9a7.4 7.4 0 0 0 2.4 1.4l.4 2.5h3.8l.4-2.5a7.4 7.4 0 0 0 2.4-1.4l2.2.9 1.9-3.3z" />
+    </svg>
+  ),
   visits: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
       <path d="M4 19.4h16" />
@@ -564,6 +571,7 @@ const ADMIN_SECTIONS = [
   { key: 'reviews', href: '/admin/reviews', label: 'التقييمات' },
   { key: 'complaints', href: '/admin/complaints', label: 'الشكاوى' },
   { key: 'banners', href: '/admin/banners', label: 'الإعلانات' },
+  { key: 'settings', href: '/admin/settings', label: 'إعدادات الموقع' },
   { key: 'visits', href: '/admin/visits', label: 'الزيارات' },
 ]
 
@@ -1169,6 +1177,7 @@ function Admin() {
     reviews: t('التقييمات'),
     complaints: t('الشكاوى والدعم'),
     banners: t('الإعلانات'),
+    settings: t('إعدادات الموقع'),
     visits: t('زيارات الموقع'),
   }
 
@@ -1178,6 +1187,7 @@ function Admin() {
     reviews: `${reviews.length} ${t('تقييم')}`,
     complaints: `${complaints.length} ${t('شكوى')}${complaintNew > 0 ? ` · ${complaintNew} ${t('جديدة')}` : ''}`,
     banners: t('البانرات اللي بتظهر في الصفحة الرئيسية'),
+    settings: t('الحجز والإشعارات والصلاحيات وبيانات الموقع'),
     visits: t('بدون كوكيز، وزياراتك إنت مش محسوبة'),
   }
 
@@ -1915,6 +1925,8 @@ function Admin() {
         )}
 
         {section === 'banners' && <AdminBanners />}
+
+        {section === 'settings' && <AdminSettings />}
 
         {section === 'visits' && !visits && (
           <p className="admin-empty">{t('بنجيب الأرقام...')}</p>

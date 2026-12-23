@@ -55,7 +55,7 @@ function Overview({ bookings, loading, ar }) {
              'The Medcare team is on WhatsApp or the phone whenever you need it.')}
         </p>
         <div className="profile-actions">
-          <a className="main-button" href="https://wa.me/201021323348" target="_blank" rel="noreferrer">
+          <a className="main-button" href={waHref(getSiteConfig())} target="_blank" rel="noreferrer">
             {L('كلمنا واتساب', 'Message us on WhatsApp')}
           </a>
           <a className="account-ghost" href="/account/support">

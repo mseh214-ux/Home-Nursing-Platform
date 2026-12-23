@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLang } from '../i18n'
+import { getSiteConfig, waHref } from '../lib/siteSettings'
 import logo from '../assets/logo-medcare-horizontal.webp'
 import logoLight from '../assets/logo-medcare-horizontal-light.webp'
 import logoMark from '../assets/logo-mark.png'
@@ -360,7 +361,7 @@ function SupportPage() {
             <li>{t('تقدر تكلمنا على واتساب في أي وقت.')}</li>
             <li>{t('كود المتابعة بيظهرلك بعد ما تبعت الشكوى، شكله زي SP-XXXXX.')}</li>
           </ul>
-          <a href="https://wa.me/201021323348" target="_blank" rel="noreferrer">
+          <a href={waHref(getSiteConfig())} target="_blank" rel="noreferrer">
             {t('كلمنا على واتساب')}
           </a>
         </div>
