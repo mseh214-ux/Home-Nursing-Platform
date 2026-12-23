@@ -12,6 +12,8 @@ import {
   teamFileOk,
   teamFileUrl,
   TEAM_CATEGORIES,
+  TEAM_AVAILABILITY,
+  availabilityLabel,
 } from '../lib/team'
 
 /* فريق التمريض في اللوحة: إضافة وتعديل وصورة ومؤهلات وسنوات خبرة، ومفتاح
@@ -35,6 +37,8 @@ const EMPTY = {
   areas: [],
   services: [],
   categories: [],
+  approved: false,
+  availability: 'available',
 }
 
 /* قايمة قيم بيضيفها ويشيلها كشرائح، عشان تفضل نضيفة للفلترة */
@@ -285,7 +289,13 @@ export default function AdminTeam() {
               <div className="team-admin-main">
                 <strong>
                   {row.name}
-                  {row.is_example ? <span className="team-example-chip">{t('مثال')}</span> : null}
+                  {row.is_example ? <span className="team-example-chip">{t('قالب')}</span> : null}
+                  <span className={row.approved ? 'team-approved-chip' : 'team-unapproved-chip'}>
+                    {row.approved ? t('معتمد') : t('مش معتمد')}
+                  </span>
+                  <span className={`team-avail-chip is-${row.availability || 'available'}`}>
+                    {availabilityLabel(row.availability, true)}
+                  </span>
                 </strong>
                 <span className="team-admin-meta" dir="auto">
                   {[row.credentials, row.experience_years ? `${row.experience_years} ${t('سنة خبرة')}` : '']
@@ -366,6 +376,35 @@ export default function AdminTeam() {
                   placeholder={t('مثال: رعاية كبار السن')}
                 />
               </label>
+
+              <label className="settings-field">
+                <span>{t('التوفر')}</span>
+                <select
+                  value={form.availability || 'available'}
+                  onChange={(e) => set('availability', e.target.value)}
+                >
+                  {TEAM_AVAILABILITY.map((item) => (
+                    <option key={item.value} value={item.value}>
+                      {t(item.ar)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <div className="settings-field team-approve">
+                <span>{t('الاعتماد')}</span>
+                <label className="team-approve-row">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(form.approved)}
+                    onChange={(e) => set('approved', e.target.checked)}
+                  />
+                  <span>{form.approved ? t('معتمد') : t('مش معتمد')}</span>
+                </label>
+                <small className="settings-note">
+                  {t('العضو مش بيظهر على الموقع غير لما يكون معتمد ومنشور.')}
+                </small>
+              </div>
 
               <label className="settings-field nb-wide">
                 <span>{t('المؤهلات')}</span>

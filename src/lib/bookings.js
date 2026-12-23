@@ -55,6 +55,20 @@ export async function setBookingAge(code, age) {
   if (error) return
 }
 
+/* العضو اللي الزائر طلبه من صفحته؛ بيتكتب بعد ما الحجز يتعمل، ولو الدالة
+   لسه مش موجودة الحجز نفسه بيفضل سليم */
+export async function setBookingRequestedNurse(code, nurseId, nurseName) {
+  if (!supabase || !code || !nurseName) return
+
+  const { error } = await supabase.rpc('set_booking_requested_nurse', {
+    p_code: code,
+    p_nurse_id: nurseId || null,
+    p_nurse_name: String(nurseName).slice(0, 120),
+  })
+
+  if (error) return
+}
+
 export async function trackBooking(code) {
   if (!supabase) throw new Error('supabase is not configured')
 

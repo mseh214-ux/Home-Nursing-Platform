@@ -5,7 +5,7 @@ import Footer from './Footer'
 import BottomBar from './BottomBar'
 import ChatBot from './ChatBot'
 import NotFoundPage from './NotFoundPage'
-import { publicTeamMember, teamFileUrl } from '../lib/team'
+import { publicTeamMember, teamFileUrl, availabilityLabel } from '../lib/team'
 
 /* صفحة عضو الفريق: كل ممرض/ممرضة ليها لينك ثابت /team/<slug>، والزائر
    بيوصلها من الكارت في صفحة الفريق. المحتوى كله من اللوحة، ولو اللينك
@@ -107,6 +107,22 @@ export default function TeamMemberPage({ slug }) {
 
             {member.job_title ? <p className="team-member-job">{member.job_title}</p> : null}
 
+            <p className="team-member-state">
+              <span className={`team-avail is-${member.availability || 'available'}`}>
+                {availabilityLabel(member.availability, ar)}
+              </span>
+              {member.rating_count > 0 ? (
+                <span className="team-rating">
+                  <span aria-hidden="true">★</span> {Number(member.rating_avg).toFixed(1)}
+                  <small>
+                    {ar
+                      ? `(${member.rating_count} تقييم)`
+                      : `(${member.rating_count} ${member.rating_count === 1 ? 'rating' : 'ratings'})`}
+                  </small>
+                </span>
+              ) : null}
+            </p>
+
             {member.credentials ? <p className="team-member-cred">{member.credentials}</p> : null}
 
             {member.experience_years ? (
@@ -185,8 +201,11 @@ export default function TeamMemberPage({ slug }) {
               </section>
             ) : null}
 
-            <a className="main-button team-member-cta" href="/booking">
-              {ar ? 'احجز زيارة' : 'Book a visit'}
+            <a
+              className="main-button team-member-cta"
+              href={`/booking?member=${encodeURIComponent(member.slug)}`}
+            >
+              {ar ? 'اطلب الخدمة' : 'Request this nurse'}
             </a>
           </article>
         </div>

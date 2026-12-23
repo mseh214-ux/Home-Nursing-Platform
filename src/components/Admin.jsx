@@ -203,6 +203,12 @@ function BookingDetail({ booking, onClose, onNotesSaved, onConfirm }) {
           <div><dt>{t('الخدمة')}</dt><dd>{serviceLabel(booking.service, t)}</dd></div>
           <div><dt>{t('المدة')}</dt><dd>{booking.duration || '-'}</dd></div>
           <div><dt>{t('نوع الممرض')}</dt><dd>{booking.nurse || '-'}</dd></div>
+          {booking.requested_nurse_name ? (
+            <div>
+              <dt>{t('العضو المطلوب')}</dt>
+              <dd>{booking.requested_nurse_name}</dd>
+            </div>
+          ) : null}
           <div>
             <dt>{t('نوع الطلب')}</dt>
             <dd>

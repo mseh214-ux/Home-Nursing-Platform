@@ -4,13 +4,14 @@ import LocationPicker from './LocationPicker'
 import logo from '../assets/logo-medcare-light.png'
 import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
-import { createBooking, setBookingAge, trackUrl } from '../lib/bookings'
+import { createBooking, setBookingAge, setBookingRequestedNurse, trackUrl } from '../lib/bookings'
 import { takeBookingPick } from '../lib/bookingPick'
 import { saveLastRequest } from '../lib/lastRequest'
 import { enablePatientPush, pushSupported } from '../lib/push'
 import { currentSession, accountName, accountPhone } from '../lib/auth'
 import { fetchProfile } from '../lib/profile'
 import DocUpload from './DocUpload'
+import { publicTeamMember } from '../lib/team'
 import {
   addDays,
   bookingDayInfo,
@@ -73,6 +74,8 @@ const nurseOptions = [
   const [copied, setCopied] = useState(false)
   const [serviceId, setServiceId] = useState(() => takeBookingPick().serviceId)
   const [nurse, setNurse] = useState('')
+  /* العضو اللي الزائر جاي من صفحته: بيتبعت مع الحجز كطلب، مش تكليف */
+  const [wantedMember, setWantedMember] = useState(null)
   const [position, setPosition] = useState(null)
   const [duration, setDuration] = useState('')
   const [shift, setShift] = useState('')
@@ -83,6 +86,18 @@ const nurseOptions = [
   const [payStep, setPayStep] = useState(false)
   const [draft, setDraft] = useState(null)
   const [payMethod, setPayMethod] = useState('cash')
+
+  useEffect(() => {
+    const slug = new URLSearchParams(window.location.search).get('member')
+    if (!slug) return undefined
+    let alive = true
+    publicTeamMember(slug).then((row) => {
+      if (alive && row) setWantedMember(row)
+    })
+    return () => {
+      alive = false
+    }
+  }, [])
 
   const payOptions = [
     {
@@ -429,6 +444,9 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
       /* the age lives in its own column, so it is written once the booking
          exists; an older database without the column simply ignores it */
       if (savedCode) await setBookingAge(savedCode, patientAge)
+      if (savedCode && wantedMember) {
+        await setBookingRequestedNurse(savedCode, wantedMember.id, wantedMember.name)
+      }
     } catch (err) {
       /* a booking the site rules reject is not sent on to WhatsApp: the person
          picks another slot instead */
@@ -646,6 +664,18 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
             typedRef.current = true
           }}
         >
+          {wantedMember ? (
+            <div className="booking-member-note">
+              <span className="booking-member-avatar" aria-hidden="true">
+                {String(wantedMember.name || '').trim().charAt(0)}
+              </span>
+              <span>
+                {t('الطلب مع')} <strong>{wantedMember.name}</strong>
+                {wantedMember.job_title ? ` · ${wantedMember.job_title}` : ''}
+                <small>{t('الفريق النهائي بيتأكد حسب التوفر، ولو مش متاح بنقترح بديل مناسب.')}</small>
+              </span>
+            </div>
+          ) : null}
 
         <div className={payStep ? 'booking-step is-hidden' : 'booking-step'}>
 

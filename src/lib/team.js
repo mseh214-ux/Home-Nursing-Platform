@@ -4,6 +4,18 @@
 import { supabase } from './supabase.js'
 
 /* تصنيفات الفريق المعتمدة — نفس التمانية اللي بتظهر في اللوحة وفي فلتر الموقع */
+export const TEAM_AVAILABILITY = [
+  { value: 'available', ar: 'متاح', en: 'Available' },
+  { value: 'busy', ar: 'مشغول', en: 'Busy' },
+  { value: 'on_leave', ar: 'في إجازة', en: 'On leave' },
+]
+
+export function availabilityLabel(value, ar = true) {
+  const hit = TEAM_AVAILABILITY.find((item) => item.value === value)
+  if (!hit) return ar ? 'متاح' : 'Available'
+  return ar ? hit.ar : hit.en
+}
+
 export const TEAM_CATEGORIES = [
   'تمريض عام',
   'تمريض منزلي',
@@ -73,6 +85,8 @@ export async function saveNurse(row) {
     p_areas: Array.isArray(row.areas) ? row.areas : [],
     p_services: Array.isArray(row.services) ? row.services : [],
     p_categories: Array.isArray(row.categories) ? row.categories : [],
+    p_approved: Boolean(row.approved),
+    p_availability: row.availability || 'available',
   })
   if (error) fail(error)
   return data

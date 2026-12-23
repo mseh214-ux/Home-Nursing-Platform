@@ -14118,3 +14118,246 @@ html[data-fontsize='large'] .app footer {
     gap: 4px;
   }
 }
+
+
+/* -------------------------------------------- التوفر والتقييم على كارت الفريق */
+.team-avail {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  background: #e8f6ee;
+  color: #0f7a45;
+}
+
+.team-avail.is-busy {
+  background: #fdf1e3;
+  color: #a45a00;
+}
+
+.team-avail.is-on_leave {
+  background: #eef0f4;
+  color: #55617a;
+}
+
+.team-rating {
+  margin: 6px 0 0;
+  color: #b45309;
+  font-size: 13px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.team-rating small {
+  color: #64748b;
+  font-weight: 700;
+  font-size: 11.5px;
+}
+
+.team-member-state {
+  margin: 10px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* شارات اللوحة */
+.team-approved-chip,
+.team-unapproved-chip,
+.team-avail-chip {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.team-approved-chip {
+  background: #e8f6ee;
+  color: #0f7a45;
+}
+
+.team-unapproved-chip {
+  background: #fdeaea;
+  color: #b42318;
+}
+
+.team-avail-chip {
+  background: #eef0f4;
+  color: #475569;
+}
+
+.team-avail-chip.is-available {
+  background: #e8f6ee;
+  color: #0f7a45;
+}
+
+.team-avail-chip.is-busy {
+  background: #fdf1e3;
+  color: #a45a00;
+}
+
+.team-approve-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: #0b2b33;
+}
+
+/* العضو المطلوب في فورم الحجز */
+.booking-member-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid #bfe3dc;
+  border-radius: 14px;
+  background: #f2faf8;
+  color: #0b2b33;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.booking-member-note small {
+  display: block;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.booking-member-avatar {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #d7efe9;
+  color: #0f766e;
+  font-weight: 800;
+  font-size: 17px;
+}
+
+
+/* ------------------------------------------------- الوضع الليلي: صفحة الفريق */
+[data-theme='dark'] .team-filters,
+[data-theme='dark'] .team-card,
+[data-theme='dark'] .team-empty,
+[data-theme='dark'] .team-member-card {
+  background: var(--card);
+  border-color: var(--line);
+  box-shadow: none;
+}
+
+[data-theme='dark'] .team-head p,
+[data-theme='dark'] .team-cred,
+[data-theme='dark'] .team-areas,
+[data-theme='dark'] .team-count,
+[data-theme='dark'] .team-member-cred,
+[data-theme='dark'] .team-member-bio,
+[data-theme='dark'] .team-filter-select span {
+  color: var(--muted);
+}
+
+[data-theme='dark'] .team-card h2,
+[data-theme='dark'] .team-member-card h1,
+[data-theme='dark'] .team-member-certs h2,
+[data-theme='dark'] .team-member-cert-title {
+  color: var(--heading);
+}
+
+[data-theme='dark'] .team-search input,
+[data-theme='dark'] .team-filter-select select {
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+[data-theme='dark'] .team-filter-clear {
+  background: transparent;
+  border-color: var(--teal);
+  color: var(--accent);
+}
+
+[data-theme='dark'] .team-tag,
+[data-theme='dark'] .team-avail {
+  background: var(--teal-tint);
+  color: var(--accent);
+}
+
+[data-theme='dark'] .team-avail.is-busy {
+  background: #2a2113;
+  color: #f0b45c;
+}
+
+[data-theme='dark'] .team-avail.is-on_leave {
+  background: var(--surface-3);
+  color: var(--muted);
+}
+
+[data-theme='dark'] .team-member-fact {
+  background: var(--surface-2);
+  border-color: var(--line);
+}
+
+[data-theme='dark'] .team-member-fact dt {
+  color: var(--muted);
+}
+
+[data-theme='dark'] .team-member-fact dd {
+  color: var(--ink);
+}
+
+[data-theme='dark'] .team-member-certs li {
+  background: var(--surface-2);
+  border-color: var(--line);
+}
+
+[data-theme='dark'] .booking-member-note {
+  background: var(--teal-tint);
+  border-color: var(--teal-line);
+  color: var(--ink);
+}
+
+[data-theme='dark'] .booking-member-avatar {
+  background: var(--ghost);
+  color: var(--accent);
+}
+
+[data-theme='dark'] .team-approved-chip,
+[data-theme='dark'] .team-avail-chip.is-available {
+  background: #10322a;
+  color: #5fd39b;
+}
+
+[data-theme='dark'] .team-unapproved-chip {
+  background: #35191c;
+  color: #f08a8a;
+}
+
+[data-theme='dark'] .team-avail-chip {
+  background: var(--surface-3);
+  color: var(--muted);
+}
+
+[data-theme='dark'] .team-avail-chip.is-busy {
+  background: #2a2113;
+  color: #f0b45c;
+}
+
+[data-theme='dark'] .team-approve-row {
+  color: var(--ink);
+}
+
+[data-theme='dark'] .team-example-chip {
+  background: var(--surface-3);
+  color: var(--muted);
+}

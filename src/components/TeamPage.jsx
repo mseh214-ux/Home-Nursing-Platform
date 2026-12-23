@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLang } from '../i18n'
-import { publicTeam, teamFileUrl, TEAM_CATEGORIES } from '../lib/team'
+import { publicTeam, teamFileUrl, TEAM_CATEGORIES, TEAM_AVAILABILITY, availabilityLabel } from '../lib/team'
 
 /* صفحة الفريق على الموقع: كل ممرض/ممرضة نشطة وليها صورة ومؤهلات وسنوات خبرة.
    فيها بحث بالاسم وفلترة بالتخصص والمنطقة، والاتنين بيتكتبوا في اللينك عشان
@@ -33,6 +33,7 @@ export default function TeamPage() {
   const [query, setQuery] = useState(params?.get('q') || '')
   const [category, setCategory] = useState(params?.get('cat') || '')
   const [area, setArea] = useState(params?.get('area') || '')
+  const [availability, setAvailability] = useState(params?.get('avail') || '')
 
   useEffect(() => {
     document.title = `${ar ? 'الفريق' : 'Our team'} | ميدكير`
@@ -58,9 +59,10 @@ export default function TeamPage() {
     if (query.trim()) next.set('q', query.trim())
     if (category) next.set('cat', category)
     if (area) next.set('area', area)
+    if (availability) next.set('avail', availability)
     const search = next.toString()
     window.history.replaceState(null, '', search ? `/team?${search}` : '/team')
-  }, [query, category, area])
+  }, [query, category, area, availability])
 
   const areas = useMemo(() => {
     const all = rows.flatMap((row) => (Array.isArray(row.areas) ? row.areas : []))
@@ -73,16 +75,18 @@ export default function TeamPage() {
       if (needle && !norm(row.name).includes(needle)) return false
       if (category && !(Array.isArray(row.categories) ? row.categories : []).includes(category)) return false
       if (area && !(Array.isArray(row.areas) ? row.areas : []).includes(area)) return false
+      if (availability && (row.availability || 'available') !== availability) return false
       return true
     })
-  }, [rows, query, category, area])
+  }, [rows, query, category, area, availability])
 
-  const filtering = Boolean(query.trim() || category || area)
+  const filtering = Boolean(query.trim() || category || area || availability)
 
   function clearFilters() {
     setQuery('')
     setCategory('')
     setArea('')
+    setAvailability('')
   }
 
   return (
@@ -153,6 +157,18 @@ export default function TeamPage() {
               </select>
             </label>
 
+            <label className="team-filter-select">
+              <span>{ar ? 'التوفر' : 'Availability'}</span>
+              <select value={availability} onChange={(e) => setAvailability(e.target.value)}>
+                <option value="">{ar ? 'كل الأوقات' : 'Any availability'}</option>
+                {TEAM_AVAILABILITY.map((item) => (
+                  <option key={item.value} value={item.value}>
+                    {ar ? item.ar : item.en}
+                  </option>
+                ))}
+              </select>
+            </label>
+
             {filtering ? (
               <button type="button" className="team-filter-clear" onClick={clearFilters}>
                 {ar ? 'مسح الفلاتر' : 'Clear filters'}
@@ -196,6 +212,21 @@ export default function TeamPage() {
                     {n.job_title ? <p className="team-job">{n.job_title}</p> : null}
 
                     {n.credentials ? <p className="team-cred">{n.credentials}</p> : null}
+
+                    <span className={`team-avail is-${n.availability || 'available'}`}>
+                      {availabilityLabel(n.availability, ar)}
+                    </span>
+
+                    {n.rating_count > 0 ? (
+                      <p className="team-rating">
+                        <span aria-hidden="true">★</span> {Number(n.rating_avg).toFixed(1)}
+                        <small>
+                          {ar
+                            ? `(${n.rating_count} تقييم)`
+                            : `(${n.rating_count} ${n.rating_count === 1 ? 'rating' : 'ratings'})`}
+                        </small>
+                      </p>
+                    ) : null}
 
                     {n.experience_years ? (
                       <span className="team-years">
