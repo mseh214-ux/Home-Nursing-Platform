@@ -31,6 +31,19 @@ export async function signUpAccount({ name, phone, governorate, email, password 
   return data
 }
 
+/* the six digit code from the confirmation email confirms the account and
+   signs the person in, without leaving the site */
+export async function verifySignupCode(email, token) {
+  if (!supabase) throw new Error('auth-not-configured')
+  const { data, error } = await supabase.auth.verifyOtp({
+    email,
+    token,
+    type: 'signup',
+  })
+  if (error) throw error
+  return data
+}
+
 export async function signInAccount(email, password) {
   if (!supabase) throw new Error('auth-not-configured')
   const { data, error } = await supabase.auth.signInWithPassword({ email, password })
@@ -81,6 +94,11 @@ export function authErrorText(error, ar) {
   }
   if (code.includes('invalid_credentials') || code.includes('invalid login')) {
     return ar ? 'الإيميل أو كلمة السر غلط.' : 'Wrong email or password.'
+  }
+  if (code.includes('otp') || code.includes('token has expired') || code.includes('invalid token')) {
+    return ar
+      ? 'الكود غلط أو انتهت صلاحيته. اتأكد من الأرقام، أو ابعت كود جديد.'
+      : 'That code is wrong or has expired. Check the digits, or send a new code.'
   }
   if (code.includes('email_not_confirmed') || code.includes('email not confirmed')) {
     return ar

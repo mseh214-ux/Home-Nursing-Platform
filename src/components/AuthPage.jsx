@@ -8,6 +8,7 @@ import {
   signInAccount,
   signUpAccount,
   resendConfirmation,
+  verifySignupCode,
   authErrorText,
 } from '../lib/auth'
 
@@ -37,6 +38,7 @@ function AuthPage({ mode }) {
   /* the address the confirmation link went to; while it is set the card shows
      the check-your-email panel instead of the form */
   const [sentTo, setSentTo] = useState('')
+  const [code, setCode] = useState('')
   const [needsConfirm, setNeedsConfirm] = useState(false)
 
   useEffect(() => {
@@ -121,7 +123,30 @@ function AuthPage({ mode }) {
     setBusy(true)
     try {
       await resendConfirmation(address)
-      toast.success(t('بعتنالك الإيميل تاني'), t('بص في الـ Spam لو مش لاقيه.'))
+      toast.success(t('بعتنالك الكود تاني'), t('بص في الـ Spam لو مش لاقيه.'))
+    } catch (err) {
+      setError(authErrorText(err, ar))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const confirmCode = async (event) => {
+    event.preventDefault()
+    setError('')
+    setInfo('')
+
+    const digits = code.replace(/\D/g, '')
+    if (digits.length !== 6) {
+      setError(t('الكود 6 أرقام.'))
+      return
+    }
+
+    setBusy(true)
+    try {
+      await verifySignupCode(sentTo, digits)
+      toast.success(t('تم تفعيل حسابك'))
+      window.location.replace('/')
     } catch (err) {
       setError(authErrorText(err, ar))
     } finally {
@@ -144,18 +169,42 @@ function AuthPage({ mode }) {
             <h2>{t('اتأكد من إيميلك')}</h2>
             <p className="auth-sent-to" dir="ltr">{sentTo}</p>
             <p className="auth-sent-note">
-              {t('بعتنا لينك تفعيل على الإيميل ده. افتح الرسالة واضغط على اللينك، وبعدها ادخل بحسابك. لو مش لاقيها بص في الـ Spam.')}
+              {t('بعتنا كود من 6 أرقام على الإيميل ده. اكتب الكود تحت وهنفعّل حسابك على طول. لو مش لاقي الرسالة بص في الـ Spam.')}
             </p>
 
-            {error && <p className="auth-error">{error}</p>}
+            <form className="auth-code-form" onSubmit={confirmCode} noValidate>
+              <label className="auth-field auth-code-field">
+                <span>{t('كود التأكيد')}</span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]*"
+                  maxLength={6}
+                  dir="ltr"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  placeholder="000000"
+                  aria-label={t('كود التأكيد')}
+                  autoFocus
+                />
+              </label>
+
+              {error && <p className="auth-error">{error}</p>}
+              {info && <p className="auth-info">{info}</p>}
+
+              <button type="submit" className="auth-submit" disabled={busy || code.length !== 6}>
+                {busy ? t('لحظة...') : t('تأكيد الحساب')}
+              </button>
+            </form>
 
             <button
               type="button"
-              className="auth-submit"
+              className="auth-resend"
               onClick={() => resend(sentTo)}
               disabled={busy}
             >
-              {busy ? t('لحظة...') : t('ابعت الإيميل تاني')}
+              {t('ابعت الكود تاني')}
             </button>
 
             <a className="auth-back" href="/login">
@@ -324,10 +373,14 @@ function AuthPage({ mode }) {
             <button
               type="button"
               className="auth-resend"
-              onClick={() => resend(email.trim())}
+              onClick={() => {
+                setSentTo(email.trim())
+                setCode('')
+                setError('')
+              }}
               disabled={busy || !email.trim()}
             >
-              {t('ابعت إيميل التفعيل تاني')}
+              {t('ادخل كود التفعيل')}
             </button>
           )}
 

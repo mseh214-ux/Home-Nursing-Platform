@@ -1,6 +1,15 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 
 const en = {
+  "بعتنا كود من 6 أرقام على الإيميل ده. اكتب الكود تحت وهنفعّل حسابك على طول. لو مش لاقي الرسالة بص في الـ Spam.":
+    "We sent a 6-digit code to this address. Type it below and your account is activated right away. If you cannot find the message, check Spam.",
+  "كود التأكيد": "Confirmation code",
+  "تأكيد الحساب": "Confirm account",
+  "ابعت الكود تاني": "Send the code again",
+  "بعتنالك الكود تاني": "We sent the code again",
+  "الكود 6 أرقام.": "The code is 6 digits.",
+  "تم تفعيل حسابك": "Your account is activated",
+  "ادخل كود التفعيل": "Enter the activation code",
   "عرض المزيد": "Show more",
   "كل التقييمات": "All reviews",
   "رجوع للرئيسية": "Back to home",

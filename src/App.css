@@ -8132,6 +8132,33 @@ html[data-fontsize='large'] .app footer {
   margin-top: 4px;
 }
 
+/* the six digit confirmation code */
+.auth-code-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.auth-code-field input {
+  text-align: center;
+  direction: ltr;
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
+  padding: 12px 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 420px) {
+  .auth-code-field input {
+    font-size: 1.35rem;
+    letter-spacing: 0.32em;
+    text-indent: 0.32em;
+  }
+}
+
 .auth-resend {
   width: 100%;
   padding: 12px;
