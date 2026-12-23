@@ -28,7 +28,7 @@ import NotFoundPage from './components/NotFoundPage'
 import AccountPage from './components/AccountPage'
 import { Analytics } from '@vercel/analytics/react'
 import { refreshPushSubscription } from './lib/push'
-import { runDueAutoReplies } from './lib/autoReply'
+import { runDueAutoReplies, sweepLateReplies } from './lib/autoReply'
 
 /* The rights page is left exactly as it is; the way back sits in the gap
    above its hero so the page never starts without a route home. */
@@ -53,6 +53,7 @@ function App() {
   useEffect(() => {
     refreshPushSubscription()
     runDueAutoReplies()
+    sweepLateReplies()
   }, [])
 
   const path = window.location.pathname.replace(/\/+$/, '')

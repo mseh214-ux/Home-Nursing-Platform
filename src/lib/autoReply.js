@@ -1,4 +1,5 @@
 import { requestAutoReply } from './reviews'
+import { supabase } from './supabase.js'
 
 /* The answer is written a minute after the review is posted, so it does not
    land in the same breath as the visitor's tap. If they close the page before
@@ -53,4 +54,38 @@ export function runDueAutoReplies() {
 
     requestAutoReply(row.id).finally(() => forget(row.id))
   })
+}
+
+/* A review left on a page that was closed before its minute never got an
+   answer. Any visit to the site finishes those, so no review sits without the
+   management's reply even when nobody opens the admin panel. The endpoint
+   skips anything that already has a reply or a draft, so repeating is safe. */
+const SWEEP_KEY = 'medcare-late-reply-sweep'
+
+export async function sweepLateReplies() {
+  if (!supabase) return
+
+  try {
+    const last = Number(localStorage.getItem(SWEEP_KEY) || 0)
+    if (Date.now() - last < 5 * 60 * 1000) return
+    localStorage.setItem(SWEEP_KEY, String(Date.now()))
+  } catch (e) {
+    /* storage blocked, sweeping every load is still harmless */
+  }
+
+  const cutoff = new Date(Date.now() - 60 * 1000).toISOString()
+
+  const { data, error } = await supabase
+    .from('reviews')
+    .select('id, created_at, admin_reply, admin_reply_draft')
+    .is('admin_reply', null)
+    .lt('created_at', cutoff)
+    .order('created_at', { ascending: true })
+    .limit(3)
+
+  if (error || !data) return
+
+  for (const row of data) {
+    if (!row.admin_reply_draft) requestAutoReply(row.id)
+  }
 }
