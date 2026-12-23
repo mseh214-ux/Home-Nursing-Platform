@@ -236,23 +236,11 @@ function Navbar() {
           onClick={closeMenu}
         >{t('حقوق واجبات المريض')}</a>
         <a
-          href="/track"
-          className={active === 'track' ? 'nav-link-active' : ''}
-          aria-current={active === 'track' ? 'page' : undefined}
-          onClick={closeMenu}
-        >{t('متابعة الطلب')}</a>
-        <a
           href="/support"
           className={active === 'support' ? 'nav-link-active' : ''}
           aria-current={active === 'support' ? 'page' : undefined}
           onClick={closeMenu}
         >{t('الشكاوى والدعم')}</a>
-        <a
-          href="/account"
-          className={active === 'account' ? 'nav-link-active' : ''}
-          aria-current={active === 'account' ? 'page' : undefined}
-          onClick={closeMenu}
-        >{t('حسابي')}</a>
 
         <NavSettings />
       </nav>
