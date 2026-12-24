@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useLang } from '../i18n'
-import logoMark from '../assets/logo-mark.png'
+import logoMark from '../assets/logo-mark.webp'
 import { toast } from '../lib/toast'
 import {
   createReview,

@@ -1,41 +1,41 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import './App.css'
 import './admin-refresh.css'
 import { LangProvider, useLang } from './i18n'
 import Navbar from './components/Navbar'
-import BannerStrip from './components/Banners'
-import LastRequest from './components/LastRequest'
+const BannerStrip = lazy(() => import('./components/Banners'))
+const LastRequest = lazy(() => import('./components/LastRequest'))
 import Hero from './components/Hero'
-import Services from './components/Services'
-import About from './components/About'
-import BookingPage from './components/BookingPage'
-import Footer from './components/Footer'
-import Reviews from './components/Reviews'
-import AppDownload from './components/AppDownload'
-import Faq from './components/Faq'
-import Admin from './components/Admin'
-import NursePortal from './components/NursePortal'
-import NurseSetup from './components/NurseSetup'
-import BottomBar from './components/BottomBar'
-import ChatBot from './components/ChatBot'
+const Services = lazy(() => import('./components/Services'))
+const About = lazy(() => import('./components/About'))
+const BookingPage = lazy(() => import('./components/BookingPage'))
+const Footer = lazy(() => import('./components/Footer'))
+const Reviews = lazy(() => import('./components/Reviews'))
+const AppDownload = lazy(() => import('./components/AppDownload'))
+const Faq = lazy(() => import('./components/Faq'))
+const Admin = lazy(() => import('./components/Admin'))
+const NursePortal = lazy(() => import('./components/NursePortal'))
+const NurseSetup = lazy(() => import('./components/NurseSetup'))
+const BottomBar = lazy(() => import('./components/BottomBar'))
+const ChatBot = lazy(() => import('./components/ChatBot'))
 import Toaster from './components/Toaster'
-import ServicePage from './components/ServicePage'
-import TrackPage from './components/TrackPage'
-import ReviewPage from './components/ReviewPage'
-import AllReviewsPage from './components/AllReviewsPage'
-import RightsPage from './components/RightsPage'
-import SettingsPage from './components/SettingsPage'
-import AuthPage from './components/AuthPage'
-import PrivacyPage from './components/PrivacyPage'
-import NotFoundPage from './components/NotFoundPage'
-import AccountPage from './components/AccountPage'
-import SupportPage from './components/SupportPage'
-import TeamPage from './components/TeamPage'
-import TeamMemberPage from './components/TeamMemberPage'
+const ServicePage = lazy(() => import('./components/ServicePage'))
+const TrackPage = lazy(() => import('./components/TrackPage'))
+const ReviewPage = lazy(() => import('./components/ReviewPage'))
+const AllReviewsPage = lazy(() => import('./components/AllReviewsPage'))
+const RightsPage = lazy(() => import('./components/RightsPage'))
+const SettingsPage = lazy(() => import('./components/SettingsPage'))
+const AuthPage = lazy(() => import('./components/AuthPage'))
+const PrivacyPage = lazy(() => import('./components/PrivacyPage'))
+const NotFoundPage = lazy(() => import('./components/NotFoundPage'))
+const AccountPage = lazy(() => import('./components/AccountPage'))
+const SupportPage = lazy(() => import('./components/SupportPage'))
+const TeamPage = lazy(() => import('./components/TeamPage'))
+const TeamMemberPage = lazy(() => import('./components/TeamMemberPage'))
 import { Analytics } from '@vercel/analytics/react'
 import { loadSiteConfig, prettyPhone, telHref, useSiteConfig, waHref } from './lib/siteSettings'
 import { loadCatalog } from './data/catalog'
-import logoMark from './assets/logo-mark.png'
+import logoMark from './assets/logo-mark.webp'
 import { runDueAutoReplies, sweepLateReplies } from './lib/autoReply'
 import { usePageMeta } from './lib/pageMeta'
 
@@ -140,7 +140,9 @@ function App() {
   if (isAdminPage) {
     return (
       <LangProvider>
-        <Admin />
+        <Suspense fallback={null}>
+          <Admin />
+        </Suspense>
         <Toaster />
       </LangProvider>
     )
@@ -149,7 +151,9 @@ function App() {
   if (isAllReviewsPage) {
     return (
       <LangProvider>
-        <AllReviewsPage />
+        <Suspense fallback={null}>
+          <AllReviewsPage />
+        </Suspense>
         <Toaster />
       </LangProvider>
     )
@@ -158,7 +162,9 @@ function App() {
   if (isReviewPage) {
     return (
       <LangProvider>
-        <ReviewPage />
+        <Suspense fallback={null}>
+          <ReviewPage />
+        </Suspense>
         <Toaster />
       </LangProvider>
     )
@@ -167,7 +173,9 @@ function App() {
   if (isNurseSetup) {
     return (
       <LangProvider>
-        <NurseSetup />
+        <Suspense fallback={null}>
+          <NurseSetup />
+        </Suspense>
         <Toaster />
       </LangProvider>
     )
@@ -176,7 +184,9 @@ function App() {
   if (isNursePage) {
     return (
       <LangProvider>
-        <NursePortal />
+        <Suspense fallback={null}>
+          <NursePortal />
+        </Suspense>
         <Toaster />
       </LangProvider>
     )
@@ -185,7 +195,9 @@ function App() {
   if (isAccountPage) {
     return (
       <LangProvider>
-        <AccountPage />
+        <Suspense fallback={null}>
+          <AccountPage />
+        </Suspense>
         <Toaster />
       </LangProvider>
     )
@@ -200,7 +212,9 @@ function App() {
     }
     return (
       <LangProvider>
-        <TeamMemberPage slug={memberSlug} />
+        <Suspense fallback={null}>
+          <TeamMemberPage slug={memberSlug} />
+        </Suspense>
         <Toaster />
       </LangProvider>
     )
@@ -209,7 +223,9 @@ function App() {
   if (isTeamPage) {
     return (
       <LangProvider>
-        <TeamPage />
+        <Suspense fallback={null}>
+          <TeamPage />
+        </Suspense>
         <Toaster />
       </LangProvider>
     )
@@ -218,7 +234,9 @@ function App() {
   if (isPrivacyPage) {
     return (
       <LangProvider>
-        <PrivacyPage />
+        <Suspense fallback={null}>
+          <PrivacyPage />
+        </Suspense>
         <Toaster />
       </LangProvider>
     )
@@ -227,7 +245,9 @@ function App() {
   if (isSignupPage || isLoginPage) {
     return (
       <LangProvider>
-        <AuthPage mode={isSignupPage ? 'signup' : 'login'} />
+        <Suspense fallback={null}>
+          <AuthPage mode={isSignupPage ? 'signup' : 'login'} />
+        </Suspense>
         <Toaster />
       </LangProvider>
     )
@@ -236,7 +256,9 @@ function App() {
   if (isSettingsPage) {
     return (
       <LangProvider>
-        <SettingsPage />
+        <Suspense fallback={null}>
+          <SettingsPage />
+        </Suspense>
         <Toaster />
       </LangProvider>
     )
@@ -246,7 +268,9 @@ function App() {
     return (
       <LangProvider>
         <div className="rights-shell">
-          <RightsPage />
+          <Suspense fallback={null}>
+            <RightsPage />
+          </Suspense>
           <RightsBackBar />
         </div>
         <Toaster />
@@ -257,7 +281,9 @@ function App() {
   if (isTrackPage) {
     return (
       <LangProvider>
-        <TrackPage />
+        <Suspense fallback={null}>
+          <TrackPage />
+        </Suspense>
         <Toaster />
       </LangProvider>
     )
@@ -266,7 +292,9 @@ function App() {
   if (isSupportPage) {
     return (
       <LangProvider>
-        <SupportPage />
+        <Suspense fallback={null}>
+          <SupportPage />
+        </Suspense>
         <Toaster />
       </LangProvider>
     )
@@ -275,7 +303,9 @@ function App() {
   if (isBookingPage) {
     return (
       <LangProvider>
-        <BookingPage />
+        <Suspense fallback={null}>
+          <BookingPage />
+        </Suspense>
         <Toaster />
       </LangProvider>
     )
@@ -284,7 +314,9 @@ function App() {
   if (serviceMatch) {
     return (
       <LangProvider>
-        <ServicePage slug={serviceMatch[1]} />
+        <Suspense fallback={null}>
+          <ServicePage slug={serviceMatch[1]} />
+        </Suspense>
         <Toaster />
       </LangProvider>
     )
@@ -300,7 +332,9 @@ function App() {
 
   return (
     <LangProvider>
-      <NotFoundPage />
+      <Suspense fallback={null}>
+        <NotFoundPage />
+      </Suspense>
       <Toaster />
     </LangProvider>
   )
@@ -314,19 +348,21 @@ function Shell() {
   return (
     <div className="app" dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang}>
       <Navbar />
-      <BannerStrip />
-      <main>
-        <LastRequest />
-        <Hero />
-        <Services />
-        <About />
-        <Reviews />
-        <AppDownload />
-        <Faq />
-      </main>
-      <Footer />
-      <BottomBar />
-      <ChatBot />
+      <Suspense fallback={null}>
+        <BannerStrip />
+        <main>
+          <LastRequest />
+          <Hero />
+          <Services />
+          <About />
+          <Reviews />
+          <AppDownload />
+          <Faq />
+        </main>
+        <Footer />
+        <BottomBar />
+        <ChatBot />
+      </Suspense>
       <Toaster />
       <Analytics />
     </div>

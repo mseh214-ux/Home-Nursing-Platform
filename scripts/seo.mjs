@@ -6,6 +6,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { firstScreenHtml } from './first-screen.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(here, '..')
@@ -16,6 +17,31 @@ const BUSINESS = 'Medcare Home Healthcare'
 export default async function generateSeo() {
 const { services } = await import(resolve(root, 'src/data/services.js'))
 const template = readFileSync(resolve(dist, 'index.html'), 'utf8')
+
+/* الصور بعد البناء بيطلع لها اسم فيه hash، فبنقراها من manifest البناء
+   عشان الماركب المولّد يشاور على نفس الملفات بالظبط */
+function builtAsset(source) {
+  try {
+    const manifest = JSON.parse(readFileSync(resolve(dist, '.vite', 'manifest.json'), 'utf8'))
+    const entry = manifest[source]
+    return entry && entry.file ? `/${entry.file}` : ''
+  } catch (e) {
+    return ''
+  }
+}
+
+const assets = {
+  logoDark: builtAsset('src/assets/logo-medcare-horizontal.webp'),
+  logoLight: builtAsset('src/assets/logo-medcare-horizontal-light.webp'),
+  mark: builtAsset('src/assets/logo-mark.webp'),
+  logo: builtAsset('src/assets/logo-medcare-light.webp'),
+}
+
+/* أول شاشة بتتحط جوه #root وقت البناء، فالصفحة بترسم قبل ما الـbundle يوصل */
+function withShell(html, shell) {
+  if (!shell) return html
+  return html.replace('<div id="root"></div>', `<div id="root">${shell}</div>`)
+}
 
 const escapeHtml = (value) =>
   String(value)
@@ -142,7 +168,7 @@ const homeWithFaq = homeHtml.replace('</head>', `  <script type="application/ld+
 })}</script>
   </head>`)
 
-writeFileSync(resolve(dist, 'index.html'), homeWithFaq)
+writeFileSync(resolve(dist, 'index.html'), withShell(homeWithFaq, firstScreenHtml('home', assets)))
 
 /* the booking page */
 const bookingUrl = `${SITE}/booking`
@@ -152,7 +178,7 @@ const bookingDescription =
 mkdirSync(resolve(dist, 'booking'), { recursive: true })
 writeFileSync(
   resolve(dist, 'booking', 'index.html'),
-  head({
+  withShell(head({
     title: `احجز خدمتك التمريضية | ${BUSINESS}`,
     description: bookingDescription,
     url: bookingUrl,
@@ -166,7 +192,7 @@ writeFileSync(
         isPartOf: { '@type': 'WebSite', name: BUSINESS, url: homeUrl },
       },
     ],
-  })
+  }), firstScreenHtml('booking', assets))
 )
 
 /* one page per service */
@@ -220,7 +246,7 @@ for (const service of services) {
 
   const dir = resolve(dist, 'services', service.slug)
   mkdirSync(dir, { recursive: true })
-  writeFileSync(resolve(dir, 'index.html'), html)
+  writeFileSync(resolve(dir, 'index.html'), withShell(html, firstScreenHtml('service', assets, service)))
 }
 
 /* the patient rights page */

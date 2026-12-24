@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useServices, getServices } from '../data/catalog'
 import LocationPicker from './LocationPicker'
-import logo from '../assets/logo-medcare-light.png'
+import logo from '../assets/logo-medcare-light.webp'
 import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
 import { createBooking, setBookingAge, setBookingRequestedNurse, trackUrl } from '../lib/bookings'

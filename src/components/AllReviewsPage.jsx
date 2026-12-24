@@ -6,7 +6,7 @@ import Footer from './Footer'
 import BottomBar from './BottomBar'
 import ChatBot from './ChatBot'
 import { listReviews, reviewDate } from '../lib/reviews'
-import logoMark from '../assets/logo-mark.png'
+import logoMark from '../assets/logo-mark.webp'
 
 /* every review on one page; the home page shows only the newest two */
 function AllReviewsPage() {

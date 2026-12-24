@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import logo from '../assets/logo-medcare-light.png'
+import logo from '../assets/logo-medcare-light.webp'
 import { useLang } from '../i18n'
 import { currentSession, isAdminAccount } from '../lib/auth'
 import { inAppShell } from '../lib/appShell'

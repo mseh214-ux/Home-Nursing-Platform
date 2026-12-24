@@ -19,6 +19,9 @@ function seoPages() {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), seoPages()],
+  /* manifest بيربط كل أصل بالملف اللي طلع في البناء، فالـHTML المولّد
+     بيشاور على الصور الصح مهما اتغير الـhash */
+  build: { manifest: true },
   /* وقت البناء بيتحط في الكود، فمراقبة النظام تقدر تقول النسخة الشغالة إمتى */
   define: {
     __BUILD_TIME__: JSON.stringify(new Date().toISOString()),

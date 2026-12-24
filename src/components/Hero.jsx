@@ -1,4 +1,4 @@
-import mark from '../assets/logo-mark.png'
+import mark from '../assets/logo-mark.webp'
 import { useLang } from '../i18n'
 
 function Hero() {

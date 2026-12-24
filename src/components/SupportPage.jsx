@@ -4,7 +4,7 @@ import { usePageMeta } from '../lib/pageMeta'
 import { getSiteConfig, waHref } from '../lib/siteSettings'
 import logo from '../assets/logo-medcare-horizontal.webp'
 import logoLight from '../assets/logo-medcare-horizontal-light.webp'
-import logoMark from '../assets/logo-mark.png'
+import logoMark from '../assets/logo-mark.webp'
 import { toast } from '../lib/toast'
 import { enableComplaintPush, pushSupported } from '../lib/push'
 import {

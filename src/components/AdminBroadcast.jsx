@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
 import { adminBroadcastSend, adminBroadcastsGet } from '../lib/broadcast'
-import logoMark from '../assets/logo-mark.png'
+import logoMark from '../assets/logo-mark.webp'
 
 /* الإشعارات الجماعية: تكتب الرسالة، تشوف شكلها على الموبايل قبل ما تتبعت،
    وتعرف هيوصل منها لكام جهاز، وبعد الإرسال بيسيب سطر في السجل. */

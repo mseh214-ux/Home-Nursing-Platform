@@ -26,3 +26,20 @@ body {
 button, input, select {
   font-family: inherit;
 }
+/* الشاشة الأولى اللي بتتولد مع الـHTML (hero والنافبار) قبل ما الجافاسكريبت
+   يوصل: بتختفي لو اللغة المحفوظة إنجليزي، وبتختار شعار الوضع الليلي لوحده */
+html[lang='en'] .boot-screen {
+  display: none;
+}
+
+.boot-logo-light {
+  display: none;
+}
+
+html[data-theme='dark'] .boot-logo-light {
+  display: block;
+}
+
+html[data-theme='dark'] .boot-logo-dark {
+  display: none;
+}
