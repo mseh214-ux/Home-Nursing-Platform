@@ -48,6 +48,9 @@ const durationOptions = [
   { value: t('إقامة'), label: t('إقامة') },
 ]
 
+const DURATION_KEYS = ['زيارة', 'إقامة']
+const SHIFT_KEYS = ['8 ساعات', '12 ساعة', '24 ساعة', 'شهر كامل']
+
 const SHIFTS_SERVICE_ID = 7
 
 const shiftOptions = [
@@ -289,6 +292,29 @@ const nurseOptions = [
     : isShiftService
       ? shiftPriceByLabel[shift] || null
       : pickedService.priceFrom || null
+
+  /* المدة اللي ملهاش سعر في الإعدادات مش بتتعرض كخيار */
+  const pricedDurations = (() => {
+    if (!pickedService) return null
+    const set = new Set(
+      priceRows
+        .filter((row) => row.service === pickedService.title && Number(row.price) > 0)
+        .map((row) => row.duration),
+    )
+    return set.size ? set : null
+  })()
+  const visibleDurations = durationOptions.filter((option, i) => !pricedDurations || pricedDurations.has(DURATION_KEYS[i]))
+  const visibleShifts = shiftOptions.filter((option, i) => !pricedDurations || pricedDurations.has(SHIFT_KEYS[i]))
+
+  useEffect(() => {
+    if (!pricedDurations) return
+    if (durationOptions.some((o) => o.value === duration) && !visibleDurations.some((o) => o.value === duration)) {
+      setDuration(visibleDurations.length ? visibleDurations[0].value : duration)
+    }
+    if (shiftOptions.some((o) => o.value === shift) && !visibleShifts.some((o) => o.value === shift)) {
+      setShift(visibleShifts.length ? visibleShifts[0].value : shift)
+    }
+  }, [pricedDurations, duration, shift])
 
   const dbRow = pickedService
     ? priceRows.find(
@@ -763,7 +789,7 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
               role="radiogroup"
               aria-labelledby="booking-duration-label"
             >
-              {durationOptions.map((option) => (
+              {visibleDurations.map((option) => (
                 <label
                   key={option.value}
                   className={
@@ -804,7 +830,7 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
                 role="radiogroup"
                 aria-labelledby="booking-shift-label"
               >
-                {shiftOptions.map((option) => (
+                {visibleShifts.map((option) => (
                   <label
                     key={option.value}
                     className={

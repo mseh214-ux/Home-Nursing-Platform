@@ -33,6 +33,8 @@ export function PricesCard() {
   const [fee, setFee] = useState(50)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  /* الخانات اللي ملهاش سعر بتتخفي، وزرار صغير بيفتحها لو حب يحط لها سعر */
+  const [showEmpty, setShowEmpty] = useState(false)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -81,11 +83,14 @@ export function PricesCard() {
     setSaving(false)
   }
 
+  const hasPrice = (row) => Number(row.price) > 0
   const grouped = rows.reduce((acc, row) => {
+    if (!showEmpty && !hasPrice(row)) return acc
     acc[row.service] = acc[row.service] || []
     acc[row.service].push(row)
     return acc
   }, {})
+  const hiddenCount = rows.filter((row) => !hasPrice(row)).length
 
   return (
     <section className="settings-card">
@@ -115,7 +120,21 @@ export function PricesCard() {
             </label>
           </div>
 
+          {hiddenCount > 0 && (
+            <div className="settings-inline">
+              <button type="button" className="settings-link-btn" onClick={() => setShowEmpty((v) => !v)}>
+                {showEmpty ? t('إخفاء الخانات الفاضية') : `${t('إظهار الخانات الفاضية')} (${hiddenCount})`}
+              </button>
+              <small className="settings-note">
+                {t('الخانات اللي ملهاش سعر مش بتظهر، ومش بتتعرض كخيار في فورم الحجز.')}
+              </small>
+            </div>
+          )}
+
           <div className="settings-prices">
+            {Object.keys(grouped).length === 0 && (
+              <p className="settings-note">{t('مفيش أسعار متسجلة لسه. اضغط «إظهار الخانات الفاضية» وتحط أول سعر.')}</p>
+            )}
             {Object.keys(grouped).map((service) => (
               <div className="settings-price-group" key={service}>
                 <strong>{t(service)}</strong>
