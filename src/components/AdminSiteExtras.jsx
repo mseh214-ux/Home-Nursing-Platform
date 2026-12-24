@@ -156,7 +156,7 @@ export function PricesCard() {
 }
 
 /* ------------------------------------------------------------ حالة الخدمات */
-const EMPTY_SERVICE = { id: null, title: '', title_en: '', desc: '', price: '', icon: '🩺', duration: '', soon: false }
+const EMPTY_SERVICE = { id: null, title: '', title_en: '', desc: '', desc_en: '', price: '', icon: '🩺', duration: '', soon: false, includes: [], faq: [] }
 
 /* أيقونات شائعة ومدعومة على كل الأجهزة، وأي واحدة بتتختار بتتحفظ كنص */
 const SERVICE_ICONS = ['🩺', '💉', '💊', '🩹', '🧪', '🏥', '🫀', '🩸', '🌡️', '👶', '🧓', '👨‍⚕️', '👩‍⚕️', '🕒', '🚑', '🛏️', '♥️', '💧']
@@ -182,6 +182,21 @@ export function ServicesCard() {
 
   const setField = (key) => (e) => setForm((prev) => ({ ...prev, [key]: e.target.value }))
 
+  /* قوائم الخدمة: اللي بتشمله + أسئلة شائعة */
+  const setInclude = (index, key, value) => setForm((prev) => ({
+    ...prev,
+    includes: prev.includes.map((row, i) => (i === index ? { ...row, [key]: value } : row)),
+  }))
+  const addInclude = () => setForm((prev) => ({ ...prev, includes: [...prev.includes, { ar: '', en: '' }] }))
+  const removeInclude = (index) => setForm((prev) => ({ ...prev, includes: prev.includes.filter((_, i) => i !== index) }))
+
+  const setFaq = (index, key, value) => setForm((prev) => ({
+    ...prev,
+    faq: prev.faq.map((row, i) => (i === index ? { ...row, [key]: value } : row)),
+  }))
+  const addFaq = () => setForm((prev) => ({ ...prev, faq: [...prev.faq, { q_ar: '', q_en: '', a_ar: '', a_en: '' }] }))
+  const removeFaq = (index) => setForm((prev) => ({ ...prev, faq: prev.faq.filter((_, i) => i !== index) }))
+
   async function saveForm() {
     if (!form || busy) return
     const title = (form.title || '').trim()
@@ -198,11 +213,14 @@ export function ServicesCard() {
         title,
         title_en: form.title_en || '',
         desc: form.desc || '',
+        desc_en: form.desc_en || '',
         icon: (form.icon || '').trim() || '🩺',
         price: form.price === '' ? null : Number(form.price),
         duration: form.duration || '',
         soon: Boolean(form.soon),
         hidden: Boolean(form.hidden),
+        includes: (form.includes || []).filter((row) => (row.ar || '').trim() || (row.en || '').trim()),
+        faq: (form.faq || []).filter((row) => (row.q_ar || '').trim() || (row.q_en || '').trim()),
       })
       toast.success(form.id ? t('الخدمة اتعدّلت') : t('الخدمة اتضافت'), t('ظهرت على الموقع وفورم الحجز'))
       setForm(null)
@@ -297,8 +315,13 @@ export function ServicesCard() {
                   <button type="button" className="settings-icon-btn" onClick={() => move(index, 1)} disabled={index === rows.length - 1 || busy} aria-label={t('لأسفل')}>↓</button>
                   <button type="button" className="settings-service-toggle" onClick={() => setForm({
                     id: row.id, title: row.title, title_en: row.title_en || '', desc: row.desc || '',
+                    desc_en: row.desc_en || '',
                     icon: row.icon || '', price: row.price === null || row.price === undefined ? '' : String(row.price),
                     duration: row.duration || '', soon: row.soon, hidden: row.hidden,
+                    includes: Array.isArray(row.includes) ? row.includes.map((x) => ({ ar: x.ar || '', en: x.en || '' })) : [],
+                    faq: Array.isArray(row.faq)
+                      ? row.faq.map((x) => ({ q_ar: x.q_ar || '', q_en: x.q_en || '', a_ar: x.a_ar || '', a_en: x.a_en || '' }))
+                      : [],
                   })}>
                     {t('تعديل')}
                   </button>
@@ -346,6 +369,36 @@ export function ServicesCard() {
             <span>{t('وصف قصير')}</span>
             <textarea rows="2" value={form.desc} onChange={setField('desc')} />
           </label>
+          <label>
+            <span>{t('الوصف بالإنجليزي')}</span>
+            <textarea rows="2" dir="ltr" value={form.desc_en} onChange={setField('desc_en')} />
+          </label>
+
+          <div className="settings-list-block">
+            <span className="settings-list-title">{t('اللي بتشمله الخدمة')}</span>
+            {(form.includes || []).map((row, index) => (
+              <div className="settings-list-row" key={`inc-${index}`}>
+                <input type="text" value={row.ar} placeholder={t('بالعربي')} onChange={(e) => setInclude(index, 'ar', e.target.value)} />
+                <input type="text" dir="ltr" value={row.en} placeholder={t('بالإنجليزي')} onChange={(e) => setInclude(index, 'en', e.target.value)} />
+                <button type="button" className="settings-icon-btn" onClick={() => removeInclude(index)} aria-label={t('مسح')}>✕</button>
+              </div>
+            ))}
+            <button type="button" className="settings-link-btn" onClick={addInclude}>+ {t('إضافة بند')}</button>
+          </div>
+
+          <div className="settings-list-block">
+            <span className="settings-list-title">{t('أسئلة شائعة')}</span>
+            {(form.faq || []).map((row, index) => (
+              <div className="settings-list-row settings-list-row--faq" key={`faq-${index}`}>
+                <input type="text" value={row.q_ar} placeholder={t('السؤال بالعربي')} onChange={(e) => setFaq(index, 'q_ar', e.target.value)} />
+                <input type="text" dir="ltr" value={row.q_en} placeholder={t('السؤال بالإنجليزي')} onChange={(e) => setFaq(index, 'q_en', e.target.value)} />
+                <input type="text" value={row.a_ar} placeholder={t('الإجابة بالعربي')} onChange={(e) => setFaq(index, 'a_ar', e.target.value)} />
+                <input type="text" dir="ltr" value={row.a_en} placeholder={t('الإجابة بالإنجليزي')} onChange={(e) => setFaq(index, 'a_en', e.target.value)} />
+                <button type="button" className="settings-icon-btn" onClick={() => removeFaq(index)} aria-label={t('مسح')}>✕</button>
+              </div>
+            ))}
+            <button type="button" className="settings-link-btn" onClick={addFaq}>+ {t('إضافة سؤال')}</button>
+          </div>
           <div className="settings-icon-picker">
             {SERVICE_ICONS.map((emoji) => (
               <button

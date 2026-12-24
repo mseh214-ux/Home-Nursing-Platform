@@ -15339,3 +15339,114 @@ html[data-fontsize='large'] .app footer {
 .settings-services strong {
   font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif;
 }
+
+.settings-list-block {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+}
+
+.settings-list-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--heading);
+}
+
+.settings-list-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 30px;
+  gap: 6px;
+  align-items: center;
+}
+
+.settings-list-row--faq {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 30px;
+  grid-auto-rows: auto;
+}
+
+.settings-list-row--faq input:nth-child(3),
+.settings-list-row--faq input:nth-child(4) {
+  grid-column: span 1;
+}
+
+@media (max-width: 640px) {
+  .settings-list-row,
+  .settings-list-row--faq {
+    grid-template-columns: minmax(0, 1fr) 30px;
+  }
+
+  .settings-list-row--faq input:nth-child(2),
+  .settings-list-row--faq input:nth-child(4) {
+    grid-column: 1 / 2;
+  }
+
+  .settings-list-row--faq .settings-icon-btn {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}
+
+.service-page-faq {
+  margin: 26px 0 10px;
+}
+
+.service-page-faq h2 {
+  font-size: 1.15rem;
+  color: var(--heading);
+  margin-bottom: 12px;
+}
+
+.service-page-faq dl {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.service-page-faq dl > div {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.service-page-faq dt {
+  font-weight: 700;
+  color: var(--heading);
+  margin-bottom: 4px;
+}
+
+.service-page-faq dd {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+.service-page-card--includes {
+  margin-top: 18px;
+}
+
+.service-page-includes {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.service-page-includes li {
+  position: relative;
+  padding-inline-start: 22px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.service-page-includes li::before {
+  content: "✓";
+  position: absolute;
+  inset-inline-start: 0;
+  color: var(--teal-dark);
+  font-weight: 800;
+}

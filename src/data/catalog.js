@@ -39,8 +39,15 @@ export async function loadCatalog() {
   try {
     const { data, error } = await supabase.rpc('public_services_catalog')
     if (error || !Array.isArray(data) || data.length === 0) return current
+    const asList = (arr) => (Array.isArray(arr) ? arr : [])
+    const sideAr = (arr) => asList(arr).map((x) => (typeof x === 'string' ? x : x.ar)).filter(Boolean)
+    const sideEn = (arr) => asList(arr).map((x) => (typeof x === 'string' ? x : x.en)).filter(Boolean)
+
     const merged = data.map((row) => {
       const known = base.find((s) => s.slug === row.slug) || {}
+      const req = asList(row.requirements)
+      const inc = asList(row.includes)
+      const faq = asList(row.faq)
       return {
         ...known,
         id: row.id,
@@ -51,7 +58,15 @@ export async function loadCatalog() {
         titleEn: row.title_en || known.titleEn || '',
         desc: row.desc || known.desc || '',
         duration: row.duration ? { ar: row.duration, en: row.duration } : known.duration,
-        requirements: known.requirements,
+        requirements: known.requirements || (req.length ? { ar: sideAr(req), en: sideEn(req) } : null),
+        includes: inc.length ? { ar: sideAr(inc), en: sideEn(inc) } : known.includes || null,
+        faq: faq.length
+          ? {
+              ar: faq.map((f) => ({ q: f.q_ar || f.q || '', a: f.a_ar || f.a || '' })).filter((f) => f.q),
+              en: faq.map((f) => ({ q: f.q_en || f.q_ar || f.q || '', a: f.a_en || f.a_ar || f.a || '' })).filter((f) => f.q),
+            }
+          : null,
+        descEn: row.desc_en || '',
         soon: Boolean(row.soon),
       }
     })

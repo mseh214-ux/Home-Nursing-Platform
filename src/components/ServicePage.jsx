@@ -18,6 +18,23 @@ function ServicePage({ slug }) {
   const service = services.find((item) => item.slug === slug)
   const pick = (obj) => (obj ? (ar ? obj.ar : obj.en) : '')
 
+  /* لو الحقول فاضية بنحط محتوى افتراضي معقول بدل قسم فاضي */
+  const DEFAULT_NEEDS = ar
+    ? ['روشتة الطبيب أو تقرير الحالة', 'مكان مريح للزيارة', 'رقم للتواصل في حالة الطوارئ']
+    : ['The doctor prescription or a case report', 'A comfortable place for the visit', 'A contact number for emergencies']
+
+  const DEFAULT_FAQ = ar
+    ? [
+        { q: 'إزاي أحجز الخدمة؟', a: 'من صفحة الحجز أو على واتساب، وبنأكد الموعد والسعر قبل الزيارة.' },
+        { q: 'السعر نهائي؟', a: 'السعر بيبدأ من الرقم المعروض، والمواصلات حسب المنطقة، وبنأكد السعر النهائي قبل الزيارة.' },
+        { q: 'أقدر أغيّر الموعد؟', a: 'أيوه، كلّمنا قبل الموعد بساعتين على الأقل ونظبطه.' },
+      ]
+    : [
+        { q: 'How do I book?', a: 'From the booking page or on WhatsApp, and we confirm the time and price before the visit.' },
+        { q: 'Is the price final?', a: 'The price starts from the figure shown; transport depends on the area and we confirm the final price before the visit.' },
+        { q: 'Can I change the time?', a: 'Yes, tell us at least two hours before the visit and we will reschedule.' },
+      ]
+
   /* on services with several shift lengths the visitor picks one and the price follows */
   const [shiftKey, setShiftKey] = useState(null)
 
@@ -41,7 +58,16 @@ function ServicePage({ slug }) {
   }, [docs])
 
   useEffect(() => {
-    if (service) document.title = `${t(service.title)} | ${t('ميدكير')}`
+    if (!service) return
+    document.title = `${t(service.title)} | ${t('ميدكير')}`
+    const desc = (ar ? service.desc : service.descEn || service.desc) || ''
+    let tag = document.querySelector('meta[name="description"]')
+    if (!tag) {
+      tag = document.createElement('meta')
+      tag.setAttribute('name', 'description')
+      document.head.appendChild(tag)
+    }
+    tag.setAttribute('content', String(desc).slice(0, 160))
   }, [service, ar])
 
   if (!service) {
@@ -118,7 +144,11 @@ function ServicePage({ slug }) {
           <header className="service-page-head">
             <span className="service-page-icon" aria-hidden="true">{service.icon || '🩺'}</span>
             <h1>{title}</h1>
-            {service.desc && <p className="service-page-desc">{t(service.desc)}</p>}
+            {(ar ? service.desc : service.descEn || service.desc) && (
+              <p className="service-page-desc">
+                {ar ? t(service.desc) : service.descEn || t(service.desc)}
+              </p>
+            )}
 
           </header>
 
@@ -126,9 +156,9 @@ function ServicePage({ slug }) {
             <div className="service-page-card service-page-card--needs">
               <span className="service-page-label">{ar ? 'محتاجين إيه منك' : 'What we need from you'}</span>
               <ul>
-                {pick(service.requirements).map((item, i) => (
-                  <li key={i}>{item}</li>
-                ))}
+                {(pick(service.requirements) || []).length
+                  ? pick(service.requirements).map((item, i) => <li key={i}>{item}</li>)
+                  : DEFAULT_NEEDS.map((item, i) => <li key={i}>{item}</li>)}
               </ul>
 
               <DocUpload ar={ar} docs={docs} setDocs={setDocs} />
@@ -186,6 +216,17 @@ function ServicePage({ slug }) {
             </div>
           </div>
 
+          {(pick(service.includes) || []).length > 0 && (
+            <div className="service-page-card service-page-card--includes">
+              <span className="service-page-label">{ar ? 'اللي بتشمله الخدمة' : 'What the service includes'}</span>
+              <ul className="service-page-includes">
+                {(pick(service.includes) || []).map((item, i) => (
+                  <li key={i}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           <div className="service-page-actions">
             {isSoonService(service) ? (
               <p className="service-page-soon">
@@ -207,6 +248,18 @@ function ServicePage({ slug }) {
             >
               {ar ? 'اسأل على واتساب' : 'Ask on WhatsApp'}
             </a>
+          </div>
+
+          <div className="service-page-faq">
+            <h2>{ar ? 'أسئلة شائعة' : 'Frequently asked questions'}</h2>
+            <dl>
+              {((pick(service.faq) || []).length ? pick(service.faq) : DEFAULT_FAQ).map((item, i) => (
+                <div key={i}>
+                  <dt>{item.q}</dt>
+                  <dd>{item.a}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
 
           <div className="service-page-others">
