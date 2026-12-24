@@ -778,6 +778,7 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
             </select>
           </div>
 
+          {visibleDurations.length > 0 && (
           <div className="booking-field">
             <span
               className="booking-field-label"
@@ -817,6 +818,7 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
               ))}
             </div>
           </div>
+          )}
 
           {isShifts ? (
             <div className="booking-field">
