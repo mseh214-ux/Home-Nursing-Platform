@@ -433,10 +433,6 @@ export function ServicesCard() {
           </div>
           <div className="settings-service-form-row">
             <label>
-              <span>{t('السعر')}</span>
-              <input type="number" min="0" value={form.price} onChange={setField('price')} />
-            </label>
-            <label>
               <span>{t('الأيقونة')}</span>
               <input type="text" value={form.icon} onChange={setField('icon')} maxLength="4" placeholder="🩺" />
             </label>
@@ -445,6 +441,9 @@ export function ServicesCard() {
               <input type="text" value={form.duration} onChange={setField('duration')} placeholder={t('زيارة ساعة')} />
             </label>
           </div>
+          <p className="settings-note">
+            {t('السعر مش من هنا: بيتحدد في قسم «الأسعار» فوق، وبيظهر على الموقع وعلى فورم الحجز فورًا.')}
+          </p>
           <label className="settings-check">
             <input type="checkbox" checked={form.soon} onChange={(e) => setForm((prev) => ({ ...prev, soon: e.target.checked }))} />
             <span>{t('قريبًا (مش متاحة للحجز)')}</span>
