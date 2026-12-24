@@ -9,7 +9,7 @@ import ChatBot from './ChatBot'
 import { SunIcon, MoonIcon, GlobeIcon } from './NavSettings'
 import { toast } from '../lib/toast'
 import { readLastRequests, readLastRequest, clearLastRequests } from '../lib/lastRequest'
-import { pushSupported, currentPushSubscription, enablePatientPush, disablePush } from '../lib/push'
+import { pushSupported, currentPushSubscription, enablePatientPush, disablePush, resaveSubscription } from '../lib/push'
 import { currentSession, onAuthChange, signOutAccount, accountName } from '../lib/auth'
 import { supabase } from '../lib/supabase.js'
 
@@ -53,9 +53,13 @@ function SettingsPage() {
 
   useEffect(() => {
     currentPushSubscription()
-      .then((sub) => setPushOn(Boolean(sub) && Notification.permission === 'granted'))
+      .then((sub) => {
+        setPushOn(Boolean(sub) && Notification.permission === 'granted')
+        /* links this browser to the signed-in admin so alerts are not doubled */
+        if (sub && session) resaveSubscription()
+      })
       .catch(() => setPushOn(false))
-  }, [])
+  }, [session])
 
   /* الأجهزة اللي عليها التطبيق: الأدمن بس اللي بيشوفها ويحدد أي جهاز يستقبل
      إشعارات الإدارة. الدالة بترفض غير الأدمن، فبنسكت لو رجعت خطأ. */

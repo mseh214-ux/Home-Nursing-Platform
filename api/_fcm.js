@@ -178,6 +178,9 @@ export async function deliverFcm(prepared, { title, body, url }) {
   let failed = 0
   let firstError = ''
   const stale = []
+  /* who the app actually reached, so the caller can skip that person's
+     browser instead of skipping every browser */
+  const reached = []
 
   await Promise.all(
     audience.map(async (row) => {
@@ -199,6 +202,7 @@ export async function deliverFcm(prepared, { title, body, url }) {
 
         if (response.ok) {
           sent += 1
+          if (row.claimed_by) reached.push(String(row.claimed_by))
           return
         }
 
@@ -227,6 +231,7 @@ export async function deliverFcm(prepared, { title, body, url }) {
     sent,
     failed,
     reason: sent > 0 ? 'sent' : 'failed',
+    reached,
     ...(firstError ? { error: firstError } : {}),
   }
 }

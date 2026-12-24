@@ -93,14 +93,17 @@ export default async function handler(req, res) {
   let failed = 0
   let webReason = ''
 
-  /* FCM can only succeed for the selected audience; unrelated devices can't
-     prevent fallback to this event's Web Push subscriptions. */
-  const appHandled = Boolean(fcm && fcm.sent > 0)
+  /* Duplicate control is per recipient: a browser whose owner already got this
+     on the app is skipped, while every other admin still gets it on whatever
+     channel they have. Subs with no owner are always delivered. */
+  const reached = new Set((fcm && Array.isArray(fcm.reached) ? fcm.reached : []).map(String))
+  const webTargets = subs.filter((sub) => !sub.user_id || !reached.has(String(sub.user_id)))
+  const skippedAsDuplicate = subs.length - webTargets.length
 
-  if (appHandled) {
-    webReason = 'app-handled'
-  } else if (subs.length === 0) {
+  if (subs.length === 0) {
     webReason = 'no-subscriptions'
+  } else if (webTargets.length === 0) {
+    webReason = 'already-delivered-on-app'
   } else if (!process.env.VAPID_PRIVATE_KEY) {
     webReason = 'vapid-missing'
   } else {
@@ -114,7 +117,7 @@ export default async function handler(req, res) {
       const payload = JSON.stringify({ title, body: text, url })
 
       await Promise.all(
-        subs.map(async (sub) => {
+        webTargets.map(async (sub) => {
           try {
             await webpush.sendNotification(
               { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
@@ -134,6 +137,8 @@ export default async function handler(req, res) {
     failed,
     ...(webReason ? { reason: webReason } : {}),
     appDevices,
+    appReached: reached.size,
+    skippedAsDuplicate,
     fcm,
   })
 }

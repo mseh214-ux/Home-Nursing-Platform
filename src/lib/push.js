@@ -66,6 +66,21 @@ async function saveSubscription(subscription) {
   if (error) throw error
 }
 
+/* Re-saves the current browser subscription so an admin browser is linked to
+   the signed-in account. That link is what stops the same person getting the
+   same alert twice (once on the app, once in the browser). */
+export async function resaveSubscription() {
+  if (!pushSupported()) return false
+  try {
+    const subscription = await currentPushSubscription()
+    if (!subscription) return false
+    await saveSubscription(subscription)
+    return true
+  } catch (error) {
+    return false
+  }
+}
+
 /* Patient side: subscribe this device to updates about one request.
    The row is keyed by the booking code, so only that patient's device gets
    pushed when the status changes. */
