@@ -46,6 +46,8 @@ const en = {
   "بلّغني لما يردوا على تقييمي": "Notify me when they reply",
   "هنبلغك أول ما يردوا": "We'll notify you when they reply",
   "هنبلغك على الجهاز ده أول ما يردوا على تقييمك.": "We'll notify this device as soon as your review gets an answer.",
+  "تم حفظ التقييم.": "Review saved.",
+  "لو جالك رد هتلاقيه في جرس الإشعارات على الموقع.": "If you receive a reply, it will appear in the site’s notification bell.",
   "رد على تقييمك": "Reply to your review",
   "شوف الرد ←": "See the reply →",
 

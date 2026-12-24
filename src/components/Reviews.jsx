@@ -20,6 +20,7 @@ function Reviews() {
   const [reviews, setReviews] = useState([])
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
+  const [submission, setSubmission] = useState(null)
   const [name, setName] = useState('')
   const [signedIn, setSignedIn] = useState(false)
   const [me, setMe] = useState('')
@@ -96,15 +97,7 @@ function Reviews() {
 
     setSending(true)
 
-    /* asking here keeps it a tap: the browser only offers notifications right
-       after the visitor presses something */
-    if (pushSupported() && typeof Notification !== 'undefined' && Notification.permission === 'default') {
-      try {
-        Notification.requestPermission()
-      } catch (e) {
-        /* the browser refused to ask, the bell still carries the answer */
-      }
-    }
+    setSubmission(null)
 
     try {
       const id = await createReview({
@@ -113,15 +106,15 @@ function Reviews() {
         comment: comment.trim(),
       })
 
-      /* the management's formal answer is written straight after the review
-         is saved; a lower rating comes back as a draft for the admin */
-      if (id) queueAutoReply(id)
-      if (id) rememberReview(id)
+      const canPush = id && pushSupported() && Notification.permission !== 'denied'
+      const alreadyAllowed = canPush && Notification.permission === 'granted'
+      setSubmission({ id, push: alreadyAllowed ? 'pending' : canPush ? 'offer' : 'off' })
 
-      /* the answer reaches this device by itself: no button to press */
-      if (id && pushSupported()) {
-        enableReviewPush(id).catch(() => {})
+      if (id) {
+        rememberReview(id)
+        queueAutoReply(id)
       }
+      if (alreadyAllowed) subscribeToReply(id)
 
       setReviews((rows) => [
         {
@@ -139,15 +132,25 @@ function Reviews() {
       setRating(5)
       setComment('')
 
-      toast.success(
-        t('شكراً لك!'),
-        t('تقييمك اتحفظ وهيبان لباقي الزوار')
-      )
     } catch (err) {
       toast.error(t('مش قادر أبعت التقييم'), t('جرب تاني بعد شوية'))
     }
 
     setSending(false)
+  }
+
+  async function subscribeToReply(id) {
+    const setPush = (push) => setSubmission((current) => (
+      current?.id === id ? { ...current, push } : current
+    ))
+
+    setPush('pending')
+    try {
+      await enableReviewPush(id)
+      setPush('ready')
+    } catch {
+      setPush(Notification.permission === 'denied' ? 'off' : 'retry')
+    }
   }
 
   /* only the visitor who wrote the review can change it here; the management
@@ -258,6 +261,32 @@ function Reviews() {
             <button type="submit" className="submit-review" disabled={sending}>
               {sending ? t('بنجرب نبعت...') : t('إرسال التقييم')}
             </button>
+
+            {submission && (
+              <div className="review-submit-result">
+                <p role="status">{t('تم حفظ التقييم.')}</p>
+                {submission.push === 'ready' ? (
+                  <p>{t('هنبلغك على الجهاز ده أول ما يردوا على تقييمك.')}</p>
+                ) : (
+                  <>
+                    <p>{t('لو جالك رد هتلاقيه في جرس الإشعارات على الموقع.')}</p>
+                    {submission.push === 'retry' && (
+                      <p>{t('مقدرناش نفعّل الإشعارات')}</p>
+                    )}
+                    {['offer', 'pending', 'retry'].includes(submission.push) && (
+                      <button
+                        type="button"
+                        className="reviews-more"
+                        onClick={() => subscribeToReply(submission.id)}
+                        disabled={submission.push === 'pending'}
+                      >
+                        {t('بلّغني لما يردوا على تقييمي')}
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
           </form>
 
           <div className="reviews-list">

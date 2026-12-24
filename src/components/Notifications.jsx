@@ -110,7 +110,7 @@ function Notifications() {
       cancelled = true
       clearInterval(timer)
     }
-  }, [])
+  }, [open])
 
   /* opening the panel counts the answers on screen as seen */
   useEffect(() => {

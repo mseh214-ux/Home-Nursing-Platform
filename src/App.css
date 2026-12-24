@@ -2066,6 +2066,17 @@ a {
   background: var(--teal-darker);
 }
 
+.review-submit-result {
+  margin-top: 14px;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.review-submit-result p {
+  margin: 4px 0;
+}
+
 .no-reviews {
   color: var(--muted-soft);
   line-height: 1.8;

@@ -137,7 +137,9 @@ export async function enableReviewPush(reviewId) {
   if (!pushSupported()) throw new Error('push-unsupported')
   if (!reviewId) throw new Error('missing-review')
 
-  const permission = await Notification.requestPermission()
+  const permission = Notification.permission === 'default'
+    ? await Notification.requestPermission()
+    : Notification.permission
   if (permission !== 'granted') throw new Error('permission-denied')
 
   const registration = await navigator.serviceWorker.ready
