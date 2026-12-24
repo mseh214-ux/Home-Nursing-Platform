@@ -45,21 +45,32 @@ export default async function handler(req, res) {
     return
   }
 
+  /* When the app sends the signed-in user's access token, the token is stored
+     with that user's role, so an admin's phone receives admin alerts. Without
+     it the device stays a guest device, which is what the app does today. */
+  const bearer = String(req.headers.authorization || '')
+  const userJwt = bearer.toLowerCase().startsWith('bearer ') ? bearer.slice(7).trim() : ''
+  const asUser = userJwt.length > 40
+
   try {
-    const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/register_fcm_token`, {
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${asUser ? 'register_fcm_token_as_user' : 'register_fcm_token'}`, {
       method: 'POST',
       headers: {
         apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`,
+        Authorization: `Bearer ${asUser ? userJwt : SUPABASE_KEY}`,
         'Content-Type': 'application/json',
         'Content-Profile': 'public',
       },
-      body: JSON.stringify({
-        p_token: token,
-        p_platform: platform,
-        p_code: code,
-        p_review_id: reviewId,
-      }),
+      body: JSON.stringify(
+        asUser
+          ? { p_token: token, p_platform: platform }
+          : {
+              p_token: token,
+              p_platform: platform,
+              p_code: code,
+              p_review_id: reviewId,
+            }
+      ),
     })
 
     if (!response.ok) {
@@ -67,7 +78,7 @@ export default async function handler(req, res) {
       return
     }
 
-    res.status(200).json({ ok: true, platform })
+    res.status(200).json({ ok: true, platform, role: asUser ? 'checked' : 'guest' })
   } catch (error) {
     res.status(502).json({ ok: false, error: 'store-failed' })
   }

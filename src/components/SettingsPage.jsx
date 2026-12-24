@@ -11,6 +11,7 @@ import { toast } from '../lib/toast'
 import { readLastRequests, readLastRequest, clearLastRequests } from '../lib/lastRequest'
 import { pushSupported, currentPushSubscription, enablePatientPush, disablePush } from '../lib/push'
 import { currentSession, onAuthChange, signOutAccount, accountName } from '../lib/auth'
+import { supabase } from '../lib/supabase.js'
 
 function OptionGroup({ value, onChange, options }) {
   return (
@@ -37,6 +38,7 @@ function SettingsPage() {
     () => document.documentElement.getAttribute('data-theme') === 'dark'
   )
   const [installPrompt, setInstallPrompt] = useState(null)
+  const [appDevices, setAppDevices] = useState(null)
   const [large, setLarge] = useState(
     () => document.documentElement.getAttribute('data-fontsize') === 'large'
   )
@@ -54,6 +56,34 @@ function SettingsPage() {
       .then((sub) => setPushOn(Boolean(sub) && Notification.permission === 'granted'))
       .catch(() => setPushOn(false))
   }, [])
+
+  /* الأجهزة اللي عليها التطبيق: الأدمن بس اللي بيشوفها ويحدد أي جهاز يستقبل
+     إشعارات الإدارة. الدالة بترفض غير الأدمن، فبنسكت لو رجعت خطأ. */
+  useEffect(() => {
+    if (!supabase) return undefined
+    let alive = true
+    supabase
+      .rpc('admin_app_devices')
+      .then(({ data, error }) => {
+        if (!alive || error) return
+        setAppDevices(Array.isArray(data) ? data : [])
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [session])
+
+  const setDeviceRole = async (id, admin) => {
+    try {
+      const { data, error } = await supabase.rpc('admin_set_app_device_role', { p_id: id, p_admin: admin })
+      if (error) throw error
+      setAppDevices(Array.isArray(data) ? data : [])
+      toast.success(ar ? 'اتحدّث جهاز التطبيق' : 'App device updated', '')
+    } catch (e) {
+      toast.error(ar ? 'مقدرناش نحدّث الجهاز' : 'Could not update the device', '')
+    }
+  }
 
   const applyFontSize = (isLarge) => {
     setLarge(isLarge)
@@ -225,6 +255,41 @@ function SettingsPage() {
             { value: 'off', label: t('إيقاف') },
           ]}
         />
+      ),
+    },
+    appDevices && appDevices.length > 0 && {
+      id: 'appdevices',
+      title: ar ? 'إشعارات التطبيق' : 'App notifications',
+      render: () => (
+        <>
+          <p className="settings-note">
+            {ar
+              ? 'الأجهزة اللي عليها تطبيق ميدكير. فعّل الجهاز اللي معاك عشان إشعارات الإدارة توصلك على التطبيق.'
+              : 'Devices with the Medcare app. Turn on the phone you carry so admin alerts reach the app.'}
+          </p>
+          <ul className="settings-devices">
+            {appDevices.map((device) => (
+              <li key={device.id} className="settings-device">
+                <span className="settings-device-info">
+                  <strong>{device.platform === 'android' ? (ar ? 'أندرويد' : 'Android') : device.platform}</strong>
+                  <small>
+                    {ar ? 'آخر ظهور: ' : 'Last seen: '}
+                    {new Date(device.last_seen).toLocaleString(ar ? 'ar-EG' : 'en-GB')} · ****{device.tail}
+                  </small>
+                </span>
+                <button
+                  type="button"
+                  className={device.role === 'admin' ? 'settings-device-btn on' : 'settings-device-btn'}
+                  onClick={() => setDeviceRole(device.id, device.role !== 'admin')}
+                >
+                  {device.role === 'admin'
+                    ? (ar ? 'مستقبل إشعارات الإدارة ✓' : 'Receives admin alerts ✓')
+                    : (ar ? 'خلّيه يستقبل إشعارات الإدارة' : 'Receive admin alerts')}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
       ),
     },
     {
