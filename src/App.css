@@ -10470,38 +10470,10 @@ html[data-fontsize='large'] .app footer {
 }
 
 /* الآية مع التلاوة: تظهر بالصوت وتختفي بسكاته */
-.intro-verse {
-  display: grid;
-  gap: 6px;
-  margin: 0 0 4px;
-  max-height: 0;
-  opacity: 0;
-  overflow: hidden;
-  transition: opacity 0.5s ease, max-height 0.5s ease, margin 0.5s ease;
-}
 
-.intro-verse.on {
-  max-height: 180px;
-  opacity: 1;
-  margin: 4px 0 10px;
-}
 
-.intro-verse-text {
-  margin: 0;
-  font-size: 1.15rem;
-  line-height: 1.9;
-  font-weight: 700;
-  color: var(--teal-dark);
-}
 
-.intro-verse-from {
-  font-size: 0.78rem;
-  color: var(--muted);
-}
 
-[data-theme='dark'] .intro-verse-text {
-  color: var(--teal);
-}
 
 /* the Android app download strip on the home page */
 .app-download {
@@ -15503,21 +15475,6 @@ html[data-fontsize='large'] .app footer {
 }
 
 /* زرار تشغيل تلاوة الآية: واضح، 44px، وبيبان إنه زرار */
-.intro-verse-play {
-  margin-top: 10px;
-  min-height: 44px;
-  padding: 8px 18px;
-  border: 1px solid rgba(255, 255, 255, .55);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, .14);
-  color: inherit;
-  font: inherit;
-  font-size: .9rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-.intro-verse-play:hover { background: rgba(255, 255, 255, .24); }
-.intro-verse-play:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
 /* نص للقارئ الصوتي بس */
 .visually-hidden {

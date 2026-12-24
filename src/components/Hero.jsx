@@ -1,6 +1,5 @@
 import mark from '../assets/logo-mark.png'
 import { useLang } from '../i18n'
-import IntroVerse from './IntroVerse'
 
 function Hero() {
   const { t } = useLang()
@@ -12,7 +11,6 @@ function Hero() {
 
         <span className="hero-tag">{t('✚ رعايتك الصحية تبدأ من منزلك')}</span>
 
-        <IntroVerse />
 
         <h1>{t('صحتك وراحة بالك')}<span>{t('أولويتنا دائمًا')}</span>
         </h1>

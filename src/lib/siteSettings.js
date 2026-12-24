@@ -18,8 +18,8 @@ export const DEFAULT_CONFIG = {
   maintenance: { on: false, message: '' },
   booking: {
     work_days: '0,1,2,3,4,5,6',
-    open: '09:00',
-    close: '22:00',
+    open: '00:00',
+    close: '23:59',
     capacity: 0,
     horizon_days: 30,
     auto_confirm: false,

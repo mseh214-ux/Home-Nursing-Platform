@@ -474,8 +474,8 @@ export function ServicesCard() {
 export function HoursCard() {
   const { t } = useLang()
   const ar = useAr()
-  const [open, setOpen] = useState('09:00')
-  const [close, setClose] = useState('22:00')
+  const [open, setOpen] = useState('00:00')
+  const [close, setClose] = useState('23:59')
   const [byDay, setByDay] = useState(null)
   const [same, setSame] = useState(true)
   const [loading, setLoading] = useState(true)
@@ -487,8 +487,8 @@ export function HoursCard() {
     adminBookingHoursGet()
       .then((data) => {
         if (!alive) return
-        setOpen(data?.open || '09:00')
-        setClose(data?.close || '22:00')
+        setOpen(data?.open || '00:00')
+        setClose(data?.close || '23:59')
         setByDay(data?.by_day || null)
         setSame(!data?.by_day)
       })

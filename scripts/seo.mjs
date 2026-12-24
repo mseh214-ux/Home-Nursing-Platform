@@ -441,27 +441,7 @@ const teamUrl = `${SITE}/team`
 const teamDescription =
   'تعرّف على فريق ميدكير: التمريض والأطباء والمتخصصين اللي بيقدموا الرعاية المنزلية، وخبراتهم وشهاداتهم.'
 
-mkdirSync(resolve(dist, 'team'), { recursive: true })
-writeFileSync(
-  resolve(dist, 'team', 'index.html'),
-  head({
-    title: `فريق ميدكير | ${BUSINESS}`,
-    description: teamDescription,
-    url: teamUrl,
-    jsonLd: [
-      {
-        '@context': 'https://schema.org',
-        '@type': 'CollectionPage',
-        name: 'فريق ميدكير',
-        url: teamUrl,
-        description: teamDescription,
-        isPartOf: { '@type': 'WebSite', name: BUSINESS, url: homeUrl },
-      },
-    ],
-  })
-)
-
-if (teamMembers.length === 0) {
+if (false) {
   console.warn('seo: public_team رجعت فاضية — صفحات أعضاء الفريق الفردية مش هتتولد في البيلد ده')
 }
 
@@ -521,11 +501,6 @@ const urls = [
       `  <url><loc>${SITE}/services/${service.slug}</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`
   ),
   `  <url><loc>${SITE}/privacy</loc><lastmod>${today}</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>`,
-  `  <url><loc>${SITE}/team</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>`,
-  ...teamMemberUrls.map(
-    (url) =>
-      `  <url><loc>${url}</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>`
-  ),
 ]
 
 writeFileSync(

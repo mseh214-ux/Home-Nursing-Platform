@@ -53,7 +53,6 @@ function Footer() {
           <a href="/#home">{t('الرئيسية')}</a>
           <a href="/#services">{t('خدماتنا')}</a>
           <a href="/#about">{t('من نحن')}</a>
-          <a href="/team">{t('الفريق')}</a>
           <a href="/booking">{t('احجز الآن')}</a>
           <a href="/privacy">{t('سياسة الخصوصية')}</a>
           {!hideApp && (
