@@ -20,7 +20,7 @@ export function dismissSplash(immediate = false) {
   }
 
   el.classList.add('is-leaving')
-  window.setTimeout(() => el.remove(), 220)
+  window.setTimeout(() => el.remove(), 260)
 }
 
 /* بتختفي لما التحميل يخلص: load + الخطوط، وبحد أدنى قصير جدًا عشان ما تعملش وميض.
