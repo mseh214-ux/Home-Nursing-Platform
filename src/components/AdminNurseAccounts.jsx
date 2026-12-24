@@ -49,6 +49,21 @@ function AdminNurseAccounts() {
     }
   }
 
+  const newLink = async (nurseId) => {
+    setBusy(true)
+    try {
+      const { data, error } = await supabase.rpc('admin_nurse_account_setup_link', { p_nurse_id: nurseId })
+      if (error) throw error
+      setCreated(data)
+      load()
+    } catch (err) {
+      const msg = String(err.message || err)
+      toast.error(msg.includes('account-disabled') ? 'الحساب موقوف، شغّله الأول' : 'مش قادر أعمل رابط جديد', msg)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const reset = async (nurseId) => {
     setBusy(true)
     try {
@@ -86,32 +101,75 @@ function AdminNurseAccounts() {
     <div className="nurse-accounts">
       {created && (
         <div className="nurse-cred">
-          <strong>باسورد مؤقت — هيظهر مرة واحدة بس</strong>
-          <div className="nurse-cred-row">
-            <span>الإيميل</span>
-            <code dir="ltr">{created.email}</code>
-          </div>
-          <div className="nurse-cred-row">
-            <span>الباسورد</span>
-            <code dir="ltr">{created.password}</code>
-          </div>
-          <div className="nurse-cred-actions">
-            <button
-              type="button"
-              className="account-ghost"
-              onClick={() => {
-                const text = `الإيميل: ${created.email}\nالباسورد: ${created.password}`
-                if (navigator.clipboard) navigator.clipboard.writeText(text)
-                toast.success('اتنسخ')
-              }}
-            >
-              نسخ
-            </button>
-            <button type="button" className="account-ghost" onClick={() => setCreated(null)}>تم، اقفل التنبيه</button>
-          </div>
-          <p className="account-note">
-            سلّم البيانات للممرضة بنفسك. مفيش أي رسالة بتتبعت لها من النظام، والممرضة هتغيّر الباسورد أول دخول.
-          </p>
+          {created.setup_token ? (
+            <>
+              <strong>رابط إعداد الحساب — صالح لمرة واحدة</strong>
+              <div className="nurse-cred-row">
+                <span>الرابط</span>
+                <code dir="ltr" style={{ wordBreak: 'break-all' }}>
+                  {`${window.location.origin}/nurse/setup?token=${created.setup_token}`}
+                </code>
+              </div>
+              {created.setup_expires_at && (
+                <div className="nurse-cred-row">
+                  <span>ينتهي</span>
+                  <code dir="ltr">{new Date(created.setup_expires_at).toLocaleString('ar-EG')}</code>
+                </div>
+              )}
+              <div className="nurse-cred-actions">
+                <button
+                  type="button"
+                  className="account-ghost"
+                  onClick={() => {
+                    const url = `${window.location.origin}/nurse/setup?token=${created.setup_token}`
+                    if (navigator.clipboard) navigator.clipboard.writeText(url)
+                    toast.success('الرابط اتنسخ')
+                  }}
+                >
+                  نسخ الرابط
+                </button>
+                <button type="button" className="account-ghost" onClick={() => setCreated(null)}>تم، اقفل التنبيه</button>
+              </div>
+              <p className="account-note">
+                ابعت الرابط ده للممرضة بنفسك. بيفتح مرة واحدة وبينتهي بعد ساعة، وبعد ما تحدد باسوردها الرابط بيبقى ميت.
+              </p>
+              {created.password && (
+                <details className="nurse-cred-fallback">
+                  <summary>باسورد مؤقت بديل (لو الرابط مش نافع)</summary>
+                  <code dir="ltr">{created.password}</code>
+                </details>
+              )}
+            </>
+          ) : (
+            <>
+              <strong>باسورد مؤقت — هيظهر مرة واحدة بس</strong>
+              <div className="nurse-cred-row">
+                <span>الإيميل</span>
+                <code dir="ltr">{created.email}</code>
+              </div>
+              <div className="nurse-cred-row">
+                <span>الباسورد</span>
+                <code dir="ltr">{created.password}</code>
+              </div>
+              <div className="nurse-cred-actions">
+                <button
+                  type="button"
+                  className="account-ghost"
+                  onClick={() => {
+                    const text = `الإيميل: ${created.email}\nالباسورد: ${created.password}`
+                    if (navigator.clipboard) navigator.clipboard.writeText(text)
+                    toast.success('اتنسخ')
+                  }}
+                >
+                  نسخ
+                </button>
+                <button type="button" className="account-ghost" onClick={() => setCreated(null)}>تم، اقفل التنبيه</button>
+              </div>
+              <p className="account-note">
+                سلّم البيانات للممرضة بنفسك. مفيش أي رسالة بتتبعت لها من النظام، والممرضة هتغيّر الباسورد أول دخول.
+              </p>
+            </>
+          )}
         </div>
       )}
 
@@ -170,6 +228,9 @@ function AdminNurseAccounts() {
                     )
                   ) : (
                     <>
+                      <button type="button" className="account-ghost" disabled={busy} onClick={() => newLink(row.nurse_id)}>
+                        رابط جديد
+                      </button>
                       <button type="button" className="account-ghost" disabled={busy} onClick={() => reset(row.nurse_id)}>
                         باسورد جديد
                       </button>

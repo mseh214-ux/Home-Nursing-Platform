@@ -15182,3 +15182,22 @@ html[data-fontsize='large'] .app footer {
   border-radius: 9px;
   font-size: 0.85rem;
 }
+
+.nurse-cred-fallback {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.nurse-cred-fallback summary {
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.nurse-cred-fallback code {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-weight: 800;
+}

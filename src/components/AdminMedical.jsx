@@ -192,8 +192,8 @@ export function MedicalFilePanel({ patientId, patientName, bookingId, onClose, s
   const vitals = vitalList(data)
   const pct = file ? (file.completeness || completenessOf(data)) : 0
 
-  const openDoc = async (path) => {
-    const url = await medicalDocLink(path)
+  const openDoc = async (path, id) => {
+    const url = await medicalDocLink(path, id)
     if (url) window.open(url, '_blank', 'noopener')
     else toast.error('مش قادر أفتح الملف', 'جرب تاني بعد شوية')
   }
@@ -293,7 +293,7 @@ export function MedicalFilePanel({ patientId, patientName, bookingId, onClose, s
                 <strong>{doc.title || doc.storage_path}</strong>
                 <small>{doc.kind} · {Math.round((doc.byte_size || 0) / 1024)} KB</small>
               </div>
-              <button type="button" className="account-ghost" onClick={() => openDoc(doc.storage_path)}>فتح</button>
+              <button type="button" className="account-ghost" onClick={() => openDoc(doc.storage_path, doc.id)}>فتح</button>
             </li>
           ))}
         </ul>

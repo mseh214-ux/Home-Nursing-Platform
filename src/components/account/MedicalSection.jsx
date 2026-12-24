@@ -51,8 +51,8 @@ function MedicalSection({ user, ar }) {
   const vitals = vitalList(data)
   const status = (file && file.status) || 'empty'
 
-  const openDoc = async (path) => {
-    const url = await medicalDocLink(path)
+  const openDoc = async (path, id) => {
+    const url = await medicalDocLink(path, id)
     if (url) window.open(url, '_blank', 'noopener')
   }
 
@@ -152,7 +152,7 @@ function MedicalSection({ user, ar }) {
                   <strong>{doc.title || doc.storage_path}</strong>
                   <small>{doc.kind} · {Math.round((doc.byte_size || 0) / 1024)} KB</small>
                 </div>
-                <button type="button" className="account-ghost" onClick={() => openDoc(doc.storage_path)}>
+                <button type="button" className="account-ghost" onClick={() => openDoc(doc.storage_path, doc.id)}>
                   {L('فتح', 'Open')}
                 </button>
               </li>

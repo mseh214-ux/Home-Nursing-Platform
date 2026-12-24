@@ -170,9 +170,15 @@ export async function uploadMedicalDoc(patientId, file, meta) {
   return data
 }
 
-export async function medicalDocLink(path) {
+/* الرابط بيتولد بعد ما الداتابيز تتأكد إن لسه ليه حق الوصول، وعمره 60 ثانية،
+   فلو اتشال من الحجز الرابط القديم بيموت بسرعة ومش قادر يولّد جديد */
+export async function medicalDocLink(path, docId) {
   if (!supabase || !path) return null
-  const { data, error } = await supabase.storage.from(MED_BUCKET).createSignedUrl(path, 600)
+  if (docId) {
+    const { error: checkError } = await supabase.rpc('medical_document_link_check', { p_doc_id: docId })
+    if (checkError) return null
+  }
+  const { data, error } = await supabase.storage.from(MED_BUCKET).createSignedUrl(path, 60)
   if (error) return null
   return data ? data.signedUrl : null
 }
