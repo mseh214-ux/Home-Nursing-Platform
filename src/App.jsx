@@ -35,6 +35,7 @@ import TeamMemberPage from './components/TeamMemberPage'
 import { Analytics } from '@vercel/analytics/react'
 import { refreshPushSubscription } from './lib/push'
 import { loadSiteConfig, prettyPhone, telHref, useSiteConfig, waHref } from './lib/siteSettings'
+import { loadCatalog } from './data/catalog'
 import logoMark from './assets/logo-mark.png'
 import { runDueAutoReplies, sweepLateReplies } from './lib/autoReply'
 
@@ -103,6 +104,7 @@ function App() {
     runDueAutoReplies()
     sweepLateReplies()
     loadSiteConfig()
+    loadCatalog()
   }, [])
 
   const path = window.location.pathname.replace(/\/+$/, '')

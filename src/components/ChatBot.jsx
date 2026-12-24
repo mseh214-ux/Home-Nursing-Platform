@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { services } from '../data/services'
+import { useServices, getServices } from '../data/catalog'
 import { useLang, translateToEnglish } from '../i18n'
 import { getSiteConfig, prettyPhone, telHref, waNumber } from '../lib/siteSettings'
 
@@ -53,6 +53,7 @@ const serviceKeywords = {
 }
 
 function serviceById(id) {
+  const services = getServices()
   return services.find((s) => s.id === id)
 }
 

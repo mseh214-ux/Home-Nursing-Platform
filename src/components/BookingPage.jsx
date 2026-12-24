@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLang } from '../i18n'
-import { services } from '../data/services'
+import { useServices, getServices } from '../data/catalog'
 import Navbar from './Navbar'
 import Booking from './Booking'
 import { takeBookingPick } from '../lib/bookingPick'
@@ -9,6 +9,7 @@ import BottomBar from './BottomBar'
 import ChatBot from './ChatBot'
 
 function BookingPage() {
+  const services = getServices()
   const { t, lang } = useLang()
   const ar = lang === 'ar'
 

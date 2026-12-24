@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { services } from '../data/services'
+import { useServices, getServices } from '../data/catalog'
 import { useLang } from '../i18n'
 import Navbar from './Navbar'
 import Footer from './Footer'
@@ -10,6 +10,7 @@ import DocUpload from './DocUpload'
 import { getSiteConfig, useServiceAvailability, waNumber } from '../lib/siteSettings'
 
 function ServicePage({ slug }) {
+  const services = useServices()
   const { t, lang } = useLang()
   const isSoonService = useServiceAvailability()
   const ar = lang === 'ar'

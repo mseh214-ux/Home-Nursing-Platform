@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useLang } from '../i18n'
-import { services } from '../data/services'
+import { useServices, getServices } from '../data/catalog'
 import { useSiteConfig } from '../lib/siteSettings'
 import { createAdminBooking } from '../lib/bookings'
 import { confirmLink } from '../lib/whatsapp'
@@ -29,6 +29,7 @@ function dayOfWeek(dateISO) {
 }
 
 export default function AdminNewBooking({ bookings, onClose, onCreated }) {
+  const services = useServices()
   const { t } = useLang()
   useScrollLock(true)
   const config = useSiteConfig()

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
-import { services } from '../data/services'
+import { useServices, getServices } from '../data/catalog'
 import {
   DAY_NAMES_AR,
   DAY_NAMES_EN,
@@ -12,8 +12,9 @@ import {
   adminDiscountsGet,
   adminPricesGet,
   adminPricesSave,
-  adminServicesStatusGet,
-  adminServicesStatusSave,
+  adminServiceReorder,
+  adminServiceSave,
+  adminServicesList,
 } from '../lib/siteSettings'
 
 /* كروت إعدادات الموقع الإضافية: الأسعار، حالة الخدمات، مواعيد كل يوم، وأكواد
@@ -155,80 +156,221 @@ export function PricesCard() {
 }
 
 /* ------------------------------------------------------------ حالة الخدمات */
+const EMPTY_SERVICE = { id: null, title: '', title_en: '', desc: '', price: '', icon: '🩺', duration: '', soon: false }
+
 export function ServicesCard() {
   const { t } = useLang()
-  const [soon, setSoon] = useState([])
+  const ar = useAr()
+  const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(true)
-  const [saving, setSaving] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [form, setForm] = useState(null)
+  const [error, setError] = useState('')
 
-  useEffect(() => {
-    let alive = true
-    adminServicesStatusGet()
-      .then((data) => {
-        if (alive) setSoon(Array.isArray(data?.soon) ? data.soon : [])
-      })
-      .catch(() => {})
-      .finally(() => alive && setLoading(false))
-    return () => {
-      alive = false
-    }
+  const load = useCallback(() => {
+    setLoading(true)
+    return adminServicesList()
+      .then((data) => setRows(Array.isArray(data) ? data : []))
+      .catch(() => setRows([]))
+      .finally(() => setLoading(false))
   }, [])
 
-  const toggle = (slug) => {
-    setSoon((prev) => (prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug]))
+  useEffect(() => { load() }, [load])
+
+  const setField = (key) => (e) => setForm((prev) => ({ ...prev, [key]: e.target.value }))
+
+  async function saveForm() {
+    if (!form || busy) return
+    const title = (form.title || '').trim()
+    if (!title) { setError(ar ? 'اسم الخدمة مطلوب' : 'Service name is required'); return }
+    if (form.price !== '' && (Number.isNaN(Number(form.price)) || Number(form.price) < 0)) {
+      setError(ar ? 'السعر لازم يكون رقم صفر أو أكبر' : 'Price must be zero or more')
+      return
+    }
+    setError('')
+    setBusy(true)
+    try {
+      await adminServiceSave({
+        id: form.id || null,
+        title,
+        title_en: form.title_en || '',
+        desc: form.desc || '',
+        icon: form.icon || '',
+        price: form.price === '' ? null : Number(form.price),
+        duration: form.duration || '',
+        soon: Boolean(form.soon),
+        hidden: Boolean(form.hidden),
+      })
+      toast.success(form.id ? t('الخدمة اتعدّلت') : t('الخدمة اتضافت'), t('ظهرت على الموقع وفورم الحجز'))
+      setForm(null)
+      load()
+    } catch (e) {
+      setError(ar ? 'مقدرناش نحفظ الخدمة' : 'Could not save the service')
+    }
+    setBusy(false)
   }
 
-  async function save() {
-    if (saving) return
-    setSaving(true)
+  async function toggleSoon(row) {
+    setBusy(true)
     try {
-      const data = await adminServicesStatusSave(soon)
-      setSoon(Array.isArray(data?.soon) ? data.soon : soon)
-      toast.success(t('تم حفظ حالة الخدمات'), t('الموقع اتحدّث على طول'))
+      await adminServiceSave({
+        id: row.id, title: row.title, title_en: row.title_en || '', desc: row.desc || '',
+        icon: row.icon || '', price: row.price, duration: row.duration || '',
+        soon: !row.soon, hidden: row.hidden,
+      })
+      load()
     } catch (e) {
       toast.error(t('مقدرناش نحفظ'), t('جرب تاني'))
     }
-    setSaving(false)
+    setBusy(false)
+  }
+
+  async function toggleHidden(row) {
+    setBusy(true)
+    try {
+      await adminServiceSave({
+        id: row.id, title: row.title, title_en: row.title_en || '', desc: row.desc || '',
+        icon: row.icon || '', price: row.price, duration: row.duration || '',
+        soon: row.soon, hidden: !row.hidden,
+      })
+      toast.success(row.hidden ? t('الخدمة رجعت تظهر') : t('الخدمة اتخفت'), '')
+      load()
+    } catch (e) {
+      toast.error(t('مقدرناش نحفظ'), t('جرب تاني'))
+    }
+    setBusy(false)
+  }
+
+  async function move(index, direction) {
+    const next = [...rows]
+    const target = index + direction
+    if (target < 0 || target >= next.length) return
+    const tmp = next[index]
+    next[index] = next[target]
+    next[target] = tmp
+    setRows(next)
+    try {
+      await adminServiceReorder(next.map((r) => r.id))
+    } catch (e) {
+      toast.error(t('مقدرناش نرتب'), t('جرب تاني'))
+      load()
+    }
   }
 
   return (
     <section className="settings-card">
       <header>
         <h3>{t('حالة الخدمات')}</h3>
-        <p>{t('كل خدمة متاحة للحجز ولا «قريبًا». اللي بيحدد ده هنا، مش الكود، وبيتطبق على صفحة الخدمات وفورم الحجز وردود الدعم.')}</p>
+        <p>{t('ضيف خدمة جديدة، عدّل أي خدمة، رتّبها، أو خبّيها. اللي بتعمله هنا بيظهر على الموقع وفورم الحجز على طول.')}</p>
       </header>
 
       {loading ? (
         <p className="settings-note">{t('بنجيب الخدمات...')}</p>
+      ) : rows.length === 0 ? (
+        <div className="settings-empty">
+          <p>{t('لسه مفيش خدمات. ابدأ بإضافة أول خدمة.')}</p>
+          <button type="button" className="settings-secondary" onClick={() => setForm({ ...EMPTY_SERVICE })}>
+            {t('خدمة جديدة')}
+          </button>
+        </div>
       ) : (
         <>
           <ul className="settings-services">
-            {services.map((service) => {
-              const isSoon = soon.includes(service.slug)
-              return (
-                <li key={service.slug}>
-                  <div>
-                    <strong>{service.icon} {t(service.title)}</strong>
-                    <small>{isSoon ? t('قريبًا — مش متاحة للحجز') : t('متاحة للحجز')}</small>
-                  </div>
+            {rows.map((row, index) => (
+              <li key={row.id} className={row.hidden ? 'is-hidden' : ''}>
+                <div>
+                  <strong>{row.icon} {t(row.title)}</strong>
+                  <small>
+                    {row.hidden
+                      ? t('مخفية — مش ظاهرة على الموقع')
+                      : row.soon
+                        ? t('قريبًا — مش متاحة للحجز')
+                        : t('متاحة للحجز')}
+                    {row.price !== null && row.price !== undefined ? ` · ${row.price} ${t('ج.م')}` : ''}
+                  </small>
+                </div>
+                <div className="settings-service-actions">
+                  <button type="button" className="settings-icon-btn" onClick={() => move(index, -1)} disabled={index === 0 || busy} aria-label={t('لأعلى')}>↑</button>
+                  <button type="button" className="settings-icon-btn" onClick={() => move(index, 1)} disabled={index === rows.length - 1 || busy} aria-label={t('لأسفل')}>↓</button>
+                  <button type="button" className="settings-service-toggle" onClick={() => setForm({
+                    id: row.id, title: row.title, title_en: row.title_en || '', desc: row.desc || '',
+                    icon: row.icon || '', price: row.price === null || row.price === undefined ? '' : String(row.price),
+                    duration: row.duration || '', soon: row.soon, hidden: row.hidden,
+                  })}>
+                    {t('تعديل')}
+                  </button>
                   <button
                     type="button"
-                    className={isSoon ? 'settings-service-toggle is-soon' : 'settings-service-toggle'}
-                    onClick={() => toggle(service.slug)}
+                    className={row.soon ? 'settings-service-toggle is-soon' : 'settings-service-toggle'}
+                    onClick={() => toggleSoon(row)}
+                    disabled={busy || row.hidden}
                   >
-                    {isSoon ? t('خلّيها متاحة') : t('خلّيها قريبًا')}
+                    {row.soon ? t('خلّيها متاحة') : t('خلّيها قريبًا')}
                   </button>
-                </li>
-              )
-            })}
+                  <button type="button" className="settings-service-toggle" onClick={() => toggleHidden(row)} disabled={busy}>
+                    {row.hidden ? t('إظهار') : t('إخفاء')}
+                  </button>
+                </div>
+              </li>
+            ))}
           </ul>
 
           <div className="settings-inline">
-            <button type="button" className="settings-secondary" onClick={save} disabled={saving}>
-              {saving ? t('بنحفظ...') : t('حفظ حالة الخدمات')}
+            <button type="button" className="settings-secondary" onClick={() => setForm({ ...EMPTY_SERVICE })}>
+              {t('خدمة جديدة')}
             </button>
+            <small className="settings-note">
+              {ar
+                ? 'أي خدمة بتضيفها بتنزل على الموقع وصفحة الخدمات وفورم الحجز، و«قريبًا» بيمنع الحجز زي الخدمات القديمة.'
+                : 'Any service you add shows on the site, the services page and the booking form. “Soon” blocks booking exactly like the existing ones.'}
+            </small>
           </div>
         </>
+      )}
+
+      {form && (
+        <div className="settings-service-form">
+          <h4>{form.id ? t('تعديل خدمة') : t('خدمة جديدة')}</h4>
+          <label>
+            <span>{t('اسم الخدمة')} *</span>
+            <input type="text" value={form.title} onChange={setField('title')} placeholder={t('مثال: تركيب أنبوبة تغذية')} />
+          </label>
+          <label>
+            <span>{t('الاسم بالإنجليزي')}</span>
+            <input type="text" dir="ltr" value={form.title_en} onChange={setField('title_en')} />
+          </label>
+          <label>
+            <span>{t('وصف قصير')}</span>
+            <textarea rows="2" value={form.desc} onChange={setField('desc')} />
+          </label>
+          <div className="settings-service-form-row">
+            <label>
+              <span>{t('السعر')}</span>
+              <input type="number" min="0" value={form.price} onChange={setField('price')} />
+            </label>
+            <label>
+              <span>{t('الأيقونة')}</span>
+              <input type="text" value={form.icon} onChange={setField('icon')} maxLength="4" />
+            </label>
+            <label>
+              <span>{t('المدة')}</span>
+              <input type="text" value={form.duration} onChange={setField('duration')} placeholder={t('زيارة ساعة')} />
+            </label>
+          </div>
+          <label className="settings-check">
+            <input type="checkbox" checked={form.soon} onChange={(e) => setForm((prev) => ({ ...prev, soon: e.target.checked }))} />
+            <span>{t('قريبًا (مش متاحة للحجز)')}</span>
+          </label>
+          {error && <p className="settings-error">{error}</p>}
+          <div className="settings-inline">
+            <button type="button" className="settings-secondary" onClick={saveForm} disabled={busy}>
+              {busy ? t('بنحفظ...') : t('حفظ الخدمة')}
+            </button>
+            <button type="button" className="settings-link-btn" onClick={() => { setForm(null); setError('') }}>
+              {t('إلغاء')}
+            </button>
+          </div>
+        </div>
       )}
     </section>
   )

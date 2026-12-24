@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase.js'
+import { loadCatalog } from '../data/catalog'
 
 /* إعدادات الموقع: مصدر واحد للحاجات اللي بتتحكم من لوحة الإدارة.
 
@@ -390,9 +391,32 @@ export async function adminServicesStatusGet() {
   return data
 }
 
+export async function adminServicesList() {
+  const { data, error } = await supabase.rpc('admin_services_list')
+  if (error) fail(error)
+  return Array.isArray(data) ? data : []
+}
+
+export async function adminServiceSave(payload) {
+  const { data, error } = await supabase.rpc('admin_service_save', { p: payload })
+  if (error) fail(error)
+  cache = null
+  loadSiteConfig(true)
+  loadCatalog()
+  return data
+}
+
+export async function adminServiceReorder(ids) {
+  const { data, error } = await supabase.rpc('admin_service_reorder', { p_ids: ids })
+  if (error) fail(error)
+  loadCatalog()
+  return data
+}
+
 export async function adminServicesStatusSave(soon) {
   const { data, error } = await supabase.rpc('admin_services_status_save', { p: { soon } })
   if (error) fail(error)
+  loadCatalog()
   return data
 }
 

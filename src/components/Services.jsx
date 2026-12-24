@@ -1,8 +1,9 @@
-import { services } from '../data/services'
+import { useServices, getServices } from '../data/catalog'
 import { useLang } from '../i18n'
 import { useServiceAvailability } from '../lib/siteSettings'
 
 function Services() {
+  const services = useServices()
   const { t, lang } = useLang()
   const isSoonService = useServiceAvailability()
   const ar = lang === 'ar'

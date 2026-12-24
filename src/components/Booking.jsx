@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { services } from '../data/services'
+import { useServices, getServices } from '../data/catalog'
 import LocationPicker from './LocationPicker'
 import logo from '../assets/logo-medcare-light.png'
 import { useLang } from '../i18n'
@@ -31,6 +31,7 @@ import {
 
 
 function Booking() {
+  const services = useServices()
   const { t, lang } = useLang()
   const siteConfig = useSiteConfig()
   const [pushState, setPushState] = useState('idle')

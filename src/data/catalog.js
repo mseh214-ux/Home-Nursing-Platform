@@ -1,0 +1,63 @@
+import { useEffect, useState } from 'react'
+import { services as base } from './services'
+import { supabase } from '../lib/supabase.js'
+
+/* كتالوج الخدمات في وقت التشغيل: الخدمات الأساسية جوه الكود، وأي خدمة بتتضاف
+   من لوحة الإدارة بتتقرا من الداتابيز وبتندمج معاها بنفس الشكل. لو الداتابيز
+   مش متاحة بنرجع للقائمة الأصلية زي ما هي. */
+
+let current = base
+const subscribers = new Set()
+
+export function getServices() {
+  return current
+}
+
+function setCatalog(list) {
+  current = list
+  subscribers.forEach((fn) => {
+    try {
+      fn(current)
+    } catch (e) {
+      /* مشكلة في مشترك واحد مش توقف الباقي */
+    }
+  })
+}
+
+export function useServices() {
+  const [list, setList] = useState(current)
+  useEffect(() => {
+    subscribers.add(setList)
+    setList(current)
+    return () => subscribers.delete(setList)
+  }, [])
+  return list
+}
+
+export async function loadCatalog() {
+  if (!supabase) return current
+  try {
+    const { data, error } = await supabase.rpc('public_services_catalog')
+    if (error || !Array.isArray(data) || data.length === 0) return current
+    const merged = data.map((row) => {
+      const known = base.find((s) => s.slug === row.slug) || {}
+      return {
+        ...known,
+        id: row.id,
+        slug: row.slug,
+        icon: row.icon || known.icon || '🩺',
+        priceFrom: row.price === null || row.price === undefined ? known.priceFrom : Number(row.price),
+        title: row.title || known.title,
+        titleEn: row.title_en || known.titleEn || '',
+        desc: row.desc || known.desc || '',
+        duration: row.duration ? { ar: row.duration, en: row.duration } : known.duration,
+        requirements: known.requirements,
+        soon: Boolean(row.soon),
+      }
+    })
+    setCatalog(merged)
+    return merged
+  } catch (e) {
+    return current
+  }
+}
