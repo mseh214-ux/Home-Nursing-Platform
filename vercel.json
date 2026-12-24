@@ -1,0 +1,54 @@
+{
+  "redirects": [
+    {
+      "source": "/services",
+      "destination": "/#services",
+      "permanent": false
+    },
+    {
+      "source": "/services/elderly-care",
+      "destination": "/#services",
+      "permanent": false
+    },
+    {
+      "source": "/faq",
+      "destination": "/#faq",
+      "permanent": false
+    },
+    {
+      "source": "/about",
+      "destination": "/#about",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/admin/(.*)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/login",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/nurse",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/nurse/setup",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/account",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/account/(.*)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/team/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

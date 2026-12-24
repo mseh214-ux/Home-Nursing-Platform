@@ -386,6 +386,36 @@ try {
   teamMembers = []
 }
 
+/* صفحة الفريق نفسها: لازم يبقى لها ملف ثابت مهما كان عدد الأعضاء،
+   وإلا اللينك المباشر أو الريفريش بيرجع 404 من الاستضافة. */
+const teamUrl = `${SITE}/team`
+const teamDescription =
+  'تعرّف على فريق ميدكير: التمريض والأطباء والمتخصصين اللي بيقدموا الرعاية المنزلية، وخبراتهم وشهاداتهم.'
+
+mkdirSync(resolve(dist, 'team'), { recursive: true })
+writeFileSync(
+  resolve(dist, 'team', 'index.html'),
+  head({
+    title: `فريق ميدكير | ${BUSINESS}`,
+    description: teamDescription,
+    url: teamUrl,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: 'فريق ميدكير',
+        url: teamUrl,
+        description: teamDescription,
+        isPartOf: { '@type': 'WebSite', name: BUSINESS, url: homeUrl },
+      },
+    ],
+  })
+)
+
+if (teamMembers.length === 0) {
+  console.warn('seo: public_team رجعت فاضية — صفحات أعضاء الفريق الفردية مش هتتولد في البيلد ده')
+}
+
 const teamMemberUrls = []
 
 for (const member of teamMembers) {
