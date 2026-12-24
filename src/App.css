@@ -12019,8 +12019,25 @@ html[data-fontsize='large'] .app footer {
 
 .settings-price-rows {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 10px;
+  /* شبكة ثابتة: الخانة الواحدة بتاخد نفس عرض أي خانة تانية، والمجموعات كلها
+     بتتراص على نفس الأعمدة مهما كان عدد الخانات الظاهرة */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+  align-items: end;
+}
+
+@media (min-width: 720px) {
+  .settings-price-rows {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.settings-price-rows label {
+  min-width: 0;
+}
+
+.settings-price-rows .settings-number {
+  width: 100%;
 }
 
 .settings-price-rows label {
