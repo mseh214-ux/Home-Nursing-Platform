@@ -16,11 +16,6 @@
       "permanent": false
     },
     {
-      "source": "/services/elderly-care",
-      "destination": "/#services",
-      "permanent": false
-    },
-    {
       "source": "/faq",
       "destination": "/#faq",
       "permanent": false
