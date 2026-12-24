@@ -27,27 +27,20 @@ export function dismissSplash(immediate = false) {
 export function scheduleSplashDismiss() {
   if (typeof window === 'undefined') return
 
-  const SHOW_AFTER = 700
   const SAFETY = 8000
   const FONT_WAIT = 1500
 
   const el = document.getElementById('splash')
   if (!el) return
 
-  let visible = false
   let closed = false
 
-  const showTimer = window.setTimeout(() => {
-    if (closed) return
-    visible = true
-    el.classList.add('is-slow')
-  }, Math.max(0, SHOW_AFTER - splashElapsed()))
-
+  /* الظهور بيحصل من سكربت inline في index.html (بعد 700ms) عشان ما يعتمدش على
+     وصول الـbundle؛ هنا بس بنشيلها لما المحتوى يجهز. */
   const finish = () => {
     if (closed) return
     closed = true
-    window.clearTimeout(showTimer)
-    dismissSplash(!visible)
+    dismissSplash(!el.classList.contains('is-slow'))
   }
 
   const loaded = new Promise((resolve) => {
@@ -72,7 +65,6 @@ export function scheduleSplashDismiss() {
   window.setTimeout(() => {
     if (closed) return
     closed = true
-    window.clearTimeout(showTimer)
     dismissSplash(true)
   }, SAFETY)
 }

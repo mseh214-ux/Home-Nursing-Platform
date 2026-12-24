@@ -127,6 +127,19 @@
         background: #071524;
       }
     </style>
+    <script>
+      /* شاشة التحميل بتظهر من هنا (مش من الـbundle) عشان تشتغل حتى لو الـJS اتأخر:
+         بعد 700ms لو المستند لسه مش جاهز، والـbundle مسؤول بس عن إخفائها. */
+      (function () {
+        var tries = 0
+        function reveal() {
+          var el = document.getElementById('splash')
+          if (el) { el.classList.add('is-slow'); return }
+          if (++tries < 40) setTimeout(reveal, 100)
+        }
+        setTimeout(reveal, 700)
+      })()
+    </script>
   </head>
   <body>
     <div id="splash" role="status" aria-label="ميدكير">
