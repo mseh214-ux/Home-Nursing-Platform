@@ -3,7 +3,7 @@
    The app itself is still a single-page React build; these files just give
    crawlers the right head for each URL. Runs from vite.config.js after the
    bundle is written, so any host that just runs `vite build` gets the pages. */
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { firstScreenHtml } from './first-screen.mjs'
@@ -39,8 +39,9 @@ const assets = {
 
 /* أول شاشة بتتحط جوه #root وقت البناء، فالصفحة بترسم قبل ما الـbundle يوصل */
 function withShell(html, shell) {
-  if (!shell) return html
-  return html.replace('<div id="root"></div>', `<div id="root">${shell}</div>`)
+  const markup = shell || firstScreenHtml('page', assets)
+  if (!markup) return html
+  return html.replace('<div id="boot"></div>', `<div id="boot">${markup}</div>`)
 }
 
 const escapeHtml = (value) =>
@@ -539,7 +540,30 @@ writeFileSync(
   `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /track\n\nSitemap: ${SITE}/sitemap.xml\n`
 )
 
-console.log(`seo: ${services.length} service pages + sitemap + robots`)
+/* أي صفحة اتولدت من غير شاشة أولى بتاخد الهيكل الخفيف، عشان كل المسارات
+   تبدأ بنافبار وبلوكات بدل شاشة بيضا */
+function fillMissingBootShell(dir) {
+  let filled = 0
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = resolve(dir, entry.name)
+    if (entry.isDirectory()) {
+      filled += fillMissingBootShell(full)
+      continue
+    }
+    if (entry.name !== 'index.html' && entry.name !== '404.html') continue
+    const html = readFileSync(full, 'utf8')
+    if (!html.includes('<div id="boot"></div>')) continue
+    const shell = firstScreenHtml('page', assets)
+    if (!shell) continue
+    writeFileSync(full, html.replace('<div id="boot"></div>', `<div id="boot">${shell}</div>`))
+    filled += 1
+  }
+  return filled
+}
+
+const filledShells = fillMissingBootShell(dist)
+
+console.log(`seo: ${services.length} service pages + sitemap + robots + ${filledShells} extra first screens`)
 }
 
 if (process.argv[1] && process.argv[1].endsWith('seo.mjs')) {

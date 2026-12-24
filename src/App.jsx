@@ -38,6 +38,7 @@ import { loadCatalog } from './data/catalog'
 import logoMark from './assets/logo-mark.webp'
 import { runDueAutoReplies, sweepLateReplies } from './lib/autoReply'
 import { usePageMeta } from './lib/pageMeta'
+import { PageSkeleton, SectionSkeleton } from './components/PageSkeleton'
 
 /* The rights page is left exactly as it is; the way back sits in the gap
    above its hero so the page never starts without a route home. */
@@ -140,7 +141,7 @@ function App() {
   if (isAdminPage) {
     return (
       <LangProvider>
-        <Suspense fallback={null}>
+        <Suspense fallback={<PageSkeleton />}>
           <Admin />
         </Suspense>
         <Toaster />
@@ -151,7 +152,7 @@ function App() {
   if (isAllReviewsPage) {
     return (
       <LangProvider>
-        <Suspense fallback={null}>
+        <Suspense fallback={<PageSkeleton />}>
           <AllReviewsPage />
         </Suspense>
         <Toaster />
@@ -162,7 +163,7 @@ function App() {
   if (isReviewPage) {
     return (
       <LangProvider>
-        <Suspense fallback={null}>
+        <Suspense fallback={<PageSkeleton />}>
           <ReviewPage />
         </Suspense>
         <Toaster />
@@ -173,7 +174,7 @@ function App() {
   if (isNurseSetup) {
     return (
       <LangProvider>
-        <Suspense fallback={null}>
+        <Suspense fallback={<PageSkeleton />}>
           <NurseSetup />
         </Suspense>
         <Toaster />
@@ -184,7 +185,7 @@ function App() {
   if (isNursePage) {
     return (
       <LangProvider>
-        <Suspense fallback={null}>
+        <Suspense fallback={<PageSkeleton />}>
           <NursePortal />
         </Suspense>
         <Toaster />
@@ -195,7 +196,7 @@ function App() {
   if (isAccountPage) {
     return (
       <LangProvider>
-        <Suspense fallback={null}>
+        <Suspense fallback={<PageSkeleton />}>
           <AccountPage />
         </Suspense>
         <Toaster />
@@ -212,7 +213,7 @@ function App() {
     }
     return (
       <LangProvider>
-        <Suspense fallback={null}>
+        <Suspense fallback={<PageSkeleton />}>
           <TeamMemberPage slug={memberSlug} />
         </Suspense>
         <Toaster />
@@ -223,7 +224,7 @@ function App() {
   if (isTeamPage) {
     return (
       <LangProvider>
-        <Suspense fallback={null}>
+        <Suspense fallback={<PageSkeleton />}>
           <TeamPage />
         </Suspense>
         <Toaster />
@@ -234,7 +235,7 @@ function App() {
   if (isPrivacyPage) {
     return (
       <LangProvider>
-        <Suspense fallback={null}>
+        <Suspense fallback={<PageSkeleton />}>
           <PrivacyPage />
         </Suspense>
         <Toaster />
@@ -245,7 +246,7 @@ function App() {
   if (isSignupPage || isLoginPage) {
     return (
       <LangProvider>
-        <Suspense fallback={null}>
+        <Suspense fallback={<PageSkeleton />}>
           <AuthPage mode={isSignupPage ? 'signup' : 'login'} />
         </Suspense>
         <Toaster />
@@ -256,7 +257,7 @@ function App() {
   if (isSettingsPage) {
     return (
       <LangProvider>
-        <Suspense fallback={null}>
+        <Suspense fallback={<PageSkeleton />}>
           <SettingsPage />
         </Suspense>
         <Toaster />
@@ -268,7 +269,7 @@ function App() {
     return (
       <LangProvider>
         <div className="rights-shell">
-          <Suspense fallback={null}>
+          <Suspense fallback={<PageSkeleton />}>
             <RightsPage />
           </Suspense>
           <RightsBackBar />
@@ -281,7 +282,7 @@ function App() {
   if (isTrackPage) {
     return (
       <LangProvider>
-        <Suspense fallback={null}>
+        <Suspense fallback={<PageSkeleton />}>
           <TrackPage />
         </Suspense>
         <Toaster />
@@ -292,7 +293,7 @@ function App() {
   if (isSupportPage) {
     return (
       <LangProvider>
-        <Suspense fallback={null}>
+        <Suspense fallback={<PageSkeleton />}>
           <SupportPage />
         </Suspense>
         <Toaster />
@@ -303,7 +304,7 @@ function App() {
   if (isBookingPage) {
     return (
       <LangProvider>
-        <Suspense fallback={null}>
+        <Suspense fallback={<PageSkeleton />}>
           <BookingPage />
         </Suspense>
         <Toaster />
@@ -314,7 +315,7 @@ function App() {
   if (serviceMatch) {
     return (
       <LangProvider>
-        <Suspense fallback={null}>
+        <Suspense fallback={<PageSkeleton />}>
           <ServicePage slug={serviceMatch[1]} />
         </Suspense>
         <Toaster />
@@ -332,7 +333,7 @@ function App() {
 
   return (
     <LangProvider>
-      <Suspense fallback={null}>
+      <Suspense fallback={<PageSkeleton />}>
         <NotFoundPage />
       </Suspense>
       <Toaster />
@@ -348,19 +349,39 @@ function Shell() {
   return (
     <div className="app" dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang}>
       <Navbar />
-      <Suspense fallback={null}>
-        <BannerStrip />
-        <main>
+      {/* الهيرو مش lazy ومش جوه أي boundary: أول حاجة بتترسم فورًا.
+          كل قسم تحتيه ليه boundary لوحده بهيكل خفيف، فقسم بطيء ما يفضّيش الصفحة. */}
+      <main>
+        <Suspense fallback={<SectionSkeleton />}>
+          <BannerStrip />
+        </Suspense>
+        <Suspense fallback={<SectionSkeleton />}>
           <LastRequest />
-          <Hero />
+        </Suspense>
+        <Hero />
+        <Suspense fallback={<SectionSkeleton />}>
           <Services />
+        </Suspense>
+        <Suspense fallback={<SectionSkeleton />}>
           <About />
+        </Suspense>
+        <Suspense fallback={<SectionSkeleton />}>
           <Reviews />
+        </Suspense>
+        <Suspense fallback={<SectionSkeleton />}>
           <AppDownload />
+        </Suspense>
+        <Suspense fallback={<SectionSkeleton />}>
           <Faq />
-        </main>
+        </Suspense>
+      </main>
+      <Suspense fallback={<SectionSkeleton />}>
         <Footer />
+      </Suspense>
+      <Suspense fallback={null}>
         <BottomBar />
+      </Suspense>
+      <Suspense fallback={null}>
         <ChatBot />
       </Suspense>
       <Toaster />

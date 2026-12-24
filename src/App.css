@@ -15512,3 +15512,35 @@ html[data-fontsize='large'] .app footer {
   border-radius: 99px; padding: 7px 12px; font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer;
 }
 .settings-device-btn.on { background: var(--teal-dark); color: #fff; }
+
+/* ---- هيكل التحميل: نافبار + بلوكات، بدل شاشة بيضا وقت التنقّل ---- */
+.skeleton-page { min-height: 100vh; background: var(--bg, #fff); }
+.skeleton-main, .skeleton-section {
+  padding: 22px 18px 40px;
+  display: grid;
+  gap: 12px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.skeleton-section { padding: 26px 18px; }
+.skeleton-bar {
+  height: 14px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--surface-2, #eef2f6) 25%, rgba(0, 0, 0, .04) 37%, var(--surface-2, #eef2f6) 63%);
+  background-size: 400% 100%;
+  animation: skeleton-sweep 1.3s ease-in-out infinite;
+}
+.skeleton-bar--title { height: 26px; width: 62%; }
+.skeleton-bar--short { width: 42%; }
+.skeleton-card {
+  height: 96px;
+  border-radius: 14px;
+  background: var(--surface-2, #eef2f6);
+}
+@keyframes skeleton-sweep {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-bar { animation: none; }
+}

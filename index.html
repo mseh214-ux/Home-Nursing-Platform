@@ -115,6 +115,20 @@
         #splash .splash-ring { animation-duration: 2.4s }
         #splash.is-leaving { transition: opacity .15s ease }
       }
+      /* الشاشة المولّدة: طبقة ثابتة فوق الصفحة لحد أول رسم للتطبيق */
+      #boot {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        overflow: auto;
+        background: #ffffff;
+      }
+      html[data-theme='dark'] #boot {
+        background: #071524;
+      }
+      #boot:empty {
+        display: none;
+      }
       /* لون الصفحة قبل ما الـbundle يوصل، عشان ما يبانش فلاش أبيض في الوضع الليلي */
       html {
         background: #ffffff;
@@ -144,6 +158,9 @@
         <p class="splash-wait">لحظة…</p>
       </div>
     </div>
+    <!-- الشاشة المولّدة وقت البناء بتحط هنا، بره #root، عشان React ما يمسحهاش
+         أول ما يعمل mount؛ بتتشال بعد أول رسم للتطبيق -->
+    <div id="boot"></div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

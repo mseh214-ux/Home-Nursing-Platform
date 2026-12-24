@@ -134,12 +134,24 @@ function servicePage({ service }) {
 </main>`
 }
 
-/* body الماركب اللي بيتحط جوه #root */
+/* هيكل خفيف لأي صفحة تانية: النافبار + بلوكات، عشان ما تبدأش بيضا */
+function pageSkeleton() {
+  return `<main class="boot-skeleton" aria-hidden="true">
+  <div class="boot-bar boot-bar--title"></div>
+  <div class="boot-bar"></div>
+  <div class="boot-bar boot-bar--short"></div>
+  <div class="boot-card"></div>
+  <div class="boot-card"></div>
+</main>`
+}
+
+/* body الماركب اللي بيتحط جوه #boot */
 export function firstScreenHtml(kind, assets, service) {
   let inner
   if (kind === 'home') inner = navbar(assets) + hero(assets)
   else if (kind === 'booking') inner = navbar(assets) + bookingPage(assets)
   else if (kind === 'service') inner = navbar(assets) + servicePage({ service })
+  else if (kind === 'page') inner = navbar(assets) + pageSkeleton()
   else return ''
 
   return `<div class="app boot-screen" dir="rtl" lang="ar">
