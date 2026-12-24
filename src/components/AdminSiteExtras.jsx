@@ -84,13 +84,20 @@ export function PricesCard() {
   }
 
   const hasPrice = (row) => Number(row.price) > 0
+  /* خدمة لسه من غير أي سعر: بنوري خاناتها كلها عشان يحط أسعارها.
+     خدمة ليها سعر: بنخفي الخانات الفاضية ونوري المسعّرة بس. */
+  const servicesWithoutPrice = new Set(
+    [...new Set(rows.map((row) => row.service))].filter(
+      (service) => !rows.some((row) => row.service === service && hasPrice(row)),
+    ),
+  )
   const grouped = rows.reduce((acc, row) => {
-    if (!showEmpty && !hasPrice(row)) return acc
+    if (!showEmpty && !hasPrice(row) && !servicesWithoutPrice.has(row.service)) return acc
     acc[row.service] = acc[row.service] || []
     acc[row.service].push(row)
     return acc
   }, {})
-  const hiddenCount = rows.filter((row) => !hasPrice(row)).length
+  const hiddenCount = rows.filter((row) => !hasPrice(row) && !servicesWithoutPrice.has(row.service)).length
 
   return (
     <section className="settings-card">
