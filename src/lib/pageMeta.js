@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { usePathname } from './router'
 
 /* عنوان الصفحة ووصف الميتا بيتبعوا اللغة المختارة على كل صفحة */
 const PAGE_META = {
@@ -37,8 +38,9 @@ const PAGE_META = {
 }
 
 export function usePageMeta(lang) {
+  const path = usePathname()
+
   useEffect(() => {
-    const path = window.location.pathname.replace(/\/+$/, '') || '/'
     const entry = PAGE_META[path]
     if (!entry) return
     const [title, description] = entry[lang === 'en' ? 'en' : 'ar']
@@ -50,6 +52,6 @@ export function usePageMeta(lang) {
       document.head.appendChild(tag)
     }
     tag.setAttribute('content', description)
-  }, [lang])
+  }, [lang, path])
 }
 

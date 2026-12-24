@@ -3,12 +3,17 @@ import { createRoot } from 'react-dom/client'
 import './fonts.css'
 import './index.css'
 import App from './App.jsx'
-import { logVisit } from './lib/visits'
 import { installErrorLogging } from './lib/errorLog'
 import { scheduleSplashDismiss } from './lib/splash'
+import { installRouter } from './lib/router'
+import { installPrefetch } from './lib/prefetch'
 
 /* كل خطأ في الصفحة أو نداء فاشل بيتسجل في مراقبة النظام */
 installErrorLogging()
+
+/* التنقّل داخل الموقع من غير تحميل صفحة جديدة + تحميل مسبق لحزم الصفحات */
+installRouter()
+installPrefetch()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -20,8 +25,7 @@ createRoot(document.getElementById('root')).render(
 scheduleSplashDismiss()
 
 
-/* one row per page opened, sent when the browser is idle */
-logVisit(window.location.pathname)
+
 
 /* the app is installable: register the service worker behind the built site */
 if ('serviceWorker' in navigator && import.meta.env.PROD) {

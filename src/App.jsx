@@ -39,6 +39,8 @@ import logoMark from './assets/logo-mark.webp'
 import { runDueAutoReplies, sweepLateReplies } from './lib/autoReply'
 import { usePageMeta } from './lib/pageMeta'
 import { PageSkeleton, SectionSkeleton } from './components/PageSkeleton'
+import { usePathname } from './lib/router'
+import { logVisit } from './lib/visits'
 
 /* The rights page is left exactly as it is; the way back sits in the gap
    above its hero so the page never starts without a route home. */
@@ -105,7 +107,12 @@ function App() {
     loadCatalog()
   }, [])
 
-  const path = window.location.pathname.replace(/\/+$/, '')
+  const path = usePathname()
+
+  /* كل صفحة بتتفتح بتتسجل مرة، سواء بتحميل مباشر أو بتنقّل داخل الموقع */
+  useEffect(() => {
+    logVisit(path)
+  }, [path])
   const isAdminPage = path === '/admin' || path.startsWith('/admin/')
   const serviceMatch = path.match(/^\/services\/([^/]+)$/)
   const isBookingPage = path === '/booking'
