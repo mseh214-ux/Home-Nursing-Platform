@@ -50,6 +50,7 @@ const serviceKeywords = {
   7: ['شيفت', 'شيفتات', 'رعايه مستمره', 'مستمر', '24 ساعه', '٢٤ ساعه', 'shift', 'shifts', 'continuous care'],
   8: ['تنفسي', 'تنفس', 'اكسجين', 'بخار', 'جهاز تنفس', 'respiratory', 'oxygen', 'nebulizer'],
   9: ['حديثي الولاده', 'حديث الولاده', 'مولود', 'رضيع', 'بيبي', 'newborn', 'baby', 'infant'],
+  10: ['كبار السن', 'مسنين', 'مسن', 'عجوز', 'كبير السن', 'elderly', 'senior', 'older'],
 }
 
 function serviceById(id) {
@@ -273,8 +274,26 @@ function buildReply(input, lang) {
   if (has(q, ['مواعيد', 'وقت العمل', 'بليل', '٢٤', '24', 'طول اليوم', 'hours of work', 'open', 'timing'])) {
     return {
       text: ar
-        ? 'الموقع بيستقبل طلبات في أي وقت، وفريقنا بيكلمك لتأكيد الميعاد. لو الحالة مستعجلة اختار "طارئ الآن" في صفحة الحجز، ولو خطر على الحياة اتصل بالإسعاف أولًا.'
+        ? 'مواعيد العمل 24 ساعة: الموقع بيستقبل طلبات في أي وقت، وفريقنا بيكلمك لتأكيد الميعاد. لو الحالة مستعجلة اختار "طارئ الآن" في صفحة الحجز، ولو خطر على الحياة اتصل بالإسعاف أولًا.'
         : 'The site takes requests at any time and our team calls you to confirm the appointment. If it is urgent, choose "urgent now" in the booking form. If it is life-threatening, call an ambulance first.',
+      actions: [{ label: ar ? 'احجز الآن' : 'Book now', href: '/booking' }],
+    }
+  }
+
+  if (has(q, ['الفريق', 'الممرضين', 'مين هيمشي', 'team', 'nurses', 'who comes'])) {
+    return {
+      text: ar
+        ? 'مفيش صفحة فريق منشورة على الموقع دلوقتي. اللي بيجي البيت ممرض أو ممرضة متخصصة حسب الخدمة، وبنأكد معاك التفاصيل قبل الزيارة. لو عايز تعرف أكتر عن الفريق كلّمنا على واتساب.'
+        : 'There is no published team page on the site right now. A nurse specialising in your service comes to your home, and we confirm the details before the visit. Message us on WhatsApp if you want to know more about the team.',
+      actions: [{ label: ar ? 'واتساب' : 'WhatsApp', href: WA_LINK(ar ? 'مرحبًا، عايز أعرف أكتر عن فريق التمريض' : 'Hello, I would like to know more about the nursing team') }],
+    }
+  }
+
+  if (has(q, ['الدفع', 'ادفع', 'كاش', 'فيزا', 'payment', 'pay', 'cash', 'card'])) {
+    return {
+      text: ar
+        ? 'الدفع كاش للممرض أو الممرضة وقت الزيارة. مفيش أي دفع أونلاين على الموقع، ومفيش خصم من غير موافقتك.'
+        : 'You pay the nurse in cash at the visit. There is no online payment on the site, and nothing is charged without your approval.',
       actions: [{ label: ar ? 'احجز الآن' : 'Book now', href: '/booking' }],
     }
   }
@@ -294,7 +313,7 @@ function buildReply(input, lang) {
   if (has(q, ['الغاء', 'تعديل', 'اغير الموعد', 'cancel', 'change'])) {
     return {
       text: ar
-        ? 'لتعديل أو إلغاء طلب، كلّمنا على واتساب بنفس رقم الطلب وهنظبطه معاك في أسرع وقت.'
+        ? 'الإلغاء متاح قبل الموعد بـ48 ساعة على الأقل. تقدر تلغي من صفحة «تابع طلبك» بنفس كود الطلب، أو كلّمنا على واتساب وهنظبطه معاك.'
         : 'To change or cancel a request, message us on WhatsApp with the same number and we will sort it out quickly.',
       actions: [{ label: ar ? 'واتساب' : 'WhatsApp', href: WA_LINK(ar ? 'مرحبًا، عايز أعدل طلب حجز' : 'Hello, I would like to change a booking') }],
     }
@@ -348,9 +367,9 @@ function buildReply(input, lang) {
   ) {
     return {
       text: ar
-        ? 'تقدر تتابع طلبك من صفحة «متابعة الطلب»: اكتب كود الطلب اللي ظهرلك بعد الحجز وهتشوف حالته (تم استلام الطلب، تم تأكيد الموعد، الممرض في الطريق، تمت الخدمة).'
+        ? 'تقدر تتابع طلبك من صفحة «تابع طلبك»: اكتب كود الطلب اللي ظهرلك بعد الحجز وهتشوف حالته (تم استلام الطلب، تم تأكيد الموعد، الممرض في الطريق، تمت الخدمة).'
         : 'You can follow your request on the tracking page: enter the request code you got after booking and you will see where it stands (received, confirmed, nurse on the way, done).',
-      actions: [{ label: ar ? 'متابعة الطلب' : 'Track my request', href: '/track' }],
+      actions: [{ label: ar ? 'تابع طلبك' : 'Track your request', href: '/track' }],
     }
   }
 

@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useLang } from '../i18n'
+import { usePageMeta } from '../lib/pageMeta'
 import { getSiteConfig, prettyPhone, waHref } from '../lib/siteSettings'
 import Navbar from './Navbar'
 import BackHome from './BackHome'
@@ -74,7 +75,7 @@ const SECTIONS = [
         'The Medcare team sees requests in a password-protected dashboard, limited to authorised accounts.',
       ],
       [
-        'مزودو الخدمة التقنيون اللي بنشغل عليهم: Supabase لتخزين البيانات وقاعدة البيانات، وVercel لاستضافة الموقع. دورهم تشغيلي فقط، ومش بيستخدموا بياناتك لأي غرض تاني.',
+        'مزوّدو الخدمات التقنية اللي بنستخدمها: Supabase لتخزين البيانات وقاعدة البيانات، وVercel لاستضافة الموقع. دورهم تشغيلي فقط، ومش بيستخدموا بياناتك لأي غرض تاني.',
         'The technical providers we run on: Supabase for the database and storage, and Vercel for hosting the site. Their role is operational only, and they do not use your data for anything else.',
       ],
       [
@@ -186,6 +187,7 @@ const SECTIONS = [
 function PrivacyPage() {
   const { t, lang } = useLang()
   const ar = lang === 'ar'
+  usePageMeta(ar ? 'ar' : 'en')
   const L = (pair) => (ar ? pair[0] : pair[1])
 
   useEffect(() => {

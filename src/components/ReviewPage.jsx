@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useLang } from '../i18n'
+import { usePageMeta } from '../lib/pageMeta'
 import Navbar from './Navbar'
 import BackHome from './BackHome'
 import Reviews from './Reviews'
@@ -11,6 +12,7 @@ import ChatBot from './ChatBot'
 function ReviewPage() {
   const { t, lang } = useLang()
   const ar = lang === 'ar'
+  usePageMeta(ar ? 'ar' : 'en')
 
   useEffect(() => {
     document.title = `${t('قيّم الخدمة')} | ميدكير`
@@ -19,6 +21,7 @@ function ReviewPage() {
   return (
     <div className="app" dir={ar ? 'rtl' : 'ltr'} lang={lang}>
       <Navbar />
+      <main>
 
       <h1 className="visually-hidden">{ar ? 'قيّم خدمتك' : 'Rate your service'}</h1>
 
@@ -28,6 +31,7 @@ function ReviewPage() {
 
       <Reviews />
 
+      </main>
       <Footer />
       <BottomBar />
       <ChatBot />

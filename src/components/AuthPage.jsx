@@ -379,7 +379,7 @@ function AuthPage({ mode }) {
 
           <p className="auth-lock">
             <span aria-hidden="true">🔒</span>{' '}
-            {t('بياناتك محمية ومش بتتشارك غير مع الفريق اللي بيقدم الخدمة.')}
+            {t('بياناتك محمية، ومحدش بيشوفها غير الفريق اللي بيقدّم الخدمة.')}
           </p>
 
           {error && <p className="auth-error">{error}</p>}

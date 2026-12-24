@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLang } from '../i18n'
+import { usePageMeta } from '../lib/pageMeta'
 import { useServices, getServices } from '../data/catalog'
 import Navbar from './Navbar'
 import Booking from './Booking'
@@ -12,6 +13,7 @@ function BookingPage() {
   const services = getServices()
   const { t, lang } = useLang()
   const ar = lang === 'ar'
+  usePageMeta(ar ? 'ar' : 'en')
 
   /* the service picked on its page rides along so the trail stays complete */
   const [picked] = useState(() => {

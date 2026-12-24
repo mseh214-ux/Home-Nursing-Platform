@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLang } from '../i18n'
+import { usePageMeta } from '../lib/pageMeta'
 import Navbar from './Navbar'
 import Footer from './Footer'
 import BottomBar from './BottomBar'
@@ -10,6 +11,7 @@ import logoMark from '../assets/logo-mark.png'
 /* every review on one page; the home page shows only the newest two */
 function AllReviewsPage() {
   const { t, lang } = useLang()
+  usePageMeta(lang)
   const [reviews, setReviews] = useState([])
   const [loading, setLoading] = useState(true)
 

@@ -208,7 +208,7 @@ function Reviews() {
         <div className="reviews-heading">
           <span>{t('آراء عملائنا')}</span>
           <h2>{t('شاركنا تجربتك معنا')}</h2>
-          <p>{t('رأيك يهمنا ويساعدنا على تقديم أفضل خدمات الرعاية التمريضية المنزلية.')}</p>
+          <p>{t('رأيك بيهمنا، وبيساعدنا نقدّم رعاية أحسن.')}</p>
         </div>
 
         <div className="reviews-content">
@@ -224,7 +224,7 @@ function Reviews() {
 
             {!signedIn && (
               <>
-                <label>{t('اسم العميل')}</label>
+                <label>{t('اسم المريض')}</label>
                 <input
                   type="text"
                   placeholder={t('اكتب اسمك')}

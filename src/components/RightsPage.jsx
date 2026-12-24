@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLang } from '../i18n'
+import { usePageMeta } from '../lib/pageMeta'
 import Navbar from './Navbar'
 import Footer from './Footer'
 import BottomBar from './BottomBar'
@@ -269,6 +270,7 @@ function ComplaintForm() {
 function RightsPage() {
   const { t, lang } = useLang()
   const ar = lang === 'ar'
+  usePageMeta(ar ? 'ar' : 'en')
   const [tab, setTab] = useState('rights')
   const [big, setBig] = useState(false)
 

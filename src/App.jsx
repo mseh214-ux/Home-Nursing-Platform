@@ -122,6 +122,11 @@ function App() {
   const isNurseSetup = path === '/nurse/setup'
   const isNursePage = path === '/nurse' || (path.startsWith('/nurse/') && !isNurseSetup)
 
+  /* الصيانة أهم من شاشة الافتتاح: بتتشال فورًا عشان ما تتغطاش */
+  if (siteConfig.maintenance.on && !isAdminPage) {
+    dismissSplash(true)
+  }
+
   if (siteConfig.maintenance.on && !isAdminPage) {
     return (
       <LangProvider>
@@ -300,8 +305,10 @@ function App() {
   )
 }
 
+
 function Shell() {
   const { lang } = useLang()
+  usePageMeta(lang)
 
   return (
     <div className="app" dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang}>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLang } from '../i18n'
+import { usePageMeta } from '../lib/pageMeta'
 import { getSiteConfig, waHref } from '../lib/siteSettings'
 import logo from '../assets/logo-medcare-horizontal.webp'
 import logoLight from '../assets/logo-medcare-horizontal-light.webp'
@@ -24,6 +25,7 @@ function formatWhen(value) {
 
 function SupportPage() {
   const { t, lang } = useLang()
+  usePageMeta(lang)
   const [dark] = useState(
     () => document.documentElement.getAttribute('data-theme') === 'dark'
   )
@@ -175,7 +177,7 @@ function SupportPage() {
             </label>
 
             <label>
-              <span>{t('كود الحجز (اختياري)')}</span>
+              <span>{t('كود الطلب (اختياري)')}</span>
               <input
                 type="text"
                 value={bookingCode}
@@ -312,7 +314,7 @@ function SupportPage() {
                 </div>
                 {complaint.booking_code && (
                   <div>
-                    <dt>{t('كود الحجز')}</dt>
+                    <dt>{t('كود الطلب')}</dt>
                     <dd dir="ltr">{complaint.booking_code}</dd>
                   </div>
                 )}
