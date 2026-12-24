@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import './App.css'
+import './admin-refresh.css'
 import { LangProvider, useLang } from './i18n'
 import Navbar from './components/Navbar'
 import BannerStrip from './components/Banners'

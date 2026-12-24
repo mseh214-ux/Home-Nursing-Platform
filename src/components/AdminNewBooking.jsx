@@ -197,7 +197,7 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
     <div className="nb-backdrop" role="dialog" aria-modal="true">
       <div className="nb-card">
         <div className="nb-head">
-          <h3>{t('حجز جديد')}</h3>
+          <h3><span className="nb-head-mark" aria-hidden="true">+</span>{t('حجز جديد')}</h3>
           <button type="button" className="nb-close" onClick={onClose} aria-label={t('إغلاق')}>
             ×
           </button>

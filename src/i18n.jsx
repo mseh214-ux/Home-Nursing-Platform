@@ -48,6 +48,13 @@ const en = {
   "هنبلغك على الجهاز ده أول ما يردوا على تقييمك.": "We'll notify this device as soon as your review gets an answer.",
   "تم حفظ التقييم.": "Review saved.",
   "لو جالك رد هتلاقيه في جرس الإشعارات على الموقع.": "If you receive a reply, it will appear in the site’s notification bell.",
+  "أقسام لوحة الإدارة": "Admin sections",
+  "إدارة ميدكير": "Medcare Admin",
+  "نظرة عامة": "Overview",
+  "إدارة خدمات ميدكير": "Manage Medcare services",
+  "تابع الحجوزات والتقييمات، ووصل لإعدادات الموقع من مكان واحد.": "Track bookings and reviews, and open site settings from one place.",
+  "عرض الحجوزات": "View bookings",
+  "وصول سريع": "Quick access",
   "رد على تقييمك": "Reply to your review",
   "شوف الرد ←": "See the reply →",
 

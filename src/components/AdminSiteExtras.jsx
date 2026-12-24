@@ -100,7 +100,7 @@ export function PricesCard() {
   const hiddenCount = rows.filter((row) => !hasPrice(row) && !servicesWithoutPrice.has(row.service)).length
 
   return (
-    <section className="settings-card">
+    <section className="settings-card admin-prices-card">
       <header>
         <h3>{t('الأسعار')}</h3>
         <p>{t('سعر كل خدمة حسب المدة، ونسبة رسوم الطلب الطارئ. الأرقام دي هي اللي بتتحسب على الحجز وبتظهر في تصدير الإكسل.')}</p>

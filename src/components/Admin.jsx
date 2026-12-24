@@ -638,6 +638,8 @@ const NAV_ICONS = {
   ),
 }
 
+const MOBILE_PRIMARY_SECTIONS = new Set(['home', 'bookings', 'reviews', 'settings'])
+
 const ADMIN_SECTIONS = [
   { key: 'home', href: '/admin', label: 'الرئيسية' },
   { key: 'bookings', href: '/admin/bookings', label: 'الحجوزات' },
@@ -714,6 +716,7 @@ function Admin() {
   const [complaintBusy, setComplaintBusy] = useState('')
   const [complaintDraftBusy, setComplaintDraftBusy] = useState('')
   const [newBooking, setNewBooking] = useState(false)
+  const [showMoreNav, setShowMoreNav] = useState(false)
 
   /* القسم المفتوح يفضل ظاهر في الشريط الجانبي، حتى لو القايمة أطول من الشاشة.
      بيتشغّل مرة عند الفتح، وكل ما المستخدم يرجع لصفحة بالزرار بتاع المتصفح. */
@@ -745,6 +748,17 @@ function Admin() {
       window.removeEventListener('popstate', reveal)
     }
   }, [])
+
+  useEffect(() => {
+    if (!showMoreNav) return
+    const onKey = (event) => {
+      if (event.key !== 'Escape') return
+      setShowMoreNav(false)
+      document.getElementById('admin-nav-more-button')?.focus()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [showMoreNav])
 
   const load = useCallback(async () => {
     setLoadingList(true)
@@ -796,6 +810,7 @@ function Admin() {
     if (!href) return
 
     event.preventDefault()
+    setShowMoreNav(false)
     const next = href.replace(/\/+$/, '') || '/admin'
     if (next !== path) {
       window.history.pushState({}, '', href)
@@ -1353,7 +1368,7 @@ function Admin() {
   }
 
   const subtitles = {
-    home: t('نظرة سريعة على الموقع'),
+    home: null,
     bookings: `${bookings.length} ${t('طلب')}${newCount > 0 ? ` · ${newCount} ${t('جديد')}` : ''}`,
     reviews: `${reviews.length} ${t('تقييم')}`,
     complaints: `${complaints.length} ${t('شكوى')}${complaintNew > 0 ? ` · ${complaintNew} ${t('جديدة')}` : ''}`,
@@ -1365,49 +1380,69 @@ function Admin() {
     notifications: t('تنبيهات الموقع، وشات تيليجرام، والإشعارات الجماعية'),
   }
 
+  const renderSectionLink = (item) => {
+    const badge = item.key === 'bookings' ? newCount
+      : item.key === 'reviews' ? reviews.length
+      : item.key === 'complaints' ? complaintNew : 0
+    return (
+      <a
+        key={item.key}
+        href={item.href}
+        className={item.key === section ? 'admin-nav-link active' : 'admin-nav-link'}
+        aria-current={item.key === section ? 'page' : undefined}
+      >
+        <span className="admin-nav-icon" aria-hidden="true">{NAV_ICONS[item.key]}</span>
+        <span className="admin-nav-label">{t(item.label)}</span>
+        {badge > 0 ? <b className="admin-nav-badge">{badge}</b> : null}
+      </a>
+    )
+  }
+
   return (
     <section className="admin-shell" dir={lang === 'ar' ? 'rtl' : 'ltr'} onClick={onShellClick}>
       <aside className="admin-nav">
         <div className="admin-nav-brand">
-          <img src={logoMark} alt="" aria-hidden="true" />
-          <span>{t('ميدكير')}</span>
+          <span className="admin-brand-mark"><img src={logoMark} alt="" aria-hidden="true" /></span>
+          <span><strong>Medcare</strong><small>{t('لوحة الإدارة')}</small></span>
         </div>
 
         <nav className="admin-nav-links">
-          {ADMIN_SECTIONS.map((item) => {
-            const badge =
-              item.key === 'bookings' && newCount > 0
-                ? newCount
-                : item.key === 'reviews' && reviews.length > 0
-                  ? reviews.length
-                  : item.key === 'complaints' && complaintNew > 0
-                    ? complaintNew
-                    : null
-
-            return (
-              <a
-                key={item.key}
-                href={item.href}
-                className={item.key === section ? 'admin-nav-link active' : 'admin-nav-link'}
-                aria-current={item.key === section ? 'page' : undefined}
-              >
-                <span className="admin-nav-icon" aria-hidden="true">
-                  {NAV_ICONS[item.key]}
-                </span>
-                <span className="admin-nav-label">{t(item.label)}</span>
-                {badge ? <b className="admin-nav-badge">{badge}</b> : null}
-              </a>
-            )
-          })}
+          {ADMIN_SECTIONS.map(renderSectionLink)}
         </nav>
 
+        <div className="admin-nav-foot"><span aria-hidden="true" /> Medcare Home Healthcare</div>
       </aside>
+
+      <nav className="admin-mobile-nav" aria-label={t('أقسام لوحة الإدارة')}>
+        {ADMIN_SECTIONS.filter((item) => MOBILE_PRIMARY_SECTIONS.has(item.key)).map(renderSectionLink)}
+        <button
+          type="button"
+          className={`admin-nav-link${!MOBILE_PRIMARY_SECTIONS.has(section) ? ' active' : ''}`}
+          id="admin-nav-more-button"
+          onClick={() => setShowMoreNav((open) => !open)}
+          aria-expanded={showMoreNav}
+          aria-controls="admin-nav-more"
+        >
+          <span className="admin-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.65"/><circle cx="12" cy="12" r="1.65"/><circle cx="19" cy="12" r="1.65"/></svg>
+          </span>
+          <span className="admin-nav-label">{t('المزيد')}</span>
+        </button>
+        <div className="admin-mobile-more" id="admin-nav-more" hidden={!showMoreNav}>
+          <strong>{t('أقسام لوحة الإدارة')}</strong>
+          <div className="admin-mobile-more-grid">
+            {ADMIN_SECTIONS.filter((item) => !MOBILE_PRIMARY_SECTIONS.has(item.key)).map(renderSectionLink)}
+          </div>
+        </div>
+        {showMoreNav && <button className="admin-mobile-nav-scrim" type="button" tabIndex={-1} onClick={() => setShowMoreNav(false)} aria-label={t('إغلاق')} />}
+      </nav>
 
       <div className="admin-main">
         <header className="admin-head">
-          <div>
-            <h2>{titles[section]}</h2>
-            <p>{subtitles[section]}</p>
+          <div className="admin-heading">
+            <div className="admin-eyebrow"><span aria-hidden="true" />{t('إدارة ميدكير')}</div>
+            <h2>{titles[section] || t(current.label)}</h2>
+            {subtitles[section] && <p>{subtitles[section]}</p>}
           </div>
 
           <div className="admin-head-actions">
@@ -1423,31 +1458,49 @@ function Admin() {
 
         {section === 'home' && (
           <div className="admin-home-section">
-            <div className="admin-home-grid">
-              <a className="admin-tile" href="/admin/bookings">
-                <strong>{bookings.length}</strong>
-                <span>{t('إجمالي الحجوزات')}</span>
-                {newCount > 0 && (
-                  <small>{newCount} {t('جديد')}</small>
-                )}
-              </a>
-
-              <a className="admin-tile" href="/admin/bookings">
-                <strong>{confirmQueue.length}</strong>
-                <span>{t('حجز مستني تأكيد')}</span>
-              </a>
-
-              <a className="admin-tile" href="/admin/reviews">
-                <strong>{reviews.length}</strong>
-                <span>{t('التقييمات')}</span>
-              </a>
-
-              <a className="admin-tile" href="/admin/visits">
-                <strong>{visits ? visits.today : '—'}</strong>
-                <span>{t('زوار النهاردة')}</span>
-                <small>{visits ? visits.total : 0} {t('الإجمالي')}</small>
-              </a>
+            <div className="admin-overview">
+              <div className="admin-overview-content">
+                <div className="admin-overview-badge"><span aria-hidden="true" />{t('نظرة عامة')}</div>
+                <h3>{t('إدارة خدمات ميدكير')}</h3>
+                <p>{t('تابع الحجوزات والتقييمات، ووصل لإعدادات الموقع من مكان واحد.')}</p>
+                <a href="/admin/bookings" className="admin-overview-cta"><span aria-hidden="true">{NAV_ICONS.bookings}</span>{t('عرض الحجوزات')}</a>
+              </div>
+              <div className="admin-overview-art" aria-hidden="true"><img src={logoMark} alt="" /></div>
             </div>
+
+            <div className="admin-home-grid">
+              {[
+                { icon: 'bookings', href: '/admin/bookings', value: bookings.length, label: 'إجمالي الحجوزات', meta: newCount > 0 && `${newCount} ${t('جديد')}` },
+                { icon: 'followup', href: '/admin/bookings', value: confirmQueue.length, label: 'حجز مستني تأكيد' },
+                { icon: 'reviews', href: '/admin/reviews', value: reviews.length, label: 'التقييمات' },
+                { icon: 'visits', href: '/admin/visits', value: visits ? visits.today : '—', label: 'زوار النهاردة', meta: `${visits ? visits.total : 0} ${t('الإجمالي')}` },
+              ].map(({ icon, href, value, label, meta }) => (
+                <a key={icon} className={`admin-tile admin-tile-${icon}`} href={href}>
+                  <div className="admin-tile-top">
+                    <span className="admin-tile-icon" aria-hidden="true">{NAV_ICONS[icon]}</span>
+                    {meta && <small>{meta}</small>}
+                  </div>
+                  <strong dir="auto">{value}</strong>
+                  <span className="admin-tile-label">{t(label)}</span>
+                </a>
+              ))}
+            </div>
+
+            <section className="admin-quick">
+              <h3>{t('وصول سريع')}</h3>
+              <div className="admin-quick-grid">
+                {['settings', 'team', 'reports'].map((key) => {
+                  const item = ADMIN_SECTIONS.find((entry) => entry.key === key)
+                  return (
+                    <a key={key} href={item.href}>
+                      <span className="admin-quick-icon" aria-hidden="true">{NAV_ICONS[key]}</span>
+                      <span>{t(item.label)}</span>
+                      <span className="admin-quick-arrow" aria-hidden="true">{lang === 'ar' ? '←' : '→'}</span>
+                    </a>
+                  )
+                })}
+              </div>
+            </section>
 
             {pushOff && (
               <p className="admin-push-off">
@@ -1458,7 +1511,8 @@ function Admin() {
         )}
 
         {section === 'bookings' && (
-          <>
+          <div className="admin-bookings-page">
+            <div className="admin-bookings-toolbar">
             <div className="admin-section-tools">
               <button
                 type="button"
@@ -1533,26 +1587,28 @@ function Admin() {
           ))}
         </div>
 
+            </div>
+
         {rows.length === 0 ? (
           <p className="admin-empty">{t('مفيش حجوزات هنا لسه.')}</p>
         ) : (
           <div className="admin-table-wrap">
-            <table className="admin-table">
-              <thead>
-                <tr>
-                  <th>{t('الكود')}</th>
-                  <th>{t('العميل')}</th>
-                  <th>{t('الخدمة')}</th>
-                  <th>{t('الموعد')}</th>
-                  <th>{t('العنوان')}</th>
-                  <th>{t('الحالة')}</th>
+            <table className="admin-table admin-bookings-table" role="table">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader" scope="col">{t('الكود')}</th>
+                  <th role="columnheader" scope="col">{t('العميل')}</th>
+                  <th role="columnheader" scope="col">{t('الخدمة')}</th>
+                  <th role="columnheader" scope="col">{t('الموعد')}</th>
+                  <th role="columnheader" scope="col">{t('العنوان')}</th>
+                  <th role="columnheader" scope="col">{t('الحالة')}</th>
                 </tr>
               </thead>
 
-              <tbody>
+              <tbody role="rowgroup">
                 {rows.map((b) => (
-                  <tr key={b.id} className={isUrgent(b) ? 'urgent-row' : ''}>
-                    <td>
+                  <tr role="row" key={b.id} className={isUrgent(b) ? 'urgent-row' : ''} data-status={b.status}>
+                    <td role="cell" data-label={t('الكود')}>
                       <a href={`/track?code=${b.code}`} target="_blank" rel="noreferrer" dir="ltr">
                         {b.code}
                       </a>
@@ -1566,7 +1622,7 @@ function Admin() {
                         {t('تفاصيل')}
                       </button>
                     </td>
-                    <td>
+                    <td role="cell" data-label={t('العميل')}>
                       <strong>{b.name}</strong>
                       <a href={`tel:${b.phone}`} dir="ltr">{b.phone}</a>
                       <a
@@ -1611,7 +1667,7 @@ function Admin() {
                         </a>
                       )}
                     </td>
-                    <td>
+                    <td role="cell" data-label={t('الخدمة')}>
                       {serviceLabel(b.service, t)}
                       <small>
                         {b.duration || '-'} · {b.nurse || '-'}
@@ -1624,11 +1680,11 @@ function Admin() {
                             : t('طارئ الآن')}
                       </small>
                     </td>
-                    <td dir="ltr">
-                      {b.scheduled_date ? `${b.scheduled_date} ${b.scheduled_time || ''}` : '—'}
+                    <td role="cell" data-label={t('الموعد')}><span dir="ltr">
+                      {b.scheduled_date ? `${b.scheduled_date} ${b.scheduled_time || ''}` : '—'}</span>
                     </td>
-                    <td className="admin-address">{b.address || '-'}</td>
-                    <td>
+                    <td role="cell" className="admin-address" data-label={t('العنوان')}>{b.address || '-'}</td>
+                    <td role="cell" data-label={t('الحالة')}>
                       {isUrgent(b) && (
                         <span className="urgent-flag">{t('طارئ')}</span>
                       )}
@@ -1675,7 +1731,7 @@ function Admin() {
           />
         )}
 
-          </>
+          </div>
         )}
 
         {section === 'complaints' && (
