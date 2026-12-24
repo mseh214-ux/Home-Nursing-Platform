@@ -19,14 +19,6 @@ createRoot(document.getElementById('root')).render(
 /* شاشة الافتتاح بتتشال بعد أول رسم، مع حد أدنى قصير للعرض */
 scheduleSplashDismiss()
 
-/* الشاشة المولّدة وقت البناء بتتشال بعد أول رسم للتطبيق (إطارين: الرسم
-   نفسه وبعده) عشان ما تسبقش المحتوى وما تفضلش فوقه */
-requestAnimationFrame(() => {
-  requestAnimationFrame(() => {
-    const boot = document.getElementById('boot')
-    if (boot) boot.remove()
-  })
-})
 
 /* one row per page opened, sent when the browser is idle */
 logVisit(window.location.pathname)

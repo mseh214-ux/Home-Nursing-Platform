@@ -342,6 +342,30 @@ function App() {
 }
 
 
+/* الشاشة المولّدة وقت البناء بتتشال أول ما يبقى في المحتوى حقيقي جوه #root،
+   مش بمجرد أول إطار — عشان ما تتشالش قبل ما React يرسم حاجة ويبان فراغ. */
+function BootClear() {
+  useEffect(() => {
+    const boot = document.getElementById('boot')
+    if (!boot) return undefined
+    let frames = 0
+    let raf = 0
+    const tick = () => {
+      const root = document.getElementById('root')
+      const filled = root && root.textContent.trim().length > 40
+      if (filled || frames > 120) {
+        boot.remove()
+        return
+      }
+      frames += 1
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [])
+  return null
+}
+
 function Shell() {
   const { lang } = useLang()
   usePageMeta(lang)
@@ -390,4 +414,13 @@ function Shell() {
   )
 }
 
-export default App
+function AppWithBoot() {
+  return (
+    <>
+      <BootClear />
+      <App />
+    </>
+  )
+}
+
+export default AppWithBoot
