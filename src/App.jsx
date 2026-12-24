@@ -37,6 +37,7 @@ import { loadSiteConfig, prettyPhone, telHref, useSiteConfig, waHref } from './l
 import { loadCatalog } from './data/catalog'
 import logoMark from './assets/logo-mark.png'
 import { runDueAutoReplies, sweepLateReplies } from './lib/autoReply'
+import { usePageMeta } from './lib/pageMeta'
 
 /* The rights page is left exactly as it is; the way back sits in the gap
    above its hero so the page never starts without a route home. */
