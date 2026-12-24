@@ -58,11 +58,6 @@ function Services() {
 
               {service.desc && <span className="service-desc">{t(service.desc)}</span>}
 
-              {Number(service.priceFrom) > 0 && (
-                <span className="service-price">
-                  {t('يبدأ من')} {Number(service.priceFrom)} {t('ج.م')}
-                </span>
-              )}
 
             </span>
           )
