@@ -107,16 +107,30 @@ async function loadConfig(secret) {
   return { account, tokens }
 }
 
-/* Customer deliveries never include the general/admin pool. */
+/* Customer deliveries never include the general/admin pool.
+   Staff alerts go only to devices the database marks as admin. A token with no
+   booking code used to count as staff, which sent admin alerts to any guest
+   browser and to every app install. */
 export function audienceFor(tokens, { kind, code, reviewId }) {
   if (kind === 'review' && reviewId) return tokens.filter((row) => row.review_id === reviewId)
   if ((kind === 'booking' || kind === 'complaint') && code) {
     return tokens.filter((row) => row.code && row.code.toUpperCase() === code)
   }
   if (kind === 'admin' || kind === 'broadcast') {
-    return tokens.filter((row) => !row.code && !row.review_id)
+    return tokens.filter((row) => row.staff === true)
   }
   return []
+}
+
+/* only the app devices the database marks as admin */
+async function loadStaffTokens(secret) {
+  try {
+    const tokens = await rpc('fcm_staff_tokens', { p_secret: secret })
+    return Array.isArray(tokens) ? tokens : []
+  } catch (error) {
+    /* no staff list means no staff app alerts; web push still goes out */
+    return []
+  }
 }
 
 /* work out who the app would reach, without sending yet: the caller uses this
@@ -127,7 +141,9 @@ export async function prepareFcm({ secret, recipient }) {
   const config = await loadConfig(secret)
   if (!config.account) return { ready: false, reason: 'not-configured', audience: [] }
 
-  const audience = audienceFor(config.tokens, recipient)
+  const staffOnly = recipient.kind === 'admin' || recipient.kind === 'broadcast'
+  const tokens = staffOnly ? await loadStaffTokens(secret) : config.tokens
+  const audience = audienceFor(tokens, recipient)
   return { ready: true, account: config.account, audience, secret }
 }
 

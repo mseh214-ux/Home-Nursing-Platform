@@ -38,7 +38,7 @@ export default async function handler(req, res) {
   if (req.method === 'GET') {
     res.status(200).json({
       ok: true,
-      version: 6,
+      version: 7,
       vapid: Boolean(process.env.VAPID_PRIVATE_KEY),
       fcm: process.env.FIREBASE_SERVICE_ACCOUNT ? 'env' : 'vault',
     })
