@@ -11,6 +11,10 @@ const VAPID_PUBLIC_KEY =
    and out of the environment variables. */
 const SECRET_SHA256 = 'e65803c0579376117348bfd48960fcd0d5ea3d56f8203128d948bb2ddd18a88e'
 
+export function isLegacyReviewAlert(url, code, reviewId) {
+  return url === '/admin/reviews' && !code && !reviewId
+}
+
 /* One notification per device.
 
    Firebase first: the app tokens saved through /api/fcm-register are the
@@ -29,7 +33,7 @@ export default async function handler(req, res) {
   if (req.method === 'GET') {
     res.status(200).json({
       ok: true,
-      version: 4,
+      version: 5,
       vapid: Boolean(process.env.VAPID_PRIVATE_KEY),
       fcm: process.env.FIREBASE_SERVICE_ACCOUNT ? 'env' : 'vault',
     })
@@ -59,6 +63,12 @@ export default async function handler(req, res) {
   const url = body.url || '/admin'
   const code = body.code ? String(body.code) : ''
   const reviewId = body.review_id ? String(body.review_id) : ''
+
+  /* Drop any old new-review alert still queued from before the migration. */
+  if (isLegacyReviewAlert(url, code, reviewId)) {
+    res.status(200).json({ sent: 0, failed: 0, reason: 'new-review-alert-disabled' })
+    return
+  }
 
   let prepared = null
   try {

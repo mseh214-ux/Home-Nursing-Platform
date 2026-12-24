@@ -330,39 +330,9 @@ begin
   return new;
 end $$;
 
-create or replace function public.notify_new_review()
-returns trigger language plpgsql security definer set search_path to 'public' as $$
-declare
-  v_secret text;
-  v_stars text;
-begin
-  if not public.setting_bool('notify_new_review', true) then
-    return new;
-  end if;
-
-  select decrypted_secret into v_secret from vault.decrypted_secrets where name = 'medcare_notify_secret' limit 1;
-  if v_secret is null then return new; end if;
-
-  v_stars := repeat('★', greatest(1, least(5, coalesce(new.rating, 5))));
-
-  begin
-    perform net.http_post(
-      url := 'https://home-nursing-platform-tan.vercel.app/api/notify',
-      headers := jsonb_build_object('Content-Type','application/json','x-notify-secret',v_secret),
-      body := jsonb_build_object(
-        'title','تقييم جديد — Medcare',
-        'body', v_stars || ' ' || left(btrim(coalesce(new.comment, '')), 80),
-        'url','/admin/reviews',
-        'subs','[]'::jsonb));
-  exception when others then null;
-  end;
-
-  return new;
-end $$;
-
+-- New reviews do not notify anyone. A published reply uses the separate
+-- reviews_reply_push trigger, which remains in place.
 drop trigger if exists reviews_new_push on public.reviews;
-create trigger reviews_new_push after insert on public.reviews
-  for each row execute function public.notify_new_review();
 
 -- التيليجرام: نفس المفتاح
 create or replace function public.send_booking_alert(p jsonb)

@@ -107,18 +107,14 @@ async function loadConfig(secret) {
   return { account, tokens }
 }
 
-/* tokens for this notification: a booking code or a review gets only its own
-   devices, everything else goes to the app installs that asked for admin
-   alerts. Patient details never fan out to every install. */
-function audienceFor(tokens, code, reviewId) {
-  const admin = (row) => !row.code && !row.review_id
+/* A review reply reaches only devices subscribed to that review. Booking
+   routing is unchanged: admin installs still hear the booking updates. */
+export function audienceFor(tokens, code, reviewId) {
+  if (reviewId) return tokens.filter((row) => row.review_id === reviewId)
+
   return tokens.filter((row) => {
-    /* an admin install hears everything: new bookings, every status change
-       and every review answer, not only the plain alert */
-    if (admin(row)) return true
-    if (code) return row.code === code
-    if (reviewId) return row.review_id === reviewId
-    return false
+    if (!row.code && !row.review_id) return true
+    return Boolean(code && row.code === code)
   })
 }
 

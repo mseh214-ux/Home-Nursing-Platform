@@ -217,7 +217,6 @@ export default function AdminSettings() {
         notifications: {
           new_booking: Boolean(form.notifications.new_booking),
           new_complaint: Boolean(form.notifications.new_complaint),
-          new_review: Boolean(form.notifications.new_review),
           telegram_chat_id: form.notifications.telegram_chat_id || '',
         },
         access: { auto_approve_reviews: Boolean(form.access.auto_approve_reviews) },

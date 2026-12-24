@@ -44,7 +44,6 @@ export default function AdminNotifications() {
         setNotify({
           new_booking: Boolean(n.new_booking),
           new_complaint: Boolean(n.new_complaint),
-          new_review: Boolean(n.new_review),
           new_error: n.new_error === undefined ? true : Boolean(n.new_error),
         })
         setTelegram(n.telegram_chat_id || '')
@@ -78,7 +77,6 @@ export default function AdminNotifications() {
           notifications: {
             new_booking: key === 'new_booking' ? value : before.new_booking,
             new_complaint: key === 'new_complaint' ? value : before.new_complaint,
-            new_review: key === 'new_review' ? value : before.new_review,
             telegram_chat_id: telegram || '',
           },
         })
@@ -112,7 +110,6 @@ export default function AdminNotifications() {
         notifications: {
           new_booking: notify.new_booking,
           new_complaint: notify.new_complaint,
-          new_review: notify.new_review,
           telegram_chat_id: telegram.trim(),
         },
       })
@@ -172,14 +169,6 @@ export default function AdminNotifications() {
               busy={saving === 'new_complaint'}
               label={t('تنبيه عند شكوى أو استفسار جديد')}
               hint={t('بيوصل على صفحة الشكاوى.')}
-            />
-
-            <Toggle
-              checked={notify.new_review}
-              onChange={(v) => saveToggle('new_review', v)}
-              busy={saving === 'new_review'}
-              label={t('تنبيه عند تقييم جديد')}
-              hint={t('بيوصل على صفحة التقييمات.')}
             />
 
             <Toggle
