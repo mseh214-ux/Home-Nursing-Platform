@@ -1,5 +1,6 @@
-/* شاشة التحميل: بترسم من index.html قبل أي JavaScript، وبتتشال لما المحتوى
-   يجهز فعلًا (load + الخطوط) مع مهلة أمان قصيرة عشان ما تعلقش أبدًا. */
+/* شاشة التحميل: بترسم من index.html قبل أي JavaScript، ومخفية افتراضيًا.
+   بتظهر بس لو تحميل المستند نفسه اتأخر أكتر من 700ms، وبتتشال أول ما المحتوى
+   يجهز. التنقّل جوه الموقع (SPA) مش بيعيد تشغيلها لأنها جزء من المستند بس. */
 
 let done = false
 
@@ -20,24 +21,33 @@ export function dismissSplash(immediate = false) {
   }
 
   el.classList.add('is-leaving')
-  window.setTimeout(() => el.remove(), 260)
+  window.setTimeout(() => el.remove(), 220)
 }
 
-/* بتختفي لما التحميل يخلص: load + الخطوط، وبحد أدنى قصير جدًا عشان ما تعملش وميض.
-   مهلة الأمان 8 ثواني مهما حصل. */
 export function scheduleSplashDismiss() {
   if (typeof window === 'undefined') return
 
-  const MIN_VISIBLE = 250
+  const SHOW_AFTER = 700
   const SAFETY = 8000
   const FONT_WAIT = 1500
 
+  const el = document.getElementById('splash')
+  if (!el) return
+
+  let visible = false
   let closed = false
-  const close = (immediate = false) => {
+
+  const showTimer = window.setTimeout(() => {
+    if (closed) return
+    visible = true
+    el.classList.add('is-slow')
+  }, Math.max(0, SHOW_AFTER - splashElapsed()))
+
+  const finish = () => {
     if (closed) return
     closed = true
-    const wait = Math.max(0, MIN_VISIBLE - splashElapsed())
-    window.setTimeout(() => dismissSplash(immediate), wait)
+    window.clearTimeout(showTimer)
+    dismissSplash(!visible)
   }
 
   const loaded = new Promise((resolve) => {
@@ -57,8 +67,12 @@ export function scheduleSplashDismiss() {
     })
   })
 
-  Promise.all([loaded, fonts]).then(() => close())
+  Promise.all([loaded, fonts]).then(finish)
 
-  /* مهلة الأمان: لو حاجة علّقت التحميل، الشاشة بتتشال مهما حصل */
-  window.setTimeout(() => close(true), SAFETY)
+  window.setTimeout(() => {
+    if (closed) return
+    closed = true
+    window.clearTimeout(showTimer)
+    dismissSplash(true)
+  }, SAFETY)
 }

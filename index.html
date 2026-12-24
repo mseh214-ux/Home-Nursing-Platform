@@ -29,7 +29,7 @@
       name="description"
       content="خدمات تمريض منزلي في مصر: حقن، محاليل، غيار جروح، متابعة علامات حيوية، ورعاية كبار السن وما بعد العمليات، على أيدي متخصصين وفي منزلك."
     />
-    <meta name="theme-color" content="#002868" />
+    <meta name="theme-color" content="#f7f9fc" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="ميدكير | تمريض منزلي في مصر" />
     <meta
@@ -52,6 +52,8 @@
       try {
         if (localStorage.getItem('medcare-theme') === 'dark') {
           document.documentElement.setAttribute('data-theme', 'dark');
+          var mt = document.querySelector('meta[name="theme-color"]');
+          if (mt) mt.setAttribute('content', '#002868');
         }
         if (localStorage.getItem('medcare-fontsize') === 'large') {
           document.documentElement.setAttribute('data-fontsize', 'large');
@@ -67,12 +69,18 @@
         display: grid;
         place-items: center;
         padding: 24px;
-        background: #002868;
-        color: #ffffff;
-        transition: opacity .25s ease;
+        background: #f7f9fc;
+        color: #002868;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity .2s ease;
         --spinner: #35c2c9;
+        --spinner-track: rgba(53, 194, 201, .22);
+        --splash-ink: #002868;
       }
-      #splash.is-leaving { opacity: 0; pointer-events: none; }
+      /* بتظهر بس لو التحميل اتأخر؛ لو الصفحة جهزت بسرعة المستخدم مش هيشوفها */
+      #splash.is-slow { opacity: 1; visibility: visible; }
+      #splash.is-leaving { opacity: 0; visibility: hidden; pointer-events: none; }
       html.splash-skip #splash { display: none; }
       #splash .splash-stage {
         display: grid;
@@ -84,16 +92,21 @@
         width: 44px;
         height: 44px;
         border-radius: 50%;
-        border: 3px solid rgba(53, 194, 201, .22);
+        border: 3px solid var(--spinner-track);
         border-top-color: var(--spinner);
         animation: splash-spin .9s linear infinite;
       }
       #splash .splash-wait {
         margin: 20px 0 0;
-        color: #9fb6cc;
+        color: var(--splash-ink);
         font-size: 15px;
         font-weight: 600;
         letter-spacing: 0;
+      }
+      /* الوضع الليلي: نفس الهوية الكحلي، والنص رمادي-أزرق هادي */
+      html[data-theme='dark'] #splash {
+        background: #002868;
+        --splash-ink: #9fb6cc;
       }
       @keyframes splash-spin { to { transform: rotate(360deg) } }
       #splash { animation: splash-failsafe .5s ease 8s forwards; }
