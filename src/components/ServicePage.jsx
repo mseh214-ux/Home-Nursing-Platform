@@ -26,7 +26,7 @@ function ServicePage({ slug }) {
   const DEFAULT_FAQ = ar
     ? [
         { q: 'إزاي أحجز الخدمة؟', a: 'من صفحة الحجز أو على واتساب، وبنأكد الموعد والسعر قبل الزيارة.' },
-        { q: 'السعر نهائي؟', a: 'السعر بيبدأ من الرقم المعروض، والمواصلات حسب المنطقة، وبنأكد السعر النهائي قبل الزيارة.' },
+        { q: 'السعر ثابت؟', a: 'السعر بيبدأ من الرقم المعروض، والمواصلات حسب المنطقة، وبنأكد السعر النهائي قبل الزيارة.' },
         { q: 'أقدر أغيّر الموعد؟', a: 'أيوه، كلّمنا قبل الموعد بساعتين على الأقل ونظبطه.' },
       ]
     : [
@@ -154,7 +154,7 @@ function ServicePage({ slug }) {
 
           <div className="service-page-grid">
             <div className="service-page-card service-page-card--needs">
-              <span className="service-page-label">{ar ? 'محتاجين إيه منك' : 'What we need from you'}</span>
+              <span className="service-page-label">{ar ? 'اللي محتاجينه منك' : 'What we need from you'}</span>
               <ul>
                 {(pick(service.requirements) || []).length
                   ? pick(service.requirements).map((item, i) => <li key={i}>{item}</li>)

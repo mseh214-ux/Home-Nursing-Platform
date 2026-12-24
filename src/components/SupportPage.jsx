@@ -206,7 +206,7 @@ function SupportPage() {
                 ? t('أبعت الاستفسار')
                 : kind === 'support'
                   ? t('أبعت طلب الدعم')
-                  : t('أبعت الشكوى')}
+                  : t('ابعت الشكوى')}
             <span> ← </span>
           </button>
         </form>

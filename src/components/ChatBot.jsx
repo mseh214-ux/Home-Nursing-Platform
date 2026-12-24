@@ -255,7 +255,7 @@ function buildReply(input, lang) {
   if (has(q, ['ممرضه', 'ممرض', 'راجل', 'nurse', 'male', 'female']) || hasWord(q, ['ست'])) {
     return {
       text: ar
-        ? 'ينفع تختار ممرض أو ممرضة، أو تسيبها "بدون تفضيل" وده أسرع في تلبية الطلب. الاختيار موجود في صفحة الحجز.'
+        ? 'ينفع تختار ممرض أو ممرضة، أو تسيبها "مفيش تفضيل" وده أسرع في تلبية الطلب. الاختيار موجود في صفحة الحجز.'
         : 'You can choose a male or female nurse, or leave it as "any nurse, subject to availability" which is the fastest to arrange. The choice is in the booking form.',
       actions: [{ label: ar ? 'افتح صفحة الحجز' : 'Open the booking form', href: '/booking' }],
     }
@@ -395,7 +395,7 @@ function buildReply(input, lang) {
   ) {
     return {
       text: ar
-        ? 'أي شكوى أو اقتراح بيوصلنا على طول. من صفحة حقوق واجبات المريض، تاب «سياسة الرعاية» فيه نموذج بسيط (الاسم، الرقم، رقم الحجز، والتفاصيل) وبيفتحلك واتساب برسالتك جاهزة. أو كلّمنا على واتساب مباشرة.'
+        ? 'أي شكوى أو اقتراح بيوصلنا على طول. من صفحة حقوق وواجبات المريض، تاب «سياسة الرعاية» فيه نموذج بسيط (الاسم، الرقم، رقم الحجز، والتفاصيل) وبيفتحلك واتساب برسالتك جاهزة. أو كلّمنا على واتساب مباشرة.'
         : 'Every complaint or suggestion reaches us. On the rights page, the care policy tab has a short form (name, phone, booking number, details) that opens WhatsApp with your message ready. You can also message us on WhatsApp directly.',
       actions: [
         { label: ar ? 'تقديم شكوى أو اقتراح' : 'Submit a complaint or suggestion', href: '/rights' },

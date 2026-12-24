@@ -5,6 +5,7 @@ import { toast } from '../lib/toast'
 import { readLastRequests } from '../lib/lastRequest'
 import { trackBooking, STATUS_LABEL } from '../lib/bookings'
 import { listMyReplies, replySeen, markReplySeen } from '../lib/myReviews'
+import { currentSession } from '../lib/auth'
 
 const READ_KEY = 'medcare-notif-read'
 const SEEN_KEY = 'medcare-notif-live-seen'
@@ -40,6 +41,7 @@ function Notifications() {
   const ar = lang === 'ar'
 
   const [open, setOpen] = useState(false)
+  const [signedIn, setSignedIn] = useState(false)
   const [showAll, setShowAll] = useState(false)
   const [read, setRead] = useState(() => {
     try {
@@ -114,6 +116,14 @@ function Notifications() {
 
   /* opening the panel counts the answers on screen as seen */
   useEffect(() => {
+    let alive = true
+    currentSession()
+      .then((session) => { if (alive) setSignedIn(Boolean(session && session.user)) })
+      .catch(() => { if (alive) setSignedIn(false) })
+    return () => { alive = false }
+  }, [])
+
+  useEffect(() => {
     if (!open || !replies.length) return
     const next = { ...seenReplies }
     replies.forEach((row) => {
@@ -166,8 +176,8 @@ function Notifications() {
 
   const liveNew = liveRows.filter((row) => seen[row.code] !== row.status).length
   const replyNew = replies.filter((row) => seenReplies[row.id] !== row.admin_reply_at).length
-  const unread =
-    notifications.filter((n) => !read.includes(n.id)).length + liveNew + replyNew
+  /* المنشورات العامة مش إشعارات شخصية: مش بتتحسب في الشارة */
+  const unread = liveNew + replyNew
   const visible = showAll ? notifications : notifications.slice(0, 3)
 
   const markRead = (id) => {
@@ -182,13 +192,20 @@ function Notifications() {
     )
   }
 
+  /* الزائر غير المسجل ميشوفش جرس ولا شارة */
+  if (!signedIn) return null
+
   return (
     <div className="notif" ref={wrapRef}>
       <button
         type="button"
         className="notif-btn"
         onClick={() => setOpen(!open)}
-        aria-label={ar ? 'الإشعارات' : 'Notifications'}
+        aria-label={
+          unread > 0
+            ? ar ? `الإشعارات، ${unread} جديد` : `Notifications, ${unread} new`
+            : ar ? 'الإشعارات' : 'Notifications'
+        }
         aria-expanded={open}
       >
         <BellIcon />

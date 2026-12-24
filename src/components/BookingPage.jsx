@@ -28,6 +28,8 @@ function BookingPage() {
     <div className="app" dir={ar ? 'rtl' : 'ltr'} lang={lang}>
       <Navbar />
 
+      <h1 className="visually-hidden">{ar ? 'احجز خدمتك التمريضية' : 'Book your nursing service'}</h1>
+
       <div className="booking-page-top">
         <div className="service-page-wrap">
           <nav className="service-crumbs" aria-label={ar ? 'مسار الصفحة' : 'Breadcrumb'}>

@@ -63,11 +63,7 @@ const shiftOptions = [
 const nurseOptions = [
   { value: t('ممرض'), label: t('ممرض') },
   { value: t('ممرضة'), label: t('ممرضة') },
-  {
-    value: t('بدون تفضيل'),
-    label: t('بدون تفضيل'),
-    desc: t('ممرض / ممرضة'),
-  },
+  { value: t('مفيش تفضيل'), label: t('مفيش تفضيل') },
 ]
 
   const whatsappNumber = waNumber(siteConfig)
@@ -337,8 +333,8 @@ const nurseOptions = [
 
     if (!agreed) {
       toast.error(
-        t('حقوق واجبات المريض'),
-        t('لازم تأكد إنك قرأت حقوق واجبات المريض قبل ما تبعت الطلب.')
+        t('حقوق وواجبات المريض'),
+        t('لازم تأكد إنك قرأت حقوق وواجبات المريض قبل ما تبعت الطلب.')
       )
       return
     }
@@ -706,7 +702,7 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
 
         <div className={payStep ? 'booking-step is-hidden' : 'booking-step'}>
 
-          <h3>{t('بيانات طلب الحجز')}</h3>
+          <h3>{t('بيانات الحجز')}</h3>
 
           <div className="booking-field">
             <label htmlFor="booking-name">{t('الاسم بالكامل')}</label>
@@ -1091,7 +1087,7 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
               target="_blank"
               rel="noreferrer"
             >
-              {t('حقوق واجبات المريض')}
+              {t('حقوق وواجبات المريض')}
             </a>
 
             <label htmlFor="booking-consent">{t('وأفهم اللي فيها.')}</label>

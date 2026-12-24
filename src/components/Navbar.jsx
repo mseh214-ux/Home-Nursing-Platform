@@ -245,7 +245,7 @@ function Navbar() {
           className={active === 'rights' ? 'nav-link-active' : ''}
           aria-current={active === 'rights' ? 'page' : undefined}
           onClick={closeMenu}
-        >{t('حقوق واجبات المريض')}</a>
+        >{t('حقوق وواجبات المريض')}</a>
         <a
           href="/support"
           className={active === 'support' ? 'nav-link-active' : ''}

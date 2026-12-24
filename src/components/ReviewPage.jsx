@@ -20,6 +20,8 @@ function ReviewPage() {
     <div className="app" dir={ar ? 'rtl' : 'ltr'} lang={lang}>
       <Navbar />
 
+      <h1 className="visually-hidden">{ar ? 'قيّم خدمتك' : 'Rate your service'}</h1>
+
       <div className="back-home-wrap">
         <BackHome />
       </div>

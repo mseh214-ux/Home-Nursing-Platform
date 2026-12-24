@@ -104,7 +104,45 @@ const homeHtml = head({
   ],
 })
 
-writeFileSync(resolve(dist, 'index.html'), homeHtml)
+/* نفس الأسئلة اللي بتظهر في الصفحة، عشان جوجل يقراها FAQPage */
+const FAQ_ITEMS = [
+  { q: 'إزاي أحجز خدمة؟', a: 'من صفحة احجز الآن، املأ بياناتك واختار الخدمة والموعد، وإحنا بنأكد معاك التفاصيل.' },
+  { q: 'إزاي أتابع طلبي؟', a: 'بكود الطلب من صفحة تابع طلبك، وهتشوف حالة الطلب خطوة بخطوة.' },
+  { q: 'أقدر أعدّل أو ألغي الطلب؟', a: 'أيوه، من صفحة تابع طلبك بنفس كود الطلب، أو كلمنا على واتساب.' },
+  { q: 'الخدمة بتوصل إمتى؟', a: 'بنوصل في نفس اليوم في معظم الحالات، والمواعيد المتاحة بتظهرلك وانت بتحجز.' },
+  { q: 'مين اللي هيجي البيت؟', a: 'ممرض أو ممرضة متخصصة حسب الخدمة، وتقدر تطلب ممرض أو ممرضة أو تسيبها مفيش تفضيل.' },
+  { q: 'الزيارة بتاخد قد إيه؟', a: 'على حسب الخدمة: زيارة قصيرة، أو شيفت 8 أو 12 أو 24 ساعة، أو شهر كامل.' },
+  { q: 'الدفع إزاي؟', a: 'بتدفع للممرض أو الممرضة وقت الزيارة، ومفيش أي دفع أونلاين على الموقع.' },
+  { q: 'بياناتي ومعلومات المريض في أمان؟', a: 'بياناتك بتستخدم لتقديم الخدمة بس، ومحدش بيشوفها غير الفريق اللي بيخدمك.' },
+]
+
+const homeWithFaq = homeHtml.replace('</head>', `  <script type="application/ld+json">${JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ_ITEMS.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+})}</script>
+  <script type="application/ld+json">${JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'MedicalBusiness',
+  name: BUSINESS,
+  url: SITE,
+  telephone: '+201021323348',
+  priceRange: 'EGP',
+  areaServed: { '@type': 'Country', name: 'Egypt' },
+  medicalSpecialty: 'Nursing',
+  makesOffer: services.map((service) => ({
+    '@type': 'Offer',
+    itemOffered: { '@type': 'Service', name: service.title },
+    ...(service.priceFrom ? { price: String(service.priceFrom), priceCurrency: 'EGP' } : {}),
+  })),
+})}</script>
+  </head>`)
+
+writeFileSync(resolve(dist, 'index.html'), homeWithFaq)
 
 /* the booking page */
 const bookingUrl = `${SITE}/booking`
@@ -156,6 +194,17 @@ for (const service of services) {
           telephone: '+201021323348',
         },
         areaServed: { '@type': 'Country', name: 'Egypt' },
+        ...(service.priceFrom
+          ? {
+              offers: {
+                '@type': 'Offer',
+                price: String(service.priceFrom),
+                priceCurrency: 'EGP',
+                availability: 'https://schema.org/InStock',
+                url,
+              },
+            }
+          : {}),
       },
       {
         '@context': 'https://schema.org',
@@ -471,6 +520,7 @@ const urls = [
     (service) =>
       `  <url><loc>${SITE}/services/${service.slug}</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`
   ),
+  `  <url><loc>${SITE}/privacy</loc><lastmod>${today}</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>`,
   `  <url><loc>${SITE}/team</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>`,
   ...teamMemberUrls.map(
     (url) =>

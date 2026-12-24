@@ -18,3 +18,23 @@ export function onIntroPlaying(fn) {
   fn(playing)
   return () => listeners.delete(fn)
 }
+
+/* عنصر الصوت الوحيد في الصفحة، وبيتحكم فيه زرار بطاقة الآية */
+let element = null
+
+export function registerIntroAudio(node) {
+  element = node || null
+}
+
+export function introAudioElement() {
+  return element
+}
+
+export function toggleIntroAudio() {
+  if (!element) return
+  if (element.paused) {
+    element.play().catch(() => {})
+  } else {
+    element.pause()
+  }
+}
