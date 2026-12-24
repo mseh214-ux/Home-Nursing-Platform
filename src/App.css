@@ -3754,6 +3754,16 @@ a {
   background: rgba(255, 255, 255, 0.16);
   cursor: pointer;
   font-family: inherit;
+  position: relative;
+  /* مساحة لمس 44×44 والأيقونة زي ما هي: الهامش بيمنع تداخل المساحة مع الزرار اللي جنبه */
+  margin-inline: 6px;
+}
+
+.chat-head-btn.chat-close::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 12px;
 }
 
 .chat-head-btn {
