@@ -278,7 +278,7 @@ function ServicePage({ slug }) {
                 <li key={item.id}>
                   <a href={`/services/${item.slug}`}>
                     <span className="service-page-others-icon" aria-hidden="true">{item.icon}</span>
-                    <span>{t(item.title)}</span>
+                    <span>{ar ? t(item.title) : item.titleEn || t(item.title)}</span>
                   </a>
                 </li>
               ))}
