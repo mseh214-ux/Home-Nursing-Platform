@@ -55,7 +55,7 @@ export async function enablePush() {
 
 /* the browser keeps a subscription even when the row never reached the database,
    so saving is separate from subscribing and safe to repeat */
-export async function saveSubscription(subscription) {
+async function saveSubscription(subscription) {
   const json = subscription.toJSON()
   const { error } = await supabase.rpc('save_push_subscription', {
     p_endpoint: json.endpoint,
@@ -162,26 +162,6 @@ export async function enableReviewPush(reviewId) {
 
   if (error) throw error
   return true
-}
-
-/* The browser can keep a subscription that never made it into the database
-   (a failed save, a cleared row, a reinstall), and then no push reaches the
-   device at all. Re-saving on load heals that without asking the user. */
-export async function refreshPushSubscription() {
-  if (!pushSupported()) return false
-  if (typeof Notification === 'undefined') return false
-  if (Notification.permission !== 'granted') return false
-
-  try {
-    const registration = await navigator.serviceWorker.ready
-    const subscription = await registration.pushManager.getSubscription()
-    if (!subscription) return false
-
-    await saveSubscription(subscription)
-    return true
-  } catch (e) {
-    return false
-  }
 }
 
 /* Stop pushes to this device: drops the browser subscription. */

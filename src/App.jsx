@@ -33,7 +33,6 @@ import SupportPage from './components/SupportPage'
 import TeamPage from './components/TeamPage'
 import TeamMemberPage from './components/TeamMemberPage'
 import { Analytics } from '@vercel/analytics/react'
-import { refreshPushSubscription } from './lib/push'
 import { loadSiteConfig, prettyPhone, telHref, useSiteConfig, waHref } from './lib/siteSettings'
 import { loadCatalog } from './data/catalog'
 import logoMark from './assets/logo-mark.png'
@@ -95,12 +94,9 @@ function MaintenanceScreen({ config }) {
 }
 
 function App() {
-  /* a saved subscription that is missing from the database would leave the
-     device silent, so it is re-saved quietly on every load */
   const siteConfig = useSiteConfig()
 
   useEffect(() => {
-    refreshPushSubscription()
     runDueAutoReplies()
     sweepLateReplies()
     loadSiteConfig()

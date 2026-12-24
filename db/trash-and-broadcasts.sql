@@ -278,7 +278,7 @@ begin
     v_request := net.http_post(
       url := 'https://home-nursing-platform-tan.vercel.app/api/notify',
       headers := jsonb_build_object('Content-Type', 'application/json', 'x-notify-secret', v_secret),
-      body := jsonb_build_object('title', v_title, 'body', v_body, 'url', v_url, 'subs', v_subs),
+      body := jsonb_build_object('title', v_title, 'body', v_body, 'url', v_url, 'subs', v_subs, 'audience', 'broadcast'),
       timeout_milliseconds := 10000
     );
   exception when others then

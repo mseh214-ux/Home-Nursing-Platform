@@ -15,25 +15,30 @@ export function isLegacyReviewAlert(url, code, reviewId) {
   return url === '/admin/reviews' && !code && !reviewId
 }
 
-/* One notification per device.
+/* Producers already supply the matching booking/complaint code or review id.
+   A customer-facing destination without its matching key fails closed. */
+export function notificationAudience(body) {
+  const url = typeof body.url === 'string' ? body.url : '/admin'
+  const code = typeof body.code === 'string' ? body.code.trim().toUpperCase() : ''
+  const reviewId = typeof body.review_id === 'string' ? body.review_id.trim() : ''
+  const path = url.split(/[?#]/, 1)[0].replace(/\/+$/, '') || '/'
 
-   Firebase first: the app tokens saved through /api/fcm-register are the
-   preferred route, and a token only hears about its own thing (a booking code
-   or a review id), while a plain alert such as a new booking goes to the
-   admin installs. When the app took the notification, the browser
-   subscriptions in the payload are skipped, so a phone with the app does not
-   also get the Chrome copy.
+  if (body.audience === 'broadcast' && !code && !reviewId) return { kind: 'broadcast' }
+  if (isLegacyReviewAlert(path, code, reviewId)) return { kind: 'disabled' }
+  if (path === '/reviews' && reviewId && !code) return { kind: 'review', reviewId }
+  if (path === '/track' && code && !reviewId) return { kind: 'booking', code }
+  if (path === '/support' && code && !reviewId) return { kind: 'complaint', code }
+  if (code || reviewId || ['/reviews', '/track', '/support'].includes(path)) return { kind: 'invalid' }
+  return { kind: 'admin' }
+}
 
-   Web push stays the fallback: it runs whenever the app did not take the
-   notification (no tokens for this audience, FCM not configured, or every
-   send failed), so nothing that used to arrive stops arriving.
-
-   Called by the Supabase triggers with the shared secret header. */
+/* Supabase supplies the web subscriptions from the corresponding table. The
+   app uses the same scope and Web Push remains the fallback. */
 export default async function handler(req, res) {
   if (req.method === 'GET') {
     res.status(200).json({
       ok: true,
-      version: 5,
+      version: 6,
       vapid: Boolean(process.env.VAPID_PRIVATE_KEY),
       fcm: process.env.FIREBASE_SERVICE_ACCOUNT ? 'env' : 'vault',
     })
@@ -61,18 +66,16 @@ export default async function handler(req, res) {
   const title = body.title || 'Medcare'
   const text = body.body || ''
   const url = body.url || '/admin'
-  const code = body.code ? String(body.code) : ''
-  const reviewId = body.review_id ? String(body.review_id) : ''
-
-  /* Drop any old new-review alert still queued from before the migration. */
-  if (isLegacyReviewAlert(url, code, reviewId)) {
-    res.status(200).json({ sent: 0, failed: 0, reason: 'new-review-alert-disabled' })
+  const recipient = notificationAudience(body)
+  if (recipient.kind === 'invalid' || recipient.kind === 'disabled') {
+    const reason = recipient.kind === 'disabled' ? 'new-review-alert-disabled' : 'missing-or-invalid-audience'
+    res.status(200).json({ sent: 0, failed: 0, reason })
     return
   }
 
   let prepared = null
   try {
-    prepared = await prepareFcm({ secret: provided, code, reviewId })
+    prepared = await prepareFcm({ secret: provided, recipient })
   } catch (error) {
     prepared = { ready: false, reason: 'error', audience: [] }
   }
@@ -90,15 +93,9 @@ export default async function handler(req, res) {
   let failed = 0
   let webReason = ''
 
-  /* For a booking code or a review, the app only counts as handled when a
-     token tied to that same code or review took it: an admin install hearing
-     about someone else's request must not silence that person's browser. A
-     plain admin alert is the other way round: any app install that took it
-     means the phone already showed it, so the browser copy is skipped. */
-  const targeted = Boolean(code || reviewId)
-  const appHandled = targeted
-    ? Boolean(fcm && fcm.sentOwn > 0)
-    : Boolean(fcm && fcm.sent > 0)
+  /* FCM can only succeed for the selected audience; unrelated devices can't
+     prevent fallback to this event's Web Push subscriptions. */
+  const appHandled = Boolean(fcm && fcm.sent > 0)
 
   if (appHandled) {
     webReason = 'app-handled'

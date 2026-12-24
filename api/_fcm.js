@@ -107,27 +107,28 @@ async function loadConfig(secret) {
   return { account, tokens }
 }
 
-/* A review reply reaches only devices subscribed to that review. Booking
-   routing is unchanged: admin installs still hear the booking updates. */
-export function audienceFor(tokens, code, reviewId) {
-  if (reviewId) return tokens.filter((row) => row.review_id === reviewId)
-
-  return tokens.filter((row) => {
-    if (!row.code && !row.review_id) return true
-    return Boolean(code && row.code === code)
-  })
+/* Customer deliveries never include the general/admin pool. */
+export function audienceFor(tokens, { kind, code, reviewId }) {
+  if (kind === 'review' && reviewId) return tokens.filter((row) => row.review_id === reviewId)
+  if ((kind === 'booking' || kind === 'complaint') && code) {
+    return tokens.filter((row) => row.code && row.code.toUpperCase() === code)
+  }
+  if (kind === 'admin' || kind === 'broadcast') {
+    return tokens.filter((row) => !row.code && !row.review_id)
+  }
+  return []
 }
 
 /* work out who the app would reach, without sending yet: the caller uses this
    to decide whether web push is still needed for this notification */
-export async function prepareFcm({ secret, code, reviewId }) {
+export async function prepareFcm({ secret, recipient }) {
   if (!secret) return { ready: false, reason: 'no-secret', audience: [] }
 
   const config = await loadConfig(secret)
   if (!config.account) return { ready: false, reason: 'not-configured', audience: [] }
 
-  const audience = audienceFor(config.tokens, code || '', reviewId || '')
-  return { ready: true, account: config.account, audience, secret, code: code || '', reviewId: reviewId || '' }
+  const audience = audienceFor(config.tokens, recipient)
+  return { ready: true, account: config.account, audience, secret }
 }
 
 export async function deliverFcm(prepared, { title, body, url }) {
@@ -157,15 +158,7 @@ export async function deliverFcm(prepared, { title, body, url }) {
     url: String(url || '/admin'),
   }
 
-  /* a token tied to this same code or review belongs to the person the
-     notification is about; the caller uses that count to decide whether the
-     browser copy is still needed */
-  const own = (row) =>
-    (Boolean(prepared.code) && row.code === prepared.code) ||
-    (Boolean(prepared.reviewId) && row.review_id === prepared.reviewId)
-
   let sent = 0
-  let sentOwn = 0
   let failed = 0
   let firstError = ''
   const stale = []
@@ -190,7 +183,6 @@ export async function deliverFcm(prepared, { title, body, url }) {
 
         if (response.ok) {
           sent += 1
-          if (own(row)) sentOwn += 1
           return
         }
 
@@ -217,14 +209,8 @@ export async function deliverFcm(prepared, { title, body, url }) {
 
   return {
     sent,
-    sentOwn,
     failed,
     reason: sent > 0 ? 'sent' : 'failed',
     ...(firstError ? { error: firstError } : {}),
   }
-}
-
-export async function sendFcm({ secret, title, body, url, code, reviewId }) {
-  const prepared = await prepareFcm({ secret, code, reviewId })
-  return deliverFcm(prepared, { title, body, url })
 }
