@@ -15308,3 +15308,34 @@ html[data-fontsize='large'] .app footer {
   border: 1px dashed var(--line);
   border-radius: 12px;
 }
+
+.settings-icon-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.settings-icon-picker button {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  cursor: pointer;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif;
+}
+
+.settings-icon-picker button.active {
+  border-color: var(--teal-dark);
+  box-shadow: 0 0 0 1px var(--teal-dark) inset;
+  background: rgba(15, 122, 108, 0.08);
+}
+
+.service-icon,
+.service-page-icon,
+.settings-services strong {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif;
+}

@@ -36,7 +36,7 @@ function Services() {
           const body = (
             <span className="service-head">
               <span className="service-icon">
-                {service.icon}
+                {service.icon || '🩺'}
               </span>
 
               <span className="service-number">

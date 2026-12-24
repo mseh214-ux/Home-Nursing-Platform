@@ -116,7 +116,7 @@ function ServicePage({ slug }) {
           </nav>
 
           <header className="service-page-head">
-            <span className="service-page-icon" aria-hidden="true">{service.icon}</span>
+            <span className="service-page-icon" aria-hidden="true">{service.icon || '🩺'}</span>
             <h1>{title}</h1>
             {service.desc && <p className="service-page-desc">{t(service.desc)}</p>}
 

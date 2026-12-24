@@ -158,6 +158,9 @@ export function PricesCard() {
 /* ------------------------------------------------------------ حالة الخدمات */
 const EMPTY_SERVICE = { id: null, title: '', title_en: '', desc: '', price: '', icon: '🩺', duration: '', soon: false }
 
+/* أيقونات شائعة ومدعومة على كل الأجهزة، وأي واحدة بتتختار بتتحفظ كنص */
+const SERVICE_ICONS = ['🩺', '💉', '💊', '🩹', '🧪', '🏥', '🫀', '🩸', '🌡️', '👶', '🧓', '👨‍⚕️', '👩‍⚕️', '🕒', '🚑', '🛏️', '♥️', '💧']
+
 export function ServicesCard() {
   const { t } = useLang()
   const ar = useAr()
@@ -195,7 +198,7 @@ export function ServicesCard() {
         title,
         title_en: form.title_en || '',
         desc: form.desc || '',
-        icon: form.icon || '',
+        icon: (form.icon || '').trim() || '🩺',
         price: form.price === '' ? null : Number(form.price),
         duration: form.duration || '',
         soon: Boolean(form.soon),
@@ -343,6 +346,19 @@ export function ServicesCard() {
             <span>{t('وصف قصير')}</span>
             <textarea rows="2" value={form.desc} onChange={setField('desc')} />
           </label>
+          <div className="settings-icon-picker">
+            {SERVICE_ICONS.map((emoji) => (
+              <button
+                type="button"
+                key={emoji}
+                className={form.icon === emoji ? 'active' : ''}
+                onClick={() => setForm((prev) => ({ ...prev, icon: emoji }))}
+                aria-label={emoji}
+              >
+                {emoji}
+              </button>
+            ))}
+          </div>
           <div className="settings-service-form-row">
             <label>
               <span>{t('السعر')}</span>
@@ -350,7 +366,7 @@ export function ServicesCard() {
             </label>
             <label>
               <span>{t('الأيقونة')}</span>
-              <input type="text" value={form.icon} onChange={setField('icon')} maxLength="4" />
+              <input type="text" value={form.icon} onChange={setField('icon')} maxLength="4" placeholder="🩺" />
             </label>
             <label>
               <span>{t('المدة')}</span>
