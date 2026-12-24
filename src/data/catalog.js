@@ -57,7 +57,9 @@ export async function loadCatalog() {
         title: row.title || known.title,
         titleEn: row.title_en || known.titleEn || '',
         desc: row.desc || known.desc || '',
-        duration: row.duration ? { ar: row.duration, en: row.duration } : known.duration,
+        duration: row.duration
+          ? { ar: row.duration, en: row.duration_en || known.duration?.en || row.duration }
+          : known.duration,
         requirements: known.requirements || (req.length ? { ar: sideAr(req), en: sideEn(req) } : null),
         includes: inc.length ? { ar: sideAr(inc), en: sideEn(inc) } : known.includes || null,
         faq: faq.length

@@ -12,6 +12,8 @@ export const services = [
     priceFrom: 150,
     title: 'جميع العلاجات الوريدية والحقن',
     desc: 'إعطاء الحقن والأدوية الوريدية في مواعيدها وبالجرعات المقررة.',
+    titleEn: 'IV therapy and injections',
+    descEn: 'Injections and IV medication given on schedule and at the prescribed dose.',
     duration: {
       ar: "زيارة ساعة، أو ٦ ساعات لو الحالة محتاجة متابعة",
       en: "A 1-hour visit, or 6 hours if the case needs watching",
@@ -28,6 +30,8 @@ export const services = [
     priceFrom: 200,
     title: 'قياس الضغط والسكر',
     desc: 'ضغط ونبض وحرارة وسكر ونسبة أكسجين، بأجهزة معايرة.',
+    titleEn: 'Blood pressure and blood sugar monitoring',
+    descEn: 'Blood pressure, pulse, temperature, blood sugar and oxygen saturation, measured with calibrated devices.',
     duration: {
       ar: "زيارة ساعة",
       en: "A 1-hour visit",
@@ -44,6 +48,8 @@ export const services = [
     priceFrom: 300,
     title: 'تركيب المحاليل والكانيولات',
     desc: 'تركيب الكانيولا وإعطاء المحاليل ومتابعتها من أول نقطة لآخرها.',
+    titleEn: 'IV fluids and cannula',
+    descEn: 'IV fluids and cannula insertion at home, with the nurse watching the drip and the site.',
     duration: {
       ar: "من ساعة لـ ٦ ساعات حسب عدد المحاليل",
       en: "From 1 to 6 hours depending on how many drips",
@@ -60,6 +66,8 @@ export const services = [
     priceFrom: 300,
     title: 'تركيب وإزالة القسطرة البولية وأنبوبة المعدة',
     desc: 'تركيب وإزالة القسطرة البولية وأنبوبة المعدة في البيت.',
+    titleEn: 'Catheter and NG tube',
+    descEn: 'Urinary catheter and nasogastric tube insertion and removal, with hygiene and follow-up.',
     duration: {
       ar: "زيارة ساعة",
       en: "A 1-hour visit",
@@ -76,6 +84,8 @@ export const services = [
     priceFrom: 250,
     title: 'غيار الجروح وسحب التحاليل',
     desc: 'تغيير الغيار بانتظام وسحب عينات التحاليل من غير ما تتحرك من مكانك.',
+    titleEn: 'Wound care and blood samples',
+    descEn: 'Wound dressing and blood sample collection at home, with sterile supplies.',
     duration: {
       ar: "زيارة ساعة",
       en: "A 1-hour visit",
@@ -92,6 +102,8 @@ export const services = [
     priceFrom: 250,
     title: 'متابعة ما بعد العمليات وفك الغرز',
     desc: 'عناية بجرح العملية وإزالة الغرز لما يجهز.',
+    titleEn: 'Post-surgery care',
+    descEn: 'Follow-up after surgery and stitch removal, with vitals and wound checks at every visit.',
     duration: {
       ar: "زيارة ساعة، وممكن ٦ ساعات في أول أيام بعد العملية",
       en: "A 1-hour visit, or 6 hours in the first days after surgery",
@@ -115,6 +127,8 @@ export const services = [
     ],
     title: 'الشيفتات والرعاية المستمرة',
     desc: 'تمريض معاك ساعات طويلة أو باليوم، لمريض محتاج حد جمبه على طول.',
+    titleEn: 'Shifts and continuous care',
+    descEn: 'Nursing shifts at home from 8 to 24 hours, or a monthly arrangement for continuous care.',
     duration: {
       ar: "من ٨ ساعات لحد ٢٤ ساعة، أو ترتيب شهري",
       en: "From 8 to 24 hours, or a monthly arrangement",
@@ -131,6 +145,8 @@ export const services = [
     soon: true,
     title: 'جلسات العلاج التنفسي والأكسجين',
     desc: 'جلسات علاج تنفسي وأكسجين في البيت تحت إشراف ممرض.',
+    titleEn: 'Respiratory therapy and oxygen',
+    descEn: 'Respiratory therapy sessions, nebuliser and oxygen monitoring at home.',
     duration: {
       ar: "بتتحدد حسب حالة المريض",
       en: "Set by the patient's case",
@@ -147,6 +163,8 @@ export const services = [
     soon: true,
     title: 'رعاية حديثي الولادة',
     desc: 'متابعة المولود في أول أسابيعه: الوزن والرضاعة والحبل السري، وراحة الأم.',
+    titleEn: 'Newborn care',
+    descEn: 'Newborn care at home: feeding support, hygiene, cord care and follow-up of the baby and the mother.',
     duration: {
       ar: "زيارة ساعة، أو زيارات متكررة في أول أسابيع",
       en: "A 1-hour visit, or repeat visits through the first weeks",
