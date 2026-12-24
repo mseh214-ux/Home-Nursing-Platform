@@ -1,5 +1,5 @@
-/* شاشة الافتتاح: بترسم من index.html قبل أي JavaScript، وهنا بنشيلها في
-   الوقت المناسب — بعد ما المحتوى يجهز، وبعد حد أدنى قصير عشان تبان فعلًا. */
+/* شاشة التحميل: بترسم من index.html قبل أي JavaScript، وبتتشال لما المحتوى
+   يجهز فعلًا (load + الخطوط) مع مهلة أمان قصيرة عشان ما تعلقش أبدًا. */
 
 let done = false
 
@@ -20,17 +20,45 @@ export function dismissSplash(immediate = false) {
   }
 
   el.classList.add('is-leaving')
-  window.setTimeout(() => el.remove(), 380)
+  window.setTimeout(() => el.remove(), 220)
 }
 
-/* الحد الأدنى للعرض قصير عن قصد: تبان لحظة، وما تأخرش المحتوى ولا LCP */
-export function scheduleSplashDismiss(minHold = 700) {
+/* بتختفي لما التحميل يخلص: load + الخطوط، وبحد أدنى قصير جدًا عشان ما تعملش وميض.
+   مهلة الأمان 8 ثواني مهما حصل. */
+export function scheduleSplashDismiss() {
   if (typeof window === 'undefined') return
 
-  const reduced =
-    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const hold = reduced ? Math.min(minHold, 250) : minHold
-  const wait = Math.max(0, hold - splashElapsed())
+  const MIN_VISIBLE = 250
+  const SAFETY = 8000
+  const FONT_WAIT = 1500
 
-  window.setTimeout(() => dismissSplash(), wait)
+  let closed = false
+  const close = (immediate = false) => {
+    if (closed) return
+    closed = true
+    const wait = Math.max(0, MIN_VISIBLE - splashElapsed())
+    window.setTimeout(() => dismissSplash(immediate), wait)
+  }
+
+  const loaded = new Promise((resolve) => {
+    if (document.readyState === 'complete') return resolve()
+    window.addEventListener('load', resolve, { once: true })
+  })
+
+  const fonts = new Promise((resolve) => {
+    if (!document.fonts || !document.fonts.ready) return resolve()
+    const cap = window.setTimeout(resolve, FONT_WAIT)
+    document.fonts.ready.then(() => {
+      window.clearTimeout(cap)
+      resolve()
+    }, () => {
+      window.clearTimeout(cap)
+      resolve()
+    })
+  })
+
+  Promise.all([loaded, fonts]).then(() => close())
+
+  /* مهلة الأمان: لو حاجة علّقت التحميل، الشاشة بتتشال مهما حصل */
+  window.setTimeout(() => close(true), SAFETY)
 }

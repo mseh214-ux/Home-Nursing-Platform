@@ -12,15 +12,8 @@
       } catch (e) {}
     </script>
     <script>
-      /* شاشة الافتتاح مرة واحدة مع كل فتح للتطبيق، مش مع كل نقلة جواه */
-      try {
-        if (sessionStorage.getItem('medcare-splash') === '1') {
-          document.documentElement.classList.add('splash-skip')
-        } else {
-          sessionStorage.setItem('medcare-splash', '1')
-        }
-        window.__splashStart = performance.now()
-      } catch (e) {}
+      /* شاشة تحميل: بتظهر في كل تحميل للصفحة، وبتقيس وقتها من أول لحظة */
+      window.__splashStart = performance.now()
     </script>
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -75,7 +68,7 @@
         display: grid;
         place-items: center;
         background: #ffffff;
-        transition: opacity .35s ease, transform .35s ease;
+        transition: opacity .2s ease, transform .2s ease;
         --mark-1: #002868;
         --mark-2: #00777c;
       }
