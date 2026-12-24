@@ -32,7 +32,7 @@ function ServicePage({ slug }) {
     : [
         { q: 'How do I book?', a: 'From the booking page or on WhatsApp, and we confirm the time and price before the visit.' },
         { q: 'Is the price final?', a: 'The price starts from the figure shown; transport depends on the area and we confirm the final price before the visit.' },
-        { q: 'Can I change the time?', a: 'Yes, tell us at least two hours before the visit and we will reschedule.' },
+        { q: 'Can I change the time?', a: 'Yes, tell us at least 48 hours before the visit and we will reschedule.' },
       ]
 
   /* on services with several shift lengths the visitor picks one and the price follows */
@@ -59,7 +59,7 @@ function ServicePage({ slug }) {
 
   useEffect(() => {
     if (!service) return
-    document.title = `${t(service.title)} | ${t('ميدكير')}`
+    document.title = `${ar ? t(service.title) : service.titleEn || t(service.title)} | ${t('ميدكير')}`
     const desc = (ar ? service.desc : service.descEn || service.desc) || ''
     let tag = document.querySelector('meta[name="description"]')
     if (!tag) {
@@ -94,7 +94,7 @@ function ServicePage({ slug }) {
     )
   }
 
-  const title = t(service.title)
+  const title = ar ? t(service.title) : service.titleEn || t(service.title)
   const others = services.filter((item) => item.id !== service.id)
 
   const shiftOptions = service.shiftOptions || null
@@ -130,6 +130,7 @@ function ServicePage({ slug }) {
   return (
     <div className="app" dir={ar ? 'rtl' : 'ltr'} lang={lang}>
       <Navbar />
+      <main>
 
       <section className="service-page section">
         <div className="service-page-wrap">
@@ -256,7 +257,12 @@ function ServicePage({ slug }) {
           <div className="service-page-faq">
             <h2>{ar ? 'أسئلة شائعة' : 'Frequently asked questions'}</h2>
             <dl>
-              {((pick(service.faq) || []).length ? pick(service.faq) : DEFAULT_FAQ).map((item, i) => (
+              {(isSoonService(service)
+                ? (pick(service.faq) || DEFAULT_FAQ).filter(
+                    (item) => !/أحجز|الحجز|أغيّر الموعد|السعر|book|booking|change the time|price/i.test(item.q)
+                  )
+                : (pick(service.faq) || DEFAULT_FAQ)
+              ).map((item, i) => (
                 <div key={i}>
                   <dt>{item.q}</dt>
                   <dd>{item.a}</dd>
@@ -281,6 +287,7 @@ function ServicePage({ slug }) {
         </div>
       </section>
 
+      </main>
       <Footer />
       <BottomBar />
       <ChatBot />

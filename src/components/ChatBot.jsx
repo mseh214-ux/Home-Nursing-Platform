@@ -182,7 +182,7 @@ function buildReply(input, lang) {
     const svc = serviceById(Number(matchedService[0]))
     return {
       text: ar
-        ? `الخدمة دي متاحة: ${tr(svc.title)}.\nالسعر بيتحدد حسب المدة (زيارة ساعة، ٦، ١٢، أو ٢٤ ساعة) والمنطقة، عشان كده مش منشور على الموقع. ابعتلنا على واتساب وهنقولك السعر بالظبط.`
+        ? `الخدمة دي متاحة: ${tr(svc.title)}.\nالسعر بيتحدد حسب المدة (زيارة ساعة، ٦، ١٢، أو ٢٤ ساعة) والمنطقة، الأسعار ظاهرة على صفحة الخدمة. السعر النهائي بنأكده معاك قبل الزيارة، ولو حابب تقدر تسألنا على واتساب.`
         : `Yes, we cover: ${tr(svc.title)}.\nThe price depends on the duration (1-hour visit, 6, 12 or 24 hours) and the area, so it is not listed on the site. Message us on WhatsApp and we will give you the exact price.`,
       actions: [{ label: ar ? 'اسأل على واتساب' : 'Ask on WhatsApp', href: WA_LINK(ar ? 'مرحبًا، عايز أعرف سعر خدمة ' + tr(svc.title) : 'Hello, I would like the price for ' + tr(svc.title)) }],
     }
@@ -203,7 +203,7 @@ function buildReply(input, lang) {
   if (has(q, ['سعر', 'اسعار', 'كام', 'تكلفه', 'فلوس', 'بكام', 'price', 'prices', 'cost', 'fees', 'how much', 'much'])) {
     return {
       text: ar
-        ? 'السعر بيتحدد حسب نوع الخدمة ومدة الزيارة (ساعة، ٦، ١٢، أو ٢٤ ساعة) والمنطقة، عشان كده مش منشور على الموقع. كلّمنا على واتساب وهنقولك السعر بالظبط من غير التزام.'
+        ? 'السعر بيتحدد حسب نوع الخدمة ومدة الزيارة (ساعة، ٦، ١٢، أو ٢٤ ساعة) والمنطقة، الأسعار ظاهرة على صفحة كل خدمة. السعر النهائي بنأكده معاك قبل الزيارة، ولو حابب تقدر تسألنا على واتساب من غير التزام.'
         : 'The price depends on the service, the visit duration (1, 6, 12 or 24 hours) and the area, so it is not listed on the site. Message us on WhatsApp and we will give you an exact price with no obligation.',
       actions: [
         { label: ar ? 'اسأل على واتساب' : 'Ask on WhatsApp', href: WA_LINK(ar ? 'مرحبًا، عايز أعرف الأسعار' : 'Hello, I would like to know the prices') },

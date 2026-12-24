@@ -323,11 +323,13 @@ function AuthPage({ mode }) {
           </label>
 
           <div className="auth-field">
-            <span>
+            <label htmlFor="auth-password">
               {t('كلمة السر')} <b className="req">*</b>
-            </span>
+            </label>
             <div className="auth-pass">
               <input
+                id="auth-password"
+                aria-label={t('كلمة السر')}
                 type={show ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

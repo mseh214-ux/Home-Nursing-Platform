@@ -44,7 +44,7 @@ function Services() {
               </span>
 
               <span className="service-title-row">
-                <h3>{t(service.title)}</h3>
+                <h3>{ar ? t(service.title) : service.titleEn || t(service.title)}</h3>
                 {isSoon ? (
                   <span className="service-soon">{t('قريبًا')}</span>
                 ) : (
@@ -56,7 +56,9 @@ function Services() {
                 )}
               </span>
 
-              {service.desc && <span className="service-desc">{t(service.desc)}</span>}
+              {service.desc && (
+                <span className="service-desc">{ar ? t(service.desc) : service.descEn || t(service.desc)}</span>
+              )}
 
 
             </span>

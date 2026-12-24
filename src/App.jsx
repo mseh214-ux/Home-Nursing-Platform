@@ -307,13 +307,15 @@ function Shell() {
     <div className="app" dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang}>
       <Navbar />
       <BannerStrip />
-      <LastRequest />
-      <Hero />
-      <Services />
-      <About />
-      <Reviews />
-      <AppDownload />
-      <Faq />
+      <main>
+        <LastRequest />
+        <Hero />
+        <Services />
+        <About />
+        <Reviews />
+        <AppDownload />
+        <Faq />
+      </main>
       <Footer />
       <BottomBar />
       <ChatBot />

@@ -27,6 +27,7 @@ function BookingPage() {
   return (
     <div className="app" dir={ar ? 'rtl' : 'ltr'} lang={lang}>
       <Navbar />
+      <main>
 
       <h1 className="visually-hidden">{ar ? 'احجز خدمتك التمريضية' : 'Book your nursing service'}</h1>
 
@@ -50,6 +51,7 @@ function BookingPage() {
 
       <Booking />
 
+      </main>
       <Footer />
       <BottomBar />
       <ChatBot />

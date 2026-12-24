@@ -156,4 +156,22 @@ export const services = [
       en: ["The hospital report and the pediatrician instructions", "The feeding schedule, breast or formula", "A warm quiet place for the visit"],
     },
   },
+  {
+    id: 10,
+    slug: 'elderly-care',
+    icon: '🧓',
+    priceFrom: 800,
+    title: 'رعاية كبار السن',
+    titleEn: 'Elderly care',
+    desc: 'رعاية واهتمام بكبار السن داخل المنزل: متابعة الأدوية والمواعيد، النظافة الشخصية، الحركة، والمرافقة اليومية.',
+    descEn: 'Care and companionship for older adults at home: medicine and appointment reminders, personal hygiene, mobility support and daily company.',
+    duration: {
+      ar: "زيارة ساعة، أو شيفت ٨ أو ١٢ أو ٢٤ ساعة، أو شهر كامل",
+      en: "A 1-hour visit, an 8, 12 or 24-hour shift, or a full month",
+    },
+    requirements: {
+      ar: ["قائمة الأدوية ومواعيدها مكتوبة", "تقرير طبي أو ملاحظات عن الحالة والحركة", "غرفة مريحة ومكان للنوم في الشيفت الطويل"],
+      en: ["A written list of medicines and their times", "A medical report or notes about the condition and mobility", "A comfortable room and a place to sleep on long shifts"],
+    },
+  },
 ]
