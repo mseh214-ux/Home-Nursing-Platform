@@ -194,7 +194,7 @@ const en = {
   "محتاج مساعدة؟ كلمنا على واتساب": "Need help? Message us on WhatsApp",
   "السعر بيتأكد معاك قبل الزيارة، ومفيش أي مبلغ بيتخصم من غير موافقتك.": "The price is confirmed with you before the visit, and nothing is charged without your approval.",
   "روشتة أو تحاليل": "Prescription or lab results",
-  "كمّل للدفع": "Continue to payment",
+  "أرسل طلب الحجز": "Send booking request",
   "مش لاقي كود الطلب؟": "Cannot find your booking code?",
   "الكود بيظهرلك بعد ما تبعت الحجز، وبتبعتلك نسخة منه على واتساب.": "The code appears once you send the request, and we send you a copy on WhatsApp.",
   "شكله زي MC-XXXXX، وبتقدر تلاقيه في رسالة التأكيد.": "It looks like MC-XXXXX, and you will find it in the confirmation message.",

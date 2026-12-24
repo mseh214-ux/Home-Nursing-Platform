@@ -191,6 +191,8 @@ function ServicePage({ slug }) {
               )}
             </div>
 
+            {/* خدمة «قريبًا» مش بتعرض سعر خالص: مفيش حجز ومفيش وعد بسعر */}
+            {!isSoonService(service) && (
             <div className="service-page-card service-page-card--price">
               <span className="service-page-label">{ar ? 'السعر' : 'Price'}</span>
               {activePrice || shiftOptions ? (
@@ -214,6 +216,7 @@ function ServicePage({ slug }) {
                 </p>
               )}
             </div>
+            )}
           </div>
 
           {(pick(service.includes) || []).length > 0 && (

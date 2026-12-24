@@ -1134,7 +1134,7 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
                 window.scrollTo({ top: 0, behavior: 'smooth' })
               }}
             >
-              {t('كمّل للدفع')}
+              {t('أرسل طلب الحجز')}
 
               <span> ← </span>
             </button>

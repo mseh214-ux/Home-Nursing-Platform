@@ -15486,3 +15486,18 @@ html[data-fontsize='large'] .app footer {
   font-weight: 700;
   color: var(--teal-dark);
 }
+
+/* أهداف اللمس: لينك الدخول في الهيدر ونجوم التقييم 44px على الأقل على الموبايل */
+@media (max-width: 720px) {
+  .nav-call { min-height: 44px; min-width: 44px; }
+  .reviews button[aria-label*="نجوم"],
+  .reviews button[aria-label*="stars"],
+  button[aria-label*="نجوم"],
+  button[aria-label*="stars"] {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
