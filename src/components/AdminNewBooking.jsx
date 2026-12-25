@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useLang } from '../i18n'
 import { useServices, getServices } from '../data/catalog'
 import { useSiteConfig } from '../lib/siteSettings'
-import { createAdminBooking } from '../lib/bookings'
+import { createAdminBooking, setBookingAge } from '../lib/bookings'
 import { confirmLink } from '../lib/whatsapp'
 import { toast } from '../lib/toast'
 import { useScrollLock } from '../lib/scrollLock'
@@ -39,6 +39,7 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
   const [form, setForm] = useState({
     name: '',
     phone: '',
+    age: '',
     service: '',
     duration: 'زيارة',
     date: '',
@@ -153,10 +154,20 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
         override: warnings.length > 0 && override,
         overrideNote: warnings.length ? warnings.join(' · ') : null,
       })
+      /* السن بيتخزن في نفس حقل عمر المريض اللي الفورم العام بيستخدمه */
+      if (form.age) {
+        try {
+          await setBookingAge(result.code, Number(form.age))
+        } catch (e) {
+          /* الحجز اتسجل بالفعل — السن لوحده اللي ماسجّلش */
+        }
+      }
+
       const row = {
         code: result.code,
         name: form.name,
         phone: form.phone,
+        patient_age: form.age ? Number(form.age) : null,
         service: form.service,
         duration: form.duration,
         scheduled_date: form.date,
@@ -246,6 +257,18 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
               value={form.phone}
               onChange={(e) => set('phone', e.target.value)}
               placeholder="01xxxxxxxxx"
+            />
+          </label>
+
+          <label className="nb-row">
+            <span className="nb-row-label">{t('سن المريض')}</span>
+            <input
+              type="number"
+              inputMode="numeric"
+              min="0"
+              value={form.age}
+              onChange={(e) => set('age', e.target.value)}
+              placeholder={t('السن بالسنين')}
             />
           </label>
 

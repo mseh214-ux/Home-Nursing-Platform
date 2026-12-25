@@ -1616,14 +1616,8 @@ function Admin() {
               <span>{t('الرسالة جاهزة — افتح واتساب وابعت')}</span>
             </div>
 
-            <a
-              className="admin-confirm-go"
-              href={confirmLink(confirmQueue[0])}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => confirmOnWhatsApp(confirmQueue[0])}
-            >
-              {t('أكّد على واتساب')}
+            <a className="admin-confirm-go" href="/admin/followup">
+              {t('روح للمتابعة')}
             </a>
           </div>
         )}
@@ -1705,9 +1699,12 @@ function Admin() {
                       </button>
                     </td>
                     <td role="cell" className="admin-cell-client" data-label={t('العميل')}>
-                      <div className="admin-cell-value">
-                        <strong>{b.name}</strong>
-                        <a href={`tel:${b.phone}`} dir="ltr">{b.phone}</a>
+                      <div className="admin-cell-value admin-client-cell">
+                        <strong className="admin-client-name">{b.name}</strong>
+                        <a className="admin-client-phone" href={`tel:${b.phone}`} dir="ltr">{b.phone}</a>
+                        {b.patient_age ? (
+                          <small className="admin-client-age">{b.patient_age} {t('سنة')}</small>
+                        ) : null}
                         <span className="admin-row-actions admin-row-actions--inline">
                           {rowActions(b)}
                         </span>

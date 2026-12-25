@@ -17417,3 +17417,28 @@ html[data-fontsize='large'] .app footer {
 .booking-field .ui-select {
   width: 100%;
 }
+
+/* عمود العميل في جدول الحجوزات: الاسم، وتحته التليفون، وتحته السن — كل واحدة سطر */
+.admin-client-cell {
+  align-items: flex-start;
+  text-align: start;
+}
+
+.admin-client-cell .admin-client-name,
+.admin-client-cell .admin-client-phone,
+.admin-client-cell .admin-client-age {
+  display: block;
+  max-width: 100%;
+  text-align: start;
+}
+
+.admin-client-cell .admin-client-phone {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.admin-client-cell .admin-client-age {
+  color: var(--muted-soft);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
