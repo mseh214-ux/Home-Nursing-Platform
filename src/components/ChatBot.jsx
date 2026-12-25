@@ -695,16 +695,6 @@ function ChatBot() {
             </div>
 
             <div className="chat-head-actions">
-              <button
-                type="button"
-                className="chat-head-btn chat-close"
-                onClick={() => setOpen(false)}
-                aria-label={ar ? 'إغلاق المساعد' : 'Close the assistant'}
-                title={ar ? 'إغلاق' : 'Close'}
-              >
-                <span aria-hidden="true">✕</span>
-              </button>
-
               <a
                 className="chat-head-btn"
                 href={WA_LINK(ar ? 'مرحبًا، عايز أستفسر عن خدمة' : 'Hello, I would like to ask about a service')}
@@ -813,6 +803,17 @@ function ChatBot() {
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <path d="M3.6 11.2 20.4 4l-7.2 16.8-2.2-6.4-7.4-3.2z" fill="currentColor" />
               </svg>
+            </button>
+
+            {/* زرار إغلاق واحد في آخر البانل، وبيتبدل جانبه مع اتجاه اللغة */}
+            <button
+              type="button"
+              className="chat-close-bottom"
+              onClick={() => setOpen(false)}
+              aria-label={ar ? 'إغلاق المساعد' : 'Close the assistant'}
+              title={ar ? 'إغلاق' : 'Close'}
+            >
+              <span aria-hidden="true">✕</span>
             </button>
           </form>
 

@@ -17732,3 +17732,27 @@ html[data-fontsize='large'] .app footer {
 body .chat-launcher.open {
   display: none;
 }
+
+/* زرار إغلاق المساعد الوحيد: في آخر صف الكتابة على جهة نهاية السطر (يمين عربي / شمال إنجليزي) */
+.chat-input-row .chat-close-bottom {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  margin-inline-start: 4px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.chat-input-row .chat-close-bottom:hover {
+  border-color: var(--teal);
+  color: var(--teal-dark);
+}
