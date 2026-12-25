@@ -17518,3 +17518,29 @@ html[data-fontsize='large'] .app footer {
   overflow: hidden;
   line-height: 1.5;
 }
+
+/* الطارئ: التاريخ والوقت بيبانوا كقيمة معطّلة مكتوب جنبها «الآن» */
+.nb-now-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 5px 10px;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  border: 1px dashed var(--line-strong);
+  border-radius: 9px;
+  background: var(--surface-4);
+  color: var(--ink-soft, #4d6478);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.nb-now-tag {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--teal-tint);
+  color: var(--teal-darker);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
