@@ -1781,28 +1781,32 @@ function Admin() {
                       </button>
                     </td>
                     <td role="cell" className="admin-cell-client" data-label={t('العميل')}>
-                      <strong>{b.name}</strong>
-                      <a href={`tel:${b.phone}`} dir="ltr">{b.phone}</a>
-                      <span className="admin-row-actions admin-row-actions--inline">
-                        {rowActions(b)}
-                      </span>
+                      <div className="admin-cell-value">
+                        <strong>{b.name}</strong>
+                        <a href={`tel:${b.phone}`} dir="ltr">{b.phone}</a>
+                        <span className="admin-row-actions admin-row-actions--inline">
+                          {rowActions(b)}
+                        </span>
+                      </div>
                     </td>
                     <td role="cell" className="admin-cell-service" data-label={t('الخدمة')}>
-                      {serviceLabel(b.service, t)}
-                      <small>
-                        {b.duration || '-'} · {b.nurse || '-'}
-                      </small>
-                      <small>
-                        {b.request_type === 'scheduled'
-                          ? t('موعد مسبق')
-                          : wasUrgent(b)
-                            ? t('كانت طارئة')
-                            : t('طارئ الآن')}
-                      </small>
+                      <div className="admin-cell-value">
+                        <span>{serviceLabel(b.service, t)}</span>
+                        <small>
+                          {b.duration || '-'} · {b.nurse || '-'}
+                        </small>
+                        <small>
+                          {b.request_type === 'scheduled'
+                            ? t('موعد مسبق')
+                            : wasUrgent(b)
+                              ? t('كانت طارئة')
+                              : t('طارئ الآن')}
+                        </small>
+                      </div>
                     </td>
                     <td role="cell" className={`admin-cell-when${b.scheduled_date ? '' : ' is-empty'}`} data-label={t('الموعد')}>
                       {b.scheduled_date ? (
-                        <>
+                        <div className="admin-cell-value">
                           <span className="admin-when-line">
                             <span className="admin-when-label">{t('التاريخ')}</span>
                             <span dir="ltr">{b.scheduled_date}</span>
@@ -1813,16 +1817,18 @@ function Admin() {
                               <span dir="ltr">{b.scheduled_time}</span>
                             </span>
                           ) : null}
-                        </>
+                        </div>
                       ) : null}
                     </td>
-                    <td role="cell" className={`admin-address admin-cell-address${b.address ? '' : ' is-empty'}`} data-label={t('العنوان')}>{b.address || '-'}</td>
+                    <td role="cell" className={`admin-address admin-cell-address${b.address ? '' : ' is-empty'}`} data-label={t('العنوان')}>
+                      <div className="admin-cell-value">{b.address || '-'}</div>
+                    </td>
                     <td role="cell" className="admin-cell-status" data-label={t('الحالة')}>
                       {isUrgent(b) && (
                         <span className="urgent-flag">{t('طارئ')}</span>
                       )}
 
-                      <div className="admin-status-cell">
+                      <div className="admin-status-cell admin-cell-value">
                         <select
                           value={b.status}
                           disabled={savingId === b.id}
