@@ -39,6 +39,7 @@ const EMPTY_PRODUCT = {
   unit_en: '',
   active: true,
   is_demo: true,
+  price_is_placeholder: false,
 }
 
 const STATUS_LABEL = {
@@ -150,6 +151,7 @@ function AdminStore() {
         cost_price: form.cost_price === '' ? '' : Number(form.cost_price) || 0,
         stock: Number(form.stock) || 0,
         low_stock: Number(form.low_stock) || 0,
+        price_is_placeholder: Boolean(form.price_is_placeholder),
       })
       toast.success(form.id ? (ar ? 'المنتج اتحدّث' : 'Product updated') : (ar ? 'المنتج اتضاف' : 'Product added'), '')
       setForm(null)
@@ -307,6 +309,7 @@ function AdminStore() {
   }
 
   const demoCount = products.filter((p) => p.is_demo).length
+  const placeholderCount = products.filter((p) => p.price_is_placeholder).length
   const shownOrders = orderFilter ? orders.filter((o) => o.status === orderFilter) : orders
 
   return (
@@ -535,6 +538,10 @@ function AdminStore() {
                     <option value="on_request">{ar ? 'حسب الطلب' : 'On request'}</option>
                   </select>
                 </label>
+                <label className="store-admin-check">
+                  <input type="checkbox" checked={Boolean(form.price_is_placeholder)} onChange={(e) => setField('price_is_placeholder', e.target.checked)} />
+                  <span>{ar ? 'السعر ده مؤقت' : 'This price is a placeholder'}</span>
+                </label>
                 <label>
                   <span>{ar ? 'وحدة البيع' : 'Unit'}</span>
                   <input type="text" value={form.unit_ar} onChange={(e) => setField('unit_ar', e.target.value)} placeholder={ar ? 'علبة / عدد / جهاز' : 'Box / piece / device'} />
@@ -604,6 +611,14 @@ function AdminStore() {
             )}
           </form>
 
+          {placeholderCount > 0 && (
+            <p className="store-admin-note store-admin-ph-note">
+              {ar
+                ? `${placeholderCount} منتج بسعر مؤقت. افتح المنتج، حط السعر الحقيقي، وشيل علامة «سعر مؤقت» — العلامة بتتشال لوحدها أول ما تحفظ بسعر جديد.`
+                : `${placeholderCount} products still carry a placeholder price. Open one, set the real price and clear the "placeholder price" tick — saving a new price clears it.`}
+            </p>
+          )}
+
           {products.length === 0 ? (
             <p className="store-admin-empty">{ar ? 'مفيش منتجات. ابدأ بمنتج جديد.' : 'No products yet. Start with a new product.'}</p>
           ) : (
@@ -627,7 +642,14 @@ function AdminStore() {
                       </small>
                     </span>
                   </span>
-                  <span>{money(p.price, 'EGP', ar ? 'ar' : 'en')}</span>
+                  <span className="store-admin-price">
+                    {money(p.price, 'EGP', ar ? 'ar' : 'en')}
+                    {p.price_is_placeholder && (
+                      <em className="store-admin-ph" title={ar ? 'سعر مؤقت — عدّله' : 'Placeholder price — change it'}>
+                        {ar ? 'سعر مؤقت' : 'placeholder'}
+                      </em>
+                    )}
+                  </span>
                   <span className={Number(p.stock) <= Number(p.low_stock || 0) ? 'low' : ''}>{p.stock}</span>
                   <span className={`store-admin-status is-${productState(p)}`}>
                     {ar ? STATE_LABEL[productState(p)][0] : STATE_LABEL[productState(p)][1]}
