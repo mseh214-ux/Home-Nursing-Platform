@@ -17756,30 +17756,24 @@ html[data-fontsize='large'] .app footer {
   }
 }
 
-/* البانل على جهة بداية القراءة: يمين في العربي وشمال في الإنجليزي */
-.chat-panel {
+
+/* اللانشر «مساعد» على جهة بداية القراءة: يمين في العربي وشمال في الإنجليزي */
+.chat-launcher {
   inset-inline-start: 20px;
   inset-inline-end: auto;
 }
 
 @media (max-width: 850px) {
-  .chat-panel {
+  .chat-launcher {
     inset-inline-start: 14px;
     inset-inline-end: auto;
   }
 }
 
 @media (max-width: 768px) {
-  .chat-panel {
-    inset-inline: 12px;
+  .chat-launcher {
+    inset-inline-start: 12px;
+    inset-inline-end: auto;
+    bottom: calc(80px + env(safe-area-inset-bottom));
   }
-}
-
-/* نص الخانة وزرار الإرسال على جهة بداية السطر */
-.chat-input {
-  text-align: start;
-}
-
-.chat-input::placeholder {
-  text-align: start;
 }

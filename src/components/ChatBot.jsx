@@ -791,12 +791,6 @@ function ChatBot() {
               ask(input)
             }}
           >
-            {/* زرار الإرسال على جهة بداية السطر: يمين عربي / شمال إنجليزي */}
-            <button type="submit" className="chat-send" aria-label={ar ? 'إرسال' : 'Send'}>
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M3.6 11.2 20.4 4l-7.2 16.8-2.2-6.4-7.4-3.2z" fill="currentColor" />
-              </svg>
-            </button>
             <input
               className="chat-input"
               type="text"
@@ -805,6 +799,11 @@ function ChatBot() {
               placeholder={ar ? 'اكتب سؤالك هنا...' : 'Type your question...'}
               aria-label={ar ? 'سؤالك' : 'Your question'}
             />
+            <button type="submit" className="chat-send" aria-label={ar ? 'إرسال' : 'Send'}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M3.6 11.2 20.4 4l-7.2 16.8-2.2-6.4-7.4-3.2z" fill="currentColor" />
+              </svg>
+            </button>
 
           </form>
 
