@@ -17478,7 +17478,7 @@ html[data-fontsize='large'] .app footer {
 }
 
 .admin-shell .admin-bookings-table td.admin-cell-client {
-  min-width: 148px;
+  min-width: 140px;
 }
 
 .admin-shell .admin-client-name {
@@ -17488,7 +17488,7 @@ html[data-fontsize='large'] .app footer {
 }
 
 .admin-shell .admin-bookings-table td.admin-cell-service {
-  min-width: 126px;
+  min-width: 118px;
 }
 
 /* الموعد في سطر واحد: التاريخ والوقت جنب بعض */
@@ -17508,7 +17508,7 @@ html[data-fontsize='large'] .app footer {
 
 /* العنوان أقصى حاجة سطرين */
 .admin-shell .admin-bookings-table td.admin-cell-address {
-  min-width: 116px;
+  min-width: 96px;
 }
 
 .admin-shell .admin-bookings-table td.admin-cell-address .admin-cell-value {
