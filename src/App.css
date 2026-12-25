@@ -17607,6 +17607,14 @@ html[data-fontsize='large'] .app footer {
   border-bottom: 0;
 }
 
+/* فواصل رأسية بين أعمدة جدول الحجوزات، من غير خط على أول عمود وآخر عمود */
+@media (min-width: 701px) {
+  .admin-shell .admin-bookings-table th + th,
+  .admin-shell .admin-bookings-table td + td {
+    border-inline-start: 1px solid var(--line);
+  }
+}
+
 /* أزرار المتابعة: التأكيد بارز، والتذكير والواتساب ثانويين في صندوق واحد */
 .fu-split {
   display: flex;
