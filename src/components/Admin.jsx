@@ -1656,6 +1656,8 @@ function Admin() {
                 <tr role="row">
                   <th role="columnheader" scope="col">{t('الكود')}</th>
                   <th role="columnheader" scope="col">{t('العميل')}</th>
+                  <th role="columnheader" scope="col">{t('السن')}</th>
+                  <th role="columnheader" scope="col">{t('الهاتف')}</th>
                   <th role="columnheader" scope="col">{t('الخدمة')}</th>
                   <th role="columnheader" scope="col">{t('الموعد')}</th>
                   <th role="columnheader" scope="col">{t('العنوان')}</th>
@@ -1701,14 +1703,18 @@ function Admin() {
                     <td role="cell" className="admin-cell-client" data-label={t('العميل')}>
                       <div className="admin-cell-value admin-client-cell">
                         <strong className="admin-client-name">{b.name}</strong>
-                        <a className="admin-client-phone" href={`tel:${b.phone}`} dir="ltr">{b.phone}</a>
-                        {b.patient_age ? (
-                          <small className="admin-client-age">{b.patient_age} {t('سنة')}</small>
-                        ) : null}
                         <span className="admin-row-actions admin-row-actions--inline">
                           {rowActions(b)}
                         </span>
                       </div>
+                    </td>
+                    <td role="cell" className={`admin-cell-age${b.patient_age ? '' : ' is-empty'}`} data-label={t('السن')}>
+                      {b.patient_age ? (
+                        <span className="admin-age-value">{b.patient_age} {t('سنة')}</span>
+                      ) : null}
+                    </td>
+                    <td role="cell" className="admin-cell-phone" data-label={t('الهاتف')}>
+                      <a className="admin-phone-link" href={`tel:${b.phone}`} dir="ltr">{b.phone}</a>
                     </td>
                     <td role="cell" className="admin-cell-service" data-label={t('الخدمة')}>
                       <div className="admin-cell-value">

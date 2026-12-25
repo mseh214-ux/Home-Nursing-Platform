@@ -17442,3 +17442,30 @@ html[data-fontsize='large'] .app footer {
   font-size: 0.78rem;
   font-weight: 600;
 }
+
+/* أعمدة منفصلة: العميل (الاسم) / السن / الهاتف */
+.admin-shell .admin-cell-age,
+.admin-shell .admin-cell-phone {
+  white-space: nowrap;
+}
+
+.admin-shell .admin-age-value {
+  font-weight: 700;
+  color: var(--ink-soft, #4d6478);
+}
+
+.admin-shell .admin-phone-link {
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.admin-shell .admin-phone-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.admin-shell .admin-bookings-table td.admin-cell-age.is-empty::after {
+  content: '—';
+  color: var(--muted-soft);
+}
