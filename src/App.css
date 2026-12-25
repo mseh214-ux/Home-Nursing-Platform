@@ -6992,6 +6992,19 @@ a {
   font-size: 0.78rem;
 }
 
+.admin-table td .admin-cell-value {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: flex-start;
+  line-height: 1.5;
+}
+
+.admin-table td .admin-cell-value > * {
+  display: block;
+  max-width: 100%;
+}
+
 .admin-when-line {
   display: inline-flex;
   gap: 6px;
