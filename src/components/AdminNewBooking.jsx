@@ -158,14 +158,24 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
     return out
   }, [form.date, form.time, form.requestType, rules, bookings, t])
 
-  const ready =
-    form.name.trim() &&
-    form.phone.replace(/\D/g, '').length >= 8 &&
-    form.service &&
-    form.duration &&
-    form.requestType &&
-    (!isScheduled || (form.date && form.time)) &&
-    (!warnings.length || override)
+  /* الإجباري: الاسم، التليفون، السن، الخدمة، المدة، نوع الطلب، العنوان،
+     ولو موعد مسبق يزيد التاريخ والساعة. الاختياري: الملاحظات والخصم والسعر. */
+  const phoneDigits = form.phone.replace(/\D/g, '')
+  const phoneOk = /^01\d{9}$/.test(phoneDigits)
+
+  const missing = []
+  if (!form.name.trim()) missing.push(t('اسم العميل'))
+  if (!phoneDigits) missing.push(t('رقم التليفون'))
+  else if (!phoneOk) missing.push(t('رقم تليفون صحيح (11 رقم يبدأ بـ 01)'))
+  if (!form.age) missing.push(t('سن المريض'))
+  if (!form.service) missing.push(t('الخدمة'))
+  if (!form.duration) missing.push(t('المدة'))
+  if (!form.requestType) missing.push(t('نوع الطلب'))
+  if (!form.address.trim()) missing.push(t('العنوان'))
+  if (isScheduled && !form.date) missing.push(t('التاريخ'))
+  if (isScheduled && !form.time) missing.push(t('الساعة'))
+
+  const ready = missing.length === 0 && (!warnings.length || override)
 
   async function submit() {
     if (!ready || busy) return
@@ -301,6 +311,8 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
               value={form.age}
               onChange={(e) => set('age', e.target.value)}
               placeholder={t('السن بالسنين')}
+              required
+              max="120"
             />
           </label>
 
@@ -464,6 +476,12 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
             {t('إلغاء')}
           </button>
         </div>
+
+        {missing.length > 0 && (
+          <p className="nb-missing">
+            {t('ناقص')}: {missing.join(' · ')}
+          </p>
+        )}
       </div>
     </div>
   )
