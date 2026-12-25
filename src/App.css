@@ -7771,6 +7771,16 @@ a {
   animation: admin-fresh-row 4s ease-out 1;
 }
 
+/* الصفحة الفاضية: مفيش تمرير، والرسالة في نص المساحة */
+.admin-shell .admin-bookings-page.is-empty {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-shell .admin-bookings-page.is-empty .admin-empty {
+  margin-block: auto;
+}
+
 .urgent-flag.urgent-past {
   background: #eef2f7;
   color: #5b6b7f;
