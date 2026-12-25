@@ -67,7 +67,10 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
     setForm((prev) => ({ ...prev, [key]: value }))
     setError('')
     setMissingKey('')
-    document.querySelectorAll('.nb-card .is-missing').forEach((el) => el.classList.remove('is-missing'))
+    document.querySelectorAll('.nb-card .is-missing').forEach((el) => {
+      el.classList.remove('is-missing')
+      el.removeAttribute('data-error')
+    })
   }
 
   /* نوع الطلب بيبدأ فاضي. الطارئ بيتسجل بوقت الحفظ نفسه، والميعاد المسبق
@@ -79,7 +82,10 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
     setForm((prev) => ({ ...prev, requestType: next }))
     setError('')
     setMissingKey('')
-    document.querySelectorAll('.nb-card .is-missing').forEach((el) => el.classList.remove('is-missing'))
+    document.querySelectorAll('.nb-card .is-missing').forEach((el) => {
+      el.classList.remove('is-missing')
+      el.removeAttribute('data-error')
+    })
   }
 
   const pickedService = services.find((s) => s.title === form.service) || null
@@ -200,6 +206,7 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
       if (row) {
         row.scrollIntoView({ block: 'center', behavior: 'smooth' })
         row.classList.add('is-missing')
+        row.setAttribute('data-error', first.msg)
       }
       return
     }

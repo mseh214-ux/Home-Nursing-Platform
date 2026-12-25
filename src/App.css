@@ -17577,3 +17577,14 @@ html[data-fontsize='large'] .app footer {
 .nb-row.is-missing .nb-row-label {
   color: #92400e;
 }
+
+/* رسالة قصيرة جوه الصف نفسه تحت الحقل الناقص */
+.nb-row.is-missing::after {
+  content: attr(data-error);
+  flex: 1 1 100%;
+  margin-inline-start: calc(86px + 8px);
+  padding-top: 2px;
+  color: #b45309;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
