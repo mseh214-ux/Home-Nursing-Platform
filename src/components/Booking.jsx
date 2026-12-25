@@ -274,11 +274,17 @@ const nurseOptions = [
 
   /* مصدر السعر الوحيد: جدول الأسعار في الإدارة (service_prices) للخدمة المختارة.
      مفيش أي سعر مكتوب في الكود، وكل مدة ليها سعرها. */
+  const DURATION_ORDER = ['زيارة', '8 ساعات', '12 ساعة', '24 ساعة', 'شهر كامل']
   const servicePriceRows = (() => {
     if (!pickedService) return []
     return priceRows
       .filter((row) => row.service === pickedService.title && Number(row.price) > 0)
       .map((row) => ({ duration: String(row.duration), price: Number(row.price) }))
+      .sort((a, b) => {
+        const ia = DURATION_ORDER.indexOf(a.duration)
+        const ib = DURATION_ORDER.indexOf(b.duration)
+        return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.price - b.price
+      })
   })()
   const priceRowKey = servicePriceRows.map((row) => row.duration).join('|')
   const activePriceRow =
@@ -1197,13 +1203,12 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
 
                   {totalNow ? (
                     <span className="booking-summary-price">
-                      <small>{t('يبدأ من')}</small>
                       <b>{totalNow}</b>
                       <small>{t('ج.م')}</small>
                     </span>
                   ) : (
                     <span className="booking-summary-price booking-summary-price--empty">
-                      {t('اختار الشيفت')}
+                      {t('السعر بيتحدد لما تختار الخدمة')}
                     </span>
                   )}
                 </div>
