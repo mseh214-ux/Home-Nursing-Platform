@@ -60,9 +60,15 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
   const [override, setOverride] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [missingKey, setMissingKey] = useState('')
   const [created, setCreated] = useState(null)
 
-  const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }))
+  const set = (key, value) => {
+    setForm((prev) => ({ ...prev, [key]: value }))
+    setError('')
+    setMissingKey('')
+    document.querySelectorAll('.nb-card .is-missing').forEach((el) => el.classList.remove('is-missing'))
+  }
 
   /* نوع الطلب بيبدأ فاضي. الطارئ بيتسجل بوقت الحفظ نفسه، والميعاد المسبق
      بيسأل عن التاريخ والوقت ويبقوا إجباريين. */
@@ -71,6 +77,9 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
 
   const setRequestType = (next) => {
     setForm((prev) => ({ ...prev, requestType: next }))
+    setError('')
+    setMissingKey('')
+    document.querySelectorAll('.nb-card .is-missing').forEach((el) => el.classList.remove('is-missing'))
   }
 
   const pickedService = services.find((s) => s.title === form.service) || null
@@ -164,24 +173,45 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
   const phoneDigits = form.phone.replace(/\D/g, '')
   const phoneOk = /^01\d{9}$/.test(phoneDigits)
 
+  /* أول حاجة ناقصة بس اللي بتظهر، باسمها */
   const missing = []
-  if (!form.name.trim()) missing.push(t('اسم العميل'))
-  if (!phoneDigits) missing.push(t('رقم التليفون'))
-  else if (!phoneOk) missing.push(t('رقم تليفون صحيح (11 رقم يبدأ بـ 01)'))
-  if (!form.age) missing.push(t('سن المريض'))
-  if (!form.service) missing.push(t('الخدمة'))
-  if (!form.duration) missing.push(t('المدة'))
-  if (!form.requestType) missing.push(t('نوع الطلب'))
-  if (!form.address.trim()) missing.push(t('العنوان'))
-  if (isScheduled && !form.date) missing.push(t('التاريخ'))
-  if (isScheduled && !form.time) missing.push(t('الساعة'))
+  if (!form.name.trim()) missing.push({ key: 'name', msg: t('اكتب اسم العميل') })
+  if (!phoneDigits) missing.push({ key: 'phone', msg: t('اكتب رقم التليفون') })
+  else if (!phoneOk) missing.push({ key: 'phone', msg: t('رقم التليفون لازم 11 رقم ويبدأ بـ 01') })
+  if (!form.age) missing.push({ key: 'age', msg: t('اكتب سن المريض') })
+  if (!form.service) missing.push({ key: 'service', msg: t('اختار الخدمة') })
+  if (!form.duration) missing.push({ key: 'duration', msg: t('اختار المدة') })
+  if (!form.requestType) missing.push({ key: 'requestType', msg: t('اختار نوع الطلب') })
+  if (!form.address.trim()) missing.push({ key: 'address', msg: t('اكتب العنوان') })
+  if (isScheduled && !form.date) missing.push({ key: 'date', msg: t('اختار التاريخ') })
+  if (isScheduled && !form.time) missing.push({ key: 'time', msg: t('اختار الساعة') })
 
   const ready = missing.length === 0 && (!warnings.length || override)
 
   async function submit() {
-    if (!ready || busy) return
+    if (busy) return
+
+    /* الزرار مفتوح دايمًا: لو ناقص حاجة بنقول اسمها وبنوديه عليها */
+    if (missing.length > 0) {
+      const first = missing[0]
+      setError(first.msg)
+      setMissingKey(first.key)
+      const row = document.querySelector(`.nb-card [data-field="${first.key}"]`)
+      if (row) {
+        row.scrollIntoView({ block: 'center', behavior: 'smooth' })
+        row.classList.add('is-missing')
+      }
+      return
+    }
+
+    if (warnings.length > 0 && !override) {
+      setError(t('الحجز بره قواعد الموقع — علّم «تجاوز» الأول'))
+      return
+    }
+
     setBusy(true)
     setError('')
+    setMissingKey('')
 
     /* الطارئ بيتاخد وقت الحفظ نفسه */
     const stampDate = isUrgent ? todayISO() : form.date
@@ -291,7 +321,7 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
         </div>
 
         <div className="nb-rows">
-          <label className="nb-row">
+          <label className="nb-row" data-field="name">
             <span className="nb-row-label">{t('اسم العميل')}</span>
             <input
               type="text"
@@ -301,7 +331,7 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
             />
           </label>
 
-          <label className="nb-row">
+          <label className="nb-row" data-field="phone">
             <span className="nb-row-label">{t('رقم التليفون')}</span>
             <input
               type="tel"
@@ -312,7 +342,7 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
             />
           </label>
 
-          <label className="nb-row">
+          <label className="nb-row" data-field="age">
             <span className="nb-row-label">{t('سن المريض')}</span>
             <input
               type="number"
@@ -326,7 +356,7 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
             />
           </label>
 
-          <div className="nb-row">
+          <div className="nb-row" data-field="gender">
             <span className="nb-row-label">{t('النوع')}</span>
             <Select
               value={form.gender}
@@ -340,7 +370,7 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
             />
           </div>
 
-          <div className="nb-row">
+          <div className="nb-row" data-field="service">
             <span className="nb-row-label">{t('الخدمة')}</span>
             <Select
               value={form.service}
@@ -360,7 +390,7 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
             />
           </div>
 
-          <div className="nb-row">
+          <div className="nb-row" data-field="duration">
             <span className="nb-row-label">{t('المدة')}</span>
             <Select
               value={form.duration}
@@ -371,7 +401,7 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
             />
           </div>
 
-          <div className="nb-row">
+          <div className="nb-row" data-field="requestType">
             <span className="nb-row-label">{t('نوع الطلب')}</span>
             <Select
               value={form.requestType}
@@ -423,7 +453,7 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
             </>
           ) : null}
 
-          <label className="nb-row nb-row--wide">
+          <label className="nb-row nb-row--wide" data-field="address">
             <span className="nb-row-label">{t('العنوان')}</span>
             <input
               type="text"
@@ -493,7 +523,7 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
         {error ? <p className="nb-error">{error}</p> : null}
 
         <div className="nb-actions">
-          <button type="button" className="nb-save" onClick={submit} disabled={!ready || busy}>
+          <button type="button" className="nb-save" onClick={submit} disabled={busy}>
             {busy ? t('بيسجّل...') : t('سجّل الحجز')}
           </button>
           <button type="button" className="nb-ghost" onClick={onClose}>
@@ -501,11 +531,6 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
           </button>
         </div>
 
-        {missing.length > 0 && (
-          <p className="nb-missing">
-            {t('ناقص')}: {missing.join(' · ')}
-          </p>
-        )}
       </div>
     </div>
   )

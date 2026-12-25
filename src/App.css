@@ -17566,3 +17566,14 @@ html[data-fontsize='large'] .app footer {
   font-weight: 700;
   line-height: 1.5;
 }
+
+/* الحقل الناقص: يتحدد بإطار أحمر لما المستخدم يدوس حفظ */
+.nb-row.is-missing {
+  background: #fff7ed;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px #f59e0b;
+}
+
+.nb-row.is-missing .nb-row-label {
+  color: #92400e;
+}
