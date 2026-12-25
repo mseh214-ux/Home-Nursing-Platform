@@ -5,8 +5,8 @@ import { adminFollowupsGet, adminFollowupMark, setFollowupAuto } from '../lib/fo
 import { confirmLink, remindLink, reviewAskLink, waNumber } from '../lib/whatsapp'
 import { listBookings, setBookingStatus } from '../lib/bookings'
 
-/* متابعة بعد الزيارة: بعد ما الزيارة تخلص، العميل بيتبعت له سؤال «الزيارة كانت
-   إزاي؟» وطلب تقييم. الإرسال اليدوي بضغطة، والإرسال التلقائي بيتقفل افتراضيًا
+/* متابعة قبل وبعد الزيارة: قبل الزيارة تأكيد الحجز وتذكير بالموعد، وبعد ما
+   تخلص العميل بيتبعت له سؤال «الزيارة كانت إزاي؟» وطلب تقييم. الإرسال اليدوي بضغطة، والإرسال التلقائي بيتقفل افتراضيًا
    لحد ما صاحب الموقع يفتحه بنفسه. النص عام ومفيهوش أي وعود أو أسعار. */
 
 function when(iso, ar) {
@@ -152,7 +152,7 @@ export default function AdminFollowup() {
       <section className="settings-card">
         <div className="mon-head">
           <div>
-            <h2>{t('متابعة بعد الزيارة')}</h2>
+            <h2>{t('متابعة قبل وبعد الزيارة')}</h2>
             <p className="mon-sub">
               {t('بعد ما الزيارة تخلص، ابعت للعميل رسالة تطمن عليه وتطلب منه تقييم. النص عام ومفيهوش أي وعود أو أسعار.')}
             </p>

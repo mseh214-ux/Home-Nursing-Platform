@@ -1093,6 +1093,7 @@ const en = {
   "مش قادر أغيّر الإعداد": "Could not change the setting",
   "اتعلم إن المتابعة اتبعتت": "Marked as sent",
   "مش قادر أسجّل المتابعة": "Could not record the follow-up",
+  "متابعة قبل وبعد الزيارة": "Follow-up before and after the visit",
   "متابعة بعد الزيارة": "Post-visit follow-up",
   "بعد ما الزيارة تخلص، ابعت للعميل رسالة تطمن عليه وتطلب منه تقييم. النص عام ومفيهوش أي وعود أو أسعار.": "After a visit is done, send the customer a message checking in and asking for a rating. The text is generic, with no promises or prices.",
   "مستنية متابعة": "waiting for follow-up",
