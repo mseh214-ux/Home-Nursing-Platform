@@ -1717,6 +1717,11 @@ function Admin() {
                     <td role="cell" className="admin-cell-client" data-label={t('العميل')}>
                       <div className="admin-cell-value admin-client-cell">
                         <strong className="admin-client-name">{String(b.name || '').replace(/-/g, '\u2011')}</strong>
+                        {b.patient_gender && (
+                          <small className="admin-client-gender">
+                            {b.patient_gender === 'female' ? t('أنثى') : t('ذكر')}
+                          </small>
+                        )}
                         <span className="admin-row-actions admin-row-actions--inline">
                           {rowActions(b)}
                         </span>
