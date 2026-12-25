@@ -953,11 +953,13 @@ function Admin() {
   /* مفيش قفزة سكرول: لو صف اتضاف أو اتشال واللي واقف مش في أول الصفحة،
      بنرجّع نفس المكان اللي كان فيه */
   useLayoutEffect(() => {
-    const height = document.documentElement.scrollHeight
+    const main = document.querySelector('.admin-main')
+    const target = main || document.documentElement
+    const height = target.scrollHeight
     const before = scrollHeightRef.current
     idsRef.current = new Set((bookings || []).map((b) => b.id))
-    if (before && height !== before && window.scrollY > 0) {
-      window.scrollBy(0, height - before)
+    if (before && height !== before && target.scrollTop > 0) {
+      target.scrollTop += height - before
     }
     scrollHeightRef.current = height
   }, [bookings])
@@ -1560,28 +1562,6 @@ function Admin() {
 
   const section = adminSection(path)
 
-  /* الصفحة الفاضية بتقعد في الشاشة من غير تمرير */
-  useEffect(() => {
-    if (section !== 'bookings' || loadingList || rows.length > 0) return undefined
-
-    const fit = () => {
-      const main = document.querySelector('.admin-main')
-      const page = document.querySelector('.admin-bookings-page')
-      if (!main || !page) return
-      page.style.minHeight = '0px'
-      const extra = main.scrollHeight - page.scrollHeight
-      const nav = window.matchMedia('(max-width: 860px)').matches ? 78 : 0
-      page.style.minHeight = `${Math.max(200, window.innerHeight - extra - nav)}px`
-    }
-
-    fit()
-    window.addEventListener('resize', fit)
-    return () => {
-      window.removeEventListener('resize', fit)
-      const page = document.querySelector('.admin-bookings-page')
-      if (page) page.style.minHeight = ''
-    }
-  }, [section, loadingList, rows.length])
   const current = ADMIN_SECTIONS.find((item) => item.key === section) || ADMIN_SECTIONS[0]
 
   const titles = {

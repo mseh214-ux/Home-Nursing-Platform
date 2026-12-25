@@ -1,4 +1,21 @@
 /* Admin surfaces only. The public site keeps its existing styling. */
+/* السايدبار ثابت في مكانه: الصفحة نفسها مش بتتحرك، والمحتوى بس هو اللي بيتزحلق */
+.admin-shell {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.admin-shell .admin-main {
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.admin-shell .admin-bookings-page.is-empty {
+  min-height: 100%;
+}
+
 .admin-shell {
   --admin-bg: #f1f5fa;
   --admin-side: #ffffff;
