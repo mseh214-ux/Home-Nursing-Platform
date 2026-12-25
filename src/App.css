@@ -17491,19 +17491,25 @@ html[data-fontsize='large'] .app footer {
   min-width: 118px;
 }
 
-/* الموعد في سطر واحد: التاريخ والوقت جنب بعض */
+/* الموعد: التاريخ في سطر والوقت بنظام 12 ساعة في سطر تحته */
 .admin-shell .admin-bookings-table td.admin-cell-when .admin-cell-value {
   display: flex;
-  flex-direction: row;
-  align-items: baseline;
-  gap: 7px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
   flex-wrap: nowrap;
 }
 
-.admin-shell .admin-bookings-table td.admin-cell-when .admin-when-line + .admin-when-line::before {
-  content: '·';
-  margin-inline-end: 6px;
-  color: var(--muted-soft);
+.admin-shell .admin-when-date {
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.admin-shell .admin-when-time {
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 700;
 }
 
 /* العنوان أقصى حاجة سطرين */

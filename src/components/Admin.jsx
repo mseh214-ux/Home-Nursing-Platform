@@ -58,6 +58,17 @@ import {
 } from '../lib/complaints'
 import Select from './Select'
 
+/* الوقت بنظام 12 ساعة مع ص/م */
+function time12(value, ar = true) {
+  const raw = String(value || '').trim()
+  const m = /^(\d{1,2}):(\d{2})/.exec(raw)
+  if (!m) return raw
+  let hour = Number(m[1])
+  const suffix = hour < 12 ? (ar ? 'ص' : 'AM') : (ar ? 'م' : 'PM')
+  hour = hour % 12 || 12
+  return `${String(hour).padStart(2, '0')}:${m[2]} ${suffix}`
+}
+
 function formatWhen(value) {
   if (!value) return ''
   const d = new Date(value)
@@ -1734,15 +1745,11 @@ function Admin() {
                     <td role="cell" className={`admin-cell-when${b.scheduled_date ? '' : ' is-empty'}`} data-label={t('الموعد')}>
                       {b.scheduled_date ? (
                         <div className="admin-cell-value">
-                          <span className="admin-when-line">
-                            <span className="admin-when-label">{t('التاريخ')}</span>
-                            <span dir="ltr">{b.scheduled_date}</span>
-                          </span>
+                          <span className="admin-when-date" dir="ltr">{b.scheduled_date}</span>
                           {b.scheduled_time ? (
-                            <span className="admin-when-line">
-                              <span className="admin-when-label">{t('الوقت')}</span>
-                              <span dir="ltr">{b.scheduled_time}</span>
-                            </span>
+                            <small className="admin-when-time" dir="ltr">
+                              {time12(b.scheduled_time, lang !== 'en')}
+                            </small>
                           ) : null}
                         </div>
                       ) : null}
@@ -1830,7 +1837,7 @@ function Admin() {
                   <div className="ab-row"><dt>{t('التاريخ')}</dt><dd><span dir="ltr">{b.scheduled_date}</span></dd></div>
                 )}
                 {b.scheduled_time && (
-                  <div className="ab-row"><dt>{t('الوقت')}</dt><dd><span dir="ltr">{b.scheduled_time}</span></dd></div>
+                  <div className="ab-row"><dt>{t('الوقت')}</dt><dd><span dir="ltr">{time12(b.scheduled_time, lang !== 'en')}</span></dd></div>
                 )}
                 {b.address && (
                   <div className="ab-row"><dt>{t('العنوان')}</dt><dd>{b.address}</dd></div>
