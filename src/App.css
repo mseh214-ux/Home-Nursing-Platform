@@ -6932,10 +6932,6 @@ a {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 11px 12px;
-  border: 1px solid var(--line-soft);
-  border-radius: 12px;
-  background: var(--surface-2);
 }
 
 .ab-group-title {
@@ -6984,6 +6980,8 @@ a {
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
+  padding-top: 9px;
+  border-top: 1px solid var(--line-soft);
 }
 
 .ab-actions > * {
@@ -6995,6 +6993,8 @@ a {
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
+  padding-top: 9px;
+  border-top: 1px solid var(--line-soft);
 }
 
 .ab-status select {
