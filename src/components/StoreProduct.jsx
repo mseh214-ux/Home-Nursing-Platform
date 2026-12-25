@@ -17,6 +17,20 @@ import {
 } from '../lib/store'
 import { AvailabilityTag, CartButton } from './Store'
 
+/* اسم المصور في كومنز بييجي ساعات مكرر أو «Unknown author» — بنضيفه مرة واحدة
+   وبنسيبه فاضي لو مش معروف */
+function creditAuthor(raw) {
+  const text = String(raw || '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  if (!text) return ''
+  const half = text.slice(0, Math.floor(text.length / 2))
+  const clean = text.endsWith(half + half) ? half : text
+  if (/unknown/i.test(clean)) return ''
+  return clean.slice(0, 80)
+}
+
 function StoreProduct({ slug }) {
   const { lang } = useLang()
   const ar = lang === 'ar'
@@ -106,7 +120,7 @@ function StoreProduct({ slug }) {
             {product.image_is_photo && product.image_license && /by/i.test(product.image_license) && (
               <p className="store-credit">
                 {ar ? 'الصورة: ' : 'Photo: '}
-                {product.image_author ? `${product.image_author} · ` : ''}
+                {creditAuthor(product.image_author) ? `${creditAuthor(product.image_author)} · ` : ''}
                 {product.image_license_url ? (
                   <a href={product.image_license_url} target="_blank" rel="noopener noreferrer">{product.image_license}</a>
                 ) : (
