@@ -33,6 +33,7 @@ import {
 } from '../lib/reviews'
 import FilterMenu from './FilterMenu'
 import AdminBanners from './AdminBanners'
+import AdminStore from './AdminStore'
 import AdminSettings from './AdminSettings'
 import AdminMonitoring from './AdminMonitoring'
 import AdminTrash from './AdminTrash'
@@ -709,6 +710,7 @@ const MOBILE_PRIMARY_SECTIONS = new Set(['home', 'bookings', 'reviews', 'setting
 const ADMIN_SECTIONS = [
   { key: 'home', href: '/admin', label: 'الرئيسية' },
   { key: 'bookings', href: '/admin/bookings', label: 'الحجوزات' },
+  { key: 'store', href: '/admin/store', label: 'المتجر' },
   { key: 'reviews', href: '/admin/reviews', label: 'التقييمات' },
   { key: 'complaints', href: '/admin/complaints', label: 'الشكاوى' },
   { key: 'accounts', href: '/admin/accounts', label: 'الحسابات' },
@@ -2444,6 +2446,7 @@ function Admin() {
           </>
         )}
 
+        {section === 'store' && <AdminStore />}
         {section === 'banners' && <AdminBanners />}
 
         {section === 'settings' && <AdminSettings />}

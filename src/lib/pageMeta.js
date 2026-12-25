@@ -27,6 +27,14 @@ const PAGE_META = {
     ar: ['قيّم خدمتك | ميدكير', 'قولنا تجربتك مع خدمة التمريض المنزلي، ورأيك بيساعدنا نقدّم رعاية أحسن.'],
     en: ['Rate your service | Medcare', 'Tell us about your home nursing experience; your feedback helps us care better.'],
   },
+  '/store': {
+    ar: ['متجر ميدكير الطبي | مستلزمات وأجهزة طبية', 'مستلزمات وأدوات وأجهزة طبية للرعاية المنزلية، بأسعار واضحة وتوصيل لعنوانك.'],
+    en: ['Medcare Medical Store | Medical supplies', 'Home-care medical supplies, tools and devices, with clear prices and delivery to your address.'],
+  },
+  '/store/cart': {
+    ar: ['سلة المشتريات | متجر ميدكير', 'راجع طلبك، واختار عنوان التوصيل، وشوف الإجمالي قبل التأكيد.'],
+    en: ['Your cart | Medcare Store', 'Review your order, choose the delivery address, and see the total before confirming.'],
+  },
   '/privacy': {
     ar: ['سياسة الخصوصية | ميدكير', 'إزاي بنجمع بياناتك ونستخدمها ونحميها في ميدكير.'],
     en: ['Privacy policy | Medcare', 'How Medcare collects, uses and protects your data.'],

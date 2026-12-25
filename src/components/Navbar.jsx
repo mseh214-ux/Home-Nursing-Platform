@@ -223,6 +223,12 @@ function Navbar() {
           aria-current={active === 'services' ? 'true' : undefined}
         >{t('خدماتنا')}</a>
         <a
+          href="/store"
+          className={active === 'store' ? 'nav-link-active' : ''}
+          aria-current={active === 'store' ? 'page' : undefined}
+          onClick={closeMenu}
+        >{t('المتجر')}</a>
+        <a
           href="/#about"
           onClick={(event) => goToSection(event, 'about')}
           className={active === 'about' ? 'nav-link-active' : ''}

@@ -33,6 +33,10 @@ const AccountPage = lazy(() => import('./components/AccountPage'))
 const SupportPage = lazy(() => import('./components/SupportPage'))
 const TeamPage = lazy(() => import('./components/TeamPage'))
 const TeamMemberPage = lazy(() => import('./components/TeamMemberPage'))
+const Store = lazy(() => import('./components/Store'))
+const StoreProduct = lazy(() => import('./components/StoreProduct'))
+const StoreCart = lazy(() => import('./components/StoreCart'))
+import './store.css'
 import { Analytics } from '@vercel/analytics/react'
 import { loadSiteConfig, prettyPhone, telHref, useSiteConfig, waHref } from './lib/siteSettings'
 import { loadCatalog } from './data/catalog'
@@ -131,6 +135,9 @@ function App() {
   const isTeamPage = path === '/team'
   const teamMemberMatch = path.match(/^\/team\/([^/]+)$/)
   const isAccountPage = /^\/account(\/[a-z-]+)?$/.test(path)
+  const isStorePage = path === '/store' || path === '/store/'
+  const isStoreCartPage = path === '/store/cart'
+  const storeProductMatch = path.match(/^\/store\/([^/]+)$/)
   const isNurseSetup = path === '/nurse/setup'
   const isNursePage = path === '/nurse' || (path.startsWith('/nurse/') && !isNurseSetup)
 
@@ -153,6 +160,39 @@ function App() {
       <LangProvider>
         <Suspense fallback={<PageSkeleton />}>
           <Admin />
+        </Suspense>
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (isStorePage) {
+    return (
+      <LangProvider>
+        <Suspense fallback={<PageSkeleton />}>
+          <Store />
+        </Suspense>
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (isStoreCartPage) {
+    return (
+      <LangProvider>
+        <Suspense fallback={<PageSkeleton />}>
+          <StoreCart />
+        </Suspense>
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (storeProductMatch && storeProductMatch[1] !== 'cart') {
+    return (
+      <LangProvider>
+        <Suspense fallback={<PageSkeleton />}>
+          <StoreProduct slug={storeProductMatch[1]} />
         </Suspense>
         <Toaster />
       </LangProvider>
