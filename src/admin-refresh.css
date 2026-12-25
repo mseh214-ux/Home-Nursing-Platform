@@ -256,6 +256,10 @@
 }
 
 @media (max-width: 700px) {
+  .admin-shell .admin-booking-cards { display: flex; flex-direction: column; gap: 10px; }
+  .admin-shell .admin-bookings-page .admin-table-wrap { display: none; }
+  .admin-shell .ab-card { padding: 12px; }
+
   .admin-shell .admin-bookings-page .admin-table-wrap { background: transparent; border: 0; border-radius: 0; overflow: visible; box-shadow: none; }
   .admin-shell .admin-bookings-table, .admin-shell .admin-bookings-table tbody { display: block; width: 100%; min-width: 0; }
   .admin-shell .admin-bookings-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

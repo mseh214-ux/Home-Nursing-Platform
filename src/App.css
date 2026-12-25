@@ -6878,6 +6878,127 @@ a {
   cursor: pointer;
 }
 
+
+/* =========================
+   ADMIN: كارت الحجز على الموبايل
+========================= */
+.admin-booking-cards {
+  display: none;
+}
+
+.ab-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.ab-card.is-urgent {
+  border-inline-start: 3px solid #d37f35;
+}
+
+.ab-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.ab-code {
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.ab-date {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.ab-head .admin-detail {
+  margin-inline-start: auto;
+  flex: 0 0 auto;
+  width: auto;
+  white-space: nowrap;
+}
+
+.ab-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ab-group-title {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--teal-darker);
+}
+
+.ab-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+.ab-row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: start;
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+.ab-row dt {
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding-top: 2px;
+}
+
+.ab-row dd {
+  margin: 0;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.ab-actions > * {
+  white-space: nowrap;
+}
+
+.ab-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.ab-status select {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.ab-status .admin-del {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
 .admin-filters-block {
   display: flex;
   flex-direction: column;

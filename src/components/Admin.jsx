@@ -1872,6 +1872,94 @@ function Admin() {
           </div>
         )}
 
+        {/* كارت الموبايل: ماركب منفصل بمجموعات بعناوين، والجدول بيفضل للديسكتوب */}
+        <div className="admin-booking-cards">
+          {rows.map((b) => (
+            <article className={isUrgent(b) ? 'ab-card is-urgent' : 'ab-card'} key={`card-${b.id}`}>
+              <header className="ab-head">
+                <a className="ab-code" href={`/track?code=${b.code}`} target="_blank" rel="noreferrer" dir="ltr">
+                  {b.code}
+                </a>
+                <span className="ab-date" dir="ltr">{formatWhen(b.created_at)}</span>
+                <button type="button" className="admin-detail" onClick={() => setDetail(b)}>
+                  {t('تفاصيل')}
+                </button>
+              </header>
+
+              <section className="ab-group">
+                <h4 className="ab-group-title">{t('بيانات العميل')}</h4>
+                <dl className="ab-rows">
+                  <div className="ab-row"><dt>{t('الاسم')}</dt><dd>{b.name}</dd></div>
+                  <div className="ab-row"><dt>{t('العمر')}</dt><dd>{b.patient_age || b.patient_age === 0 ? `${b.patient_age} ${t('سنة')}` : '-'}</dd></div>
+                  <div className="ab-row"><dt>{t('الهاتف')}</dt><dd dir="ltr">{b.phone}</dd></div>
+                </dl>
+                <div className="ab-actions">
+                  {rowActions(b)}
+                </div>
+              </section>
+
+              <section className="ab-group">
+                <h4 className="ab-group-title">{t('بيانات الحجز')}</h4>
+                <dl className="ab-rows">
+                  <div className="ab-row"><dt>{t('الخدمة')}</dt><dd>{serviceLabel(b.service, t)}</dd></div>
+                  <div className="ab-row"><dt>{t('المدة')}</dt><dd>{b.duration || '-'}</dd></div>
+                  <div className="ab-row"><dt>{t('نوع الممرض')}</dt><dd>{b.nurse || '-'}</dd></div>
+                  <div className="ab-row">
+                    <dt>{t('نوع الطلب')}</dt>
+                    <dd>
+                      {b.request_type === 'scheduled'
+                        ? t('موعد مسبق')
+                        : wasUrgent(b)
+                          ? t('كانت طارئة')
+                          : t('طارئ الآن')}
+                    </dd>
+                  </div>
+                </dl>
+              </section>
+
+              <section className="ab-group">
+                <h4 className="ab-group-title">{t('الموعد والعنوان')}</h4>
+                <dl className="ab-rows">
+                  {b.scheduled_date && (
+                    <div className="ab-row"><dt>{t('التاريخ')}</dt><dd dir="ltr">{b.scheduled_date}</dd></div>
+                  )}
+                  {b.scheduled_time && (
+                    <div className="ab-row"><dt>{t('الوقت')}</dt><dd dir="ltr">{b.scheduled_time}</dd></div>
+                  )}
+                  <div className="ab-row"><dt>{t('العنوان')}</dt><dd>{b.address || '-'}</dd></div>
+                </dl>
+              </section>
+
+              <section className="ab-group">
+                <h4 className="ab-group-title">{t('الحالة والإجراءات')}</h4>
+                <div className="ab-status">
+                  <select
+                    value={b.status}
+                    disabled={savingId === b.id}
+                    aria-label={t('حالة الحجز')}
+                    onChange={(e) => changeStatus(b, e.target.value)}
+                  >
+                    {STATUSES.map((status) => (
+                      <option key={status} value={status}>
+                        {t(STATUS_LABEL[status])}
+                      </option>
+                    ))}
+                  </select>
+
+                  <button
+                    type="button"
+                    className="admin-del"
+                    onClick={() => removeBooking(b)}
+                    disabled={savingId === b.id}
+                  >
+                    {t('حذف')}
+                  </button>
+                </div>
+              </section>
+            </article>
+          ))}
+        </div>
+
         {detail && (
           <BookingDetail
             onConfirm={confirmOnWhatsApp}
