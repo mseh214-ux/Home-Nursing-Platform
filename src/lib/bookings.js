@@ -199,6 +199,7 @@ export async function createAdminBooking(payload) {
     p_phone: payload.phone,
     p_service: payload.service,
     p_duration: payload.duration || null,
+    p_request_type: payload.requestType === 'scheduled' ? 'scheduled' : 'urgent',
     p_date: payload.date || null,
     p_time: payload.time || null,
     p_address: payload.address || null,

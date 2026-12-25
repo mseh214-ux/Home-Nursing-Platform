@@ -18,6 +18,12 @@ const SHIFTS_SERVICE_ID = 7
 const DURATIONS = ['زيارة', 'إقامة']
 const SHIFTS = ['8 ساعات', '12 ساعة', '24 ساعة', 'شهر كامل']
 
+function nowTime() {
+  const now = new Date()
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${pad(now.getHours())}:${pad(now.getMinutes())}`
+}
+
 function todayISO() {
   const now = new Date()
   const pad = (n) => String(n).padStart(2, '0')
@@ -42,6 +48,7 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
     age: '',
     service: '',
     duration: 'زيارة',
+    requestType: 'urgent',
     date: '',
     time: '',
     address: '',
@@ -55,6 +62,26 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
   const [created, setCreated] = useState(null)
 
   const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }))
+
+  /* الطارئ بيتسجل بوقت دلوقتي على طول، والميعاد المسبق بيسأل عن التاريخ والوقت */
+  const setRequestType = (next) => {
+    setForm((prev) => ({
+      ...prev,
+      requestType: next,
+      date: next === 'urgent' ? todayISO() : prev.date || todayISO(),
+      time: next === 'urgent' ? nowTime() : prev.time || nowTime(),
+    }))
+  }
+
+  useEffect(() => {
+    if (form.requestType !== 'urgent') return
+    setForm((prev) => {
+      const date = todayISO()
+      const time = nowTime()
+      if (prev.date === date && prev.time === time) return prev
+      return { ...prev, date, time }
+    })
+  }, [form.requestType])
 
   const pickedService = services.find((s) => s.title === form.service) || null
   const isShifts = Number(pickedService?.id) === SHIFTS_SERVICE_ID
@@ -85,6 +112,8 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
   /* الأسباب اللي بتخلي الحجز بره قواعد الموقع */
   const warnings = useMemo(() => {
     const out = []
+    /* الطارئ مالوش قواعد مواعيد: بيتسجل بوقت دلوقتي */
+    if (form.requestType === 'urgent') return out
     const date = form.date
     if (!date) return out
 
@@ -135,12 +164,14 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
     }
 
     return out
-  }, [form.date, form.time, rules, bookings, t])
+  }, [form.date, form.time, form.requestType, rules, bookings, t])
 
+  const isScheduled = form.requestType === 'scheduled'
   const ready =
     form.name.trim() &&
     form.phone.replace(/\D/g, '').length >= 8 &&
     form.service &&
+    (!isScheduled || (form.date && form.time)) &&
     (!warnings.length || override)
 
   async function submit() {
@@ -151,6 +182,7 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
     try {
       const result = await createAdminBooking({
         ...form,
+        requestType: form.requestType,
         override: warnings.length > 0 && override,
         overrideNote: warnings.length ? warnings.join(' · ') : null,
       })
@@ -168,6 +200,7 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
         name: form.name,
         phone: form.phone,
         patient_age: form.age ? Number(form.age) : null,
+        request_type: form.requestType,
         service: form.service,
         duration: form.duration,
         scheduled_date: form.date,
@@ -303,14 +336,39 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
             />
           </div>
 
+          <div className="nb-row">
+            <span className="nb-row-label">{t('نوع الطلب')}</span>
+            <Select
+              value={form.requestType}
+              onChange={(next) => setRequestType(next)}
+              ariaLabel={t('نوع الطلب')}
+              options={[
+                { value: 'urgent', label: t('طارئ الآن') },
+                { value: 'scheduled', label: t('موعد مسبق') },
+              ]}
+            />
+          </div>
+
           <label className="nb-row">
             <span className="nb-row-label">{t('التاريخ')}</span>
-            <input type="date" value={form.date} onChange={(e) => set('date', e.target.value)} />
+            <input
+              type="date"
+              value={form.date}
+              onChange={(e) => set('date', e.target.value)}
+              disabled={!isScheduled}
+              required={isScheduled}
+            />
           </label>
 
           <label className="nb-row">
             <span className="nb-row-label">{t('الساعة')}</span>
-            <input type="time" value={form.time} onChange={(e) => set('time', e.target.value)} />
+            <input
+              type="time"
+              value={form.time}
+              onChange={(e) => set('time', e.target.value)}
+              disabled={!isScheduled}
+              required={isScheduled}
+            />
           </label>
 
           <label className="nb-row nb-row--wide">
