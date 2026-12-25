@@ -333,7 +333,6 @@ export function ServicesCard() {
                       : row.soon
                         ? t('قريبًا — مش متاحة للحجز')
                         : t('متاحة للحجز')}
-                    {row.price !== null && row.price !== undefined ? ` · ${row.price} ${t('ج.م')}` : ''}
                   </small>
                 </div>
                 <div className="settings-service-actions">
