@@ -31,6 +31,7 @@ import {
   setReviewApproved,
   setReviewReply,
 } from '../lib/reviews'
+import FilterMenu from './FilterMenu'
 import AdminBanners from './AdminBanners'
 import AdminSettings from './AdminSettings'
 import AdminMonitoring from './AdminMonitoring'
@@ -797,7 +798,6 @@ function Admin() {
   const [loadingList, setLoadingList] = useState(false)
   /* فلتر الحالات: اختيار متعدد، فاضي = كل الحالات */
   const [filters, setFilters] = useState([])
-  const [filterOpen, setFilterOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [detail, setDetail] = useState(null)
   const [savingId, setSavingId] = useState(null)
@@ -810,7 +810,7 @@ function Admin() {
   const [pushOff, setPushOff] = useState(false)
   const [visits, setVisits] = useState(null)
   const [complaints, setComplaints] = useState([])
-  const [complaintFilter, setComplaintFilter] = useState('all')
+  const [complaintFilters, setComplaintFilters] = useState([])
   const [complaintSearch, setComplaintSearch] = useState('')
   const [complaintReply, setComplaintReply] = useState({})
   const [complaintBusy, setComplaintBusy] = useState('')
@@ -1332,7 +1332,7 @@ function Admin() {
 
   const complaintTerm = complaintSearch.trim().toLowerCase()
   const complaintList = complaints
-    .filter((c) => complaintFilter === 'all' || c.status === complaintFilter)
+    .filter((c) => complaintFilters.length === 0 || complaintFilters.includes(c.status))
     .filter((c) => {
       if (!complaintTerm) return true
       return (
@@ -1719,57 +1719,12 @@ function Admin() {
           )}
         </div>
 
-        <div className="admin-filter-menu">
-          <button
-            type="button"
-            className={filters.length ? 'admin-filter-btn is-on' : 'admin-filter-btn'}
-            onClick={() => setFilterOpen((open) => !open)}
-            aria-expanded={filterOpen}
-            aria-label={t('تصفية بالحالة')}
-          >
-            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false">
-              <path d="M3 5h18l-7 8v6l-4 2v-8z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-            </svg>
-            <span>{t('تصفية')}</span>
-            {filters.length ? <b className="admin-filter-badge">{filters.length}</b> : null}
-          </button>
-
-          {filterOpen && (
-            <>
-              <div className="admin-filter-scrim" onClick={() => setFilterOpen(false)} />
-              <div className="admin-filter-pop" role="group" aria-label={t('تصفية بالحالة')}>
-                {STATUSES.map((status) => (
-                  <label key={status} className="admin-filter-option">
-                    <input
-                      type="checkbox"
-                      checked={filters.includes(status)}
-                      onChange={() =>
-                        setFilters((list) =>
-                          list.includes(status)
-                            ? list.filter((item) => item !== status)
-                            : [...list, status],
-                        )
-                      }
-                    />
-                    <span>{t(STATUS_LABEL[status])}</span>
-                    <small>{statusCount(status)}</small>
-                  </label>
-                ))}
-
-                {filters.length > 0 && (
-                  <button
-                    type="button"
-                    className="admin-filter-clear"
-                    onClick={() => setFilters([])}
-                  >
-                    {t('مسح الاختيار')}
-                  </button>
-                )}
-              </div>
-            </>
-          )}
-        </div>
-
+        <FilterMenu
+          label={t('تصفية')}
+          options={STATUSES.map((status) => ({ value: status, label: t(STATUS_LABEL[status]) }))}
+          selected={filters}
+          onChange={setFilters}
+        />
             </div>
 
         {rows.length === 0 ? (
@@ -1913,7 +1868,6 @@ function Admin() {
             }}
           />
         )}
-
           </div>
         )}
 
@@ -1934,25 +1888,15 @@ function Admin() {
               )}
             </div>
 
-            <div className="admin-filters">
-              <button
-                type="button"
-                className={complaintFilter === 'all' ? 'active' : ''}
-                onClick={() => setComplaintFilter('all')}
-              >
-                {t('الكل')}
-              </button>
-              {COMPLAINT_STATUS.map((status) => (
-                <button
-                  key={status}
-                  type="button"
-                  className={complaintFilter === status ? 'active' : ''}
-                  onClick={() => setComplaintFilter(status)}
-                >
-                  {t(COMPLAINT_STATUS_LABEL[status])}
-                </button>
-              ))}
-            </div>
+            <FilterMenu
+              label={t('تصفية')}
+              options={COMPLAINT_STATUS.map((status) => ({
+                value: status,
+                label: t(COMPLAINT_STATUS_LABEL[status]),
+              }))}
+              selected={complaintFilters}
+              onChange={setComplaintFilters}
+            />
 
             {complaintList.length === 0 ? (
               <p className="admin-empty">{t('مفيش شكاوى في القسم ده.')}</p>
