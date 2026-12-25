@@ -343,6 +343,11 @@ function AuthPage({ mode }) {
               </button>
             </div>
           </div>
+          {!isSignup && (
+            <p className="auth-forgot">
+              <a href="/forgot-password">{t('نسيت كلمة السر؟')}</a>
+            </p>
+          )}
 
           {isSignup && (
             <>

@@ -26,6 +26,7 @@ const AllReviewsPage = lazy(() => import('./components/AllReviewsPage'))
 const RightsPage = lazy(() => import('./components/RightsPage'))
 const SettingsPage = lazy(() => import('./components/SettingsPage'))
 const AuthPage = lazy(() => import('./components/AuthPage'))
+const PasswordReset = lazy(() => import('./components/PasswordReset'))
 const PrivacyPage = lazy(() => import('./components/PrivacyPage'))
 const NotFoundPage = lazy(() => import('./components/NotFoundPage'))
 const AccountPage = lazy(() => import('./components/AccountPage'))
@@ -124,6 +125,8 @@ function App() {
   const isSettingsPage = path === '/settings'
   const isSignupPage = path === '/signup'
   const isLoginPage = path === '/login'
+  const isForgotPage = path === '/forgot-password'
+  const isResetPage = path === '/reset-password'
   const isPrivacyPage = path === '/privacy'
   const isTeamPage = path === '/team'
   const teamMemberMatch = path.match(/^\/team\/([^/]+)$/)
@@ -244,6 +247,17 @@ function App() {
       <LangProvider>
         <Suspense fallback={<PageSkeleton />}>
           <PrivacyPage />
+        </Suspense>
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (isForgotPage || isResetPage) {
+    return (
+      <LangProvider>
+        <Suspense fallback={<PageSkeleton />}>
+          <PasswordReset mode={isResetPage ? 'reset' : 'request'} />
         </Suspense>
         <Toaster />
       </LangProvider>
