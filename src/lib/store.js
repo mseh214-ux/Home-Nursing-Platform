@@ -100,7 +100,9 @@ export function availability(product) {
   if (!product) return 'out_of_stock'
   if (product.status === 'on_request') return 'on_request'
   if (product.status === 'out_of_stock') return 'out_of_stock'
-  return Number(product.stock) > 0 ? 'available' : 'out_of_stock'
+  /* من غير سعر أو من غير مخزون مينفعش يبان متوفر */
+  if (Number(product.stock) <= 0 || productPrice(product) <= 0) return 'out_of_stock'
+  return 'available'
 }
 
 export function canBuy(product, qty = 1) {

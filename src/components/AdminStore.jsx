@@ -53,6 +53,23 @@ const STATUS_LABEL = {
   cancelled: ['ملغي', 'Cancelled'],
 }
 
+/* حالة المنتج اللي بتظهر في القائمة: المخفي الأول، وبعده غير المتوفر، وبعده
+   حسب الطلب، والمتوفر آخر حاجة — ومنتج من غير سعر أو من غير مخزون مش متوفر */
+function productState(p) {
+  if (!p.active) return 'hidden'
+  if (p.status === 'on_request') return 'on_request'
+  if (p.status === 'out_of_stock') return 'out_of_stock'
+  if (Number(p.stock) <= 0 || Number(p.price) <= 0) return 'out_of_stock'
+  return 'available'
+}
+
+const STATE_LABEL = {
+  hidden: ['مخفي', 'Hidden'],
+  out_of_stock: ['غير متوفر', 'Out of stock'],
+  on_request: ['حسب الطلب', 'On request'],
+  available: ['متوفر', 'Available'],
+}
+
 function AdminStore() {
   const { lang } = useLang()
   const ar = lang === 'ar'
@@ -612,8 +629,8 @@ function AdminStore() {
                   </span>
                   <span>{money(p.price, 'EGP', ar ? 'ar' : 'en')}</span>
                   <span className={Number(p.stock) <= Number(p.low_stock || 0) ? 'low' : ''}>{p.stock}</span>
-                  <span className={`store-admin-status is-${p.status}`}>
-                    {p.status === 'available' ? (ar ? 'متوفر' : 'Available') : p.status === 'on_request' ? (ar ? 'حسب الطلب' : 'On request') : (ar ? 'غير متوفر' : 'Out of stock')}
+                  <span className={`store-admin-status is-${productState(p)}`}>
+                    {ar ? STATE_LABEL[productState(p)][0] : STATE_LABEL[productState(p)][1]}
                   </span>
                   <span className="store-admin-row-tools">
                     <button type="button" onClick={() => setForm({ ...EMPTY_PRODUCT, ...p, price: p.price ?? '', cost_price: p.cost_price ?? '', stock: p.stock ?? 0 })}>

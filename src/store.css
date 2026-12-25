@@ -555,3 +555,4 @@
 .store-admin-import-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .store-admin-import textarea { font: inherit; padding: 10px; border: 1px solid var(--line-strong); border-radius: 10px; resize: vertical; width: 100%; }
 .store-admin-import-out { color: var(--teal-darker); font-weight: 600; }
+.store-admin-status.is-hidden { background: #eef1f5; color: #5f7183; }
