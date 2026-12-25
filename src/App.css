@@ -6868,6 +6868,16 @@ a {
   font-size: 0.78rem;
 }
 
+.admin-when-line {
+  display: inline-flex;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.admin-when-label {
+  display: none;
+}
+
 .admin-table .admin-address {
   max-width: 220px;
   color: var(--ink-soft);

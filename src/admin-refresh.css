@@ -155,7 +155,13 @@
 .admin-shell .admin-table-wrap { border-radius: 17px; border-color: var(--admin-border); box-shadow: var(--admin-shadow); }
 .admin-shell .admin-table th { background: var(--surface-2); font-weight: 800; }
 .admin-shell .admin-table td { padding-block: 14px; }
-.admin-shell .admin-table tbody tr:hover td { background: var(--surface-2); }
+/* التظليل بيبان بس مع ماوس حقيقي. على الموبايل اللمسة كانت بتسيب الصف
+   رمادي كأنه تحميل، فبنشيله ونسيب لمعة خفيفة وقت الضغط بس. */
+@media (hover: hover) and (pointer: fine) {
+  .admin-shell .admin-table tbody tr:hover td { background: var(--surface-2); }
+}
+.admin-shell .admin-table tbody tr:active td { background: var(--surface-2); }
+.admin-shell .admin-table td { -webkit-tap-highlight-color: transparent; }
 .admin-shell .admin-table .admin-address { max-width: 185px; overflow-wrap: anywhere; }
 .admin-shell .admin-table td > a:first-child { font-weight: 800; }
 .admin-shell .admin-table select { max-width: 100%; border-color: var(--admin-border); color: var(--ink); }
@@ -258,6 +264,10 @@
   .admin-shell .admin-bookings-table td.admin-cell-client { flex-wrap: wrap; align-items: center; gap: 4px 8px; }
   .admin-shell .admin-bookings-table td.admin-cell-client::before { flex: 0 0 100%; }
   .admin-shell .admin-bookings-table td.admin-cell-client strong { flex: 0 0 100%; }
+  .admin-shell .admin-bookings-table td.admin-cell-when { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .admin-shell .admin-bookings-table td.admin-cell-when::before { flex: 0 0 100%; }
+  .admin-shell .admin-bookings-table .admin-when-line { display: flex; gap: 6px; align-items: baseline; }
+  .admin-shell .admin-bookings-table .admin-when-label { display: inline; color: var(--muted); font-size: .72rem; font-weight: 700; }
   .admin-shell .admin-bookings-table td.admin-cell-status { align-items: center; gap: 8px; padding-top: 7px; margin-top: 3px; border-top: 1px solid var(--line-soft); }
   .admin-shell .admin-bookings-table td.admin-cell-status::before { flex: 0 0 auto; }
   .admin-shell .admin-bookings-table .admin-status-cell { flex-direction: row; align-items: center; gap: 8px; width: 100%; }

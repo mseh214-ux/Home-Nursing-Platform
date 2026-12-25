@@ -1788,8 +1788,23 @@ function Admin() {
                             : t('طارئ الآن')}
                       </small>
                     </td>
-                    <td role="cell" className="admin-cell-when" data-empty={b.scheduled_date ? undefined : 'true'} data-label={t('الموعد')}><span dir="ltr">
-                      {b.scheduled_date ? `${b.scheduled_date} ${b.scheduled_time || ''}` : '—'}</span>
+                    <td role="cell" className="admin-cell-when" data-empty={b.scheduled_date ? undefined : 'true'} data-label={t('الموعد')}>
+                      {b.scheduled_date ? (
+                        <>
+                          <span className="admin-when-line">
+                            <span className="admin-when-label">{t('التاريخ')}</span>
+                            <span dir="ltr">{b.scheduled_date}</span>
+                          </span>
+                          {b.scheduled_time ? (
+                            <span className="admin-when-line">
+                              <span className="admin-when-label">{t('الوقت')}</span>
+                              <span dir="ltr">{b.scheduled_time}</span>
+                            </span>
+                          ) : null}
+                        </>
+                      ) : (
+                        <span>—</span>
+                      )}
                     </td>
                     <td role="cell" className="admin-address admin-cell-address" data-empty={b.address ? undefined : 'true'} data-label={t('العنوان')}>{b.address || '-'}</td>
                     <td role="cell" className="admin-cell-status" data-label={t('الحالة')}>
