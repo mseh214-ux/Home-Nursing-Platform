@@ -1842,7 +1842,7 @@ function Admin() {
                 {(b.patient_age || b.patient_age === 0) && (
                   <div className="ab-row"><dt>{t('العمر')}</dt><dd>{`${b.patient_age} ${t('سنة')}`}</dd></div>
                 )}
-                <div className="ab-row"><dt>{t('الهاتف')}</dt><dd dir="ltr">{b.phone}</dd></div>
+                <div className="ab-row"><dt>{t('الهاتف')}</dt><dd><span dir="ltr">{b.phone}</span></dd></div>
                 <div className="ab-row"><dt>{t('الخدمة')}</dt><dd>{serviceLabel(b.service, t)}</dd></div>
                 {b.duration && (
                   <div className="ab-row"><dt>{t('المدة')}</dt><dd>{b.duration}</dd></div>
@@ -1861,10 +1861,10 @@ function Admin() {
                   </dd>
                 </div>
                 {b.scheduled_date && (
-                  <div className="ab-row"><dt>{t('التاريخ')}</dt><dd dir="ltr">{b.scheduled_date}</dd></div>
+                  <div className="ab-row"><dt>{t('التاريخ')}</dt><dd><span dir="ltr">{b.scheduled_date}</span></dd></div>
                 )}
                 {b.scheduled_time && (
-                  <div className="ab-row"><dt>{t('الوقت')}</dt><dd dir="ltr">{b.scheduled_time}</dd></div>
+                  <div className="ab-row"><dt>{t('الوقت')}</dt><dd><span dir="ltr">{b.scheduled_time}</span></dd></div>
                 )}
                 {b.address && (
                   <div className="ab-row"><dt>{t('العنوان')}</dt><dd>{b.address}</dd></div>
@@ -1884,10 +1884,7 @@ function Admin() {
                     </option>
                   ))}
                 </select>
-              </div>
 
-              <div className="ab-actions">
-                {rowActions(b)}
                 <button
                   type="button"
                   className="admin-del"
@@ -1896,6 +1893,10 @@ function Admin() {
                 >
                   {t('حذف')}
                 </button>
+              </div>
+
+              <div className="ab-actions">
+                {rowActions(b)}
               </div>
             </article>
           ))}
