@@ -3736,7 +3736,7 @@ a {
   }
 }
 
-/* الشاشات الصغيرة (320×568) والقصيرة: هامش أوسع للكيبورد */
+/* الشاشات الصغيرة (320×568) والقصيرة: هامش أوسع للكيبورد + هيدر مضغوط */
 @media (max-width: 360px), (max-height: 620px) {
   .chat-panel {
     height: 50dvh;
@@ -3745,6 +3745,31 @@ a {
 
   .chat-panel--tall {
     height: 80dvh;
+  }
+
+  .chat-head {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .chat-head-avatar {
+    width: 28px;
+    height: 28px;
+  }
+
+  .chat-head-text strong {
+    font-size: 0.9rem;
+  }
+
+  .chat-head-text span {
+    font-size: 0.72rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .chat-body {
+    padding: 10px;
   }
 }
 

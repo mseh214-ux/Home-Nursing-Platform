@@ -571,7 +571,14 @@ function ChatBot() {
   }, [open])
 
   useEffect(() => {
-    if (bodyRef.current) bodyRef.current.scrollTop = bodyRef.current.scrollHeight
+    const body = bodyRef.current
+    if (!body) return
+    /* أول ما يفتح مفيش غير الترحيب: بنسيب الرسالة من أولها بدل ما تتزحلق لفوق */
+    if (messages.length <= 1 && !typing) {
+      body.scrollTop = 0
+      return
+    }
+    body.scrollTop = body.scrollHeight
   }, [messages, typing])
 
   /* a tap anywhere outside the panel closes it */
