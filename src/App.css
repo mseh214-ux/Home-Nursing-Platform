@@ -6931,7 +6931,11 @@ a {
 .ab-group {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
+  padding: 11px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  background: var(--surface-2);
 }
 
 .ab-group-title {
@@ -6944,28 +6948,32 @@ a {
 .ab-rows {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
   margin: 0;
 }
 
 .ab-row {
-  display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
-  column-gap: 10px;
-  align-items: start;
-  font-size: 0.85rem;
-  line-height: 1.55;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 7px;
+  font-size: 0.86rem;
+  line-height: 1.6;
 }
 
 .ab-row dt {
   color: var(--muted);
-  font-size: 0.74rem;
+  font-size: 0.76rem;
   font-weight: 700;
-  padding-top: 2px;
+}
+
+.ab-row dt::after {
+  content: ':';
 }
 
 .ab-row dd {
   margin: 0;
+  flex: 1 1 auto;
   min-width: 0;
   font-weight: 600;
   overflow-wrap: anywhere;
