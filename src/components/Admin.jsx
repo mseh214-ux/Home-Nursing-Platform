@@ -1741,7 +1741,7 @@ function Admin() {
                         <small>
                           {b.duration || '-'} · {b.nurse || '-'}
                         </small>
-                        <small>
+                        <small className={isUrgent(b) ? 'admin-req-urgent' : undefined}>
                           {b.request_type === 'scheduled'
                             ? t('موعد مسبق')
                             : wasUrgent(b)
@@ -1766,10 +1766,6 @@ function Admin() {
                       <div className="admin-cell-value">{b.address || '-'}</div>
                     </td>
                     <td role="cell" className="admin-cell-status" data-label={t('الحالة')}>
-                      {isUrgent(b) && (
-                        <span className="urgent-flag">{t('طارئ')}</span>
-                      )}
-
                       <div className="admin-status-cell admin-cell-value">
                         <Select
                           value={b.status}
@@ -1836,7 +1832,7 @@ function Admin() {
                 )}
                 <div className="ab-row">
                   <dt>{t('نوع الطلب')}</dt>
-                  <dd>
+                  <dd className={isUrgent(b) ? 'ab-urgent-text' : undefined}>
                     {b.request_type === 'scheduled'
                       ? t('موعد مسبق')
                       : wasUrgent(b)

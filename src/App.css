@@ -7745,6 +7745,17 @@ a {
 }
 
 /* حالة طوارئ اتشالت بعد ما الخدمة تمت: تفضل مكتوبة بس بهدوء */
+/* نوع الطلب «طارئ الآن» بالأحمر بدل بادج منفصل */
+.admin-shell .admin-bookings-table td .admin-req-urgent {
+  color: #d92d20;
+  font-weight: 800;
+}
+
+.admin-shell .ab-card .ab-urgent-text {
+  color: #d92d20;
+  font-weight: 800;
+}
+
 .urgent-flag.urgent-past {
   background: #eef2f7;
   color: #5b6b7f;
