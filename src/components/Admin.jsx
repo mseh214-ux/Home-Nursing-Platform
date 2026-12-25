@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { enablePush, pushSupported } from '../lib/push'
 import { supabase } from '../lib/supabase.js'
 import { useLang } from '../i18n'
@@ -762,6 +762,62 @@ function Admin() {
   const [message, setMessage] = useState('')
 
   const [bookings, setBookings] = useState([])
+  /* الحجوزات اللي وصلت لايف ولسه عليها هايلايت «جديد» */
+  const freshRef = useRef(new Set())
+  const idsRef = useRef(new Set())
+  const [, setFreshTick] = useState(0)
+  const scrollHeightRef = useRef(0)
+
+  const markFresh = useCallback((id) => {
+    if (!id) return
+    freshRef.current.add(id)
+    setFreshTick((n) => n + 1)
+    window.setTimeout(() => {
+      freshRef.current.delete(id)
+      setFreshTick((n) => n + 1)
+    }, 4200)
+  }, [])
+
+  /* تحديث هادي من غير أي فلاش أو سكرول: بيستخدم لما الاتصال يرجع */
+  const refreshBookingsQuietly = useCallback(async () => {
+    try {
+      const list = await listBookings()
+      setBookings(list)
+    } catch (e) {
+      /* الصفحة بتفضل شغالة باللي معاها */
+    }
+  }, [])
+
+  /* أي حجز جديد أو تغيير حالة بيوصل من الريل تايم، والصف بيتظبط في مكانه */
+  const applyBookingRow = useCallback(
+    (row) => {
+      if (!row || !row.id) return
+      const archived = Boolean(row.archived_at)
+      const isNew = !idsRef.current.has(row.id)
+
+      setBookings((prev) => {
+        const list = Array.isArray(prev) ? prev : []
+        const at = list.findIndex((b) => b.id === row.id)
+        if (archived) {
+          return at === -1 ? list : list.filter((b) => b.id !== row.id)
+        }
+        if (at === -1) {
+          return [row, ...list]
+        }
+        const next = list.slice()
+        next[at] = { ...next[at], ...row }
+        return next
+      })
+
+      if (!archived && isNew) markFresh(row.id)
+    },
+    [markFresh],
+  )
+
+  const removeBookingRow = useCallback((id) => {
+    if (!id) return
+    setBookings((prev) => (Array.isArray(prev) ? prev.filter((b) => b.id !== id) : prev))
+  }, [])
   const [loadingList, setLoadingList] = useState(false)
   /* فلتر الحالات: اختيار متعدد، فاضي = كل الحالات */
   const [filters, setFilters] = useState([])
@@ -858,6 +914,53 @@ function Admin() {
 
     setLoadingList(false)
   }, [t])
+
+  /* الاشتراك في تغييرات الحجوزات: إضافة أو تعديل أو حذف بيظهر على طول */
+  useEffect(() => {
+    if (!supabase) return undefined
+
+    let wasSubscribed = false
+    const channel = supabase
+      .channel('admin-bookings-live')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'bookings' },
+        (payload) => {
+          if (payload.eventType === 'DELETE') {
+            removeBookingRow(payload.old && payload.old.id)
+            return
+          }
+          applyBookingRow(payload.new)
+        },
+      )
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          /* أول اشتراك مش محتاج جلب، لكن أي رجوع بعد قطع بيعيد المزامنة */
+          if (wasSubscribed) refreshBookingsQuietly()
+          wasSubscribed = true
+        }
+      })
+
+    const onOnline = () => refreshBookingsQuietly()
+    window.addEventListener('online', onOnline)
+
+    return () => {
+      window.removeEventListener('online', onOnline)
+      supabase.removeChannel(channel)
+    }
+  }, [applyBookingRow, removeBookingRow, refreshBookingsQuietly])
+
+  /* مفيش قفزة سكرول: لو صف اتضاف أو اتشال واللي واقف مش في أول الصفحة،
+     بنرجّع نفس المكان اللي كان فيه */
+  useLayoutEffect(() => {
+    const height = document.documentElement.scrollHeight
+    const before = scrollHeightRef.current
+    idsRef.current = new Set((bookings || []).map((b) => b.id))
+    if (before && height !== before && window.scrollY > 0) {
+      window.scrollBy(0, height - before)
+    }
+    scrollHeightRef.current = height
+  }, [bookings])
 
   useEffect(() => {
     const onPop = () => setPath(window.location.pathname.replace(/\/+$/, '') || '/admin')
@@ -983,18 +1086,29 @@ function Admin() {
 
   async function changeStatus(booking, status) {
     const before = booking.status
+    const archiving = status === 'cancelled'
     setSavingId(booking.id)
-    setBookings((rows) =>
-      rows.map((row) => (row.id === booking.id ? { ...row, status } : row))
-    )
+
+    /* «ملغي» معناها أرشفة: الصف بيخرج من القايمة على طول ويروح المحذوفات */
+    if (archiving) {
+      removeBookingRow(booking.id)
+    } else {
+      setBookings((rows) =>
+        rows.map((row) => (row.id === booking.id ? { ...row, status } : row))
+      )
+    }
 
     try {
       await setBookingStatus(booking.id, status)
-      toast.success(t('تم تحديث حالة الطلب'))
+      toast.success(archiving ? t('الحجز اتلغى واتنقل للمحذوفات') : t('تم تحديث حالة الطلب'))
     } catch (e) {
-      setBookings((rows) =>
-        rows.map((row) => (row.id === booking.id ? { ...row, status: before } : row))
-      )
+      if (archiving) {
+        setBookings((rows) => (rows.some((row) => row.id === booking.id) ? rows : [booking, ...rows]))
+      } else {
+        setBookings((rows) =>
+          rows.map((row) => (row.id === booking.id ? { ...row, status: before } : row))
+        )
+      }
       toast.error(t('مش قادر أحدّث الحالة'))
     }
 
@@ -1252,7 +1366,12 @@ function Admin() {
       (termDigits.length > 0 && phone.includes(termDigits))
     )
   }).sort((a, b) => {
-    /* the emergencies sit on top, then the newest request */
+    /* اللي خلص («تمت الخدمة») بينزل تحت، والباقي فوق */
+    const doneA = a.status === 'done' ? 1 : 0
+    const doneB = b.status === 'done' ? 1 : 0
+    if (doneA !== doneB) return doneA - doneB
+
+    /* جوه كل مجموعة: الطوارئ فوق، وبعدها الأحدث */
     const urgentA = isUrgent(a) ? 1 : 0
     const urgentB = isUrgent(b) ? 1 : 0
     if (urgentA !== urgentB) return urgentB - urgentA
@@ -1699,7 +1818,12 @@ function Admin() {
                 }}
               >
                 {rows.map((b) => (
-                  <tr role="row" key={b.id} className={isUrgent(b) ? 'urgent-row' : ''} data-status={b.status}>
+                  <tr
+                    role="row"
+                    key={b.id}
+                    className={`${isUrgent(b) ? 'urgent-row' : ''}${freshRef.current.has(b.id) ? ' is-fresh' : ''}`.trim()}
+                    data-status={b.status}
+                  >
                     <td role="cell" className="admin-cell-code" data-label={t('الكود')}>
                       <a href={`/track?code=${b.code}`} target="_blank" rel="noreferrer" dir="ltr">
                         {b.code}
@@ -1803,7 +1927,10 @@ function Admin() {
         {/* كارت الموبايل: ماركب منفصل بمجموعات بعناوين، والجدول بيفضل للديسكتوب */}
         <div className="admin-booking-cards">
           {rows.map((b) => (
-            <article className={isUrgent(b) ? 'ab-card is-urgent' : 'ab-card'} key={`card-${b.id}`}>
+            <article
+              className={`ab-card${isUrgent(b) ? ' is-urgent' : ''}${freshRef.current.has(b.id) ? ' is-fresh' : ''}`}
+              key={`card-${b.id}`}
+            >
               <header className="ab-head">
                 <a className="ab-code" href={`/track?code=${b.code}`} target="_blank" rel="noreferrer" dir="ltr">
                   {b.code}

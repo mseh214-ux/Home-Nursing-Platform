@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
 import { adminTrashGet, adminTrashPurge, adminUntrash } from '../lib/trash'
+import { supabase } from '../lib/supabase.js'
 
 /* المحذوفات: أي حجز أو تقييم أو شكوى بتحذفه بيروح هنا لمدة ٣٠ يوم، وتقدر
    ترجّعه زي ما كان بالظبط أو تمسحه نهائي. */
@@ -58,6 +59,36 @@ export default function AdminTrash() {
     load()
   }, [load])
 
+  /* السلة بتتحدّث لايف: حجز اتلغى أو اتحذف أو اترجّع بيبان على طول */
+  useEffect(() => {
+    if (!supabase) return undefined
+
+    let timer = 0
+    let wasSubscribed = false
+    const refreshSoon = () => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => {
+        load()
+      }, 400)
+    }
+
+    const channel = supabase
+      .channel('admin-trash-live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, refreshSoon)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'trash_items' }, refreshSoon)
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          if (wasSubscribed) refreshSoon()
+          wasSubscribed = true
+        }
+      })
+
+    return () => {
+      window.clearTimeout(timer)
+      supabase.removeChannel(channel)
+    }
+  }, [load])
+
   useEffect(() => {
     if (!confirmId) return
     const timer = window.setTimeout(() => setConfirmId(null), 5000)
@@ -112,7 +143,7 @@ export default function AdminTrash() {
         <header>
           <h3>{t('المحذوفات')}</h3>
           <p>
-            {t('أي حجز أو تقييم أو شكوى بتحذفه بيجي هنا بدل ما يتمسح خالص، وتقدر ترجّعه زي ما كان. بيتمسح لوحده بعد ٣٠ يوم.')}
+            {t('الحجز اللي حالته بتتحول لـ«ملغي» بييجي هنا لوحده من غير ما تحذفه، وأي حجز أو تقييم أو شكوى بتحذفه كمان. تقدر ترجّع أي حاجة زي ما كانت، والمحذوف بيتمسح لوحده بعد ٣٠ يوم.')}
           </p>
         </header>
 
@@ -173,9 +204,13 @@ export default function AdminTrash() {
                 <span className="mon-message" dir="auto">{row.label}</span>
                 <span className="mon-meta">
                   <span>{when(row.deleted_at, t, lang)}</span>
-                  <span className="mon-hits">
-                    {row.days_left} {t('يوم متبقي')}
-                  </span>
+                  {row.archived ? (
+                    <span className="mon-hits">{t('ملغي · مؤرشف')}</span>
+                  ) : (
+                    <span className="mon-hits">
+                      {row.days_left} {t('يوم متبقي')}
+                    </span>
+                  )}
                 </span>
                 <span className="trash-actions">
                   <button

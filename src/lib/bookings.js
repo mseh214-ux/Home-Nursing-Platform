@@ -107,9 +107,11 @@ export async function cancelBooking(code, reason) {
 export async function listBookings() {
   if (!supabase) throw new Error('supabase is not configured')
 
+  /* الملغي بيتأرشف تلقائيًا: بيختفي من القايمة وبيروح المحذوفات */
   const { data, error } = await supabase
     .from('bookings')
     .select('*')
+    .is('archived_at', null)
     .order('created_at', { ascending: false })
     .limit(200)
 
