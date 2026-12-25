@@ -3712,18 +3712,17 @@ a {
   }
 }
 
-@media (max-width: 520px) {
-  /* on a phone the assistant is a floating card, not a full-width sheet:
-     12px from each side, centred, sitting above the action bar. It opens at
-     45% of the screen and grows to 70% once the visitor is chatting. */
+@media (max-width: 768px) {
+  /* الموبايل بنفس شكل التابلت: كارت عايم 12px من كل ناحية، والزرار الدائري ×
+     تحته، والاتنين فوق الشريط السفلي */
   .chat-panel {
     inset-inline: 12px;
     width: auto;
-    max-width: 420px;
+    max-width: 480px;
     margin-inline: auto;
-    bottom: calc(80px + env(safe-area-inset-bottom));
-    height: 45dvh;
-    max-height: 70dvh;
+    bottom: calc(140px + env(safe-area-inset-bottom));
+    height: 70dvh;
+    max-height: none;
     border: 1px solid var(--line-strong);
     border-radius: 20px;
     box-shadow: 0 16px 40px rgba(0, 40, 104, 0.24);
@@ -3738,16 +3737,22 @@ a {
     padding: 11px 14px;
   }
 
+  /* الزرار الدائري بيفضل ظاهر تحت الكارت ويقفل المساعد زي الأول */
+  .chat-launcher {
+    inset-inline-end: 12px;
+    bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+
   .chat-launcher.open {
-    display: none;
+    display: inline-flex;
   }
 }
 
 /* الشاشات الصغيرة (320×568) والقصيرة: هامش أوسع للكيبورد + هيدر مضغوط */
 @media (max-width: 360px), (max-height: 620px) {
   .chat-panel {
-    height: 45dvh;
-    max-height: 65dvh;
+    height: 65dvh;
+    max-height: none;
   }
 
   .chat-panel--tall {
@@ -4886,18 +4891,17 @@ a {
   }
 }
 
-@media (max-width: 520px) {
-  /* on a phone the assistant is a floating card, not a full-width sheet:
-     12px from each side, centred, sitting above the action bar. It opens at
-     45% of the screen and grows to 70% once the visitor is chatting. */
+@media (max-width: 768px) {
+  /* الموبايل بنفس شكل التابلت: كارت عايم 12px من كل ناحية، والزرار الدائري ×
+     تحته، والاتنين فوق الشريط السفلي */
   .chat-panel {
     inset-inline: 12px;
     width: auto;
-    max-width: 420px;
+    max-width: 480px;
     margin-inline: auto;
-    bottom: calc(80px + env(safe-area-inset-bottom));
-    height: 45dvh;
-    max-height: 70dvh;
+    bottom: calc(140px + env(safe-area-inset-bottom));
+    height: 70dvh;
+    max-height: none;
     border: 1px solid var(--line-strong);
     border-radius: 20px;
     box-shadow: 0 16px 40px rgba(0, 40, 104, 0.24);
@@ -4912,16 +4916,22 @@ a {
     padding: 11px 14px;
   }
 
+  /* الزرار الدائري بيفضل ظاهر تحت الكارت ويقفل المساعد زي الأول */
+  .chat-launcher {
+    inset-inline-end: 12px;
+    bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+
   .chat-launcher.open {
-    display: none;
+    display: inline-flex;
   }
 }
 
 /* الشاشات الصغيرة (320×568) والقصيرة: هامش أوسع للكيبورد + هيدر مضغوط */
 @media (max-width: 360px), (max-height: 620px) {
   .chat-panel {
-    height: 45dvh;
-    max-height: 65dvh;
+    height: 65dvh;
+    max-height: none;
   }
 
   .chat-panel--tall {
