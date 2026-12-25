@@ -16,6 +16,7 @@ import {
   adminServiceSave,
   adminServicesList,
 } from '../lib/siteSettings'
+import Select from './Select'
 
 /* كروت إعدادات الموقع الإضافية: الأسعار، حالة الخدمات، مواعيد كل يوم، وأكواد
    الخصم. كل كارت بيقرا ويكتب بنفسه عشان يفضل مستقل عن فورم الإعدادات العام. */
@@ -692,13 +693,15 @@ export function DiscountsCard() {
 
         <label className="settings-field">
           <span>{t('النوع')}</span>
-          <select
+          <Select
             value={form.kind}
-            onChange={(e) => setForm({ ...form, kind: e.target.value })}
-          >
-            <option value="percent">{t('نسبة %')}</option>
-            <option value="amount">{t('مبلغ ثابت')}</option>
-          </select>
+            onChange={(next) => setForm({ ...form, kind: next })}
+            ariaLabel={t('النوع')}
+            options={[
+              { value: 'percent', label: t('نسبة %') },
+              { value: 'amount', label: t('مبلغ ثابت') },
+            ]}
+          />
         </label>
 
         <label className="settings-field">

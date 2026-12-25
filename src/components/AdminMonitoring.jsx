@@ -3,6 +3,7 @@ import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
 import { adminErrorsClear, adminErrorsGet, adminErrorSetStatus, adminHealth } from '../lib/monitoring'
 import { APP_VERSION, BUILD_TIME } from '../lib/version'
+import Select from './Select'
 
 /* مراقبة النظام: الأخطاء اللي بتحصل للناس على الموقع متجمعة في مكان واحد،
    ومعاها قراءة سريعة لصحة الموقع: هل الصفحة شغالة، هل قاعدة البيانات بترد،
@@ -232,49 +233,54 @@ export default function AdminMonitoring() {
         <div className="mon-filters">
           <label>
             <span>{t('الصفحة')}</span>
-            <select value={filters.route} onChange={(e) => patch('route', e.target.value)}>
-              <option value="">{t('كل الصفحات')}</option>
-              {routes.map((route) => (
-                <option key={route} value={route}>
-                  {route}
-                </option>
-              ))}
-            </select>
+            <Select
+              value={filters.route}
+              onChange={(next) => patch('route', next)}
+              ariaLabel={t('الصفحة')}
+              options={[
+                { value: '', label: t('كل الصفحات') },
+                ...routes.map((route) => ({ value: route, label: route })),
+              ]}
+            />
           </label>
 
           <label>
             <span>{t('النوع')}</span>
-            <select value={filters.kind} onChange={(e) => patch('kind', e.target.value)}>
-              <option value="">{t('كل الأنواع')}</option>
-              {kinds.map((kind) => (
-                <option key={kind} value={kind}>
-                  {t(KIND_LABELS[kind] || kind)}
-                </option>
-              ))}
-            </select>
+            <Select
+              value={filters.kind}
+              onChange={(next) => patch('kind', next)}
+              ariaLabel={t('النوع')}
+              options={[
+                { value: '', label: t('كل الأنواع') },
+                ...kinds.map((kind) => ({ value: kind, label: t(KIND_LABELS[kind] || kind) })),
+              ]}
+            />
           </label>
 
           <label>
             <span>{t('الحالة')}</span>
-            <select value={filters.status} onChange={(e) => patch('status', e.target.value)}>
-              <option value="">{t('كل الحالات')}</option>
-              {Object.keys(STATUS_LABELS).map((status) => (
-                <option key={status} value={status}>
-                  {t(STATUS_LABELS[status])}
-                </option>
-              ))}
-            </select>
+            <Select
+              value={filters.status}
+              onChange={(next) => patch('status', next)}
+              ariaLabel={t('الحالة')}
+              options={[
+                { value: '', label: t('كل الحالات') },
+                ...Object.keys(STATUS_LABELS).map((status) => ({
+                  value: status,
+                  label: t(STATUS_LABELS[status]),
+                })),
+              ]}
+            />
           </label>
 
           <label>
             <span>{t('المدة')}</span>
-            <select value={filters.hours} onChange={(e) => patch('hours', Number(e.target.value))}>
-              {PERIODS.map((period) => (
-                <option key={period.value} value={period.value}>
-                  {t(period.label)}
-                </option>
-              ))}
-            </select>
+            <Select
+              value={filters.hours}
+              onChange={(next) => patch('hours', Number(next))}
+              ariaLabel={t('المدة')}
+              options={PERIODS.map((period) => ({ value: period.value, label: t(period.label) }))}
+            />
           </label>
         </div>
 

@@ -16,6 +16,7 @@ import {
   normalizeData,
   vitalList,
 } from '../lib/medical'
+import Select from './Select'
 
 const ROLE_LABEL = { patient: 'المريض', admin: 'إدارة', nurse: 'ممرض', anon: 'غير معروف', other: 'أخرى' }
 const ACTION_LABEL = {
@@ -95,10 +96,16 @@ function NursingAssessmentForm({ patientId, bookingId, onSaved, onClose }) {
       <div className="med-assess-grid">
         <label className="auth-field">
           <span>الممرض</span>
-          <select value={nurseId} onChange={(e) => pickNurse(e.target.value)}>
-            <option value="">اختار</option>
-            {nurses.map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
-          </select>
+          <Select
+            value={nurseId}
+            onChange={(next) => pickNurse(next)}
+            placeholder="اختار"
+            ariaLabel="الممرض"
+            options={[
+              { value: '', label: 'اختار' },
+              ...nurses.map((row) => ({ value: row.id, label: row.name })),
+            ]}
+          />
         </label>
         <label className="auth-field">
           <span>تاريخ الزيارة</span>
@@ -110,10 +117,16 @@ function NursingAssessmentForm({ patientId, bookingId, onSaved, onClose }) {
         <label className={`auth-field${field.type === 'textarea' ? ' profile-wide' : ''}`} key={field.key}>
           <span>{field.label}{field.hint ? ` (${field.hint})` : ''}</span>
           {field.type === 'select' ? (
-            <select value={data[field.key]} onChange={(e) => setData({ ...data, [field.key]: e.target.value })}>
-              <option value="">اختار</option>
-              {field.options.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-            </select>
+            <Select
+              value={data[field.key]}
+              onChange={(next) => setData({ ...data, [field.key]: next })}
+              placeholder="اختار"
+              ariaLabel={field.label}
+              options={[
+                { value: '', label: 'اختار' },
+                ...field.options.map(([value, label]) => ({ value, label })),
+              ]}
+            />
           ) : field.type === 'textarea' ? (
             <textarea rows={2} value={data[field.key]} onChange={(e) => setData({ ...data, [field.key]: e.target.value })} />
           ) : (

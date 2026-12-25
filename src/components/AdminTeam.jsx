@@ -19,6 +19,7 @@ import {
   TEAM_AVAILABILITY,
   availabilityLabel,
 } from '../lib/team'
+import Select from './Select'
 
 /* فريق التمريض في اللوحة: إضافة وتعديل وصورة ومؤهلات وسنوات خبرة، ومفتاح
    النشر اللي بيخلي الممرض/ة يبانوا في صفحة «الفريق» على الموقع. */
@@ -456,16 +457,12 @@ export default function AdminTeam() {
 
               <label className="settings-field">
                 <span>{t('التوفر')}</span>
-                <select
+                <Select
                   value={form.availability || 'available'}
-                  onChange={(e) => set('availability', e.target.value)}
-                >
-                  {TEAM_AVAILABILITY.map((item) => (
-                    <option key={item.value} value={item.value}>
-                      {t(item.ar)}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(next) => set('availability', next)}
+                  ariaLabel={t('التوفر')}
+                  options={TEAM_AVAILABILITY.map((item) => ({ value: item.value, label: t(item.ar) }))}
+                />
               </label>
 
               <div className="settings-field team-approve">

@@ -21,6 +21,7 @@ import {
   resolveNurseNote,
   uploadPrivateFile,
 } from '../lib/team'
+import Select from './Select'
 
 /* ملف العضو: كل حاجة عن الممرض/ة في مكان واحد — مستندات، جدول وإجازات،
    حضور، ملاحظات وشكاوى، مستحقات وكشف حساب، وملخص أداء. */
@@ -249,13 +250,12 @@ export default function AdminNurseFile({ nurseId, onClose, onChanged }) {
                 placeholder={t('اسم المستند')}
                 onChange={(e) => setDocTitle(e.target.value)}
               />
-              <select value={docKind} onChange={(e) => setDocKind(e.target.value)}>
-                {DOC_KINDS.map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {t(label)}
-                  </option>
-                ))}
-              </select>
+              <Select
+                value={docKind}
+                onChange={(next) => setDocKind(next)}
+                ariaLabel={t('نوع المستند')}
+                options={DOC_KINDS.map(([value, label]) => ({ value, label: t(label) }))}
+              />
               <input type="date" value={docExpires} onChange={(e) => setDocExpires(e.target.value)} />
               <label className="team-upload-pick">
                 <input
@@ -308,10 +308,15 @@ export default function AdminNurseFile({ nurseId, onClose, onChanged }) {
         {!loading && tab === 'schedule' ? (
           <div className="nurse-file-panel">
             <div className="nurse-file-form">
-              <select value={schedKind} onChange={(e) => setSchedKind(e.target.value)}>
-                <option value="shift">{t('وردية')}</option>
-                <option value="leave">{t('إجازة')}</option>
-              </select>
+              <Select
+                value={schedKind}
+                onChange={(next) => setSchedKind(next)}
+                ariaLabel={t('النوع')}
+                options={[
+                  { value: 'shift', label: t('وردية') },
+                  { value: 'leave', label: t('إجازة') },
+                ]}
+              />
               <input type="date" value={schedStart} onChange={(e) => setSchedStart(e.target.value)} />
               <input type="date" value={schedEnd} onChange={(e) => setSchedEnd(e.target.value)} />
               <input
@@ -376,13 +381,12 @@ export default function AdminNurseFile({ nurseId, onClose, onChanged }) {
           <div className="nurse-file-panel">
             <div className="nurse-file-form">
               <input type="date" value={attDay} onChange={(e) => setAttDay(e.target.value)} />
-              <select value={attStatus} onChange={(e) => setAttStatus(e.target.value)}>
-                {ATT_STATUS.map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {t(label)}
-                  </option>
-                ))}
-              </select>
+              <Select
+                value={attStatus}
+                onChange={(next) => setAttStatus(next)}
+                ariaLabel={t('الحالة')}
+                options={ATT_STATUS.map(([value, label]) => ({ value, label: t(label) }))}
+              />
               <input
                 type="text"
                 value={attNote}
@@ -436,10 +440,15 @@ export default function AdminNurseFile({ nurseId, onClose, onChanged }) {
         {!loading && tab === 'notes' ? (
           <div className="nurse-file-panel">
             <div className="nurse-file-form">
-              <select value={noteKind} onChange={(e) => setNoteKind(e.target.value)}>
-                <option value="note">{t('ملاحظة')}</option>
-                <option value="complaint">{t('شكوى')}</option>
-              </select>
+              <Select
+                value={noteKind}
+                onChange={(next) => setNoteKind(next)}
+                ariaLabel={t('النوع')}
+                options={[
+                  { value: 'note', label: t('ملاحظة') },
+                  { value: 'complaint', label: t('شكوى') },
+                ]}
+              />
               <textarea
                 value={noteBody}
                 rows={2}
@@ -502,11 +511,16 @@ export default function AdminNurseFile({ nurseId, onClose, onChanged }) {
         {!loading && tab === 'dues' ? (
           <div className="nurse-file-panel">
             <div className="nurse-file-form">
-              <select value={dueKind} onChange={(e) => setDueKind(e.target.value)}>
-                <option value="due">{t('مستحق')}</option>
-                <option value="payment">{t('دفعة')}</option>
-                <option value="adjustment">{t('تسوية')}</option>
-              </select>
+              <Select
+                value={dueKind}
+                onChange={(next) => setDueKind(next)}
+                ariaLabel={t('النوع')}
+                options={[
+                  { value: 'due', label: t('مستحق') },
+                  { value: 'payment', label: t('دفعة') },
+                  { value: 'adjustment', label: t('تسوية') },
+                ]}
+              />
               <input
                 type="number"
                 inputMode="decimal"

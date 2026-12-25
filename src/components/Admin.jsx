@@ -56,6 +56,7 @@ import {
   saveComplaintDraft,
   setComplaintStatus,
 } from '../lib/complaints'
+import Select from './Select'
 
 function formatWhen(value) {
   if (!value) return ''
@@ -262,19 +263,20 @@ function BookingDetail({ booking, onClose, onNotesSaved, onConfirm }) {
             <div className="booking-assign">
               <dt>{t('الممرض المسؤول')}</dt>
               <dd>
-                <select
+                <Select
                   value={assignedId}
                   disabled={assigning}
-                  onChange={(e) => assignNurse(e.target.value)}
-                >
-                  <option value="">{t('بدون تعيين')}</option>
-                  {nurses.map((row) => (
-                    <option key={row.id} value={row.id}>
-                      {row.name}
-                      {row.approved ? '' : ` (${t('مش معتمد')})`}
-                    </option>
-                  ))}
-                </select>
+                  ariaLabel={t('الممرض المسؤول')}
+                  placeholder={t('بدون تعيين')}
+                  onChange={(next) => assignNurse(next)}
+                  options={[
+                    { value: '', label: t('بدون تعيين') },
+                    ...nurses.map((row) => ({
+                      value: row.id,
+                      label: `${row.name}${row.approved ? '' : ` (${t('مش معتمد')})`}`,
+                    })),
+                  ]}
+                />
                 {assignedTo ? <span className="settings-note">{assignedTo}</span> : null}
               </dd>
             </div>
@@ -1780,18 +1782,16 @@ function Admin() {
                       )}
 
                       <div className="admin-status-cell admin-cell-value">
-                        <select
+                        <Select
                           value={b.status}
                           disabled={savingId === b.id}
-                          aria-label={t('حالة الحجز')}
-                          onChange={(e) => changeStatus(b, e.target.value)}
-                        >
-                          {STATUSES.map((status) => (
-                            <option key={status} value={status}>
-                              {t(STATUS_LABEL[status])}
-                            </option>
-                          ))}
-                        </select>
+                          ariaLabel={t('حالة الحجز')}
+                          onChange={(next) => changeStatus(b, next)}
+                          options={STATUSES.map((status) => ({
+                            value: status,
+                            label: t(STATUS_LABEL[status]),
+                          }))}
+                        />
 
                         <button
                           type="button"
@@ -1872,18 +1872,16 @@ function Admin() {
               </dl>
 
               <div className="ab-status">
-                <select
+                <Select
                   value={b.status}
                   disabled={savingId === b.id}
-                  aria-label={t('حالة الحجز')}
-                  onChange={(e) => changeStatus(b, e.target.value)}
-                >
-                  {STATUSES.map((status) => (
-                    <option key={status} value={status}>
-                      {t(STATUS_LABEL[status])}
-                    </option>
-                  ))}
-                </select>
+                  ariaLabel={t('حالة الحجز')}
+                  onChange={(next) => changeStatus(b, next)}
+                  options={STATUSES.map((status) => ({
+                    value: status,
+                    label: t(STATUS_LABEL[status]),
+                  }))}
+                />
 
                 <button
                   type="button"

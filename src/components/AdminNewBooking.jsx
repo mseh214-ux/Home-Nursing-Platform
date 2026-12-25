@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useLang } from '../i18n'
 import { useServices, getServices } from '../data/catalog'
 import { useSiteConfig } from '../lib/siteSettings'
@@ -6,6 +6,7 @@ import { createAdminBooking } from '../lib/bookings'
 import { confirmLink } from '../lib/whatsapp'
 import { toast } from '../lib/toast'
 import { useScrollLock } from '../lib/scrollLock'
+import Select from './Select'
 
 /* حجز جديد من اللوحة: العميل بيتصل، فالأدمن بيسجّل الحجز في ثواني.
    الحجز بيمشي على قواعد الموقع (أيام العمل، الساعات، العدد، أقل مدة قبل
@@ -54,8 +55,31 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
 
   const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }))
 
-  const isShifts = Number(services.find((s) => s.title === form.service)?.id) === SHIFTS_SERVICE_ID
-  const durationOptions = isShifts ? SHIFTS : DURATIONS
+  const pickedService = services.find((s) => s.title === form.service) || null
+  const isShifts = Number(pickedService?.id) === SHIFTS_SERVICE_ID
+
+  /* مدد الخدمة بتيجي من جدول الأسعار: كل خدمة بتعرض المدد المسعّرة بتاعتها بس.
+     لو الخدمة لسه مالهاش أسعار، بنرجع للمدد العامة عشان الحجز مايتقفلش. */
+  const pricedDurations = (pickedService?.prices || [])
+    .map((row) => String(row.duration || '').trim())
+    .filter(Boolean)
+  const durationOptions = pricedDurations.length
+    ? pricedDurations
+    : isShifts
+      ? SHIFTS
+      : DURATIONS
+
+  const pricedNow = (pickedService?.prices || []).find(
+    (row) => String(row.duration || '').trim() === form.duration,
+  )
+  const priceFromTable = pricedNow ? Number(pricedNow.price) || 0 : 0
+
+  /* لما الخدمة تتغير، المدة بتروح لأول مدة مسعّرة للخدمة دي */
+  useEffect(() => {
+    if (!form.service) return
+    if (durationOptions.includes(form.duration)) return
+    setForm((prev) => ({ ...prev, duration: durationOptions[0] || '' }))
+  }, [form.service, durationOptions.join('|')])
 
   /* الأسباب اللي بتخلي الحجز بره قواعد الموقع */
   const warnings = useMemo(() => {
@@ -203,9 +227,9 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
           </button>
         </div>
 
-        <div className="nb-grid">
-          <label className="settings-field">
-            <span>{t('اسم العميل')}</span>
+        <div className="nb-rows">
+          <label className="nb-row">
+            <span className="nb-row-label">{t('اسم العميل')}</span>
             <input
               type="text"
               value={form.name}
@@ -214,8 +238,8 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
             />
           </label>
 
-          <label className="settings-field">
-            <span>{t('رقم التليفون')}</span>
+          <label className="nb-row">
+            <span className="nb-row-label">{t('رقم التليفون')}</span>
             <input
               type="tel"
               dir="ltr"
@@ -225,41 +249,49 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
             />
           </label>
 
-          <label className="settings-field">
-            <span>{t('الخدمة')}</span>
-            <select value={form.service} onChange={(e) => set('service', e.target.value)}>
-              <option value="">{t('اختار الخدمة')}</option>
-              {services.map((s) => (
-                <option key={s.id} value={t(s.title)}>
-                  {t(s.title)}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="nb-row">
+            <span className="nb-row-label">{t('الخدمة')}</span>
+            <Select
+              value={form.service}
+              onChange={(next) => set('service', next)}
+              placeholder={t('اختار الخدمة')}
+              ariaLabel={t('الخدمة')}
+              options={services.map((s) => {
+                /* الخدمات اللي عليها «قريبًا» أو مالهاش سعر في جدول الأسعار
+                   بتفضل ظاهرة في القايمة بس مقفولة ومبهتة */
+                const off = Boolean(s.soon) || !(s.prices && s.prices.length)
+                return {
+                  value: t(s.title),
+                  label: off ? `${t(s.title)} — ${t('مش متاح')}` : t(s.title),
+                  disabled: off,
+                }
+              })}
+            />
+          </div>
 
-          <label className="settings-field">
-            <span>{t('المدة')}</span>
-            <select value={form.duration} onChange={(e) => set('duration', e.target.value)}>
-              {durationOptions.map((d) => (
-                <option key={d} value={t(d)}>
-                  {t(d)}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="nb-row">
+            <span className="nb-row-label">{t('المدة')}</span>
+            <Select
+              value={form.duration}
+              onChange={(next) => set('duration', next)}
+              placeholder={t('اختار المدة')}
+              ariaLabel={t('المدة')}
+              options={durationOptions.map((d) => ({ value: t(d), label: t(d) }))}
+            />
+          </div>
 
-          <label className="settings-field">
-            <span>{t('التاريخ')}</span>
+          <label className="nb-row">
+            <span className="nb-row-label">{t('التاريخ')}</span>
             <input type="date" value={form.date} onChange={(e) => set('date', e.target.value)} />
           </label>
 
-          <label className="settings-field">
-            <span>{t('الساعة')}</span>
+          <label className="nb-row">
+            <span className="nb-row-label">{t('الساعة')}</span>
             <input type="time" value={form.time} onChange={(e) => set('time', e.target.value)} />
           </label>
 
-          <label className="settings-field nb-wide">
-            <span>{t('العنوان')}</span>
+          <label className="nb-row">
+            <span className="nb-row-label">{t('العنوان')}</span>
             <input
               type="text"
               value={form.address}
@@ -268,8 +300,8 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
             />
           </label>
 
-          <label className="settings-field nb-wide">
-            <span>{t('ملاحظات')}</span>
+          <label className="nb-row nb-row--stack">
+            <span className="nb-row-label">{t('ملاحظات')}</span>
             <textarea
               rows={2}
               value={form.notes}
@@ -278,8 +310,8 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
             />
           </label>
 
-          <label className="settings-field">
-            <span>{t('كود خصم (اختياري)')}</span>
+          <label className="nb-row">
+            <span className="nb-row-label">{t('كود خصم (اختياري)')}</span>
             <input
               type="text"
               value={form.discountCode}
@@ -288,8 +320,8 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
             />
           </label>
 
-          <label className="settings-field">
-            <span>{t('السعر (اختياري)')}</span>
+          <label className="nb-row">
+            <span className="nb-row-label">{t('السعر (اختياري)')}</span>
             <input
               type="number"
               inputMode="numeric"
@@ -299,6 +331,12 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
             />
           </label>
         </div>
+
+        {priceFromTable > 0 && (
+          <p className="nb-hint">
+            {t('سعر المدة دي في جدول الأسعار')}: {priceFromTable} {t('ج.م')}
+          </p>
+        )}
 
         {warnings.length > 0 && (
           <div className="nb-warn">
