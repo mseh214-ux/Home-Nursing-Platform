@@ -7256,6 +7256,41 @@ a {
   word-break: break-word;
 }
 
+.booking-detail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface-2);
+}
+
+.booking-detail-section-title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.booking-detail-section--price {
+  background: var(--card);
+}
+
+.booking-detail-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  font-weight: 800;
+}
+
+.booking-detail-total strong {
+  font-size: 1.1rem;
+}
+
 .booking-detail-map {
   display: block;
   text-align: center;

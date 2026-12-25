@@ -11,6 +11,7 @@ import { cachedAdminFlag, isAdminAccount, rememberAdminFlag } from '../lib/auth'
 import { toast } from '../lib/toast'
 import { visitsSummary } from '../lib/visits'
 import { docLink } from '../lib/uploads'
+import { publicServicePrices } from '../lib/siteSettings'
 import {
   listBookings,
   setBookingStatus,
@@ -128,6 +129,32 @@ function BookingDetail({ booking, onClose, onNotesSaved, onConfirm }) {
     }
   }, [booking.id, booking.status])
 
+  /* سعر الحجز متخزن مع الطلب. لو حجز قديم مالوش سعر متسجل، بنجيبه من جدول
+     الأسعار في الإدارة (نفس المصدر) من غير ما نلمس بيانات الحجز. */
+  const [priceLookup, setPriceLookup] = useState(null)
+
+  useEffect(() => {
+    if (booking.price !== null && booking.price !== undefined) return undefined
+    let alive = true
+    publicServicePrices()
+      .then((rows) => {
+        if (!alive) return
+        const hit = (Array.isArray(rows) ? rows : []).find(
+          (row) =>
+            row.service === booking.service &&
+            row.duration === booking.duration &&
+            Number(row.price) > 0,
+        )
+        setPriceLookup(hit ? Number(hit.price) : null)
+      })
+      .catch(() => {
+        if (alive) setPriceLookup(null)
+      })
+    return () => {
+      alive = false
+    }
+  }, [booking.id, booking.service, booking.duration, booking.price])
+
   async function saveNotes() {
     setSaving(true)
 
@@ -146,6 +173,21 @@ function BookingDetail({ booking, onClose, onNotesSaved, onConfirm }) {
     booking.lat && booking.lng
       ? `https://www.google.com/maps?q=${booking.lat},${booking.lng}`
       : ''
+
+  /* السعر: الأساسي + رسوم الطوارئ − الخصم = الإجمالي */
+  const basePrice =
+    booking.price === null || booking.price === undefined
+      ? priceLookup
+      : Number(booking.price)
+  const urgentFee = Number(booking.urgent_fee) || 0
+  const discountValue = Number(booking.discount) || 0
+  const totalPrice =
+    basePrice === null || basePrice === undefined
+      ? null
+      : basePrice + urgentFee - discountValue
+  const urgentPct =
+    basePrice && urgentFee ? Math.round((urgentFee / basePrice) * 100) : null
+  const money = (value) => `${Number(value).toLocaleString('en-US')} ${t('ج.م')}`
 
   return (
     <div
@@ -188,151 +230,199 @@ function BookingDetail({ booking, onClose, onNotesSaved, onConfirm }) {
           </p>
         )}
 
-        <dl className="booking-detail-facts">
-          <div><dt>{t('الاسم')}</dt><dd>{booking.name}</dd></div>
-          <div>
-            <dt>{t('العمر')}</dt>
-            <dd>{booking.patient_age || booking.patient_age === 0
-              ? `${booking.patient_age} ${t('سنة')}`
-              : '-'}</dd>
-          </div>
-          <div>
-            <dt>{t('الهاتف')}</dt>
-            <dd>
-              <a href={`tel:${booking.phone}`} dir="ltr">{booking.phone}</a>
-              <a
-                className="admin-wa"
-                href={`https://wa.me/${waNumber(booking.phone)}`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {t('واتساب')}
-              </a>
+        <section className="booking-detail-section">
+          <h4 className="booking-detail-section-title">{t('بيانات العميل')}</h4>
 
-              {canConfirm(booking) && (
-                <>
-                  <a
-                    className="admin-wa admin-confirm-ask"
-                    href={confirmLink(booking)}
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={() => onConfirm && onConfirm(booking)}
-                  >
-                    {t('تأكيد الحجز')}
-                  </a>
-                  <a
-                    className="admin-wa admin-remind-ask"
-                    href={remindLink(booking)}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {t('تذكير قبل الموعد')}
-                  </a>
-                </>
-              )}
-            </dd>
-          </div>
-          <div><dt>{t('الخدمة')}</dt><dd>{serviceLabel(booking.service, t)}</dd></div>
-          <div><dt>{t('المدة')}</dt><dd>{booking.duration || '-'}</dd></div>
-          <div><dt>{t('نوع الممرض')}</dt><dd>{booking.nurse || '-'}</dd></div>
-          {booking.requested_nurse_name ? (
+          <dl className="booking-detail-facts">
+            <div><dt>{t('الاسم')}</dt><dd>{booking.name}</dd></div>
             <div>
-              <dt>{t('العضو المطلوب')}</dt>
-              <dd>{booking.requested_nurse_name}</dd>
+              <dt>{t('العمر')}</dt>
+              <dd>{booking.patient_age || booking.patient_age === 0
+                ? `${booking.patient_age} ${t('سنة')}`
+                : '-'}</dd>
             </div>
-          ) : null}
-
-          <div className="booking-assign">
-            <dt>{t('الممرض المسؤول')}</dt>
-            <dd>
-              <select
-                value={assignedId}
-                disabled={assigning}
-                onChange={(e) => assignNurse(e.target.value)}
-              >
-                <option value="">{t('بدون تعيين')}</option>
-                {nurses.map((row) => (
-                  <option key={row.id} value={row.id}>
-                    {row.name}
-                    {row.approved ? '' : ` (${t('مش معتمد')})`}
-                  </option>
-                ))}
-              </select>
-              {assignedTo ? <span className="settings-note">{assignedTo}</span> : null}
-            </dd>
-          </div>
-          <div>
-            <dt>{t('نوع الطلب')}</dt>
-            <dd>
-              {booking.request_type === 'scheduled'
-                ? t('موعد مسبق')
-                : wasUrgent(booking)
-                  ? t('كانت طارئة')
-                  : t('طارئ الآن')}
-            </dd>
-          </div>
-          {booking.scheduled_date && (
             <div>
-              <dt>{t('التاريخ')}</dt>
-              <dd dir="ltr">{booking.scheduled_date}</dd>
-            </div>
-          )}
-          {booking.scheduled_date && booking.scheduled_time && (
-            <div>
-              <dt>{t('الوقت')}</dt>
-              <dd dir="ltr">{booking.scheduled_time}</dd>
-            </div>
-          )}
-          <div><dt>{t('العنوان')}</dt><dd>{booking.address || '-'}</dd></div>
-          {booking.notes && <div><dt>{t('ملاحظات العميل')}</dt><dd>{booking.notes}</dd></div>}
-
-          {Array.isArray(booking.documents) && booking.documents.length > 0 && (
-            <div>
-              <dt>{t('روشتة أو تحاليل')}</dt>
+              <dt>{t('الهاتف')}</dt>
               <dd>
-                <span className="booking-docs">
-                  {booking.documents.map((doc, i) => (
-                    <button
-                      key={doc.path || i}
-                      type="button"
-                      className="booking-doc"
-                      onClick={async () => {
-                        const url = await docLink(doc.path)
-                        if (url) window.open(url, '_blank', 'noopener')
-                        else toast.error(t('مش قادر أفتح الملف'), t('جرب تاني بعد شوية'))
-                      }}
+                <a href={`tel:${booking.phone}`} dir="ltr">{booking.phone}</a>
+                <a
+                  className="admin-wa"
+                  href={`https://wa.me/${waNumber(booking.phone)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {t('واتساب')}
+                </a>
+
+                {canConfirm(booking) && (
+                  <>
+                    <a
+                      className="admin-wa admin-confirm-ask"
+                      href={confirmLink(booking)}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={() => onConfirm && onConfirm(booking)}
                     >
-                      <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false">
-                        <path d="M6 2h8l4 4v16H6z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-                        <path d="M14 2v4h4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-                      </svg>
-                      {doc.name || doc.path}
-                    </button>
-                  ))}
-                </span>
+                      {t('تأكيد الحجز')}
+                    </a>
+                    <a
+                      className="admin-wa admin-remind-ask"
+                      href={remindLink(booking)}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {t('تذكير قبل الموعد')}
+                    </a>
+                  </>
+                )}
               </dd>
             </div>
+            <div><dt>{t('العنوان')}</dt><dd>{booking.address || '-'}</dd></div>
+            <div>
+              <dt>{t('الملف الطبي')}</dt>
+              <dd>
+                {booking.user_id ? (
+                  <button type="button" className="booking-doc" onClick={() => setShowMedical(true)}>
+                    {t('عرض الملف الطبي')}
+                  </button>
+                ) : (
+                  <span className="settings-note">{t('الحجز مش مربوط بحساب مريض')}</span>
+                )}
+              </dd>
+            </div>
+          </dl>
+
+          {mapUrl && (
+            <a className="booking-detail-map" href={mapUrl} target="_blank" rel="noreferrer">
+              {t('اعرض موقع المريض على الخريطة')}
+            </a>
           )}
-        </dl>
+        </section>
 
-        <div>
-          <dt>{t('الملف الطبي')}</dt>
-          <dd>
-            {booking.user_id ? (
-              <button type="button" className="booking-doc" onClick={() => setShowMedical(true)}>
-                {t('عرض الملف الطبي')}
-              </button>
-            ) : (
-              <span className="settings-note">{t('الحجز مش مربوط بحساب مريض')}</span>
+        <section className="booking-detail-section">
+          <h4 className="booking-detail-section-title">{t('بيانات الحجز')}</h4>
+
+          <dl className="booking-detail-facts">
+            <div><dt>{t('الخدمة')}</dt><dd>{serviceLabel(booking.service, t)}</dd></div>
+            <div><dt>{t('المدة')}</dt><dd>{booking.duration || '-'}</dd></div>
+            <div><dt>{t('نوع الممرض')}</dt><dd>{booking.nurse || '-'}</dd></div>
+            {booking.requested_nurse_name ? (
+              <div>
+                <dt>{t('العضو المطلوب')}</dt>
+                <dd>{booking.requested_nurse_name}</dd>
+              </div>
+            ) : null}
+
+            <div className="booking-assign">
+              <dt>{t('الممرض المسؤول')}</dt>
+              <dd>
+                <select
+                  value={assignedId}
+                  disabled={assigning}
+                  onChange={(e) => assignNurse(e.target.value)}
+                >
+                  <option value="">{t('بدون تعيين')}</option>
+                  {nurses.map((row) => (
+                    <option key={row.id} value={row.id}>
+                      {row.name}
+                      {row.approved ? '' : ` (${t('مش معتمد')})`}
+                    </option>
+                  ))}
+                </select>
+                {assignedTo ? <span className="settings-note">{assignedTo}</span> : null}
+              </dd>
+            </div>
+            <div>
+              <dt>{t('نوع الطلب')}</dt>
+              <dd>
+                {booking.request_type === 'scheduled'
+                  ? t('موعد مسبق')
+                  : wasUrgent(booking)
+                    ? t('كانت طارئة')
+                    : t('طارئ الآن')}
+              </dd>
+            </div>
+            {booking.scheduled_date && (
+              <div>
+                <dt>{t('التاريخ')}</dt>
+                <dd dir="ltr">{booking.scheduled_date}</dd>
+              </div>
             )}
-          </dd>
-        </div>
+            {booking.scheduled_date && booking.scheduled_time && (
+              <div>
+                <dt>{t('الوقت')}</dt>
+                <dd dir="ltr">{booking.scheduled_time}</dd>
+              </div>
+            )}
+            {booking.notes && <div><dt>{t('ملاحظات العميل')}</dt><dd>{booking.notes}</dd></div>}
 
-        {mapUrl && (
-          <a className="booking-detail-map" href={mapUrl} target="_blank" rel="noreferrer">
-            {t('اعرض موقع المريض على الخريطة')}
-          </a>
-        )}
+            {Array.isArray(booking.documents) && booking.documents.length > 0 && (
+              <div>
+                <dt>{t('روشتة أو تحاليل')}</dt>
+                <dd>
+                  <span className="booking-docs">
+                    {booking.documents.map((doc, i) => (
+                      <button
+                        key={doc.path || i}
+                        type="button"
+                        className="booking-doc"
+                        onClick={async () => {
+                          const url = await docLink(doc.path)
+                          if (url) window.open(url, '_blank', 'noopener')
+                          else toast.error(t('مش قادر أفتح الملف'), t('جرب تاني بعد شوية'))
+                        }}
+                      >
+                        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false">
+                          <path d="M6 2h8l4 4v16H6z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+                          <path d="M14 2v4h4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+                        </svg>
+                        {doc.name || doc.path}
+                      </button>
+                    ))}
+                  </span>
+                </dd>
+              </div>
+            )}
+          </dl>
+        </section>
+
+        <section className="booking-detail-section booking-detail-section--price">
+          <h4 className="booking-detail-section-title">{t('السعر')}</h4>
+
+          <dl className="booking-detail-facts">
+            <div><dt>{t('المدة')}</dt><dd>{booking.duration || '-'}</dd></div>
+            <div>
+              <dt>{t('سعر المدة')}</dt>
+              <dd>
+                {basePrice === null || basePrice === undefined
+                  ? t('مش مسجّل — راجع قسم الأسعار')
+                  : money(basePrice)}
+              </dd>
+            </div>
+            {urgentFee > 0 && (
+              <div>
+                <dt>{t('رسوم الطوارئ')}</dt>
+                <dd>
+                  {money(urgentFee)}
+                  {urgentPct ? <span className="settings-note">{`+${urgentPct}%`}</span> : null}
+                </dd>
+              </div>
+            )}
+            {discountValue > 0 && (
+              <div>
+                <dt>{t('الخصم')}</dt>
+                <dd>{`- ${money(discountValue)}`}</dd>
+              </div>
+            )}
+          </dl>
+
+          <div className="booking-detail-total">
+            <span>{t('الإجمالي')}</span>
+            <strong>
+              {totalPrice === null || totalPrice === undefined ? '—' : money(totalPrice)}
+            </strong>
+          </div>
+        </section>
 
         <div className="booking-detail-notes">
           <label htmlFor="admin-notes">{t('ملاحظات إدارية')}</label>
