@@ -198,7 +198,7 @@ function AuthPage({ mode }) {
                   maxLength={6}
                   dir="ltr"
                   value={code}
-                  onChange={(v) => setCode(v.replace(/\D/g, '').slice(0, 6))}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                   placeholder="000000"
                   aria-label={t('كود التأكيد')}
                   autoFocus
@@ -261,7 +261,7 @@ function AuthPage({ mode }) {
                 <input
                   type="text"
                   value={name}
-                  onChange={(v) => setName(v)}
+                  onChange={(e) => setName(e.target.value)}
                   autoComplete="name"
                   placeholder={t('مثال: أحمد محمد علي')}
                   required
@@ -277,7 +277,7 @@ function AuthPage({ mode }) {
                     type="tel"
                     inputMode="numeric"
                     value={phone}
-                    onChange={(v) => setPhone(v)}
+                    onChange={(e) => setPhone(e.target.value)}
                     autoComplete="tel"
                     placeholder="01012345678"
                     required
@@ -316,7 +316,7 @@ function AuthPage({ mode }) {
             <input
               type="email"
               value={email}
-              onChange={(v) => setEmail(v)}
+              onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
               placeholder="name@example.com"
               required
@@ -333,7 +333,7 @@ function AuthPage({ mode }) {
                 aria-label={t('كلمة السر')}
                 type={show ? 'text' : 'password'}
                 value={password}
-                onChange={(v) => setPassword(v)}
+                onChange={(e) => setPassword(e.target.value)}
                 autoComplete={isSignup ? 'new-password' : 'current-password'}
                 placeholder={isSignup ? t('8 أحرف على الأقل (حروف وأرقام)') : ''}
                 required
@@ -354,7 +354,7 @@ function AuthPage({ mode }) {
                   <input
                     type={show ? 'text' : 'password'}
                     value={confirm}
-                    onChange={(v) => setConfirm(v)}
+                    onChange={(e) => setConfirm(e.target.value)}
                     autoComplete="new-password"
                     required
                   />
