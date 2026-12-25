@@ -791,6 +791,16 @@ function ChatBot() {
               ask(input)
             }}
           >
+            {/* زرار إغلاق واحد، على جهة بداية السطر (يمين عربي / شمال إنجليزي) */}
+            <button
+              type="button"
+              className="chat-close-bottom"
+              onClick={() => setOpen(false)}
+              aria-label={ar ? 'إغلاق المساعد' : 'Close the assistant'}
+              title={ar ? 'إغلاق' : 'Close'}
+            >
+              <span aria-hidden="true">✕</span>
+            </button>
             <input
               className="chat-input"
               type="text"
@@ -805,16 +815,6 @@ function ChatBot() {
               </svg>
             </button>
 
-            {/* زرار إغلاق واحد في آخر البانل، وبيتبدل جانبه مع اتجاه اللغة */}
-            <button
-              type="button"
-              className="chat-close-bottom"
-              onClick={() => setOpen(false)}
-              aria-label={ar ? 'إغلاق المساعد' : 'Close the assistant'}
-              title={ar ? 'إغلاق' : 'Close'}
-            >
-              <span aria-hidden="true">✕</span>
-            </button>
           </form>
 
         </div>
