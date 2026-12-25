@@ -561,6 +561,15 @@ function ChatBot() {
     }
   }, [messages])
 
+  /* الترحيب بيتبع لغة الواجهة: لو المحادثة لسه مجرد ترحيب (حتى لو محفوظ من
+     جلسة قديمة بلغة تانية) بنستبدله بترحيب اللغة الحالية على طول */
+  useEffect(() => {
+    setMessages((prev) => {
+      if (prev.length !== 1 || prev[0].from !== 'bot') return prev
+      return [{ from: 'bot', text: welcome, chips: welcomeChips }]
+    })
+  }, [lang])
+
   useEffect(() => {
     if (open && !greeted.current) {
       greeted.current = true
@@ -735,7 +744,7 @@ function ChatBot() {
           <div className="chat-body" ref={bodyRef}>
             {messages.map((m, i) => (
               <div key={i} className={m.from === 'user' ? 'chat-row user' : 'chat-row bot'}>
-                <div className="chat-bubble">
+                <div className="chat-bubble" dir="auto">
                   {m.text.split('\n').map((line, j) => (
                     <span key={j} className="chat-line">{line}</span>
                   ))}
