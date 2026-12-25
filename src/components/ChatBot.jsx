@@ -591,6 +591,14 @@ function ChatBot() {
     body.scrollTop = body.scrollHeight
   }, [messages, typing])
 
+  /* الصفحات اللي بتخفي الدايرة العايمة (زي المتجر على الموبايل) بتفتح المساعد
+     من زرار جوه الصفحة نفسها */
+  useEffect(() => {
+    const openIt = () => setOpen(true)
+    window.addEventListener('medcare-chat-open', openIt)
+    return () => window.removeEventListener('medcare-chat-open', openIt)
+  }, [])
+
   /* a tap anywhere outside the panel closes it */
   useEffect(() => {
     if (!open) return undefined
@@ -674,12 +682,16 @@ function ChatBot() {
   const path = window.location.pathname
   if (path === '/admin') return null
 
+  /* على صفحات المتجر على الموبايل الدايرة العايمة كانت بتغطي زرار «أضف للسلة»،
+     فبنتسخدم زرار المساعد اللي جوه الصفحة بدلها */
+  const onStore = path === '/store' || path.startsWith('/store/')
+
   return (
     <>
       <button
         type="button"
         ref={launcherRef}
-        className={open ? 'chat-launcher open' : 'chat-launcher'}
+        className={`${open ? 'chat-launcher open' : 'chat-launcher'}${onStore ? ' chat-launcher--store' : ''}`}
         onClick={() => setOpen(!open)}
         aria-label={open ? (ar ? 'إغلاق المساعد' : 'Close the assistant') : (ar ? 'افتح المساعد' : 'Open the assistant')}
         aria-expanded={open}

@@ -183,6 +183,16 @@ function Store() {
               <option value="price-desc">{ar ? 'السعر: الأعلى أولًا' : 'Price: high to low'}</option>
             </select>
             <CartButton ar={ar} items={cartItems} />
+            <button
+              type="button"
+              className="store-help"
+              onClick={() => window.dispatchEvent(new Event('medcare-chat-open'))}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M12 3.2c-4.9 0-8.8 3.5-8.8 7.9 0 2.4 1.2 4.5 3.1 5.9l-.8 3.3 3.6-1.6c.9.2 1.9.4 2.9.4 4.9 0 8.8-3.5 8.8-7.9S16.9 3.2 12 3.2z" fill="currentColor" />
+              </svg>
+              <span>{ar ? 'مساعد' : 'Help'}</span>
+            </button>
           </div>
         </div>
 
