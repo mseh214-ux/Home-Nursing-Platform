@@ -227,10 +227,6 @@ export function ServicesCard() {
     if (!form || busy) return
     const title = (form.title || '').trim()
     if (!title) { setError(ar ? 'اسم الخدمة مطلوب' : 'Service name is required'); return }
-    if (form.price !== '' && (Number.isNaN(Number(form.price)) || Number(form.price) < 0)) {
-      setError(ar ? 'السعر لازم يكون رقم صفر أو أكبر' : 'Price must be zero or more')
-      return
-    }
     setError('')
     setBusy(true)
     try {
@@ -241,7 +237,6 @@ export function ServicesCard() {
         desc: form.desc || '',
         desc_en: form.desc_en || '',
         icon: (form.icon || '').trim() || '🩺',
-        price: form.price === '' ? null : Number(form.price),
         duration: form.duration || '',
         soon: Boolean(form.soon),
         hidden: Boolean(form.hidden),

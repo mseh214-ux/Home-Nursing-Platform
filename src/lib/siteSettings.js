@@ -15,6 +15,8 @@ export const DEFAULT_CONFIG = {
     email: 'medcare048@gmail.com',
   },
   social: { facebook: '', instagram: '', tiktok: '' },
+  /* نسبة رسوم الطلب الطارئ، بتتظبط من قسم «الأسعار» في الإدارة */
+  urgent_fee_pct: 50,
   maintenance: { on: false, message: '' },
   booking: {
     work_days: '0,1,2,3,4,5,6',
@@ -38,6 +40,7 @@ function merge(raw) {
   return {
     contact: pick(DEFAULT_CONFIG.contact, raw.contact),
     social: pick(DEFAULT_CONFIG.social, raw.social),
+    urgent_fee_pct: Number(raw.urgent_fee_pct ?? DEFAULT_CONFIG.urgent_fee_pct) || 0,
     maintenance: pick(DEFAULT_CONFIG.maintenance, raw.maintenance),
     booking: pick(DEFAULT_CONFIG.booking, raw.booking),
   }

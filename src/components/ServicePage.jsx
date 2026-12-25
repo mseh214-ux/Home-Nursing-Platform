@@ -35,8 +35,9 @@ function ServicePage({ slug }) {
         { q: 'Can I change the time?', a: 'Yes, tell us at least 48 hours before the visit and we will reschedule.' },
       ]
 
-  /* on services with several shift lengths the visitor picks one and the price follows */
-  const [shiftKey, setShiftKey] = useState(null)
+  /* المدة المختارة: بتيجي من أسعار الخدمة في الإدارة (service_prices)، والسعر
+     بيتغير معاها على طول */
+  const [pickedDuration, setPickedDuration] = useState(null)
 
   /* the files stay in the session so the booking form keeps them */
   const [docs, setDocs] = useState(() => {
@@ -97,19 +98,18 @@ function ServicePage({ slug }) {
   const title = ar ? t(service.title) : service.titleEn || t(service.title)
   const others = services.filter((item) => item.id !== service.id)
 
-  const shiftOptions = service.shiftOptions || null
-  const activeShift = shiftOptions
-    ? shiftOptions.find((opt) => opt.key === shiftKey) || null
-    : null
-  /* السعر من الخدمة نفسها (services.price من محرر الخدمة في الإدارة).
-     أسعار المدد هتاخد مكانه لما تتسجل لكل مدة من الإدارة. */
-  const activePrice = service.priceFrom || null
+  /* أسعار الخدمة بتيجي من قسم «الأسعار» في الإدارة بس (service_prices).
+     مفيش أي سعر مكتوب في الكود. */
+  const priceRows = Array.isArray(service.prices) ? service.prices : []
+  const activeRow = priceRows.find((row) => row.duration === pickedDuration) || priceRows[0] || null
+  const activePrice = activeRow ? activeRow.price : null
+  const minPrice = priceRows.length ? Math.min(...priceRows.map((row) => row.price)) : null
 
   const book = () => {
     try {
       sessionStorage.setItem('medcare-pick-service', String(service.id))
-      if (activeShift) {
-        sessionStorage.setItem('medcare-pick-shift', ar ? activeShift.ar : activeShift.en)
+      if (activeRow) {
+        sessionStorage.setItem('medcare-pick-shift', activeRow.duration)
       } else {
         sessionStorage.removeItem('medcare-pick-shift')
       }
@@ -121,8 +121,8 @@ function ServicePage({ slug }) {
 
   const askOnWhatsApp = `https://wa.me/${waNumber(getSiteConfig())}?text=${encodeURIComponent(
     ar
-      ? `مرحبًا، عايز أعرف تفاصيل وسعر خدمة: ${title}${activeShift ? ` (${activeShift.ar})` : ''}`
-      : `Hello, I would like the details and price for: ${title}${activeShift ? ` (${activeShift.en})` : ''}`,
+      ? `مرحبًا، عايز أعرف تفاصيل وسعر خدمة: ${title}${activeRow ? ` (${activeRow.duration})` : ''}`
+      : `Hello, I would like the details and price for: ${title}${activeRow ? ` (${activeRow.duration})` : ''}`,
   )}`
 
   return (
@@ -165,24 +165,27 @@ function ServicePage({ slug }) {
 
             <div className="service-page-card">
               <span className="service-page-label">{ar ? 'المدة' : 'Duration'}</span>
-              {shiftOptions ? (
+              {priceRows.length > 1 ? (
                 <>
                   <p className="shift-hint">
                     {ar
-                      ? 'اختار الشيفت اللي يناسبك، والسعر النهائي بنأكده معاك قبل الزيارة.'
-                      : 'Pick the shift you need; we confirm the final price before the visit.'}
+                      ? 'اختار المدة اللي تناسبك، والسعر بيتحدد على طول.'
+                      : 'Pick the duration you need and the price follows.'}
                   </p>
-                  <div className="shift-choice" role="radiogroup" aria-label={ar ? 'مدة الشيفت' : 'Shift length'}>
-                    {shiftOptions.map((opt) => (
+                  <div className="shift-choice" role="radiogroup" aria-label={ar ? 'مدة الخدمة' : 'Duration'}>
+                    {priceRows.map((row) => (
                       <button
-                        key={opt.key}
+                        key={row.duration}
                         type="button"
                         role="radio"
-                        aria-checked={activeShift?.key === opt.key}
-                        className={activeShift?.key === opt.key ? 'shift-option selected' : 'shift-option'}
-                        onClick={() => setShiftKey(opt.key)}
+                        aria-checked={activeRow?.duration === row.duration}
+                        className={activeRow?.duration === row.duration ? 'shift-option selected' : 'shift-option'}
+                        onClick={() => setPickedDuration(row.duration)}
                       >
-                        {ar ? opt.ar : opt.en}
+                        {t(row.duration)}
+                        <small className="shift-option-price">
+                          {row.price} {ar ? 'ج.م' : 'EGP'}
+                        </small>
                       </button>
                     ))}
                   </div>
@@ -199,10 +202,17 @@ function ServicePage({ slug }) {
               {activePrice ? (
                 <>
                   <p className="service-page-price-value">
-                    <small>{ar ? 'يبدأ من' : 'from'}</small>
+                    {activePrice === minPrice && (
+                      <small>{ar ? 'يبدأ من' : 'from'}</small>
+                    )}
                     {activePrice || 0}
                     <small>{ar ? 'ج.م' : 'EGP'}</small>
                   </p>
+                  {activeRow && priceRows.length > 1 && (
+                    <p className="service-page-price-note">
+                      {ar ? `سعر مدة: ${t(activeRow.duration)}` : `Price for: ${t(activeRow.duration)}`}
+                    </p>
+                  )}
                   <p className="service-page-price-note">
                     {ar
                       ? 'المواصلات حسب المنطقة، والسعر النهائي بنأكده معاك قبل الزيارة.'

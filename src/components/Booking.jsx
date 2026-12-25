@@ -168,11 +168,7 @@ const nurseOptions = [
   const isShifts = serviceId === SHIFTS_SERVICE_ID
 
   useEffect(() => {
-    if (serviceId === SHIFTS_SERVICE_ID) {
-      setDuration(t('إقامة'))
-    } else {
-      setShift('')
-    }
+    if (serviceId !== SHIFTS_SERVICE_ID) setShift('')
   }, [serviceId, t])
 
   /* a refresh wipes the form, so the browser asks first when the form is dirty.
@@ -273,43 +269,37 @@ const nurseOptions = [
     }
   }
 
-  /* السعر بيجي من سعر الخدمة نفسه (اللي بيتعدّل من محرر الخدمة في الإدارة).
-     أسعار المدد هتتقرا من service_prices بس لما تكون متسجلة لكل مدة. */
   const pickedService = services.find((s) => s.id === serviceId) || null
   const isShiftService = serviceId === SHIFTS_SERVICE_ID
-  const codePrice = pickedService ? pickedService.priceFrom || null : null
 
-  /* أسعار المدد المتسجلة في الإدارة (لو موجودة) بتحكم سعر المدة المختارة */
-  const pricedDurations = (() => {
-    if (!pickedService) return null
-    const set = new Set(
-      priceRows
-        .filter((row) => row.service === pickedService.title && Number(row.price) > 0)
-        .map((row) => row.duration),
-    )
-    return set.size ? set : null
+  /* مصدر السعر الوحيد: جدول الأسعار في الإدارة (service_prices) للخدمة المختارة.
+     مفيش أي سعر مكتوب في الكود، وكل مدة ليها سعرها. */
+  const servicePriceRows = (() => {
+    if (!pickedService) return []
+    return priceRows
+      .filter((row) => row.service === pickedService.title && Number(row.price) > 0)
+      .map((row) => ({ duration: String(row.duration), price: Number(row.price) }))
   })()
+  const priceRowKey = servicePriceRows.map((row) => row.duration).join('|')
+  const activePriceRow =
+    servicePriceRows.find((row) => row.duration === duration) || servicePriceRows[0] || null
+  const priceNow = activePriceRow ? activePriceRow.price : null
   const visibleDurations = durationOptions
   const visibleShifts = shiftOptions
 
+  /* أول مدة مسعّرة هي الافتراضية، وأي اختيار مش مسعّر بيتشال */
   useEffect(() => {
-    if (!pricedDurations) return
-    if (durationOptions.some((o) => o.value === duration) && !visibleDurations.some((o) => o.value === duration)) {
-      setDuration(visibleDurations.length ? visibleDurations[0].value : duration)
+    if (!servicePriceRows.length) return
+    if (!servicePriceRows.some((row) => row.duration === duration)) {
+      setDuration(servicePriceRows[0].duration)
     }
-    if (shiftOptions.some((o) => o.value === shift) && !visibleShifts.some((o) => o.value === shift)) {
-      setShift(visibleShifts.length ? visibleShifts[0].value : shift)
-    }
-  }, [pricedDurations, duration, shift])
+    setShift('')
+  }, [serviceId, priceRowKey])
 
-  /* سعر الخدمة هو اللي بيتحسب. أسعار المدد (service_prices) مش بتتدخل لحد ما
-     تتسجل من الإدارة لكل مدة، وساعتها بنستخدمها بدل سعر الخدمة. */
-  const priceNow = codePrice
-
-  /* رسوم الطلب الطارئ: +٥٠٪ على سعر الخدمة لما العميل يختار «طارئ الآن» */
-  const URGENT_FEE_PCT = 0.5
+  /* رسوم الطلب الطارئ: النسبة من إعدادات الإدارة (urgent_fee_pct) */
+  const urgentPct = Number(siteConfig?.urgent_fee_pct ?? 50) || 0
   const urgentFee =
-    urgency === 'urgent' && priceNow ? Math.round(priceNow * URGENT_FEE_PCT) : 0
+    urgency === 'urgent' && priceNow ? Math.round((priceNow * urgentPct) / 100) : 0
   const totalNow = priceNow ? priceNow + urgentFee : null
 
   async function handleBooking(e) {
@@ -337,6 +327,9 @@ const nurseOptions = [
     const service = pickedService
       ? t(pickedService.title)
       : String(data.get('service') || '')
+    /* القاعدة بتطابق السعر باسم الخدمة العربي، فالاسم اللي بيتبعت ليها عربي
+       مهما كانت لغة الزائر */
+    const serviceKey = pickedService ? pickedService.title : service
     const durationValue = data.get('duration')
     const nurseChoice = data.get('nurse')
     const addressValue = data.get('address')
@@ -437,7 +430,7 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
       savedCode = await createBooking({
         name,
         phone,
-        service,
+        service: serviceKey,
         requestType: urgencyValue,
         duration: durationValue,
         nurse: nurseChoice,
@@ -760,19 +753,26 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
             </select>
           </div>
 
-          {visibleDurations.length > 0 && (
+          {(servicePriceRows.length > 0 || visibleDurations.length > 0) && (
           <div className="booking-field">
             <span
               className="booking-field-label"
               id="booking-duration-label"
-            >{t('مدة الخدمة')}</span>
+            >{servicePriceRows.length > 0 ? t('مدة الخدمة والسعر') : t('مدة الخدمة')}</span>
 
             <div
               className="nurse-choice duration-choice"
               role="radiogroup"
               aria-labelledby="booking-duration-label"
             >
-              {visibleDurations.map((option) => (
+              {(servicePriceRows.length > 0
+                ? servicePriceRows.map((row) => ({
+                    value: row.duration,
+                    label: t(row.duration),
+                    desc: `${row.price} ${t('ج.م')}`,
+                  }))
+                : visibleDurations
+              ).map((option) => (
                 <label
                   key={option.value}
                   className={
@@ -802,7 +802,7 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
           </div>
           )}
 
-          {isShifts ? (
+          {isShifts && servicePriceRows.length === 0 ? (
             <div className="booking-field">
               <span
                 className="booking-field-label"
@@ -1214,7 +1214,7 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
                       {priceNow} {t('ج.م')}
                     </span>
                     <span className="fee-plus">
-                      + {t('٥٠٪ رسوم طارئ')}
+                      + {`${urgentPct}%`} {t('رسوم طارئ')}
                     </span>
                     <span className="fee-eq">
                       = {totalNow} {t('ج.م')}

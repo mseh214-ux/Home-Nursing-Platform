@@ -53,7 +53,12 @@ export async function loadCatalog() {
         id: row.id,
         slug: row.slug,
         icon: row.icon || known.icon || '🩺',
-        priceFrom: row.price === null || row.price === undefined ? known.priceFrom : Number(row.price),
+        priceFrom: row.price === null || row.price === undefined ? null : Number(row.price),
+        /* أسعار المدد المسعّرة لكل خدمة: المصدر الوحيد للسعر هو جدول الأسعار
+           في الإدارة (service_prices)، مش الكود. */
+        prices: asList(row.prices)
+          .map((p) => ({ duration: String(p.duration || ''), price: Number(p.price) || 0 }))
+          .filter((p) => p.duration && p.price > 0),
         title: row.title || known.title,
         titleEn: row.title_en || known.titleEn || '',
         desc: row.desc || known.desc || '',
