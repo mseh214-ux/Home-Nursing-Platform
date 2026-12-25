@@ -8,8 +8,29 @@
 .admin-shell .admin-main {
   height: 100dvh;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  /* مفيش contain: عشان سحب الصفحة لتحت (pull-to-refresh) يفضل شغال */
+  overscroll-behavior-y: auto;
   scrollbar-gutter: stable;
+}
+
+/* مؤشر السحب للتحديث */
+.admin-shell .admin-pull {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: .74rem;
+  font-weight: 700;
+  transition: height .12s ease, opacity .12s ease;
+}
+
+.admin-shell .admin-pull-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--admin-accent);
 }
 
 .admin-shell .admin-bookings-page.is-empty {

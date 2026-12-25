@@ -767,6 +767,8 @@ function Admin() {
   const idsRef = useRef(new Set())
   const [, setFreshTick] = useState(0)
   const scrollHeightRef = useRef(0)
+  const [pull, setPull] = useState(0)
+  const [pullLoading, setPullLoading] = useState(false)
 
   const markFresh = useCallback((id) => {
     if (!id) return
@@ -949,6 +951,62 @@ function Admin() {
       supabase.removeChannel(channel)
     }
   }, [applyBookingRow, removeBookingRow, refreshBookingsQuietly])
+
+  /* سحب لتحت من منطقة المحتوى = تحديث الصفحة، والسايدبار بيفضل ثابت */
+  useEffect(() => {
+    const main = document.querySelector('.admin-main')
+    if (!main) return undefined
+
+    let startY = 0
+    let active = false
+    let dist = 0
+
+    const reset = () => {
+      active = false
+      dist = 0
+      setPull(0)
+    }
+
+    const onStart = (event) => {
+      if (main.scrollTop > 0 || event.touches.length !== 1 || pullLoading) return
+      startY = event.touches[0].clientY
+      active = true
+    }
+
+    const onMove = (event) => {
+      if (!active) return
+      dist = event.touches[0].clientY - startY
+      if (dist <= 0 || main.scrollTop > 0) {
+        reset()
+        return
+      }
+      setPull(Math.min(1, dist / 90))
+    }
+
+    const onEnd = () => {
+      if (!active) return
+      const ready = dist >= 80
+      active = false
+      setPull(0)
+      if (!ready) return
+      setPullLoading(true)
+      Promise.resolve(load()).finally(() => {
+        window.setTimeout(() => setPullLoading(false), 600)
+      })
+    }
+
+    main.addEventListener('touchstart', onStart, { passive: true })
+    main.addEventListener('touchmove', onMove, { passive: true })
+    main.addEventListener('touchend', onEnd, { passive: true })
+    main.addEventListener('touchcancel', reset, { passive: true })
+
+    return () => {
+      main.removeEventListener('touchstart', onStart)
+      main.removeEventListener('touchmove', onMove)
+      main.removeEventListener('touchend', onEnd)
+      main.removeEventListener('touchcancel', reset)
+    }
+  }, [load, pullLoading])
 
   /* مفيش قفزة سكرول: لو صف اتضاف أو اتشال واللي واقف مش في أول الصفحة،
      بنرجّع نفس المكان اللي كان فيه */
@@ -1639,6 +1697,14 @@ function Admin() {
       </nav>
 
       <div className="admin-main">
+        <div
+          className="admin-pull"
+          style={{ height: pullLoading ? 34 : Math.round(pull * 34), opacity: pullLoading ? 1 : pull }}
+          aria-hidden={!pullLoading && pull === 0}
+        >
+          <span className="admin-pull-dot" aria-hidden="true" />
+          {pullLoading ? t('بيحدّث...') : pull >= 0.9 ? t('سيب لتحديث') : t('اسحب لتحديث')}
+        </div>
         <header className="admin-head">
           <div className="admin-heading">
             <div className="admin-eyebrow"><span aria-hidden="true" />{t('إدارة ميدكير')}</div>
