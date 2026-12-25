@@ -169,17 +169,17 @@ export default function AdminAccounts() {
                     className={`acc-row ${row.status === 'stopped' ? 'acc-stopped' : ''}`}
                     onClick={() => open(row)}
                   >
-                    <td>
+                    <td data-label={t('الاسم')}>
                       <button type="button" className="acc-open">
                         {row.name || t('من غير اسم')}
                       </button>
                     </td>
-                    <td dir="ltr">{row.phone || '—'}</td>
-                    <td dir="ltr">{row.email || '—'}</td>
-                    <td>{dateText(row.created_at, lang)}</td>
-                    <td>{agoText(row.last_sign_in_at, t, lang)}</td>
-                    <td>{row.bookings || 0}</td>
-                    <td>
+                    <td dir="ltr" data-label={t('الموبايل')}>{row.phone || '—'}</td>
+                    <td dir="ltr" data-label={t('الإيميل')}>{row.email || '—'}</td>
+                    <td data-label={t('اتسجل')}>{dateText(row.created_at, lang)}</td>
+                    <td data-label={t('آخر دخول')}>{agoText(row.last_sign_in_at, t, lang)}</td>
+                    <td data-label={t('حجوزات')}>{row.bookings || 0}</td>
+                    <td data-label={t('الحالة')}>
                       <span className={`acc-chip ${row.status === 'stopped' ? 'stopped' : 'active'}`}>
                         {t(STATUS_LABEL[row.status] || row.status)}
                       </span>

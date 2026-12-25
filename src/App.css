@@ -14604,6 +14604,38 @@ html[data-fontsize='large'] .app footer {
   background: #fef2f2;
 }
 
+/* حسابات العملاء على الموبايل: كل حساب كارت بعناوين */
+@media (max-width: 700px) {
+  .admin-shell .acc-table,
+  .admin-shell .acc-table tbody { display: block; width: 100%; min-width: 0; }
+  .admin-shell .acc-table thead { display: none; }
+  .admin-shell .acc-table tbody tr {
+    display: block;
+    padding: 12px;
+    margin-bottom: 8px;
+    border: 1px solid var(--admin-border);
+    border-radius: 14px;
+    background: var(--card);
+  }
+  .admin-shell .acc-table td {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
+    align-items: start;
+    gap: 8px;
+    padding: 3px 0;
+    border: 0;
+    font-size: .84rem;
+  }
+  .admin-shell .acc-table td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: .72rem;
+    font-weight: 800;
+    padding-top: 2px;
+  }
+  .admin-shell .acc-table td > * { min-width: 0; overflow-wrap: anywhere; }
+}
+
 .acc-open {
   border: none;
   background: none;
