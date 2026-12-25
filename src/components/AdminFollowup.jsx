@@ -125,24 +125,18 @@ export default function AdminFollowup() {
                     <span>{b.scheduled_date || '—'}</span>
                     <span>{b.scheduled_time || ''}</span>
                   </span>
-                  <span className="fu-actions fu-split">
+                  <span className="fu-actions fu-btn-row">
                     <a
-                      className="fu-main"
+                      className="fu-btn"
                       href={confirmLink(b)}
                       target="_blank"
                       rel="noreferrer"
                       onClick={() => confirmBooking(b)}
                     >
-                      <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false">
-                        <path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
                       {t('تأكيد الحجز')}
                     </a>
-
-                    <span className="fu-side">
-                      <a href={remindLink(b)} target="_blank" rel="noreferrer">{t('تذكير')}</a>
-                      <a href={`https://wa.me/${waNumber(b.phone)}`} target="_blank" rel="noreferrer">{t('واتساب')}</a>
-                    </span>
+                    <a className="fu-btn" href={remindLink(b)} target="_blank" rel="noreferrer">{t('تذكير')}</a>
+                    <a className="fu-btn" href={`https://wa.me/${waNumber(b.phone)}`} target="_blank" rel="noreferrer">{t('واتساب')}</a>
                   </span>
                 </div>
               </li>

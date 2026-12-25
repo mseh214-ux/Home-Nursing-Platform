@@ -17615,74 +17615,39 @@ html[data-fontsize='large'] .app footer {
   }
 }
 
-/* أزرار المتابعة: التأكيد بارز، والتذكير والواتساب ثانويين في صندوق واحد */
-.fu-split {
+/* أزرار المتابعة: تلاتة أزرار نصية بنفس الوزن والحجم وبحدود خفيفة */
+.fu-btn-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
   max-width: 100%;
 }
 
-.fu-main {
+.fu-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 10px 16px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--teal-dark);
-  color: #fff;
-  font-family: inherit;
-  font-size: 0.84rem;
-  font-weight: 800;
-  text-decoration: none;
-  box-shadow: 0 6px 14px rgba(0, 114, 124, 0.22);
-  white-space: nowrap;
-}
-
-.fu-main svg {
-  flex: 0 0 auto;
-}
-
-.fu-side {
-  display: inline-flex;
-  align-items: center;
+  padding: 7px 13px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 11px;
   background: var(--card);
-  overflow: hidden;
-}
-
-.fu-side a {
-  display: inline-flex;
-  align-items: center;
-  padding: 8px 11px;
-  color: var(--muted);
-  font-size: 0.8rem;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.82rem;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
 }
 
-.fu-side a + a {
-  border-inline-start: 1px solid var(--line-soft);
-}
-
-.fu-side a:hover {
-  color: var(--accent);
-  background: var(--surface-4);
+.fu-btn:hover {
+  border-color: var(--teal);
+  color: var(--teal-dark);
 }
 
 @media (max-width: 420px) {
-  .fu-main {
-    padding: 9px 14px;
-    font-size: 0.8rem;
-  }
-
-  .fu-side a {
-    padding: 8px 10px;
-    font-size: 0.78rem;
+  .fu-btn {
+    padding: 7px 11px;
+    font-size: 0.79rem;
   }
 }
