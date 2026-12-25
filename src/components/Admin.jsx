@@ -1203,39 +1203,10 @@ function Admin() {
 
   /* أزرار التواصل مع العميل: نفس المجموعة بتتعرض في عمود جنب البيانات على
      الديسكتوب، وفي منطقة إجراءات تحت الكارت على الموبايل. */
+  /* أزرار واتساب / تأكيد الحجز / تذكير الموعد اتنقلت لصفحة المتابعة.
+     اللي فاضل هنا هو طلب التقييم بعد ما الخدمة تخلص. */
   const rowActions = (b) => (
     <>
-      <a
-        className="admin-wa"
-        href={`https://wa.me/${waNumber(b.phone)}`}
-        target="_blank"
-        rel="noreferrer"
-      >
-        واتساب
-      </a>
-
-      {canConfirm(b) && (
-        <>
-          <a
-            className="admin-wa admin-confirm-ask"
-            href={confirmLink(b)}
-            target="_blank"
-            rel="noreferrer"
-            onClick={() => confirmOnWhatsApp(b)}
-          >
-            {t('تأكيد الحجز')}
-          </a>
-          <a
-            className="admin-wa admin-remind-ask"
-            href={remindLink(b)}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {t('تذكير')}
-          </a>
-        </>
-      )}
-
       {b.status === 'done' && (
         <a
           className="admin-wa admin-review-ask"

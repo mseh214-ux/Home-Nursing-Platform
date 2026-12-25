@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
 import { adminFollowupsGet, adminFollowupMark, setFollowupAuto } from '../lib/followup'
-import { reviewAskLink } from '../lib/whatsapp'
+import { confirmLink, remindLink, reviewAskLink, waNumber } from '../lib/whatsapp'
+import { listBookings, setBookingStatus } from '../lib/bookings'
 
 /* متابعة بعد الزيارة: بعد ما الزيارة تخلص، العميل بيتبعت له سؤال «الزيارة كانت
    إزاي؟» وطلب تقييم. الإرسال اليدوي بضغطة، والإرسال التلقائي بيتقفل افتراضيًا
@@ -20,6 +21,7 @@ export default function AdminFollowup() {
   const { t, lang } = useLang()
   const ar = lang !== 'en'
   const [data, setData] = useState({ auto: false, rows: [], sent: [] })
+  const [bookings, setBookings] = useState([])
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState('')
   const [busy, setBusy] = useState('')
@@ -28,6 +30,14 @@ export default function AdminFollowup() {
     setLoading(true)
     setFailed('')
     try {
+      /* أزرار واتساب / تأكيد الحجز / تذكير الموعد بقت هنا بدل صفحة الحجوزات */
+      try {
+        const list = await listBookings()
+        setBookings(Array.isArray(list) ? list : [])
+      } catch (e) {
+        setBookings([])
+      }
+
       const next = await adminFollowupsGet()
       setData({
         auto: Boolean(next.auto),
@@ -74,8 +84,71 @@ export default function AdminFollowup() {
 
   const pending = useMemo(() => data.rows.length, [data.rows])
 
+  /* الحجوزات اللي لسه محتاجة تأكيد أو تذكير */
+  const openBookings = bookings.filter(
+    (b) => b.status !== 'done' && b.status !== 'cancelled',
+  )
+
+  async function confirmBooking(b) {
+    try {
+      await setBookingStatus(b.id, 'confirmed')
+      setBookings((prev) => prev.map((row) => (row.id === b.id ? { ...row, status: 'confirmed' } : row)))
+      toast(t('الحجز اتأكد'))
+    } catch (e) {
+      toast(String(e.message || e))
+    }
+  }
+
   return (
     <div className="mon-page">
+      <section className="settings-card">
+        <div className="mon-head">
+          <div>
+            <h2>{t('تأكيد وتذكير الحجوزات')}</h2>
+            <p className="mon-sub">{t('واتساب، تأكيد الحجز، وتذكير قبل الموعد.')}</p>
+          </div>
+        </div>
+
+        {openBookings.length === 0 ? (
+          <p className="mon-empty">{t('مفيش حجوزات مستنية تأكيد.')}</p>
+        ) : (
+          <ul className="mon-list">
+            {openBookings.map((b) => (
+              <li key={b.id} className="mon-row">
+                <div className="mon-row-head fu-row">
+                  <span className="mon-status reviewed" dir="ltr">{b.code}</span>
+                  <span className="mon-message" dir="auto">
+                    {b.name}
+                    {b.service ? ` · ${b.service}` : ''}
+                  </span>
+                  <span className="mon-meta">
+                    <span>{b.scheduled_date || '—'}</span>
+                    <span>{b.scheduled_time || ''}</span>
+                  </span>
+                  <span className="fu-actions">
+                    <a className="admin-wa" href={`https://wa.me/${waNumber(b.phone)}`} target="_blank" rel="noreferrer">
+                      {t('واتساب')}
+                    </a>
+                    <a
+                      className="admin-wa admin-confirm-ask"
+                      href={confirmLink(b)}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={() => confirmBooking(b)}
+                    >
+                      {t('تأكيد الحجز')}
+                    </a>
+                    <a className="admin-wa admin-remind-ask" href={remindLink(b)} target="_blank" rel="noreferrer">
+                      {t('تذكير')}
+                    </a>
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
       <section className="settings-card">
         <div className="mon-head">
           <div>
