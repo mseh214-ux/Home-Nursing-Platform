@@ -182,6 +182,7 @@ function Store() {
               <option value="price-asc">{ar ? 'السعر: الأقل أولًا' : 'Price: low to high'}</option>
               <option value="price-desc">{ar ? 'السعر: الأعلى أولًا' : 'Price: high to low'}</option>
             </select>
+            <div className="store-actions-row">
             <CartButton ar={ar} items={cartItems} />
             <button
               type="button"
@@ -193,6 +194,7 @@ function Store() {
               </svg>
               <span>{ar ? 'مساعد' : 'Help'}</span>
             </button>
+            </div>
           </div>
         </div>
 

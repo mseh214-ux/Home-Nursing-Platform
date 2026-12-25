@@ -68,6 +68,8 @@
   color: var(--ink);
 }
 
+.store-actions-row { display: inline-flex; align-items: center; gap: 8px; }
+
 .store-cart-btn {
   display: inline-flex;
   align-items: center;
@@ -537,6 +539,11 @@
   .store-add { text-align: center; }
   .store-price { font-size: 15px; }
   .store-cart-btn span { display: none; }
+  .store-cart-btn { padding: 0; width: 44px; height: 44px; justify-content: center; }
+  /* الفلاتر فوق في صف، والسلة والمساعد جنب بعض في صف تحتها */
+  .store-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+  .store-filters select { width: 100%; min-width: 0; }
+  .store-actions-row { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-start; }
   .store-line { grid-template-columns: 60px minmax(0, 1fr); }
   .store-line-media { width: 60px; height: 60px; }
   .store-line-total { grid-column: 2; justify-self: end; }
@@ -563,17 +570,22 @@
 .store-help {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   font: inherit;
   font-size: 14px;
-  padding: 10px 14px;
+  padding: 0;
+  width: 44px;
+  height: 44px;
   border-radius: 12px;
   border: 1px solid var(--teal-line);
   background: var(--teal-tint-soft);
   color: var(--teal-darker);
   cursor: pointer;
+  flex: none;
 }
-.store-help svg { width: 18px; height: 18px; }
+.store-help svg { width: 20px; height: 20px; }
+.store-help span { display: none; }
 
 /* على الموبايل في المتجر بنخفي الدايرة العايمة لأنها كانت بتغطي زرار الإضافة */
 @media (max-width: 560px) {
