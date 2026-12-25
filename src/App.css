@@ -6754,11 +6754,44 @@ a {
   }
 }
 
+.admin-filters-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.admin-filters-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.admin-filter-count {
+  margin-inline-start: 6px;
+  font-size: 0.78rem;
+  opacity: 0.75;
+}
+
+.admin-status-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.admin-status-cell select {
+  width: 100%;
+}
+
+.admin-status-cell .admin-del--row {
+  align-self: flex-start;
+}
+
 .admin-filters {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 14px;
 }
 
 .admin-filters button {

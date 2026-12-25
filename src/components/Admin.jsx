@@ -1246,6 +1246,10 @@ function Admin() {
   const term = search.trim().toLowerCase()
   const termDigits = term.replace(/\D/g, '')
 
+  /* عدد الحجوزات في كل حالة، عشان الفلتر يبان على طول */
+  const statusCount = (status) =>
+    (bookings || []).filter((b) => (status === 'all' ? true : b.status === status)).length
+
   const rows = bookings.filter((b) => {
     if (filter !== 'all' && b.status !== filter) return false
     if (!term) return true
@@ -1665,24 +1669,30 @@ function Admin() {
           )}
         </div>
 
-        <div className="admin-filters">
-          <button
-            type="button"
-            className={filter === 'all' ? 'active' : ''}
-            onClick={() => setFilter('all')}
-          >
-            {t('الكل')}
-          </button>
-          {STATUSES.map((status) => (
+        <div className="admin-filters-block">
+          <span className="admin-filters-label">{t('تصفية بالحالة')}</span>
+
+          <div className="admin-filters">
             <button
-              key={status}
               type="button"
-              className={filter === status ? 'active' : ''}
-              onClick={() => setFilter(status)}
+              className={filter === 'all' ? 'active' : ''}
+              onClick={() => setFilter('all')}
             >
-              {t(STATUS_LABEL[status])}
+              {t('الكل')}
+              <span className="admin-filter-count">{statusCount('all')}</span>
             </button>
-          ))}
+            {STATUSES.map((status) => (
+              <button
+                key={status}
+                type="button"
+                className={filter === status ? 'active' : ''}
+                onClick={() => setFilter(status)}
+              >
+                {t(STATUS_LABEL[status])}
+                <span className="admin-filter-count">{statusCount(status)}</span>
+              </button>
+            ))}
+          </div>
         </div>
 
             </div>
@@ -1787,26 +1797,29 @@ function Admin() {
                         <span className="urgent-flag">{t('طارئ')}</span>
                       )}
 
-                      <select
-                        value={b.status}
-                        disabled={savingId === b.id}
-                        onChange={(e) => changeStatus(b, e.target.value)}
-                      >
-                        {STATUSES.map((status) => (
-                          <option key={status} value={status}>
-                            {t(STATUS_LABEL[status])}
-                          </option>
-                        ))}
-                      </select>
+                      <div className="admin-status-cell">
+                        <select
+                          value={b.status}
+                          disabled={savingId === b.id}
+                          aria-label={t('حالة الحجز')}
+                          onChange={(e) => changeStatus(b, e.target.value)}
+                        >
+                          {STATUSES.map((status) => (
+                            <option key={status} value={status}>
+                              {t(STATUS_LABEL[status])}
+                            </option>
+                          ))}
+                        </select>
 
-                      <button
-                        type="button"
-                        className="admin-del"
-                        onClick={() => removeBooking(b)}
-                        disabled={savingId === b.id}
-                      >
-                        {t('حذف')}
-                      </button>
+                        <button
+                          type="button"
+                          className="admin-del admin-del--row"
+                          onClick={() => removeBooking(b)}
+                          disabled={savingId === b.id}
+                        >
+                          {t('حذف')}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
