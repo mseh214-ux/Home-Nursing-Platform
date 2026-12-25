@@ -96,11 +96,21 @@ function Select({
 
   useEffect(() => {
     if (!open) return undefined
+
+    const openedAt = Date.now()
+    const onScroll = (event) => {
+      /* التمرير جوه القايمة نفسها مش بيفتح/يقفل حاجة */
+      if (popRef.current && event.target instanceof Node && popRef.current.contains(event.target)) return
+      /* الصفحة اتحركت والقايمة مفتوحة: بنقفلها زي سلوك الموبايل الطبيعي */
+      if (Date.now() - openedAt < 180) return
+      setOpen(false)
+    }
     const onMove = () => measure()
-    window.addEventListener('scroll', onMove, true)
+
+    window.addEventListener('scroll', onScroll, true)
     window.addEventListener('resize', onMove)
     return () => {
-      window.removeEventListener('scroll', onMove, true)
+      window.removeEventListener('scroll', onScroll, true)
       window.removeEventListener('resize', onMove)
     }
   }, [open, list.length])

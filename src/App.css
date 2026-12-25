@@ -17323,6 +17323,9 @@ html[data-fontsize='large'] .app footer {
   width: max-content;
   max-width: min(360px, calc(100vw - 24px));
   overflow-y: auto;
+  /* التمرير جوه القايمة مبيوصلش للصفحة اللي ورا */
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
   padding: 6px;
   border: 1px solid var(--line);
