@@ -16,7 +16,7 @@ function Select({
 }) {
   const { t } = useLang()
   const [open, setOpen] = useState(false)
-  const [dropUp, setDropUp] = useState(false)
+  const [pos, setPos] = useState(null)
   const [active, setActive] = useState(-1)
   const boxRef = useRef(null)
   const btnRef = useRef(null)
@@ -60,15 +60,43 @@ function Select({
     setActive(index < 0 ? list.findIndex((option) => !option.disabled) : index)
   }, [open])
 
-  /* لو مفيش مكان تحت الزرار (زي كارت الحجز آخر الشاشة) القايمة بتفتح لفوق */
+  /* القايمة بتتحرك بـ position: fixed عشان تطلع بره حدود أي شيت فيه تمرير،
+     وبتفتح لفوق لو المساحة تحت الزرار مش كفاية. */
+  const measure = () => {
+    const el = btnRef.current
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    const needed = Math.min(420, list.length * 38 + 12)
+    const below = window.innerHeight - rect.bottom - 14
+    const above = rect.top - 14
+    const up = below < needed && above > below
+    const maxHeight = Math.max(150, Math.min(420, up ? above : below))
+    const rtl = getComputedStyle(el).direction === 'rtl'
+    setPos({
+      up,
+      top: Math.round(rect.bottom + 6),
+      bottom: Math.round(window.innerHeight - rect.top + 6),
+      left: Math.round(rect.left),
+      right: Math.round(window.innerWidth - rect.right),
+      width: Math.round(rect.width),
+      maxHeight: Math.round(maxHeight),
+      rtl,
+    })
+  }
+
   useLayoutEffect(() => {
-    if (!open) return
-    const box = btnRef.current?.getBoundingClientRect()
-    if (!box) return
-    const needed = Math.min(268, list.length * 44 + 12)
-    const below = window.innerHeight - box.bottom
-    const above = box.top
-    setDropUp(below < needed + 12 && above > below)
+    if (open) measure()
+  }, [open, list.length])
+
+  useEffect(() => {
+    if (!open) return undefined
+    const onMove = () => measure()
+    window.addEventListener('scroll', onMove, true)
+    window.addEventListener('resize', onMove)
+    return () => {
+      window.removeEventListener('scroll', onMove, true)
+      window.removeEventListener('resize', onMove)
+    }
   }, [open, list.length])
 
   const pick = (next) => {
@@ -129,8 +157,19 @@ function Select({
         </svg>
       </button>
 
-      {open && (
-        <div className={dropUp ? 'ui-select-pop is-up' : 'ui-select-pop'} role="listbox" aria-label={ariaLabel || placeholder} onKeyDown={onListKey}>
+      {open && pos && (
+        <div
+          className="ui-select-pop"
+          role="listbox"
+          style={{
+            top: pos.up ? 'auto' : pos.top,
+            bottom: pos.up ? pos.bottom : 'auto',
+            left: pos.rtl ? 'auto' : pos.left,
+            right: pos.rtl ? pos.right : 'auto',
+            minWidth: pos.width,
+            maxHeight: pos.maxHeight,
+          }} aria-label={ariaLabel || placeholder} onKeyDown={onListKey}
+        >
           {list.map((option, index) => {
             const chosen = option.value === value
             return (

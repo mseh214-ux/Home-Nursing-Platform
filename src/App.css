@@ -17231,16 +17231,12 @@ html[data-fontsize='large'] .app footer {
 }
 
 .ui-select-pop {
-  position: absolute;
-  z-index: 60;
-  inset-inline-start: 0;
-  inset-inline-end: auto;
+  position: fixed;
+  z-index: 120;
   width: max-content;
-  min-width: 100%;
-  max-width: min(340px, calc(100vw - 32px));
-  margin-top: 6px;
-  max-height: 268px;
+  max-width: min(360px, calc(100vw - 24px));
   overflow-y: auto;
+  scrollbar-width: thin;
   padding: 6px;
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -17257,7 +17253,7 @@ html[data-fontsize='large'] .app footer {
   justify-content: space-between;
   gap: 10px;
   width: 100%;
-  padding: 10px 11px;
+  padding: 8px 11px;
   border: 0;
   border-radius: 10px;
   background: transparent;
@@ -17280,14 +17276,6 @@ html[data-fontsize='large'] .app footer {
 
 .ui-select-option.is-on.is-active {
   background: var(--teal-tint);
-}
-
-.ui-select-pop.is-up {
-  margin-top: 0;
-  margin-bottom: 6px;
-  top: auto;
-  bottom: calc(100% + 0px);
-  box-shadow: 0 -14px 40px rgba(15, 39, 71, 0.18);
 }
 
 .ui-select-option.is-off {
