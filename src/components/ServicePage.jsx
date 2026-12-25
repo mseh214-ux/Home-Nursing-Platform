@@ -183,9 +183,6 @@ function ServicePage({ slug }) {
                         onClick={() => setPickedDuration(row.duration)}
                       >
                         {t(row.duration)}
-                        <small className="shift-option-price">
-                          {row.price} {ar ? 'ج.م' : 'EGP'}
-                        </small>
                       </button>
                     ))}
                   </div>

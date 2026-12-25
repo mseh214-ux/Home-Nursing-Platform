@@ -775,7 +775,6 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
                 ? servicePriceRows.map((row) => ({
                     value: row.duration,
                     label: t(row.duration),
-                    desc: `${row.price} ${t('ج.م')}`,
                   }))
                 : visibleDurations
               ).map((option) => (
