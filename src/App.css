@@ -6820,9 +6820,11 @@ a {
 .admin-filter-pop {
   position: absolute;
   z-index: 41;
-  inset-inline-start: 0;
+  inset-inline-start: auto;
+  left: 0;
   margin-top: 8px;
   min-width: 232px;
+  max-width: calc(100vw - 24px);
   padding: 8px;
   border: 1px solid var(--line);
   border-radius: 14px;
