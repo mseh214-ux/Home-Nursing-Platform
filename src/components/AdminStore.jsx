@@ -10,6 +10,7 @@ import {
   clearDemoProducts,
   deleteArea,
   hideProduct,
+  importProducts,
   money,
   ORDER_STATUSES,
   saveArea,
@@ -72,6 +73,10 @@ function AdminStore() {
   const [openOrder, setOpenOrder] = useState(null)
   const [areaForm, setAreaForm] = useState({ governorate: '', area: '', fee: '' })
   const [catForm, setCatForm] = useState({ name_ar: '', name_en: '' })
+  const [importText, setImportText] = useState('')
+  const [importCat, setImportCat] = useState('')
+  const [importing, setImporting] = useState(false)
+  const [importResult, setImportResult] = useState(null)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -219,6 +224,48 @@ function AdminStore() {
     } catch (e) {
       toast.error(ar ? 'مش قادر أضيف التصنيف' : 'Could not add the category', '')
     }
+  }
+
+  /* سطر واحد = منتج. لو السطر فيه عربي وإنجليزي مع بعض (زي «رول شاش Gauze roll»)
+     بينفصلوا؛ ولو فيه لغة واحدة بس بتتحفظ زي ما هي. */
+  function parseList(text) {
+    return String(text || '')
+      .split(/\r?\n/)
+      .map((line) => line.replace(/^\s*[-•*\d.\u0660-\u0669]+\s*/, '').trim())
+      .filter(Boolean)
+      .map((line) => {
+        const arabic = /[\u0600-\u06FF]/.test(line)
+        const latin = /[A-Za-z]/.test(line)
+        if (arabic && latin) {
+          const ar = line.replace(/[A-Za-z0-9()\-\/.,&+%'"\s]+$/, '').trim()
+          const en = line.replace(/^[\u0600-\u06FF\s]+/, '').trim()
+          return { name_ar: ar || line, name_en: en }
+        }
+        return arabic ? { name_ar: line, name_en: '' } : { name_ar: '', name_en: line }
+      })
+  }
+
+  async function runImport(event) {
+    event.preventDefault()
+    const items = parseList(importText)
+    if (!items.length) {
+      toast.error(ar ? 'الصق قائمة منتجات الأول' : 'Paste a product list first', '')
+      return
+    }
+    setImporting(true)
+    try {
+      const res = await importProducts({ category: importCat, items })
+      setImportResult(res)
+      toast.success(
+        ar ? 'خلصنا القائمة' : 'List processed',
+        ar ? `اتضاف ${res.added} · موجود بالفعل ${res.skipped}` : `${res.added} added · ${res.skipped} already there`
+      )
+      setProducts(await adminProducts())
+      if (res.added > 0) setImportText('')
+    } catch (e) {
+      toast.error(ar ? 'مش قادر أضيف القائمة' : 'Could not import the list', String((e && e.message) || ''))
+    }
+    setImporting(false)
   }
 
   async function saveSettings(next) {
@@ -505,6 +552,39 @@ function AdminStore() {
             <input type="text" value={catForm.name_ar} onChange={(e) => setCatForm({ ...catForm, name_ar: e.target.value })} placeholder={ar ? 'تصنيف جديد بالعربي' : 'New category (Arabic)'} />
             <input type="text" value={catForm.name_en} onChange={(e) => setCatForm({ ...catForm, name_en: e.target.value })} placeholder="New category (English)" dir="ltr" />
             <button type="submit" className="store-admin-ghost">{ar ? 'إضافة تصنيف' : 'Add category'}</button>
+          </form>
+
+          <form className="store-admin-import" onSubmit={runImport}>
+            <h4>{ar ? 'إضافة قائمة منتجات ملصوقة' : 'Add a pasted product list'}</h4>
+            <p className="store-admin-note">
+              {ar
+                ? 'سطر لكل منتج، عربي أو إنجليزي أو الاتنين مع بعض. اللي موجود بالفعل بيتخطى، والجديد بيتضاف غير مفعّل وبسعر صفر لحد ما تحدد السعر — وأي منتج موجود سعره وكميته وتعديلاته مش بتتغيّر.'
+                : 'One product per line, Arabic or English or both. Anything already in the store is skipped; new items are added inactive at zero price until you set one. Nothing existing is ever changed.'}
+            </p>
+            <div className="store-admin-import-row">
+              <select value={importCat} onChange={(e) => setImportCat(e.target.value)} aria-label={ar ? 'التصنيف' : 'Category'}>
+                <option value="">{ar ? 'بدون تصنيف' : 'No category'}</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.slug}>{ar ? c.name_ar : c.name_en || c.name_ar}</option>
+                ))}
+              </select>
+              <button type="submit" className="store-admin-primary" disabled={importing}>
+                {importing ? (ar ? 'بنضيف...' : 'Adding...') : (ar ? 'أضف الناقص' : 'Add what is missing')}
+              </button>
+            </div>
+            <textarea
+              rows={5}
+              value={importText}
+              onChange={(e) => setImportText(e.target.value)}
+              placeholder={ar ? 'رول شاش\nباندج ضاغط\nSuction catheter' : 'Gauze roll\nCompression bandage\nSuction catheter'}
+            />
+            {importResult && (
+              <p className="store-admin-note store-admin-import-out">
+                {ar
+                  ? `اتضاف ${importResult.added} منتج، و${importResult.skipped} كانوا موجودين بالفعل.`
+                  : `${importResult.added} added, ${importResult.skipped} already in the store.`}
+              </p>
+            )}
           </form>
 
           {products.length === 0 ? (

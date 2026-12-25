@@ -348,6 +348,15 @@ export async function deleteCategory(id) {
   if (error) throw error
 }
 
+/* إضافة قائمة منتجات ملصوقة: الدالة بتضيف الناقص بس، وما بتلمسش أي منتج
+   موجود (لا سعر ولا كمية ولا تعديل) */
+export async function importProducts({ category, items }) {
+  if (!supabase) throw new Error('store-unavailable')
+  const { data, error } = await supabase.rpc('admin_store_import', { p: { category: category || '', items } })
+  if (error) throw error
+  return data
+}
+
 export async function adminAreas() {
   if (!supabase) return []
   const { data, error } = await supabase.rpc('admin_store_areas')

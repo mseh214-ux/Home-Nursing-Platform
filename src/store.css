@@ -549,3 +549,9 @@
   .store-admin-table--areas .store-admin-table-row > span:nth-child(3) { display: inline; }
   .store-cart-head h1 { font-size: 20px; }
 }
+
+.store-admin-import { border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: grid; gap: 8px; }
+.store-admin-import h4 { margin: 0; font-size: 14px; color: var(--navy); }
+.store-admin-import-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.store-admin-import textarea { font: inherit; padding: 10px; border: 1px solid var(--line-strong); border-radius: 10px; resize: vertical; width: 100%; }
+.store-admin-import-out { color: var(--teal-darker); font-weight: 600; }
