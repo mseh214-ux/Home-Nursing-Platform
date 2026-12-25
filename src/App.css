@@ -17755,3 +17755,31 @@ html[data-fontsize='large'] .app footer {
     bottom: calc(80px + env(safe-area-inset-bottom));
   }
 }
+
+/* البانل على جهة بداية القراءة: يمين في العربي وشمال في الإنجليزي */
+.chat-panel {
+  inset-inline-start: 20px;
+  inset-inline-end: auto;
+}
+
+@media (max-width: 850px) {
+  .chat-panel {
+    inset-inline-start: 14px;
+    inset-inline-end: auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .chat-panel {
+    inset-inline: 12px;
+  }
+}
+
+/* نص الخانة وزرار الإرسال على جهة بداية السطر */
+.chat-input {
+  text-align: start;
+}
+
+.chat-input::placeholder {
+  text-align: start;
+}
