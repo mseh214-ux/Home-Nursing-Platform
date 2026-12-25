@@ -155,3 +155,25 @@ export async function deleteAccount() {
   if (error) throw error
   await supabase.auth.signOut()
 }
+
+/* «نسيت كلمة السر»: Supabase بيبعت لينك، واللينك بيرجع على /reset-password
+   وجواه التوكن اللي بيفتح جلسة استرجاع */
+export async function requestPasswordReset(email) {
+  if (!supabase) throw new Error('auth-not-configured')
+  const redirectTo = `${window.location.origin}/reset-password`
+  const { error } = await supabase.auth.resetPasswordForEmail(String(email).trim(), { redirectTo })
+  if (error) throw error
+}
+
+export async function setNewPassword(password) {
+  if (!supabase) throw new Error('auth-not-configured')
+  const { data, error } = await supabase.auth.updateUser({ password })
+  if (error) throw error
+  return data
+}
+
+export async function recoverySession() {
+  if (!supabase) return null
+  const { data } = await supabase.auth.getSession()
+  return data?.session || null
+}
