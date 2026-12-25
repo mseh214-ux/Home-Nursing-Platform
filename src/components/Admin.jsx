@@ -1379,28 +1379,7 @@ function Admin() {
   })
   const newCount = bookings.filter((b) => b.status === 'received').length
 
-  /* الصفحة الفاضية بتقعد في الشاشة من غير تمرير */
-  useEffect(() => {
-    if (section !== 'bookings' || loadingList || rows.length > 0) return undefined
 
-    const fit = () => {
-      const main = document.querySelector('.admin-main')
-      const page = document.querySelector('.admin-bookings-page')
-      if (!main || !page) return
-      page.style.minHeight = '0px'
-      const extra = main.scrollHeight - page.scrollHeight
-      const nav = window.matchMedia('(max-width: 860px)').matches ? 78 : 0
-      page.style.minHeight = `${Math.max(200, window.innerHeight - extra - nav)}px`
-    }
-
-    fit()
-    window.addEventListener('resize', fit)
-    return () => {
-      window.removeEventListener('resize', fit)
-      const page = document.querySelector('.admin-bookings-page')
-      if (page) page.style.minHeight = ''
-    }
-  }, [section, loadingList, rows.length])
 
   /* bookings nobody has confirmed yet: the admin sends the ready WhatsApp
      message for them, one tap each, oldest first */
@@ -1580,6 +1559,29 @@ function Admin() {
   }
 
   const section = adminSection(path)
+
+  /* الصفحة الفاضية بتقعد في الشاشة من غير تمرير */
+  useEffect(() => {
+    if (section !== 'bookings' || loadingList || rows.length > 0) return undefined
+
+    const fit = () => {
+      const main = document.querySelector('.admin-main')
+      const page = document.querySelector('.admin-bookings-page')
+      if (!main || !page) return
+      page.style.minHeight = '0px'
+      const extra = main.scrollHeight - page.scrollHeight
+      const nav = window.matchMedia('(max-width: 860px)').matches ? 78 : 0
+      page.style.minHeight = `${Math.max(200, window.innerHeight - extra - nav)}px`
+    }
+
+    fit()
+    window.addEventListener('resize', fit)
+    return () => {
+      window.removeEventListener('resize', fit)
+      const page = document.querySelector('.admin-bookings-page')
+      if (page) page.style.minHeight = ''
+    }
+  }, [section, loadingList, rows.length])
   const current = ADMIN_SECTIONS.find((item) => item.key === section) || ADMIN_SECTIONS[0]
 
   const titles = {
