@@ -6,18 +6,27 @@ const MODELS = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-2.5
 
 const WHATSAPP = '201021323348'
 
-function serviceLines() {
+function serviceLines(lang) {
+  const en = lang === 'en'
   return services
     .filter((s) => !s.soon)
-    .map((s) => `- ${s.title}: ${s.desc} (المدة: ${s.duration.ar})`)
+    .map((s) =>
+      en
+        ? `- ${s.titleEn || s.title}: ${s.descEn || s.desc} (duration: ${s.duration.en || s.duration.ar})`
+        : `- ${s.title}: ${s.desc} (المدة: ${s.duration.ar})`
+    )
     .join('\n')
 }
 
-function systemPrompt() {
+function systemPrompt(lang) {
+  const languageRule =
+    lang === 'en'
+      ? '\n\nمهم: الزائر فاتح النسخة الإنجليزية من الموقع، فلازم ترد بالإنجليزي دايماً، حتى لو الرسالة اللي وصلتك بالعربي.'
+      : ''
   return `انت "مساعد ميدكير"، مساعد موقع ميدكير للتمريض المنزلي في مصر. بتكلم الزوار بالعامية المصرية البسيطة، وبالإنجليزي لو الزائر كتب إنجليزي.
 
 الخدمات المتاحة:
-${serviceLines()}
+${serviceLines(lang)}
 
 حقائق ثابتة:
 - الحجز من صفحة /booking: الاسم، رقم الموبايل، عمر المريض، الخدمة، المدة، نوع الممرض، العنوان، وموعد (طارئ الآن أو موعد مسبق).
@@ -41,7 +50,7 @@ ${serviceLines()}
 - متكلمش عن نفسك كـ"ذكاء اصطناعي" ولا تشرح إزاي شغال.
 - لو الزائر سلّم أو قال كلام عام (زي "عامل إيه" أو "صباح الخير")، رد بتحية قصيرة ودودة واسأله نقدر نساعده في إيه، ولو مناسب اذكر إننا تمريض منزلي.
 - لو سأل عن حاجة ملهاش علاقة بخدماتنا، اعتذر بجملة قصيرة ووجّهه لخدماتنا أو للواتساب.
-- متكررش الترحيب الطويل في كل رسالة، ومتسألش عن بيانات شخصية.`
+- متكررش الترحيب الطويل في كل رسالة، ومتسألش عن بيانات شخصية.${languageRule}`
 }
 
 /* Only a fixed topic label ever reaches Google. Visitor text, names, phone
@@ -60,7 +69,41 @@ const TOPICS = [
   'الخصوصية',
 ]
 
-function topicPrompt(topic) {
+const EN_TOPICS = {
+  Services: 'الخدمات',
+  'How do I book?': 'إزاي أحجز',
+  'Service duration': 'مدة الخدمة',
+  'Shift care': 'الشيفتات',
+  'Track request': 'متابعة الطلب',
+  Prices: 'الأسعار',
+  Contact: 'التواصل',
+  Reviews: 'التقييمات',
+  'Patient rights': 'حقوق المريض',
+  Privacy: 'الخصوصية',
+}
+
+const EN_FACTS = {
+  الخدمات: () => `Available services:\n${serviceLines('en')}`,
+  'إزاي أحجز':
+    'Booking is from the /booking page: name, mobile number, service, duration, nurse gender, address, and a time (now or scheduled). After sending you get a booking code to follow the request on /track.',
+  'مدة الخدمة':
+    'A visit runs from one to six hours depending on the service. Shifts run from 8 to 24 hours, or a monthly arrangement.',
+  الشيفتات:
+    'Shifts and continuous care: a nurse stays with the patient from 8 to 24 hours, or a monthly arrangement. Book from /booking and choose the shift length.',
+  'متابعة الطلب': 'Track the request from /track with the booking code you got after sending it.',
+  الأسعار:
+    'Starting prices are shown on each service page. The final price is confirmed with the patient before the visit depending on duration and area, and nothing is charged without their approval.',
+  التواصل: `WhatsApp or phone: ${WHATSAPP}.`,
+  التقييمات:
+    'Customer reviews are on the /review page, and any customer can rate the service after it is done.',
+  'حقوق المريض':
+    'Patient rights and duties and the care policy are on the /rights page, which also has the complaints and suggestions form.',
+  الخصوصية: 'The privacy policy is on the /privacy page.',
+}
+
+function topicPrompt(topic, lang) {
+  if (lang === 'en') return EN_FACTS[topic] ? EN_FACTS[topic]() : ''
+
   const facts = {
     الخدمات: `الخدمات المتاحة:\n${serviceLines()}`,
     'إزاي أحجز': 'الحجز من صفحة /booking: الاسم، الموبايل، الخدمة، المدة، نوع الممرض، العنوان، وموعد (طارئ الآن أو موعد مسبق). بعد الإرسال بيوصلك كود حجز تتابع بيه الطلب من /track.',
@@ -115,8 +158,10 @@ export default async function handler(req, res) {
         .filter((m) => m.text)
     : []
 
-  const topic = String(body.topic || '').trim()
-  if (!messages.length && !TOPICS.includes(topic)) {
+  const lang = body.lang === 'en' ? 'en' : 'ar'
+  const rawTopic = String(body.topic || '').trim()
+  const topic = TOPICS.includes(rawTopic) ? rawTopic : EN_TOPICS[rawTopic] || ''
+  if (!messages.length && !topic) {
     res.status(400).json({ error: 'unknown-topic' })
     return
   }
@@ -128,14 +173,17 @@ export default async function handler(req, res) {
           role: 'user',
           parts: [
             {
-              text: `اكتب رد قصير (سطرين لتلاتة) بالعامية المصرية عن الموضوع ده، من الحقائق دي بس:\n${topicPrompt(topic)}`,
+              text:
+                lang === 'en'
+                  ? `Write a short reply (two to three lines) in English about this topic, using only these facts:\n${topicPrompt(topic, 'en')}`
+                  : `اكتب رد قصير (سطرين لتلاتة) بالعامية المصرية عن الموضوع ده، من الحقائق دي بس:\n${topicPrompt(topic, 'ar')}`,
             },
           ],
         },
       ]
 
   const payload = {
-    systemInstruction: { parts: [{ text: systemPrompt() }] },
+    systemInstruction: { parts: [{ text: systemPrompt(lang) }] },
     contents,
     generationConfig: {
       temperature: 0.35,
@@ -184,7 +232,7 @@ export default async function handler(req, res) {
         continue
       }
 
-      res.status(200).json({ text, topic: topic || null })
+      res.status(200).json({ text, topic: topic || null, lang })
       return
     } catch (e) {
       lastError = 'ai-network'

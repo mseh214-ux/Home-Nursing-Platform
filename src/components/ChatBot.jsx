@@ -465,10 +465,11 @@ const TOPIC_MAP = {
   'Track request': 'متابعة الطلب',
   Prices: 'الأسعار',
   Contact: 'التواصل',
+  Reviews: 'التقييمات',
 }
 
 /* the visitor's own words, answered by the model from the site's facts */
-async function askChat(history) {
+async function askChat(history, lang) {
   try {
     const controller = new AbortController()
     const timer = window.setTimeout(() => controller.abort(), 20000)
@@ -476,7 +477,7 @@ async function askChat(history) {
     const res = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages: history }),
+      body: JSON.stringify({ messages: history, lang }),
       signal: controller.signal,
     })
 
@@ -493,7 +494,7 @@ async function askChat(history) {
   }
 }
 
-async function askTopic(topic) {
+async function askTopic(topic, lang) {
   try {
     const controller = new AbortController()
     const timer = window.setTimeout(() => controller.abort(), 14000)
@@ -501,7 +502,7 @@ async function askTopic(topic) {
     const res = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ topic }),
+      body: JSON.stringify({ topic, lang }),
       signal: controller.signal,
     })
 
@@ -631,7 +632,7 @@ function ChatBot() {
       .map((m) => ({ role: m.from === 'bot' ? 'model' : 'user', text: m.text }))
       .concat([{ role: 'user', text }])
 
-    askChat(history).then((answer) => {
+    askChat(history, replyLang(text)).then((answer) => {
       setTyping(false)
 
       if (answer) {
@@ -656,7 +657,7 @@ function ChatBot() {
 
     const scripted = buildReply(key, replyLang(topic))
 
-    askTopic(key).then((answer) => {
+    askTopic(key, replyLang(topic)).then((answer) => {
       setTyping(false)
       setMessages((prev) => [
         ...prev,
