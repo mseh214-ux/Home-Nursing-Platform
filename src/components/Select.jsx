@@ -35,7 +35,9 @@ function Select({
           disabled: Boolean(child.props?.disabled),
         }))
 
-  const current = list.find((option) => option.value === value) || null
+  /* القيم ممكن تيجي رقم من <option> ونص من الحالة، فالمقارنة بالنص */
+  const same = (a, b) => String(a ?? '') === String(b ?? '')
+  const current = list.find((option) => same(option.value, value)) || null
 
   useEffect(() => {
     if (!open) return undefined
@@ -60,7 +62,7 @@ function Select({
 
   useEffect(() => {
     if (!open) return
-    const index = list.findIndex((option) => option.value === value && !option.disabled)
+    const index = list.findIndex((option) => same(option.value, value) && !option.disabled)
     setActive(index < 0 ? list.findIndex((option) => !option.disabled) : index)
   }, [open])
 

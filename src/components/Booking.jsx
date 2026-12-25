@@ -769,7 +769,7 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
               <option value="" disabled>{t('اختر الخدمة المطلوبة')}</option>
 
               {services.filter((service) => !isSoonService(service)).map((service) => (
-                <option key={service.id} value={service.id}>
+                <option key={service.id} value={String(service.id)}>
                   {lang === 'ar' ? t(service.title) : service.titleEn || t(service.title)}
                 </option>
               ))}
