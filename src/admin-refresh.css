@@ -255,8 +255,9 @@
   .admin-shell .admin-bookings-table td.admin-cell-code { align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 6px; margin-bottom: 3px; border-bottom: 1px solid var(--line-soft); }
   .admin-shell .admin-bookings-table td.admin-cell-code::before { display: none; }
   .admin-shell .admin-bookings-table td.admin-cell-code .admin-detail { margin-inline-start: auto; }
-  .admin-shell .admin-bookings-table td.admin-cell-client { flex-direction: column; align-items: flex-start; gap: 3px; }
-  .admin-shell .admin-bookings-table td.admin-cell-client::before { flex: none; }
+  .admin-shell .admin-bookings-table td.admin-cell-client { flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+  .admin-shell .admin-bookings-table td.admin-cell-client::before { flex: 0 0 100%; }
+  .admin-shell .admin-bookings-table td.admin-cell-client strong { flex: 0 0 100%; }
   .admin-shell .admin-bookings-table td.admin-cell-status { align-items: center; gap: 8px; padding-top: 7px; margin-top: 3px; border-top: 1px solid var(--line-soft); }
   .admin-shell .admin-bookings-table td.admin-cell-status::before { flex: 0 0 auto; }
   .admin-shell .admin-bookings-table .admin-status-cell { flex-direction: row; align-items: center; gap: 8px; width: 100%; }
