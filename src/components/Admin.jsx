@@ -259,6 +259,9 @@ function BookingDetail({ booking, onClose, onNotesSaved, onConfirm }) {
             {(booking.patient_age || booking.patient_age === 0) && (
               <div><dt>{t('العمر')}</dt><dd>{`${booking.patient_age} ${t('سنة')}`}</dd></div>
             )}
+            {booking.patient_gender && (
+              <div><dt>{t('النوع')}</dt><dd>{booking.patient_gender === 'female' ? t('أنثى') : t('ذكر')}</dd></div>
+            )}
             <div><dt>{t('الهاتف')}</dt><dd dir="ltr">{booking.phone}</dd></div>
             {booking.address && <div><dt>{t('العنوان')}</dt><dd>{booking.address}</dd></div>}
             <div><dt>{t('الخدمة')}</dt><dd>{serviceLabel(booking.service, t)}</dd></div>
@@ -1814,6 +1817,9 @@ function Admin() {
                 <div className="ab-row"><dt>{t('الاسم')}</dt><dd>{b.name}</dd></div>
                 {(b.patient_age || b.patient_age === 0) && (
                   <div className="ab-row"><dt>{t('العمر')}</dt><dd>{`${b.patient_age} ${t('سنة')}`}</dd></div>
+                )}
+                {b.patient_gender && (
+                  <div className="ab-row"><dt>{t('النوع')}</dt><dd>{b.patient_gender === 'female' ? t('أنثى') : t('ذكر')}</dd></div>
                 )}
                 <div className="ab-row"><dt>{t('الهاتف')}</dt><dd><span dir="ltr">{b.phone}</span></dd></div>
                 <div className="ab-row"><dt>{t('الخدمة')}</dt><dd>{serviceLabel(b.service, t)}</dd></div>

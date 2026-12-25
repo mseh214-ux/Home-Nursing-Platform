@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useLang } from '../i18n'
 import { useServices, getServices } from '../data/catalog'
 import { useSiteConfig } from '../lib/siteSettings'
-import { createAdminBooking, setBookingAge } from '../lib/bookings'
+import { createAdminBooking, setBookingAge, setBookingGender } from '../lib/bookings'
 import { confirmLink } from '../lib/whatsapp'
 import { toast } from '../lib/toast'
 import { useScrollLock } from '../lib/scrollLock'
@@ -46,6 +46,7 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
     name: '',
     phone: '',
     age: '',
+    gender: '',
     service: '',
     duration: '',
     requestType: '',
@@ -204,11 +205,20 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
         }
       }
 
+      if (form.gender) {
+        try {
+          await setBookingGender(result.code, form.gender)
+        } catch (e) {
+          /* الحجز اتسجل بالفعل — النوع لوحده اللي ماسجّلش */
+        }
+      }
+
       const row = {
         code: result.code,
         name: form.name,
         phone: form.phone,
         patient_age: form.age ? Number(form.age) : null,
+        patient_gender: form.gender || null,
         request_type: form.requestType,
         service: form.service,
         duration: form.duration,
@@ -315,6 +325,20 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
               max="120"
             />
           </label>
+
+          <div className="nb-row">
+            <span className="nb-row-label">{t('النوع')}</span>
+            <Select
+              value={form.gender}
+              onChange={(next) => set('gender', next)}
+              placeholder={t('اختار النوع')}
+              ariaLabel={t('النوع')}
+              options={[
+                { value: 'male', label: t('ذكر') },
+                { value: 'female', label: t('أنثى') },
+              ]}
+            />
+          </div>
 
           <div className="nb-row">
             <span className="nb-row-label">{t('الخدمة')}</span>

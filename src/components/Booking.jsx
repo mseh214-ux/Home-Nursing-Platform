@@ -4,7 +4,7 @@ import LocationPicker from './LocationPicker'
 import logo from '../assets/logo-medcare-light.webp'
 import { useLang } from '../i18n'
 import { toast } from '../lib/toast'
-import { createBooking, setBookingAge, setBookingRequestedNurse, trackUrl } from '../lib/bookings'
+import { createBooking, setBookingAge, setBookingGender, setBookingRequestedNurse, trackUrl } from '../lib/bookings'
 import { takeBookingPick } from '../lib/bookingPick'
 import { saveLastRequest } from '../lib/lastRequest'
 import { enablePatientPush, pushSupported } from '../lib/push'
@@ -39,6 +39,7 @@ function Booking() {
   const [dateValue, setDateValue] = useState('')
   const [dayInfo, setDayInfo] = useState(null)
   const [priceRows, setPriceRows] = useState([])
+  const [gender, setGender] = useState('')
   const [promo, setPromo] = useState('')
   const [promoInfo, setPromoInfo] = useState(null)
   const [promoBusy, setPromoBusy] = useState(false)
@@ -453,6 +454,7 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
       /* the age lives in its own column, so it is written once the booking
          exists; an older database without the column simply ignores it */
       if (savedCode) await setBookingAge(savedCode, patientAge)
+      if (savedCode) await setBookingGender(savedCode, gender)
       if (savedCode && wantedMember) {
         await setBookingRequestedNurse(savedCode, wantedMember.id, wantedMember.name)
       }
@@ -734,6 +736,25 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
               placeholder={t('مثال: 45')}
               required
             />
+          </div>
+
+          <div className="booking-field">
+            <span className="booking-field-label" id="booking-gender-label">{t('النوع')}</span>
+
+            <div className="nurse-choice duration-choice" role="radiogroup" aria-labelledby="booking-gender-label">
+              {[{ value: 'male', label: t('ذكر') }, { value: 'female', label: t('أنثى') }].map((option) => (
+                <label key={option.value} className={gender === option.value ? 'nurse-option selected' : 'nurse-option'}>
+                  <input
+                    type="radio"
+                    name="patient_gender"
+                    value={option.value}
+                    checked={gender === option.value}
+                    onChange={() => setGender(option.value)}
+                  />
+                  <span className="nurse-option-text">{option.label}</span>
+                </label>
+              ))}
+            </div>
           </div>
 
           <div className="booking-field">
