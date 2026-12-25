@@ -1,4 +1,5 @@
 import { Children, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useLang } from '../i18n'
 
 /* قايمة منسدلة بشكل الموقع بدل select الأصلي: خلفية بيضا، حدود ناعمة،
@@ -20,6 +21,7 @@ function Select({
   const [active, setActive] = useState(-1)
   const boxRef = useRef(null)
   const btnRef = useRef(null)
+  const popRef = useRef(null)
 
   /* ممكن تتمرر الخيارات كـ options، أو تتكتب جوه كـ <option> زي الـ select
      الأصلي بالظبط — الشكل واحد في الحالتين. */
@@ -38,7 +40,9 @@ function Select({
   useEffect(() => {
     if (!open) return undefined
     const onDown = (event) => {
-      if (boxRef.current && !boxRef.current.contains(event.target)) setOpen(false)
+      if (boxRef.current?.contains(event.target)) return
+      if (popRef.current?.contains(event.target)) return
+      setOpen(false)
     }
     const onKey = (event) => {
       if (event.key === 'Escape') {
@@ -157,8 +161,9 @@ function Select({
         </svg>
       </button>
 
-      {open && pos && (
+      {open && pos && createPortal(
         <div
+          ref={popRef}
           className="ui-select-pop"
           role="listbox"
           style={{
@@ -196,8 +201,7 @@ function Select({
 
           {list.length === 0 && <p className="ui-select-empty">{t('مفيش اختيارات')}</p>}
         </div>
-      )}
-    </div>
+      , document.body)}    </div>
   )
 }
 
