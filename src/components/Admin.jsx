@@ -1716,7 +1716,7 @@ function Admin() {
               <tbody role="rowgroup">
                 {rows.map((b) => (
                   <tr role="row" key={b.id} className={isUrgent(b) ? 'urgent-row' : ''} data-status={b.status}>
-                    <td role="cell" data-label={t('الكود')}>
+                    <td role="cell" className="admin-cell-code" data-label={t('الكود')}>
                       <a href={`/track?code=${b.code}`} target="_blank" rel="noreferrer" dir="ltr">
                         {b.code}
                       </a>
@@ -1730,7 +1730,7 @@ function Admin() {
                         {t('تفاصيل')}
                       </button>
                     </td>
-                    <td role="cell" data-label={t('العميل')}>
+                    <td role="cell" className="admin-cell-client" data-label={t('العميل')}>
                       <strong>{b.name}</strong>
                       <a href={`tel:${b.phone}`} dir="ltr">{b.phone}</a>
                       <a
@@ -1775,7 +1775,7 @@ function Admin() {
                         </a>
                       )}
                     </td>
-                    <td role="cell" data-label={t('الخدمة')}>
+                    <td role="cell" className="admin-cell-service" data-label={t('الخدمة')}>
                       {serviceLabel(b.service, t)}
                       <small>
                         {b.duration || '-'} · {b.nurse || '-'}
@@ -1788,11 +1788,11 @@ function Admin() {
                             : t('طارئ الآن')}
                       </small>
                     </td>
-                    <td role="cell" data-label={t('الموعد')}><span dir="ltr">
+                    <td role="cell" className="admin-cell-when" data-empty={b.scheduled_date ? undefined : 'true'} data-label={t('الموعد')}><span dir="ltr">
                       {b.scheduled_date ? `${b.scheduled_date} ${b.scheduled_time || ''}` : '—'}</span>
                     </td>
-                    <td role="cell" className="admin-address" data-label={t('العنوان')}>{b.address || '-'}</td>
-                    <td role="cell" data-label={t('الحالة')}>
+                    <td role="cell" className="admin-address admin-cell-address" data-empty={b.address ? undefined : 'true'} data-label={t('العنوان')}>{b.address || '-'}</td>
+                    <td role="cell" className="admin-cell-status" data-label={t('الحالة')}>
                       {isUrgent(b) && (
                         <span className="urgent-flag">{t('طارئ')}</span>
                       )}

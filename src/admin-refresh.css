@@ -248,10 +248,20 @@
   .admin-shell .admin-bookings-page .admin-table-wrap { background: transparent; border: 0; border-radius: 0; overflow: visible; box-shadow: none; }
   .admin-shell .admin-bookings-table, .admin-shell .admin-bookings-table tbody { display: block; width: 100%; min-width: 0; }
   .admin-shell .admin-bookings-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .admin-shell .admin-bookings-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; padding: 3px 12px; margin-bottom: 9px; background: var(--card); border: 1px solid var(--admin-border); border-radius: 14px; box-shadow: var(--admin-shadow); }
-  .admin-shell .admin-bookings-table td, .admin-shell .admin-bookings-table tr:last-child td { min-width: 0; padding: 8px 0; border: 0; border-bottom: 1px solid var(--line-soft); overflow-wrap: anywhere; font-size: .82rem; }
-  .admin-shell .admin-bookings-table td:nth-last-child(-n+2), .admin-shell .admin-bookings-table tr:last-child td:nth-last-child(-n+2) { border-bottom: 0; }
-  .admin-shell .admin-bookings-table td::before { content: attr(data-label); display: block; margin-bottom: 2px; color: var(--muted); font-size: .7rem; font-weight: 800; }
+  .admin-shell .admin-bookings-table tr { display: flex; flex-direction: column; gap: 5px; padding: 10px 12px; margin-bottom: 8px; background: var(--card); border: 1px solid var(--admin-border); border-radius: 14px; box-shadow: var(--admin-shadow); }
+  .admin-shell .admin-bookings-table td, .admin-shell .admin-bookings-table tr:last-child td { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; font-size: .82rem; }
+  .admin-shell .admin-bookings-table td[data-empty='true'] { display: none; }
+  .admin-shell .admin-bookings-table td::before { content: attr(data-label); flex: 0 0 58px; margin: 0; color: var(--muted); font-size: .7rem; font-weight: 800; }
+  .admin-shell .admin-bookings-table td.admin-cell-code { align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 6px; margin-bottom: 3px; border-bottom: 1px solid var(--line-soft); }
+  .admin-shell .admin-bookings-table td.admin-cell-code::before { display: none; }
+  .admin-shell .admin-bookings-table td.admin-cell-code .admin-detail { margin-inline-start: auto; }
+  .admin-shell .admin-bookings-table td.admin-cell-client { flex-direction: column; align-items: flex-start; gap: 3px; }
+  .admin-shell .admin-bookings-table td.admin-cell-client::before { flex: none; }
+  .admin-shell .admin-bookings-table td.admin-cell-status { align-items: center; gap: 8px; padding-top: 7px; margin-top: 3px; border-top: 1px solid var(--line-soft); }
+  .admin-shell .admin-bookings-table td.admin-cell-status::before { flex: 0 0 auto; }
+  .admin-shell .admin-bookings-table .admin-status-cell { flex-direction: row; align-items: center; gap: 8px; width: 100%; }
+  .admin-shell .admin-bookings-table .admin-status-cell select { flex: 1; margin: 0; }
+  .admin-shell .admin-bookings-table .admin-status-cell .admin-del--row { align-self: center; }
   .admin-shell .admin-bookings-table tr.urgent-row td { background: transparent; box-shadow: none; }
   .admin-shell .admin-bookings-table tr.urgent-row td:first-child { border-inline-start: 0; }
   .admin-shell .admin-bookings-toolbar .admin-confirm-bar { flex-wrap: nowrap; gap: 7px; padding: 9px 10px; margin-bottom: 10px; align-items: center; }
