@@ -7256,6 +7256,24 @@ a {
   word-break: break-word;
 }
 
+.booking-detail-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.booking-detail-close:hover {
+  background: var(--card);
+}
+
 .booking-detail-section {
   display: flex;
   flex-direction: column;
