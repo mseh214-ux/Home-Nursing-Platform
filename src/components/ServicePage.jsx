@@ -101,11 +101,9 @@ function ServicePage({ slug }) {
   const activeShift = shiftOptions
     ? shiftOptions.find((opt) => opt.key === shiftKey) || null
     : null
-  const activePrice = shiftOptions
-    ? activeShift
-      ? activeShift.price
-      : null
-    : service.priceFrom
+  /* السعر من الخدمة نفسها (services.price من محرر الخدمة في الإدارة).
+     أسعار المدد هتاخد مكانه لما تتسجل لكل مدة من الإدارة. */
+  const activePrice = service.priceFrom || null
 
   const book = () => {
     try {
@@ -170,7 +168,9 @@ function ServicePage({ slug }) {
               {shiftOptions ? (
                 <>
                   <p className="shift-hint">
-                    {ar ? 'اختار الشيفت اللي يناسبك، والسعر بيتغير معاه.' : 'Pick the shift you need and the price follows.'}
+                    {ar
+                      ? 'اختار الشيفت اللي يناسبك، والسعر النهائي بنأكده معاك قبل الزيارة.'
+                      : 'Pick the shift you need; we confirm the final price before the visit.'}
                   </p>
                   <div className="shift-choice" role="radiogroup" aria-label={ar ? 'مدة الشيفت' : 'Shift length'}>
                     {shiftOptions.map((opt) => (
@@ -196,7 +196,7 @@ function ServicePage({ slug }) {
             {!isSoonService(service) && (
             <div className="service-page-card service-page-card--price">
               <span className="service-page-label">{ar ? 'السعر' : 'Price'}</span>
-              {activePrice || shiftOptions ? (
+              {activePrice ? (
                 <>
                   <p className="service-page-price-value">
                     <small>{ar ? 'يبدأ من' : 'from'}</small>

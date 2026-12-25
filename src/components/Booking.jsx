@@ -273,23 +273,13 @@ const nurseOptions = [
     }
   }
 
-  /* the price that follows the pick: a shift price on the shift service,
-     otherwise the service's starting price */
-  const shiftPriceByLabel = {
-    [t('8 ساعات')]: 700,
-    [t('12 ساعة')]: 900,
-    [t('24 ساعة')]: 2000,
-    [t('شهر كامل')]: 13000,
-  }
+  /* السعر بيجي من سعر الخدمة نفسه (اللي بيتعدّل من محرر الخدمة في الإدارة).
+     أسعار المدد هتتقرا من service_prices بس لما تكون متسجلة لكل مدة. */
   const pickedService = services.find((s) => s.id === serviceId) || null
   const isShiftService = serviceId === SHIFTS_SERVICE_ID
-  const codePrice = !pickedService
-    ? null
-    : isShiftService
-      ? shiftPriceByLabel[shift] || null
-      : pickedService.priceFrom || null
+  const codePrice = pickedService ? pickedService.priceFrom || null : null
 
-  /* المدة اللي ملهاش سعر في الإعدادات مش بتتعرض كخيار */
+  /* أسعار المدد المتسجلة في الإدارة (لو موجودة) بتحكم سعر المدة المختارة */
   const pricedDurations = (() => {
     if (!pickedService) return null
     const set = new Set(
@@ -299,8 +289,8 @@ const nurseOptions = [
     )
     return set.size ? set : null
   })()
-  const visibleDurations = durationOptions.filter((option, i) => !pricedDurations || pricedDurations.has(DURATION_KEYS[i]))
-  const visibleShifts = shiftOptions.filter((option, i) => !pricedDurations || pricedDurations.has(SHIFT_KEYS[i]))
+  const visibleDurations = durationOptions
+  const visibleShifts = shiftOptions
 
   useEffect(() => {
     if (!pricedDurations) return
@@ -312,13 +302,9 @@ const nurseOptions = [
     }
   }, [pricedDurations, duration, shift])
 
-  const dbRow = pickedService
-    ? priceRows.find(
-        (row) => row.service === pickedService.title && row.duration === (isShiftService ? shift : duration),
-      )
-    : null
-
-  const priceNow = dbRow && Number(dbRow.price) > 0 ? Number(dbRow.price) : codePrice
+  /* سعر الخدمة هو اللي بيتحسب. أسعار المدد (service_prices) مش بتتدخل لحد ما
+     تتسجل من الإدارة لكل مدة، وساعتها بنستخدمها بدل سعر الخدمة. */
+  const priceNow = codePrice
 
   /* رسوم الطلب الطارئ: +٥٠٪ على سعر الخدمة لما العميل يختار «طارئ الآن» */
   const URGENT_FEE_PCT = 0.5
