@@ -17777,3 +17777,23 @@ html[data-fontsize='large'] .app footer {
     bottom: calc(80px + env(safe-area-inset-bottom));
   }
 }
+
+/* البانل على جهة بداية القراءة: يمين في العربي وشمال في الإنجليزي.
+   أيقونة الهيدر جوه البانل وصف الكتابة زي ما هما. */
+.chat-panel {
+  inset-inline-start: 20px;
+  inset-inline-end: auto;
+}
+
+@media (max-width: 850px) {
+  .chat-panel {
+    inset-inline-start: 14px;
+    inset-inline-end: auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .chat-panel {
+    inset-inline: 12px;
+  }
+}
