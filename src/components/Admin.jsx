@@ -767,8 +767,6 @@ function Admin() {
   const idsRef = useRef(new Set())
   const [, setFreshTick] = useState(0)
   const scrollHeightRef = useRef(0)
-  const [pull, setPull] = useState(0)
-  const [pullLoading, setPullLoading] = useState(false)
 
   const markFresh = useCallback((id) => {
     if (!id) return
@@ -952,87 +950,19 @@ function Admin() {
     }
   }, [applyBookingRow, removeBookingRow, refreshBookingsQuietly])
 
-  /* سحب لتحت من أي حتة في اللوحة = تحديث حقيقي، من غير نطة الصفحة */
-  useEffect(() => {
-    let scroller = null
-    let startY = 0
-    let active = false
-    let dist = 0
 
-    const reset = () => {
-      active = false
-      dist = 0
-      scroller = null
-      setPull(0)
-    }
 
-    const onStart = (event) => {
-      if (event.touches.length !== 1 || pullLoading) return
-      const shell = event.target instanceof Element ? event.target.closest('.admin-shell') : null
-      if (!shell) return
-      const main = shell.querySelector('.admin-main')
-      if (!main || main.scrollTop > 0) return
-      scroller = main
-      startY = event.touches[0].clientY
-      active = true
-      dist = 0
-    }
 
-    const onMove = (event) => {
-      if (!active || !scroller) return
-      dist = event.touches[0].clientY - startY
-      if (dist <= 0) {
-        setPull(0)
-        return
-      }
-      /* بنمنع سلوك المتصفح الافتراضي (النطة / الريفريش بتاعه) وبنعمل السحب بنفسنا */
-      if (event.cancelable) event.preventDefault()
-      setPull(Math.min(1, dist / 90))
-    }
-
-    const onEnd = () => {
-      if (!active) return
-      const ready = dist >= 80
-      active = false
-      scroller = null
-      setPull(0)
-      if (!ready) return
-      setPullLoading(true)
-      Promise.resolve(load()).finally(() => {
-        window.setTimeout(() => setPullLoading(false), 600)
-      })
-    }
-
-    document.addEventListener('touchstart', onStart, { passive: true })
-    document.addEventListener('touchmove', onMove, { passive: false })
-    document.addEventListener('touchend', onEnd, { passive: true })
-    document.addEventListener('touchcancel', reset, { passive: true })
-
-    return () => {
-      document.removeEventListener('touchstart', onStart)
-      document.removeEventListener('touchmove', onMove)
-      document.removeEventListener('touchend', onEnd)
-      document.removeEventListener('touchcancel', reset)
-    }
-  }, [load, pullLoading])
-
-  /* مفيش bounce لصفحة اللوحة: السحب كله بتاعنا */
-  useEffect(() => {
-    const root = document.documentElement
-    root.classList.add('admin-no-bounce')
-    return () => root.classList.remove('admin-no-bounce')
-  }, [])
 
   /* مفيش قفزة سكرول: لو صف اتضاف أو اتشال واللي واقف مش في أول الصفحة،
      بنرجّع نفس المكان اللي كان فيه */
   useLayoutEffect(() => {
-    const main = document.querySelector('.admin-main')
-    const target = main || document.documentElement
+    const target = document.documentElement
     const height = target.scrollHeight
     const before = scrollHeightRef.current
     idsRef.current = new Set((bookings || []).map((b) => b.id))
-    if (before && height !== before && target.scrollTop > 0) {
-      target.scrollTop += height - before
+    if (before && height !== before && window.scrollY > 0) {
+      window.scrollBy(0, height - before)
     }
     scrollHeightRef.current = height
   }, [bookings])
@@ -1712,14 +1642,6 @@ function Admin() {
       </nav>
 
       <div className="admin-main">
-        <div
-          className="admin-pull"
-          style={{ height: pullLoading ? 34 : Math.round(pull * 34), opacity: pullLoading ? 1 : pull }}
-          aria-hidden={!pullLoading && pull === 0}
-        >
-          <span className="admin-pull-dot" aria-hidden="true" />
-          {pullLoading ? t('بيحدّث...') : pull >= 0.9 ? t('سيب لتحديث') : t('اسحب لتحديث')}
-        </div>
         <header className="admin-head">
           <div className="admin-heading">
             <div className="admin-eyebrow"><span aria-hidden="true" />{t('إدارة ميدكير')}</div>

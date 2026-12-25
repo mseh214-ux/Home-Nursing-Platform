@@ -1,54 +1,13 @@
 
-/* مفيش نطة بيضا ولا تحريك للسايدبار وقت السحب */
-html.admin-no-bounce,
-html.admin-no-bounce body {
-  overscroll-behavior: none;
-  height: 100%;
-  overflow: hidden;
-}
-
-html.admin-no-bounce .admin-shell {
-  overscroll-behavior: none;
-}
 /* Admin surfaces only. The public site keeps its existing styling. */
-/* السايدبار ثابت في مكانه: الصفحة نفسها مش بتتحرك، والمحتوى بس هو اللي بيتزحلق */
-.admin-shell {
-  height: 100dvh;
-  overflow: hidden;
+/* السايدبار ثابت بصريًا: الصفحة هي اللي بتسكرول، والسايدبار بيلزق في مكانه */
+.admin-shell .admin-nav {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
 }
 
-.admin-shell .admin-main {
-  height: 100dvh;
-  overflow-y: auto;
-  /* السحب اللي تحت بيتعمل في اللوحة نفسها، فمفيش سحب/bounce من المتصفح */
-  overscroll-behavior-y: none;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-gutter: stable;
-}
-
-/* مؤشر السحب للتحديث */
-.admin-shell .admin-pull {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  overflow: hidden;
-  color: var(--muted);
-  font-size: .74rem;
-  font-weight: 700;
-  transition: height .12s ease, opacity .12s ease;
-}
-
-.admin-shell .admin-pull-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--admin-accent);
-}
-
-.admin-shell .admin-bookings-page.is-empty {
-  min-height: 100%;
-}
 
 .admin-shell {
   --admin-bg: #f1f5fa;
