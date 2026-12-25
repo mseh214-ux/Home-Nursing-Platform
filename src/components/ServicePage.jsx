@@ -114,9 +114,15 @@ function ServicePage({ slug }) {
         sessionStorage.removeItem('medcare-pick-shift')
       }
     } catch (e) {
-      /* storage blocked, the form still opens without a preselected service */
+      /* storage blocked: الـquery params تحت هي اللي بتنقل الاختيار */
     }
-    window.location.href = '/booking'
+
+    /* الاختيار بيمشي مع اللينك نفسه، فيشتغل مع الريفريش والرجوع والـdeep link */
+    const params = new URLSearchParams()
+    if (service.slug) params.set('service', service.slug)
+    if (activeRow) params.set('duration', activeRow.duration)
+    const query = params.toString()
+    window.location.href = query ? `/booking?${query}` : '/booking'
   }
 
   const askOnWhatsApp = `https://wa.me/${waNumber(getSiteConfig())}?text=${encodeURIComponent(

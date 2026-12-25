@@ -75,6 +75,15 @@ const nurseOptions = [
   const successRef = useRef(null)
   const [copied, setCopied] = useState(false)
   const [serviceId, setServiceId] = useState(() => takeBookingPick().serviceId)
+  /* الاختيار اللي جاي من صفحة الخدمة في اللينك: /booking?service=<slug>&duration=<key> */
+  const [urlPick] = useState(() => {
+    try {
+      const params = new URLSearchParams(window.location.search)
+      return { slug: params.get('service') || '', duration: params.get('duration') || '', used: false }
+    } catch (e) {
+      return { slug: '', duration: '', used: false }
+    }
+  })
   const [nurse, setNurse] = useState('')
   /* العضو اللي الزائر جاي من صفحته: بيتبعت مع الحجز كطلب، مش تكليف */
   const [wantedMember, setWantedMember] = useState(null)
@@ -231,6 +240,14 @@ const nurseOptions = [
     form.addEventListener('change', onInput, true)
   })
 
+  /* الخدمة اللي جاية في اللينك: لو مش موجودة أو «قريبًا» بنتجاهلها والفورم بيفضل عادي */
+  useEffect(() => {
+    if (!urlPick.slug || !Array.isArray(services) || !services.length) return
+    const found = services.find((item) => item.slug === urlPick.slug)
+    if (!found || isSoonService(found)) return
+    setServiceId((current) => (current === found.id ? current : found.id))
+  }, [urlPick.slug, services])
+
   const serviceValue = serviceId ? String(serviceId) : ''
 
   /* أيام ومواعيد الحجز بتيجي من إعدادات الموقع، والقواعد دي بتتنفذ هنا
@@ -319,6 +336,18 @@ const nurseOptions = [
   /* أول مدة مسعّرة هي الافتراضية، وأي اختيار مش مسعّر بيتشال */
   useEffect(() => {
     if (!servicePriceRows.length) return
+
+    /* المدة اللي جاية في اللينك بتتاخد مرة واحدة وبس، وبس لو من مدد الخدمة دي */
+    if (!urlPick.used && urlPick.duration) {
+      urlPick.used = true
+      const wanted = servicePriceRows.find((row) => row.duration === urlPick.duration)
+      if (wanted) {
+        setDuration(wanted.duration)
+        setShift('')
+        return
+      }
+    }
+
     if (!servicePriceRows.some((row) => row.duration === duration)) {
       setDuration(servicePriceRows[0].duration)
     }
