@@ -289,6 +289,9 @@
   .admin-shell .admin-bookings-toolbar .admin-confirm-text span { font-size: .72rem; }
   .admin-shell .admin-bookings-toolbar .admin-confirm-go { flex: none; font-size: .72rem; padding: 8px; }
   .admin-shell .admin-bookings-toolbar .admin-search { margin-bottom: 8px; }
+  .admin-shell .admin-search-row { gap: 8px; }
+  .admin-shell .admin-search-row .admin-search { margin-bottom: 0; }
+  .admin-shell .admin-search-row .admin-filter-btn { min-height: 42px; padding-inline: 13px; }
   .admin-shell .admin-bookings-toolbar .admin-search input { min-height: 42px; font-size: .85rem; padding-block: 7px; }
   .admin-shell .admin-bookings-toolbar .admin-section-tools { margin-bottom: 9px; }
   .admin-shell .admin-bookings-toolbar .admin-section-tools button { min-height: 42px; padding: 5px 13px; }

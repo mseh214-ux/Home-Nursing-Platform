@@ -1704,27 +1704,29 @@ function Admin() {
           </div>
         )}
 
-        <div className="admin-search">
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t('ابحث بالكود أو اسم العميل أو رقم الهاتف')}
-            aria-label={t('بحث في الحجوزات')}
-          />
-          {search && (
-            <button type="button" onClick={() => setSearch('')}>
-              {t('مسح')}
-            </button>
-          )}
-        </div>
+        <div className="admin-search-row">
+          <div className="admin-search">
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={t('ابحث بالكود أو اسم العميل أو رقم الهاتف')}
+              aria-label={t('بحث في الحجوزات')}
+            />
+            {search && (
+              <button type="button" onClick={() => setSearch('')}>
+                {t('مسح')}
+              </button>
+            )}
+          </div>
 
-        <FilterMenu
-          label={t('تصفية')}
-          options={STATUSES.map((status) => ({ value: status, label: t(STATUS_LABEL[status]) }))}
-          selected={filters}
-          onChange={setFilters}
-        />
+          <FilterMenu
+            label={t('تصفية')}
+            options={STATUSES.map((status) => ({ value: status, label: t(STATUS_LABEL[status]) }))}
+            selected={filters}
+            onChange={setFilters}
+          />
+        </div>
             </div>
 
         {rows.length === 0 ? (

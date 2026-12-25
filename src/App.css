@@ -6754,6 +6754,24 @@ a {
   }
 }
 
+.admin-search-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.admin-search-row .admin-search {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.admin-search-row .admin-filter-menu {
+  margin-bottom: 0;
+  flex: none;
+}
+
 .admin-filter-menu {
   position: relative;
   margin-bottom: 14px;
