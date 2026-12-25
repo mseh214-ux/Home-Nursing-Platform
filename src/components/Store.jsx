@@ -186,7 +186,7 @@ function Store() {
           </div>
         </div>
 
-        {categories.length > 0 && (
+        {categories.length > 0 && products.length > 0 && (
           <div className="store-cats">
             <button
               type="button"
