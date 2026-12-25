@@ -332,37 +332,6 @@ function BookingDetail({ booking, onClose, onNotesSaved, onConfirm }) {
           </dl>
 
           <div className="booking-detail-actions">
-            <a
-              className="admin-wa"
-              href={`https://wa.me/${waNumber(booking.phone)}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {t('واتساب')}
-            </a>
-
-            {canConfirm(booking) && (
-              <>
-                <a
-                  className="admin-wa admin-confirm-ask"
-                  href={confirmLink(booking)}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={() => onConfirm && onConfirm(booking)}
-                >
-                  {t('تأكيد الحجز')}
-                </a>
-                <a
-                  className="admin-wa admin-remind-ask"
-                  href={remindLink(booking)}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {t('تذكير قبل الموعد')}
-                </a>
-              </>
-            )}
-
             {booking.user_id ? (
               <button type="button" className="booking-doc" onClick={() => setShowMedical(true)}>
                 {t('عرض الملف الطبي')}
