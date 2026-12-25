@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLang } from '../i18n'
 
 /* قايمة منسدلة بشكل الموقع بدل select الأصلي: خلفية بيضا، حدود ناعمة،
@@ -15,6 +15,7 @@ function Select({
 }) {
   const { t } = useLang()
   const [open, setOpen] = useState(false)
+  const [dropUp, setDropUp] = useState(false)
   const [active, setActive] = useState(-1)
   const boxRef = useRef(null)
   const btnRef = useRef(null)
@@ -45,6 +46,17 @@ function Select({
     const index = options.findIndex((option) => option.value === value && !option.disabled)
     setActive(index < 0 ? options.findIndex((option) => !option.disabled) : index)
   }, [open])
+
+  /* لو مفيش مكان تحت الزرار (زي كارت الحجز آخر الشاشة) القايمة بتفتح لفوق */
+  useLayoutEffect(() => {
+    if (!open) return
+    const box = btnRef.current?.getBoundingClientRect()
+    if (!box) return
+    const needed = Math.min(268, options.length * 44 + 12)
+    const below = window.innerHeight - box.bottom
+    const above = box.top
+    setDropUp(below < needed + 12 && above > below)
+  }, [open, options.length])
 
   const pick = (next) => {
     setOpen(false)
@@ -105,7 +117,7 @@ function Select({
       </button>
 
       {open && (
-        <div className="ui-select-pop" role="listbox" aria-label={ariaLabel || placeholder} onKeyDown={onListKey}>
+        <div className={dropUp ? 'ui-select-pop is-up' : 'ui-select-pop'} role="listbox" aria-label={ariaLabel || placeholder} onKeyDown={onListKey}>
           {options.map((option, index) => {
             const chosen = option.value === value
             return (
