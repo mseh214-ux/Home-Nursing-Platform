@@ -6,6 +6,7 @@ import Footer from './Footer'
 import BottomBar from './BottomBar'
 import ChatBot from './ChatBot'
 import { toast } from '../lib/toast'
+import FilterMenu from './FilterMenu'
 import {
   addToCart,
   availability,
@@ -115,16 +116,15 @@ function Store() {
   const cartItems = useCart()
 
   const [query, setQuery] = useState('')
-  const [category, setCategory] = useState('')
-  const [state, setState] = useState('all')
+  const [cats, setCats] = useState([])
+  const [states, setStates] = useState([])
   const [sort, setSort] = useState('new')
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase()
     let list = products.filter((p) => {
-      if (category && p.category_id !== category) return false
-      if (state === 'available' && availability(p) !== 'available') return false
-      if (state === 'on_request' && availability(p) !== 'on_request') return false
+      if (cats.length && !cats.includes(p.category_id)) return false
+      if (states.length && !states.includes(availability(p))) return false
       if (!q) return true
       const hay = [p.name_ar, p.name_en, p.desc_ar, p.desc_en].filter(Boolean).join(' ').toLowerCase()
       return hay.includes(q)
@@ -132,7 +132,15 @@ function Store() {
     if (sort === 'price-asc') list = [...list].sort((a, b) => productPrice(a) - productPrice(b))
     if (sort === 'price-desc') list = [...list].sort((a, b) => productPrice(b) - productPrice(a))
     return list
-  }, [products, category, state, sort, query])
+  }, [products, cats, states, sort, query])
+
+  const stateOptions = [
+    { value: 'available', label: ar ? 'متوفر' : 'In stock' },
+    { value: 'on_request', label: ar ? 'حسب الطلب' : 'On request' },
+    { value: 'out_of_stock', label: ar ? 'غير متوفر' : 'Out of stock' },
+  ]
+  const catOptions = categories.map((c) => ({ value: c.id, label: ar ? c.name_ar : c.name_en || c.name_ar }))
+  const filterCount = cats.length + states.length
 
   const onAdd = (product) => {
     addToCart(product.id, 1)
@@ -172,11 +180,22 @@ function Store() {
           </label>
 
           <div className="store-filters">
-            <select value={state} onChange={(e) => setState(e.target.value)} aria-label={ar ? 'التوفر' : 'Availability'}>
-              <option value="all">{ar ? 'كل المنتجات' : 'All products'}</option>
-              <option value="available">{ar ? 'المتوفر' : 'In stock'}</option>
-              <option value="on_request">{ar ? 'حسب الطلب' : 'On request'}</option>
-            </select>
+            <div className="store-filter">
+              <FilterMenu
+                options={catOptions}
+                selected={cats}
+                onChange={setCats}
+                label={ar ? 'التصنيفات' : 'Categories'}
+              />
+            </div>
+            <div className="store-filter">
+              <FilterMenu
+                options={stateOptions}
+                selected={states}
+                onChange={setStates}
+                label={ar ? 'التوفر' : 'Availability'}
+              />
+            </div>
             <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label={ar ? 'الترتيب' : 'Sort'}>
               <option value="new">{ar ? 'الأحدث' : 'Newest'}</option>
               <option value="price-asc">{ar ? 'السعر: الأقل أولًا' : 'Price: low to high'}</option>
@@ -198,26 +217,19 @@ function Store() {
           </div>
         </div>
 
-        {categories.length > 0 && products.length > 0 && (
-          <div className="store-cats">
+        {filterCount > 0 && (
+          <p className="store-filter-note">
+            {ar ? `فلتر شغال: ${filterCount}` : `Filters on: ${filterCount}`}
             <button
               type="button"
-              className={!category ? 'store-cat active' : 'store-cat'}
-              onClick={() => setCategory('')}
+              onClick={() => {
+                setCats([])
+                setStates([])
+              }}
             >
-              {ar ? 'الكل' : 'All'}
+              {ar ? 'امسح الفلتر' : 'Clear filters'}
             </button>
-            {categories.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                className={category === c.id ? 'store-cat active' : 'store-cat'}
-                onClick={() => setCategory(c.id)}
-              >
-                {ar ? c.name_ar : c.name_en || c.name_ar}
-              </button>
-            ))}
-          </div>
+          </p>
         )}
 
         {shown.length === 0 ? (

@@ -593,3 +593,36 @@
 }
 .store-credit { margin: 6px 2px 0; font-size: 11.5px; color: var(--muted-soft); }
 .store-credit a { color: var(--teal-darker); }
+
+/* الفلتر في المتجر: نفس نمط الموقع — أيقونة فلتر وقايمة مربعات اختيار متعددة */
+.store-filter { position: relative; }
+.store-filter .admin-filter-btn { font-size: 14px; padding: 9px 13px; }
+.store-filter .admin-filter-pop {
+  z-index: 60;
+  left: auto;
+  right: auto;
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+  width: min(340px, calc(100vw - 28px));
+  max-width: calc(100vw - 28px);
+}
+.store-filter .admin-filter-option { font-size: 13.5px; line-height: 1.5; align-items: flex-start; }
+.store-filter .admin-filter-option span { flex: 1; }
+.store-filter .admin-filter-option input { flex: none; margin-top: 2px; }
+.store-filter-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--teal-darker);
+}
+.store-filter-note button {
+  font: inherit;
+  font-size: 13px;
+  border: 0;
+  background: none;
+  color: #93231f;
+  cursor: pointer;
+  text-decoration: underline;
+}
