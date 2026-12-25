@@ -46,6 +46,7 @@ import { usePageMeta } from './lib/pageMeta'
 import { PageSkeleton, SectionSkeleton } from './components/PageSkeleton'
 import { usePathname } from './lib/router'
 import { logVisit } from './lib/visits'
+import { dismissSplash } from './lib/splash'
 
 /* The rights page is left exactly as it is; the way back sits in the gap
    above its hero so the page never starts without a route home. */
