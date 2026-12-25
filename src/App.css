@@ -4887,22 +4887,29 @@ a {
 }
 
 @media (max-width: 520px) {
-  /* on a phone the assistant is a bottom sheet: full width, sitting right on
-     the action bar. It opens at 58% of the screen and grows to 85% once the
-     visitor is actually chatting, so the page stays visible behind it. */
+  /* on a phone the assistant is a floating card, not a full-width sheet:
+     12px from each side, centred, sitting above the action bar. It opens at
+     45% of the screen and grows to 70% once the visitor is chatting. */
   .chat-panel {
-    inset-inline: 0;
-    bottom: calc(68px + env(safe-area-inset-bottom));
+    inset-inline: 12px;
     width: auto;
-    height: 58dvh;
-    max-height: 85dvh;
-    border-radius: 18px 18px 0 0;
-    border-bottom: none;
+    max-width: 420px;
+    margin-inline: auto;
+    bottom: calc(80px + env(safe-area-inset-bottom));
+    height: 45dvh;
+    max-height: 70dvh;
+    border: 1px solid var(--line-strong);
+    border-radius: 20px;
+    box-shadow: 0 16px 40px rgba(0, 40, 104, 0.24);
     transition: height 0.24s cubic-bezier(0.22, 0.75, 0.3, 1);
   }
 
   .chat-panel--tall {
-    height: 85dvh;
+    height: 70dvh;
+  }
+
+  .chat-head {
+    padding: 11px 14px;
   }
 
   .chat-launcher.open {
@@ -4913,12 +4920,12 @@ a {
 /* الشاشات الصغيرة (320×568) والقصيرة: هامش أوسع للكيبورد + هيدر مضغوط */
 @media (max-width: 360px), (max-height: 620px) {
   .chat-panel {
-    height: 50dvh;
-    max-height: 80dvh;
+    height: 45dvh;
+    max-height: 65dvh;
   }
 
   .chat-panel--tall {
-    height: 80dvh;
+    height: 65dvh;
   }
 
   .chat-head {
