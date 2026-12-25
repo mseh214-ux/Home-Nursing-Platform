@@ -46,7 +46,7 @@ export async function loadStore(force = false) {
     const [products, categories, settings, areas] = await Promise.all([
       supabase
         .from('store_products')
-        .select('id,slug,category_id,name_ar,name_en,desc_ar,desc_en,price,stock,low_stock,status,image_url,images,unit_ar,unit_en,sort_order,active,is_demo')
+        .select('id,slug,category_id,name_ar,name_en,desc_ar,desc_en,price,stock,low_stock,status,image_url,images,unit_ar,unit_en,sort_order,active,is_demo,image_is_photo,image_source,image_author,image_license,image_license_url')
         .eq('active', true)
         .order('sort_order', { ascending: true })
         .order('created_at', { ascending: false }),

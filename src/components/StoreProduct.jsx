@@ -103,6 +103,24 @@ function StoreProduct({ slug }) {
                 </svg>
               </span>
             )}
+            {product.image_is_photo && product.image_license && /by/i.test(product.image_license) && (
+              <p className="store-credit">
+                {ar ? 'الصورة: ' : 'Photo: '}
+                {product.image_author ? `${product.image_author} · ` : ''}
+                {product.image_license_url ? (
+                  <a href={product.image_license_url} target="_blank" rel="noopener noreferrer">{product.image_license}</a>
+                ) : (
+                  product.image_license
+                )}
+                {product.image_source && (
+                  <>
+                    {' · '}
+                    <a href={product.image_source} target="_blank" rel="noopener noreferrer">{ar ? 'المصدر' : 'source'}</a>
+                  </>
+                )}
+              </p>
+            )}
+
             {images.length > 1 && (
               <div className="store-thumbs">
                 {images.map((src, i) => (
