@@ -17724,3 +17724,8 @@ html[data-fontsize='large'] .app footer {
     font-size: 0.79rem;
   }
 }
+
+/* زرار إغلاق واحد للمساعد: اللانشر المداير بيختفي والبانل مفتوح */
+body .chat-launcher.open {
+  display: none;
+}
