@@ -240,81 +240,18 @@ function BookingDetail({ booking, onClose, onNotesSaved, onConfirm }) {
         )}
 
         <section className="booking-detail-section">
-          <h4 className="booking-detail-section-title">{t('بيانات العميل')}</h4>
-
-          <dl className="booking-detail-facts">
-            <div><dt>{t('الاسم')}</dt><dd>{booking.name}</dd></div>
-            <div>
-              <dt>{t('العمر')}</dt>
-              <dd>{booking.patient_age || booking.patient_age === 0
-                ? `${booking.patient_age} ${t('سنة')}`
-                : '-'}</dd>
-            </div>
-            <div>
-              <dt>{t('الهاتف')}</dt>
-              <dd>
-                <a href={`tel:${booking.phone}`} dir="ltr">{booking.phone}</a>
-                <a
-                  className="admin-wa"
-                  href={`https://wa.me/${waNumber(booking.phone)}`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {t('واتساب')}
-                </a>
-
-                {canConfirm(booking) && (
-                  <>
-                    <a
-                      className="admin-wa admin-confirm-ask"
-                      href={confirmLink(booking)}
-                      target="_blank"
-                      rel="noreferrer"
-                      onClick={() => onConfirm && onConfirm(booking)}
-                    >
-                      {t('تأكيد الحجز')}
-                    </a>
-                    <a
-                      className="admin-wa admin-remind-ask"
-                      href={remindLink(booking)}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {t('تذكير قبل الموعد')}
-                    </a>
-                  </>
-                )}
-              </dd>
-            </div>
-            <div><dt>{t('العنوان')}</dt><dd>{booking.address || '-'}</dd></div>
-            <div>
-              <dt>{t('الملف الطبي')}</dt>
-              <dd>
-                {booking.user_id ? (
-                  <button type="button" className="booking-doc" onClick={() => setShowMedical(true)}>
-                    {t('عرض الملف الطبي')}
-                  </button>
-                ) : (
-                  <span className="settings-note">{t('الحجز مش مربوط بحساب مريض')}</span>
-                )}
-              </dd>
-            </div>
-          </dl>
-
-          {mapUrl && (
-            <a className="booking-detail-map" href={mapUrl} target="_blank" rel="noreferrer">
-              {t('اعرض موقع المريض على الخريطة')}
-            </a>
-          )}
-        </section>
-
-        <section className="booking-detail-section">
           <h4 className="booking-detail-section-title">{t('بيانات الحجز')}</h4>
 
           <dl className="booking-detail-facts">
+            <div><dt>{t('الاسم')}</dt><dd>{booking.name}</dd></div>
+            {(booking.patient_age || booking.patient_age === 0) && (
+              <div><dt>{t('العمر')}</dt><dd>{`${booking.patient_age} ${t('سنة')}`}</dd></div>
+            )}
+            <div><dt>{t('الهاتف')}</dt><dd dir="ltr">{booking.phone}</dd></div>
+            {booking.address && <div><dt>{t('العنوان')}</dt><dd>{booking.address}</dd></div>}
             <div><dt>{t('الخدمة')}</dt><dd>{serviceLabel(booking.service, t)}</dd></div>
-            <div><dt>{t('المدة')}</dt><dd>{booking.duration || '-'}</dd></div>
-            <div><dt>{t('نوع الممرض')}</dt><dd>{booking.nurse || '-'}</dd></div>
+            {booking.duration && <div><dt>{t('المدة')}</dt><dd>{booking.duration}</dd></div>}
+            {booking.nurse && <div><dt>{t('نوع الممرض')}</dt><dd>{booking.nurse}</dd></div>}
             {booking.requested_nurse_name ? (
               <div>
                 <dt>{t('العضو المطلوب')}</dt>
@@ -393,6 +330,51 @@ function BookingDetail({ booking, onClose, onNotesSaved, onConfirm }) {
               </div>
             )}
           </dl>
+
+          <div className="booking-detail-actions">
+            <a
+              className="admin-wa"
+              href={`https://wa.me/${waNumber(booking.phone)}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t('واتساب')}
+            </a>
+
+            {canConfirm(booking) && (
+              <>
+                <a
+                  className="admin-wa admin-confirm-ask"
+                  href={confirmLink(booking)}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => onConfirm && onConfirm(booking)}
+                >
+                  {t('تأكيد الحجز')}
+                </a>
+                <a
+                  className="admin-wa admin-remind-ask"
+                  href={remindLink(booking)}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {t('تذكير قبل الموعد')}
+                </a>
+              </>
+            )}
+
+            {booking.user_id ? (
+              <button type="button" className="booking-doc" onClick={() => setShowMedical(true)}>
+                {t('عرض الملف الطبي')}
+              </button>
+            ) : null}
+
+            {mapUrl && (
+              <a className="admin-wa" href={mapUrl} target="_blank" rel="noreferrer">
+                {t('الموقع على الخريطة')}
+              </a>
+            )}
+          </div>
         </section>
 
         <section className="booking-detail-section booking-detail-section--price">

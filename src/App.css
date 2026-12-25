@@ -7538,31 +7538,51 @@ a {
 .booking-detail-facts {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   margin: 0;
 }
 
 .booking-detail-facts > div {
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 3px 7px;
   align-items: baseline;
 }
 
 .booking-detail-facts dt {
-  min-width: 92px;
-  color: var(--ink-soft);
-  font-size: 0.82rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.booking-detail-facts dt::after {
+  content: ':';
 }
 
 .booking-detail-facts dd {
   margin: 0;
-  flex: 1;
+  flex: 0 1 auto;
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 12px;
+  gap: 4px 10px;
   align-items: baseline;
   font-weight: 600;
-  word-break: break-word;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+
+.booking-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.booking-detail-actions > * {
+  white-space: nowrap;
 }
 
 .booking-detail-close {
