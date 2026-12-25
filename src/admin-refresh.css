@@ -255,6 +255,11 @@
   .admin-shell .nb-card { padding: 14px; max-height: calc(100dvh - 16px); border-radius: 17px; }
 }
 
+@media (min-width: 701px) and (max-width: 900px) {
+  .admin-shell .admin-bookings-page .admin-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .admin-shell .admin-bookings-table { min-width: 880px; }
+}
+
 @media (max-width: 700px) {
   .admin-shell .admin-booking-cards { display: flex; flex-direction: column; gap: 10px; }
   .admin-shell .admin-bookings-page .admin-table-wrap { display: none; }

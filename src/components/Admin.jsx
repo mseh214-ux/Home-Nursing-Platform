@@ -1890,7 +1890,9 @@ function Admin() {
                 <h4 className="ab-group-title">{t('بيانات العميل')}</h4>
                 <dl className="ab-rows">
                   <div className="ab-row"><dt>{t('الاسم')}</dt><dd>{b.name}</dd></div>
-                  <div className="ab-row"><dt>{t('العمر')}</dt><dd>{b.patient_age || b.patient_age === 0 ? `${b.patient_age} ${t('سنة')}` : '-'}</dd></div>
+                  {(b.patient_age || b.patient_age === 0) && (
+                    <div className="ab-row"><dt>{t('العمر')}</dt><dd>{`${b.patient_age} ${t('سنة')}`}</dd></div>
+                  )}
                   <div className="ab-row"><dt>{t('الهاتف')}</dt><dd dir="ltr">{b.phone}</dd></div>
                 </dl>
                 <div className="ab-actions">
@@ -1902,8 +1904,12 @@ function Admin() {
                 <h4 className="ab-group-title">{t('بيانات الحجز')}</h4>
                 <dl className="ab-rows">
                   <div className="ab-row"><dt>{t('الخدمة')}</dt><dd>{serviceLabel(b.service, t)}</dd></div>
-                  <div className="ab-row"><dt>{t('المدة')}</dt><dd>{b.duration || '-'}</dd></div>
-                  <div className="ab-row"><dt>{t('نوع الممرض')}</dt><dd>{b.nurse || '-'}</dd></div>
+                  {b.duration && (
+                    <div className="ab-row"><dt>{t('المدة')}</dt><dd>{b.duration}</dd></div>
+                  )}
+                  {b.nurse && (
+                    <div className="ab-row"><dt>{t('نوع الممرض')}</dt><dd>{b.nurse}</dd></div>
+                  )}
                   <div className="ab-row">
                     <dt>{t('نوع الطلب')}</dt>
                     <dd>
@@ -1926,7 +1932,9 @@ function Admin() {
                   {b.scheduled_time && (
                     <div className="ab-row"><dt>{t('الوقت')}</dt><dd dir="ltr">{b.scheduled_time}</dd></div>
                   )}
-                  <div className="ab-row"><dt>{t('العنوان')}</dt><dd>{b.address || '-'}</dd></div>
+                  {b.address && (
+                    <div className="ab-row"><dt>{t('العنوان')}</dt><dd>{b.address}</dd></div>
+                  )}
                 </dl>
               </section>
 
