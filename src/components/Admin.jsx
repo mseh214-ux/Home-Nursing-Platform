@@ -795,7 +795,9 @@ function Admin() {
 
   const [bookings, setBookings] = useState([])
   const [loadingList, setLoadingList] = useState(false)
-  const [filter, setFilter] = useState('all')
+  /* فلتر الحالات: اختيار متعدد، فاضي = كل الحالات */
+  const [filters, setFilters] = useState([])
+  const [filterOpen, setFilterOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [detail, setDetail] = useState(null)
   const [savingId, setSavingId] = useState(null)
@@ -1299,7 +1301,7 @@ function Admin() {
     (bookings || []).filter((b) => (status === 'all' ? true : b.status === status)).length
 
   const rows = bookings.filter((b) => {
-    if (filter !== 'all' && b.status !== filter) return false
+    if (filters.length > 0 && !filters.includes(b.status)) return false
     if (!term) return true
 
     const name = String(b.name || '').toLowerCase()
@@ -1717,30 +1719,55 @@ function Admin() {
           )}
         </div>
 
-        <div className="admin-filters-block">
-          <span className="admin-filters-label">{t('تصفية بالحالة')}</span>
+        <div className="admin-filter-menu">
+          <button
+            type="button"
+            className={filters.length ? 'admin-filter-btn is-on' : 'admin-filter-btn'}
+            onClick={() => setFilterOpen((open) => !open)}
+            aria-expanded={filterOpen}
+            aria-label={t('تصفية بالحالة')}
+          >
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false">
+              <path d="M3 5h18l-7 8v6l-4 2v-8z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+            </svg>
+            <span>{t('تصفية')}</span>
+            {filters.length ? <b className="admin-filter-badge">{filters.length}</b> : null}
+          </button>
 
-          <div className="admin-filters">
-            <button
-              type="button"
-              className={filter === 'all' ? 'active' : ''}
-              onClick={() => setFilter('all')}
-            >
-              {t('الكل')}
-              <span className="admin-filter-count">{statusCount('all')}</span>
-            </button>
-            {STATUSES.map((status) => (
-              <button
-                key={status}
-                type="button"
-                className={filter === status ? 'active' : ''}
-                onClick={() => setFilter(status)}
-              >
-                {t(STATUS_LABEL[status])}
-                <span className="admin-filter-count">{statusCount(status)}</span>
-              </button>
-            ))}
-          </div>
+          {filterOpen && (
+            <>
+              <div className="admin-filter-scrim" onClick={() => setFilterOpen(false)} />
+              <div className="admin-filter-pop" role="group" aria-label={t('تصفية بالحالة')}>
+                {STATUSES.map((status) => (
+                  <label key={status} className="admin-filter-option">
+                    <input
+                      type="checkbox"
+                      checked={filters.includes(status)}
+                      onChange={() =>
+                        setFilters((list) =>
+                          list.includes(status)
+                            ? list.filter((item) => item !== status)
+                            : [...list, status],
+                        )
+                      }
+                    />
+                    <span>{t(STATUS_LABEL[status])}</span>
+                    <small>{statusCount(status)}</small>
+                  </label>
+                ))}
+
+                {filters.length > 0 && (
+                  <button
+                    type="button"
+                    className="admin-filter-clear"
+                    onClick={() => setFilters([])}
+                  >
+                    {t('مسح الاختيار')}
+                  </button>
+                )}
+              </div>
+            </>
+          )}
         </div>
 
             </div>

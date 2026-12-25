@@ -260,7 +260,7 @@
   .admin-shell .admin-bookings-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .admin-shell .admin-bookings-table tr { display: flex; flex-direction: column; gap: 5px; padding: 10px 12px; margin-bottom: 8px; background: var(--card); border: 1px solid var(--admin-border); border-radius: 14px; box-shadow: var(--admin-shadow); }
   .admin-shell .admin-bookings-table td, .admin-shell .admin-bookings-table tr:last-child td { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; font-size: .82rem; }
-  .admin-shell .admin-bookings-table td.is-empty { display: none; }
+  .admin-shell .admin-bookings-table td.is-empty { display: none !important; }
   .admin-shell .admin-bookings-table .admin-row-actions--inline { display: none; }
   .admin-shell .admin-bookings-table td.admin-cell-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-top: 9px; margin-top: 3px; border-top: 1px solid var(--line-soft); }
   .admin-shell .admin-bookings-table td.admin-cell-actions::before { display: none; }

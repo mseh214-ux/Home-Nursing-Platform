@@ -6754,6 +6754,110 @@ a {
   }
 }
 
+.admin-filter-menu {
+  position: relative;
+  margin-bottom: 14px;
+}
+
+.admin-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-filter-btn.is-on {
+  border-color: var(--teal);
+  background: var(--teal-tint);
+  color: var(--teal-darker);
+}
+
+.admin-filter-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--teal);
+  color: #fff;
+  font-size: 0.72rem;
+}
+
+.admin-filter-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+.admin-filter-pop {
+  position: absolute;
+  z-index: 41;
+  inset-inline-start: 0;
+  margin-top: 8px;
+  min-width: 232px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 16px 40px rgba(15, 39, 71, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.admin-filter-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.admin-filter-option:hover {
+  background: var(--surface-2);
+}
+
+.admin-filter-option input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--teal);
+  cursor: pointer;
+}
+
+.admin-filter-option small {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.admin-filter-clear {
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 0;
+  border-top: 1px solid var(--line-soft);
+  background: transparent;
+  color: var(--teal-darker);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+}
+
 .admin-filters-block {
   display: flex;
   flex-direction: column;
