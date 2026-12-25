@@ -66,11 +66,11 @@ function Select({
     const el = btnRef.current
     if (!el) return
     const rect = el.getBoundingClientRect()
-    const needed = Math.min(420, list.length * 38 + 12)
+    const needed = Math.min(520, list.length * 46 + 12)
     const below = window.innerHeight - rect.bottom - 14
     const above = rect.top - 14
     const up = below < needed && above > below
-    const maxHeight = Math.max(150, Math.min(420, up ? above : below))
+    const maxHeight = Math.max(150, Math.min(520, up ? above : below))
     const rtl = getComputedStyle(el).direction === 'rtl'
     setPos({
       up,
