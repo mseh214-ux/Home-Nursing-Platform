@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLang } from '../i18n'
 import { publicTeam, teamFileUrl, TEAM_CATEGORIES, TEAM_AVAILABILITY, availabilityLabel } from '../lib/team'
+import Select from './Select'
 
 /* صفحة الفريق على الموقع: كل ممرض/ممرضة نشطة وليها صورة ومؤهلات وسنوات خبرة.
    فيها بحث بالاسم وفلترة بالتخصص والمنطقة، والاتنين بيتكتبوا في اللينك عشان
@@ -128,45 +129,45 @@ export default function TeamPage() {
               <input
                 type="search"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(v) => setQuery(v)}
                 placeholder={ar ? 'ابحث باسم الممرض/ة' : 'Search by name'}
               />
             </label>
 
             <label className="team-filter-select">
               <span>{ar ? 'التخصص' : 'Specialty'}</span>
-              <select value={category} onChange={(e) => setCategory(e.target.value)}>
+              <Select value={category} onChange={(v) => setCategory(v)}>
                 <option value="">{ar ? 'كل التخصصات' : 'All specialties'}</option>
                 {TEAM_CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
                     {t(cat)}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
 
             <label className="team-filter-select">
               <span>{ar ? 'المنطقة' : 'Area'}</span>
-              <select value={area} onChange={(e) => setArea(e.target.value)}>
+              <Select value={area} onChange={(v) => setArea(v)}>
                 <option value="">{ar ? 'كل المناطق' : 'All areas'}</option>
                 {areas.map((item) => (
                   <option key={item} value={item}>
                     {item}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
 
             <label className="team-filter-select">
               <span>{ar ? 'التوفر' : 'Availability'}</span>
-              <select value={availability} onChange={(e) => setAvailability(e.target.value)}>
+              <Select value={availability} onChange={(v) => setAvailability(v)}>
                 <option value="">{ar ? 'كل الأوقات' : 'Any availability'}</option>
                 {TEAM_AVAILABILITY.map((item) => (
                   <option key={item.value} value={item.value}>
                     {ar ? item.ar : item.en}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
 
             {filtering ? (

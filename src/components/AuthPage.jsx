@@ -19,6 +19,7 @@ const PHONE_RE = /^01[0125]\d{8}$/
 
 import { GOVERNORATES } from '../data/egypt'
 import AreaField from './AreaField'
+import Select from './Select'
 
 function AuthPage({ mode }) {
   const { t, lang } = useLang()
@@ -197,7 +198,7 @@ function AuthPage({ mode }) {
                   maxLength={6}
                   dir="ltr"
                   value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  onChange={(v) => setCode(v.replace(/\D/g, '').slice(0, 6))}
                   placeholder="000000"
                   aria-label={t('كود التأكيد')}
                   autoFocus
@@ -260,7 +261,7 @@ function AuthPage({ mode }) {
                 <input
                   type="text"
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(v) => setName(v)}
                   autoComplete="name"
                   placeholder={t('مثال: أحمد محمد علي')}
                   required
@@ -276,7 +277,7 @@ function AuthPage({ mode }) {
                     type="tel"
                     inputMode="numeric"
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    onChange={(v) => setPhone(v)}
                     autoComplete="tel"
                     placeholder="01012345678"
                     required
@@ -287,12 +288,12 @@ function AuthPage({ mode }) {
                   <span>
                     {t('المحافظة')} <b className="req">*</b>
                   </span>
-                  <select value={governorate} onChange={(e) => setGovernorate(e.target.value)}>
+                  <Select value={governorate} onChange={(v) => setGovernorate(v)}>
                     <option value="">{t('اختار المحافظة')}</option>
                     {GOVERNORATES.map((g) => (
                       <option key={g} value={g}>{t(g)}</option>
                     ))}
-                  </select>
+                  </Select>
                 </label>
 
                 <AreaField
@@ -315,7 +316,7 @@ function AuthPage({ mode }) {
             <input
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(v) => setEmail(v)}
               autoComplete="email"
               placeholder="name@example.com"
               required
@@ -332,7 +333,7 @@ function AuthPage({ mode }) {
                 aria-label={t('كلمة السر')}
                 type={show ? 'text' : 'password'}
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(v) => setPassword(v)}
                 autoComplete={isSignup ? 'new-password' : 'current-password'}
                 placeholder={isSignup ? t('8 أحرف على الأقل (حروف وأرقام)') : ''}
                 required
@@ -353,7 +354,7 @@ function AuthPage({ mode }) {
                   <input
                     type={show ? 'text' : 'password'}
                     value={confirm}
-                    onChange={(e) => setConfirm(e.target.value)}
+                    onChange={(v) => setConfirm(v)}
                     autoComplete="new-password"
                     required
                   />

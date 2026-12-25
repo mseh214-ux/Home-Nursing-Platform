@@ -5,6 +5,7 @@ import AvatarCrop from './account/AvatarCrop'
 
 import { GOVERNORATES } from '../data/egypt'
 import AreaField from './AreaField'
+import Select from './Select'
 
 const GENDERS = [
   { value: 'male', ar: 'ذكر', en: 'Male' },
@@ -226,32 +227,32 @@ function ProfileCard({ user, ar }) {
         <form className="profile-form" onSubmit={submit} noValidate>
           <label className="auth-field">
             <span>{L('الاسم بالكامل', 'Full name')}</span>
-            <input type="text" value={form.full_name} onChange={set('full_name')} autoComplete="name" required />
+            <input type="text" value={form.full_name} onChange={(v) => set('full_name')({ target: { value: v } })} autoComplete="name" required />
           </label>
 
           <label className="auth-field">
             <span>{L('تاريخ الميلاد', 'Date of birth')}</span>
-            <input type="date" value={form.birth_date} onChange={set('birth_date')} />
+            <input type="date" value={form.birth_date} onChange={(v) => set('birth_date')({ target: { value: v } })} />
           </label>
 
           <label className="auth-field">
             <span>{L('النوع', 'Gender')}</span>
-            <select value={form.gender} onChange={set('gender')}>
+            <Select value={form.gender} onChange={(v) => set('gender')({ target: { value: v } })}>
               <option value="">{L('اختار', 'Select')}</option>
               {GENDERS.map((g) => (
                 <option key={g.value} value={g.value}>{L(g.ar, g.en)}</option>
               ))}
-            </select>
+            </Select>
           </label>
 
           <label className="auth-field">
             <span>{L('رقم الهاتف الأساسي', 'Primary phone')}</span>
-            <input type="tel" inputMode="numeric" value={form.phone} onChange={set('phone')} autoComplete="tel" />
+            <input type="tel" inputMode="numeric" value={form.phone} onChange={(v) => set('phone')({ target: { value: v } })} autoComplete="tel" />
           </label>
 
           <label className="auth-field">
             <span>{L('رقم بديل للطوارئ (اختياري)', 'Emergency phone (optional)')}</span>
-            <input type="tel" inputMode="numeric" value={form.emergency_phone} onChange={set('emergency_phone')} />
+            <input type="tel" inputMode="numeric" value={form.emergency_phone} onChange={(v) => set('emergency_phone')({ target: { value: v } })} />
           </label>
 
           <label className="auth-field">
@@ -261,12 +262,12 @@ function ProfileCard({ user, ar }) {
 
           <label className="auth-field">
             <span>{L('المحافظة', 'Governorate')}</span>
-            <select value={form.governorate} onChange={set('governorate')}>
+            <Select value={form.governorate} onChange={(v) => set('governorate')({ target: { value: v } })}>
               <option value="">{L('اختار المحافظة', 'Select governorate')}</option>
               {GOVERNORATES.map((g) => (
                 <option key={g} value={g}>{g}</option>
               ))}
-            </select>
+            </Select>
           </label>
 
           <AreaField
@@ -281,7 +282,7 @@ function ProfileCard({ user, ar }) {
 
           <label className="auth-field profile-wide">
             <span>{L('العنوان بالتفصيل (اختياري)', 'Full address (optional)')}</span>
-            <textarea rows={3} value={form.address} onChange={set('address')} />
+            <textarea rows={3} value={form.address} onChange={(v) => set('address')({ target: { value: v } })} />
           </label>
 
           <div className="profile-actions">

@@ -28,6 +28,7 @@ import {
   DAY_NAMES_AR,
   DAY_NAMES_EN,
 } from '../lib/siteSettings'
+import Select from './Select'
 
 
 function Booking() {
@@ -738,15 +739,11 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
           <div className="booking-field">
             <label htmlFor="booking-service">{t('الخدمة المطلوبة')}</label>
 
-            <select
-              id="booking-service"
-              name="service"
-              required
+            <Select
               value={serviceValue}
-              onChange={(e) => {
-                const next = Number(e.target.value)
-                setServiceId(next || null)
-              }}
+              ariaLabel={t('الخدمة المطلوبة')}
+              placeholder={t('اختر الخدمة المطلوبة')}
+              onChange={(next) => setServiceId(Number(next) || null)}
             >
               <option value="" disabled>{t('اختر الخدمة المطلوبة')}</option>
 
@@ -756,7 +753,7 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
                 </option>
               ))}
 
-            </select>
+            </Select>
           </div>
 
           {(servicePriceRows.length > 0 || visibleDurations.length > 0) && (

@@ -1,4 +1,5 @@
 import { areasOf, OTHER_AREA } from '../data/egypt'
+import Select from './Select'
 
 /* المحافظة بتحدد المناطق: قائمة جاهزة، وفي آخرها «منطقة تانية» للكتابة اليدوية */
 function AreaField({ governorate, value, onChange, label, placeholder, chooseLabel, otherLabel, className = '' }) {
@@ -7,8 +8,7 @@ function AreaField({ governorate, value, onChange, label, placeholder, chooseLab
   const other = Boolean(value) && !listed
   const shown = listed ? value : other ? OTHER_AREA : ''
 
-  const pick = (event) => {
-    const next = event.target.value
+  const pick = (next) => {
     onChange(next === OTHER_AREA ? ' ' : next)
   }
 
@@ -17,22 +17,22 @@ function AreaField({ governorate, value, onChange, label, placeholder, chooseLab
       <span>{label}</span>
 
       {areas.length === 0 ? (
-        <input type="text" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
+        <input type="text" value={value} onChange={(v) => onChange(v)} placeholder={placeholder} />
       ) : (
         <>
-          <select value={shown} onChange={pick}>
+          <Select value={shown} onChange={pick}>
             <option value="">{chooseLabel}</option>
             {areas.map((area) => (
               <option key={area} value={area}>{area}</option>
             ))}
             <option value={OTHER_AREA}>{otherLabel || OTHER_AREA}</option>
-          </select>
+          </Select>
 
           {other && (
             <input
               type="text"
               value={value.trim()}
-              onChange={(e) => onChange(e.target.value)}
+              onChange={(v) => onChange(v)}
               placeholder={placeholder}
             />
           )}

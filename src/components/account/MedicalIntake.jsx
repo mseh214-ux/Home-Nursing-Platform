@@ -12,6 +12,7 @@ import {
   saveMedicalFile,
   uploadMedicalDoc,
 } from '../../lib/medical'
+import Select from '../Select'
 
 /* The twelve steps of the medical intake, in order. */
 const STEP_COPY = [
@@ -62,17 +63,17 @@ function ListEditor({ ar, cols, rows, onChange, addLabel }) {
             <label className="auth-field" key={col.key}>
               <span>{ar ? col.ar : col.en}</span>
               {col.type === 'select' ? (
-                <select value={row[col.key] || ''} onChange={(e) => setCell(index, col.key, e.target.value)}>
+                <Select value={row[col.key] || ''} onChange={(v) => setCell(index, col.key, v)}>
                   <option value="">{ar ? 'اختار' : 'Select'}</option>
                   {col.options.map((opt) => (
                     <option key={opt.value} value={opt.value}>{ar ? opt.ar : opt.en}</option>
                   ))}
-                </select>
+                </Select>
               ) : (
                 <input
                   type={col.type === 'date' ? 'date' : col.type === 'number' ? 'number' : 'text'}
                   value={row[col.key] || ''}
-                  onChange={(e) => setCell(index, col.key, e.target.value)}
+                  onChange={(v) => setCell(index, col.key, v)}
                 />
               )}
             </label>
@@ -300,41 +301,41 @@ function MedicalIntake({ patientId, ar, initialData, initialStatus, onSaved, onC
       {step === 0 && (
         <div className="profile-form med-grid">
           <Field label={L('الاسم بالكامل *', 'Full name *')}>
-            <input type="text" value={data.personal.full_name || ''} onChange={(e) => setField('personal', 'full_name', e.target.value)} />
+            <input type="text" value={data.personal.full_name || ''} onChange={(v) => setField('personal', 'full_name', v)} />
             {errors.full_name && <small className="med-err">{errors.full_name}</small>}
           </Field>
           <Field label={L('تاريخ الميلاد', 'Date of birth')}>
-            <input type="date" value={data.personal.birth_date || ''} onChange={(e) => setField('personal', 'birth_date', e.target.value)} />
+            <input type="date" value={data.personal.birth_date || ''} onChange={(v) => setField('personal', 'birth_date', v)} />
           </Field>
           <Field label={L('النوع', 'Gender')}>
-            <select value={data.personal.gender || ''} onChange={(e) => setField('personal', 'gender', e.target.value)}>
+            <Select value={data.personal.gender || ''} onChange={(v) => setField('personal', 'gender', v)}>
               <option value="">{L('اختار', 'Select')}</option>
               <option value="male">{L('ذكر', 'Male')}</option>
               <option value="female">{L('أنثى', 'Female')}</option>
-            </select>
+            </Select>
           </Field>
           <Field label={L('رقم الموبايل *', 'Mobile *')}>
-            <input type="tel" dir="ltr" value={data.personal.phone || ''} onChange={(e) => setField('personal', 'phone', e.target.value)} />
+            <input type="tel" dir="ltr" value={data.personal.phone || ''} onChange={(v) => setField('personal', 'phone', v)} />
             {errors.phone && <small className="med-err">{errors.phone}</small>}
           </Field>
           <Field label={L('فصيلة الدم *', 'Blood type *')}>
-            <select value={data.personal.blood_type || ''} onChange={(e) => setField('personal', 'blood_type', e.target.value)}>
+            <Select value={data.personal.blood_type || ''} onChange={(v) => setField('personal', 'blood_type', v)}>
               <option value="">{L('اختار', 'Select')}</option>
               {BLOOD_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
-            </select>
+            </Select>
             {errors.blood_type && <small className="med-err">{errors.blood_type}</small>}
           </Field>
           <Field label={L('الطول (سم)', 'Height (cm)')}>
-            <input type="number" value={data.personal.height_cm || ''} onChange={(e) => setField('personal', 'height_cm', e.target.value)} />
+            <input type="number" value={data.personal.height_cm || ''} onChange={(v) => setField('personal', 'height_cm', v)} />
           </Field>
           <Field label={L('الوزن (كجم)', 'Weight (kg)')}>
-            <input type="number" value={data.personal.weight_kg || ''} onChange={(e) => setField('personal', 'weight_kg', e.target.value)} />
+            <input type="number" value={data.personal.weight_kg || ''} onChange={(v) => setField('personal', 'weight_kg', v)} />
           </Field>
           <Field label={L('رقم للطوارئ', 'Emergency contact')} wide>
-            <input type="tel" dir="ltr" value={data.personal.emergency_phone || ''} onChange={(e) => setField('personal', 'emergency_phone', e.target.value)} />
+            <input type="tel" dir="ltr" value={data.personal.emergency_phone || ''} onChange={(v) => setField('personal', 'emergency_phone', v)} />
           </Field>
           <Field label={L('العنوان', 'Address')} wide>
-            <input type="text" value={data.personal.address || ''} onChange={(e) => setField('personal', 'address', e.target.value)} />
+            <input type="text" value={data.personal.address || ''} onChange={(v) => setField('personal', 'address', v)} />
           </Field>
         </div>
       )}
@@ -342,22 +343,22 @@ function MedicalIntake({ patientId, ar, initialData, initialStatus, onSaved, onC
       {step === 1 && (
         <div className="profile-form med-grid">
           <Field label={L('الشكوى الحالية *', 'Chief complaint *')} wide hint={L('اكتب اللي بيتعب المريض دلوقتي', 'What is bothering the patient now')}>
-            <textarea rows={4} value={data.complaint.text || ''} onChange={(e) => setField('complaint', 'text', e.target.value)} />
+            <textarea rows={4} value={data.complaint.text || ''} onChange={(v) => setField('complaint', 'text', v)} />
             {errors.complaint_text && <small className="med-err">{errors.complaint_text}</small>}
           </Field>
           <Field label={L('بقالها قد إيه', 'Duration')}>
-            <input type="text" value={data.complaint.duration || ''} onChange={(e) => setField('complaint', 'duration', e.target.value)} />
+            <input type="text" value={data.complaint.duration || ''} onChange={(v) => setField('complaint', 'duration', v)} />
           </Field>
           <Field label={L('درجة الشدة', 'Severity')}>
-            <select value={data.complaint.severity || ''} onChange={(e) => setField('complaint', 'severity', e.target.value)}>
+            <Select value={data.complaint.severity || ''} onChange={(v) => setField('complaint', 'severity', v)}>
               <option value="">{L('اختار', 'Select')}</option>
               <option value="mild">{L('خفيفة', 'Mild')}</option>
               <option value="moderate">{L('متوسطة', 'Moderate')}</option>
               <option value="severe">{L('شديدة', 'Severe')}</option>
-            </select>
+            </Select>
           </Field>
           <Field label={L('بدأت في', 'Started on')}>
-            <input type="date" value={data.complaint.started_on || ''} onChange={(e) => setField('complaint', 'started_on', e.target.value)} />
+            <input type="date" value={data.complaint.started_on || ''} onChange={(v) => setField('complaint', 'started_on', v)} />
           </Field>
         </div>
       )}
@@ -388,10 +389,10 @@ function MedicalIntake({ patientId, ar, initialData, initialStatus, onSaved, onC
             />
           </div>
           <Field label={L('تاريخ مرضي في العيلة', 'Family history')} wide>
-            <textarea rows={3} value={data.history.family_history || ''} onChange={(e) => setField('history', 'family_history', e.target.value)} />
+            <textarea rows={3} value={data.history.family_history || ''} onChange={(v) => setField('history', 'family_history', v)} />
           </Field>
           <Field label={L('دخول مستشفيات سابق', 'Previous hospitalisations')} wide>
-            <textarea rows={3} value={data.history.hospitalizations || ''} onChange={(e) => setField('history', 'hospitalizations', e.target.value)} />
+            <textarea rows={3} value={data.history.hospitalizations || ''} onChange={(v) => setField('history', 'hospitalizations', v)} />
           </Field>
         </div>
       )}
@@ -478,50 +479,50 @@ function MedicalIntake({ patientId, ar, initialData, initialStatus, onSaved, onC
       {step === 6 && (
         <div className="profile-form med-grid">
           <Field label={L('الحركة *', 'Mobility *')}>
-            <select value={data.functional.mobility || ''} onChange={(e) => setField('functional', 'mobility', e.target.value)}>
+            <Select value={data.functional.mobility || ''} onChange={(v) => setField('functional', 'mobility', v)}>
               <option value="">{L('اختار', 'Select')}</option>
               <option value="independent">{L('مستقل', 'Independent')}</option>
               <option value="assisted">{L('بمساعدة', 'Needs assistance')}</option>
               <option value="walker">{L('مشاية', 'Walker')}</option>
               <option value="wheelchair">{L('كرسي متحرك', 'Wheelchair')}</option>
               <option value="bedbound">{L('ملازم للسرير', 'Bedbound')}</option>
-            </select>
+            </Select>
             {errors.mobility && <small className="med-err">{errors.mobility}</small>}
           </Field>
           <Field label={L('العناية الشخصية', 'Self care')}>
-            <select value={data.functional.self_care || ''} onChange={(e) => setField('functional', 'self_care', e.target.value)}>
+            <Select value={data.functional.self_care || ''} onChange={(v) => setField('functional', 'self_care', v)}>
               <option value="">{L('اختار', 'Select')}</option>
               <option value="independent">{L('مستقل', 'Independent')}</option>
               <option value="partial">{L('محتاج مساعدة جزئية', 'Partial help')}</option>
               <option value="full">{L('محتاج مساعدة كاملة', 'Full help')}</option>
-            </select>
+            </Select>
           </Field>
           <Field label={L('خطر السقوط', 'Fall risk')}>
-            <select value={data.functional.fall_risk || ''} onChange={(e) => setField('functional', 'fall_risk', e.target.value)}>
+            <Select value={data.functional.fall_risk || ''} onChange={(v) => setField('functional', 'fall_risk', v)}>
               <option value="">{L('اختار', 'Select')}</option>
               <option value="low">{L('منخفض', 'Low')}</option>
               <option value="medium">{L('متوسط', 'Medium')}</option>
               <option value="high">{L('عالي', 'High')}</option>
-            </select>
+            </Select>
           </Field>
           <Field label={L('السمع', 'Hearing')}>
-            <select value={data.functional.hearing || ''} onChange={(e) => setField('functional', 'hearing', e.target.value)}>
+            <Select value={data.functional.hearing || ''} onChange={(v) => setField('functional', 'hearing', v)}>
               <option value="">{L('اختار', 'Select')}</option>
               <option value="normal">{L('طبيعي', 'Normal')}</option>
               <option value="reduced">{L('ضعيف', 'Reduced')}</option>
               <option value="deaf">{L('فقد السمع', 'Deaf')}</option>
-            </select>
+            </Select>
           </Field>
           <Field label={L('النظر', 'Vision')}>
-            <select value={data.functional.vision || ''} onChange={(e) => setField('functional', 'vision', e.target.value)}>
+            <Select value={data.functional.vision || ''} onChange={(v) => setField('functional', 'vision', v)}>
               <option value="">{L('اختار', 'Select')}</option>
               <option value="normal">{L('طبيعي', 'Normal')}</option>
               <option value="reduced">{L('ضعيف', 'Reduced')}</option>
               <option value="blind">{L('فقد البصر', 'Blind')}</option>
-            </select>
+            </Select>
           </Field>
           <Field label={L('ملاحظات', 'Notes')} wide>
-            <textarea rows={3} value={data.functional.notes || ''} onChange={(e) => setField('functional', 'notes', e.target.value)} />
+            <textarea rows={3} value={data.functional.notes || ''} onChange={(v) => setField('functional', 'notes', v)} />
           </Field>
         </div>
       )}
@@ -567,48 +568,48 @@ function MedicalIntake({ patientId, ar, initialData, initialStatus, onSaved, onC
       {step === 9 && (
         <div className="profile-form med-grid">
           <Field label={L('الشهية', 'Appetite')}>
-            <select value={data.nutrition.appetite || ''} onChange={(e) => setField('nutrition', 'appetite', e.target.value)}>
+            <Select value={data.nutrition.appetite || ''} onChange={(v) => setField('nutrition', 'appetite', v)}>
               <option value="">{L('اختار', 'Select')}</option>
               <option value="good">{L('كويسة', 'Good')}</option>
               <option value="fair">{L('متوسطة', 'Fair')}</option>
               <option value="poor">{L('ضعيفة', 'Poor')}</option>
-            </select>
+            </Select>
           </Field>
           <Field label={L('نوع الأكل', 'Diet')}>
-            <select value={data.nutrition.diet || ''} onChange={(e) => setField('nutrition', 'diet', e.target.value)}>
+            <Select value={data.nutrition.diet || ''} onChange={(v) => setField('nutrition', 'diet', v)}>
               <option value="">{L('اختار', 'Select')}</option>
               <option value="normal">{L('عادي', 'Normal')}</option>
               <option value="diabetic">{L('سكري', 'Diabetic')}</option>
               <option value="low_salt">{L('قليل الملح', 'Low salt')}</option>
               <option value="soft">{L('أكل لين', 'Soft')}</option>
               <option value="liquid">{L('سوائل', 'Liquid')}</option>
-            </select>
+            </Select>
           </Field>
           <Field label={L('نزول وزن', 'Weight loss')}>
-            <select value={data.nutrition.weight_loss || ''} onChange={(e) => setField('nutrition', 'weight_loss', e.target.value)}>
+            <Select value={data.nutrition.weight_loss || ''} onChange={(v) => setField('nutrition', 'weight_loss', v)}>
               <option value="">{L('اختار', 'Select')}</option>
               <option value="no">{L('لا', 'No')}</option>
               <option value="yes">{L('أيوه', 'Yes')}</option>
-            </select>
+            </Select>
           </Field>
           <Field label={L('الإخراج', 'Bowel')}>
-            <select value={data.nutrition.bowel || ''} onChange={(e) => setField('nutrition', 'bowel', e.target.value)}>
+            <Select value={data.nutrition.bowel || ''} onChange={(v) => setField('nutrition', 'bowel', v)}>
               <option value="">{L('اختار', 'Select')}</option>
               <option value="normal">{L('طبيعي', 'Normal')}</option>
               <option value="constipation">{L('إمساك', 'Constipation')}</option>
               <option value="diarrhea">{L('إسهال', 'Diarrhoea')}</option>
-            </select>
+            </Select>
           </Field>
           <Field label={L('البول', 'Urine')}>
-            <select value={data.nutrition.urine || ''} onChange={(e) => setField('nutrition', 'urine', e.target.value)}>
+            <Select value={data.nutrition.urine || ''} onChange={(v) => setField('nutrition', 'urine', v)}>
               <option value="">{L('اختار', 'Select')}</option>
               <option value="normal">{L('طبيعي', 'Normal')}</option>
               <option value="retention">{L('احتباس', 'Retention')}</option>
               <option value="catheter">{L('قسطرة', 'Catheter')}</option>
-            </select>
+            </Select>
           </Field>
           <Field label={L('ملاحظات', 'Notes')} wide>
-            <textarea rows={3} value={data.nutrition.notes || ''} onChange={(e) => setField('nutrition', 'notes', e.target.value)} />
+            <textarea rows={3} value={data.nutrition.notes || ''} onChange={(v) => setField('nutrition', 'notes', v)} />
           </Field>
         </div>
       )}
@@ -622,13 +623,13 @@ function MedicalIntake({ patientId, ar, initialData, initialStatus, onSaved, onC
           <div className="med-doc-upload">
             <label className="auth-field">
               <span>{L('نوع المستند', 'Document type')}</span>
-              <select value={docKind} onChange={(e) => setDocKind(e.target.value)}>
+              <Select value={docKind} onChange={(v) => setDocKind(v)}>
                 <option value="report">{L('تقرير طبي', 'Medical report')}</option>
                 <option value="lab">{L('تحاليل', 'Lab result')}</option>
                 <option value="scan">{L('أشعة', 'Scan')}</option>
                 <option value="prescription">{L('روشتة', 'Prescription')}</option>
                 <option value="other">{L('أخرى', 'Other')}</option>
-              </select>
+              </Select>
             </label>
             <button type="button" className="main-button" disabled={docBusy} onClick={() => fileRef.current && fileRef.current.click()}>
               {docBusy ? L('بيرفع…', 'Uploading…') : L('رفع مستند', 'Upload document')}
@@ -660,16 +661,16 @@ function MedicalIntake({ patientId, ar, initialData, initialStatus, onSaved, onC
       {step === 11 && (
         <div className="profile-form med-grid">
           <Field label={L('تعليمات الرعاية', 'Care instructions')} wide>
-            <textarea rows={3} value={data.additional.care_instructions || ''} onChange={(e) => setField('additional', 'care_instructions', e.target.value)} />
+            <textarea rows={3} value={data.additional.care_instructions || ''} onChange={(v) => setField('additional', 'care_instructions', v)} />
           </Field>
           <Field label={L('المستشفى المفضل', 'Preferred hospital')}>
-            <input type="text" value={data.additional.preferred_hospital || ''} onChange={(e) => setField('additional', 'preferred_hospital', e.target.value)} />
+            <input type="text" value={data.additional.preferred_hospital || ''} onChange={(v) => setField('additional', 'preferred_hospital', v)} />
           </Field>
           <Field label={L('التأمين الصحي', 'Insurance')}>
-            <input type="text" value={data.additional.insurance || ''} onChange={(e) => setField('additional', 'insurance', e.target.value)} />
+            <input type="text" value={data.additional.insurance || ''} onChange={(v) => setField('additional', 'insurance', v)} />
           </Field>
           <Field label={L('أي حاجة تانية', 'Anything else')} wide>
-            <textarea rows={4} value={data.additional.notes || ''} onChange={(e) => setField('additional', 'notes', e.target.value)} />
+            <textarea rows={4} value={data.additional.notes || ''} onChange={(v) => setField('additional', 'notes', v)} />
           </Field>
         </div>
       )}

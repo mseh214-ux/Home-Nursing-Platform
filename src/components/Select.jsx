@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Children, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLang } from '../i18n'
 
 /* قايمة منسدلة بشكل الموقع بدل select الأصلي: خلفية بيضا، حدود ناعمة،
@@ -7,7 +7,8 @@ import { useLang } from '../i18n'
 function Select({
   value,
   onChange,
-  options = [],
+  options,
+  children,
   placeholder,
   disabled = false,
   ariaLabel,
@@ -20,7 +21,19 @@ function Select({
   const boxRef = useRef(null)
   const btnRef = useRef(null)
 
-  const current = options.find((option) => option.value === value) || null
+  /* ممكن تتمرر الخيارات كـ options، أو تتكتب جوه كـ <option> زي الـ select
+     الأصلي بالظبط — الشكل واحد في الحالتين. */
+  const list = Array.isArray(options) && options.length
+    ? options
+    : Children.toArray(children)
+        .filter(Boolean)
+        .map((child) => ({
+          value: child.props?.value,
+          label: child.props?.children,
+          disabled: Boolean(child.props?.disabled),
+        }))
+
+  const current = list.find((option) => option.value === value) || null
 
   useEffect(() => {
     if (!open) return undefined
@@ -43,8 +56,8 @@ function Select({
 
   useEffect(() => {
     if (!open) return
-    const index = options.findIndex((option) => option.value === value && !option.disabled)
-    setActive(index < 0 ? options.findIndex((option) => !option.disabled) : index)
+    const index = list.findIndex((option) => option.value === value && !option.disabled)
+    setActive(index < 0 ? list.findIndex((option) => !option.disabled) : index)
   }, [open])
 
   /* لو مفيش مكان تحت الزرار (زي كارت الحجز آخر الشاشة) القايمة بتفتح لفوق */
@@ -52,11 +65,11 @@ function Select({
     if (!open) return
     const box = btnRef.current?.getBoundingClientRect()
     if (!box) return
-    const needed = Math.min(268, options.length * 44 + 12)
+    const needed = Math.min(268, list.length * 44 + 12)
     const below = window.innerHeight - box.bottom
     const above = box.top
     setDropUp(below < needed + 12 && above > below)
-  }, [open, options.length])
+  }, [open, list.length])
 
   const pick = (next) => {
     setOpen(false)
@@ -73,10 +86,10 @@ function Select({
   /* التحرك بالكيبورد بيتخطى الخيارات المقفولة */
   const step = (from, direction) => {
     let index = from
-    for (let guard = 0; guard < options.length; guard += 1) {
+    for (let guard = 0; guard < list.length; guard += 1) {
       index += direction
-      if (index < 0 || index >= options.length) return from
-      if (!options[index].disabled) return index
+      if (index < 0 || index >= list.length) return from
+      if (!list[index].disabled) return index
     }
     return from
   }
@@ -90,7 +103,7 @@ function Select({
       setActive((index) => step(index, -1))
     } else if (event.key === 'Enter') {
       event.preventDefault()
-      const option = options[active]
+      const option = list[active]
       if (option && !option.disabled) pick(option.value)
     }
   }
@@ -118,7 +131,7 @@ function Select({
 
       {open && (
         <div className={dropUp ? 'ui-select-pop is-up' : 'ui-select-pop'} role="listbox" aria-label={ariaLabel || placeholder} onKeyDown={onListKey}>
-          {options.map((option, index) => {
+          {list.map((option, index) => {
             const chosen = option.value === value
             return (
               <button
@@ -142,7 +155,7 @@ function Select({
             )
           })}
 
-          {options.length === 0 && <p className="ui-select-empty">{t('مفيش اختيارات')}</p>}
+          {list.length === 0 && <p className="ui-select-empty">{t('مفيش اختيارات')}</p>}
         </div>
       )}
     </div>

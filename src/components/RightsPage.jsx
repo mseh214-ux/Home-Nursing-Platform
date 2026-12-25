@@ -6,6 +6,7 @@ import Footer from './Footer'
 import BottomBar from './BottomBar'
 import ChatBot from './ChatBot'
 import { getSiteConfig, waNumber } from '../lib/siteSettings'
+import Select from './Select'
 
 
 
@@ -199,7 +200,7 @@ function ComplaintForm() {
           <div className="rights-form-row">
             <label>
               <span>{t('الاسم')}</span>
-              <input type="text" value={form.name} onChange={set('name')} required />
+              <input type="text" value={form.name} onChange={(v) => set('name')({ target: { value: v } })} required />
             </label>
 
             <label>
@@ -209,7 +210,7 @@ function ComplaintForm() {
                 dir="ltr"
                 placeholder="01xxxxxxxxx"
                 value={form.phone}
-                onChange={set('phone')}
+                onChange={(v) => set('phone')({ target: { value: v } })}
                 required
               />
             </label>
@@ -218,22 +219,22 @@ function ComplaintForm() {
           <div className="rights-form-row">
             <label>
               <span>{t('رقم الحجز (اختياري)')}</span>
-              <input type="text" dir="ltr" value={form.code} onChange={set('code')} />
+              <input type="text" dir="ltr" value={form.code} onChange={(v) => set('code')({ target: { value: v } })} />
             </label>
 
             <label>
               <span>{t('نوع الشكوى')}</span>
-              <select value={form.type} onChange={set('type')}>
+              <Select value={form.type} onChange={(v) => set('type')({ target: { value: v } })}>
                 <option value="شكوى">{t('شكوى')}</option>
                 <option value="اقتراح">{t('اقتراح')}</option>
                 <option value="استفسار">{t('استفسار')}</option>
-              </select>
+              </Select>
             </label>
           </div>
 
           <label className="rights-form-wide">
             <span>{t('تفاصيل الشكوى')}</span>
-            <textarea rows="4" value={form.details} onChange={set('details')} required />
+            <textarea rows="4" value={form.details} onChange={(v) => set('details')({ target: { value: v } })} required />
           </label>
 
           <p className="rights-form-hint">

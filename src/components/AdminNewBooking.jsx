@@ -290,7 +290,7 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
             <input type="time" value={form.time} onChange={(e) => set('time', e.target.value)} />
           </label>
 
-          <label className="nb-row">
+          <label className="nb-row nb-row--wide">
             <span className="nb-row-label">{t('العنوان')}</span>
             <input
               type="text"
@@ -300,7 +300,7 @@ export default function AdminNewBooking({ bookings, onClose, onCreated }) {
             />
           </label>
 
-          <label className="nb-row nb-row--stack">
+          <label className="nb-row nb-row--wide nb-row--stack">
             <span className="nb-row-label">{t('ملاحظات')}</span>
             <textarea
               rows={2}

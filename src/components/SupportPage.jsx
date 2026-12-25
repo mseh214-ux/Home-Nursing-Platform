@@ -14,6 +14,7 @@ import {
   getComplaint,
   kindLabel,
 } from '../lib/complaints'
+import Select from './Select'
 
 function formatWhen(value) {
   if (!value) return ''
@@ -143,7 +144,7 @@ function SupportPage() {
               <input
                 type="text"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(v) => setName(v)}
                 placeholder={t('اكتب اسمك')}
                 maxLength={80}
                 required
@@ -155,7 +156,7 @@ function SupportPage() {
               <input
                 type="tel"
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                onChange={(v) => setPhone(v)}
                 placeholder="01xxxxxxxxx"
                 dir="ltr"
                 maxLength={20}
@@ -167,13 +168,13 @@ function SupportPage() {
           <div className="support-row">
             <label>
               <span>{t('نوع الطلب')}</span>
-              <select value={kind} onChange={(e) => setKind(e.target.value)}>
+              <Select value={kind} onChange={(v) => setKind(v)}>
                 {COMPLAINT_KINDS.map((item) => (
                   <option key={item.value} value={item.value}>
                     {t(item.label)}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
 
             <label>
@@ -181,7 +182,7 @@ function SupportPage() {
               <input
                 type="text"
                 value={bookingCode}
-                onChange={(e) => setBookingCode(e.target.value.toUpperCase())}
+                onChange={(v) => setBookingCode(v.toUpperCase())}
                 placeholder="MC-XXXXX"
                 dir="ltr"
                 maxLength={20}
@@ -193,7 +194,7 @@ function SupportPage() {
             <span>{t('اكتب شكوتك أو استفسارك')}</span>
             <textarea
               value={message}
-              onChange={(e) => setMessage(e.target.value)}
+              onChange={(v) => setMessage(v)}
               placeholder={t('قولنا ايه اللي حصل وهنرجعلك في أقرب وقت.')}
               rows={5}
               maxLength={2000}
@@ -269,7 +270,7 @@ function SupportPage() {
             <input
               type="text"
               value={lookup}
-              onChange={(e) => setLookup(e.target.value.toUpperCase())}
+              onChange={(v) => setLookup(v.toUpperCase())}
               placeholder="SP-XXXXX"
               dir="ltr"
               aria-label={t('كود المتابعة')}

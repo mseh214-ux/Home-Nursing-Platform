@@ -17322,8 +17322,8 @@ html[data-fontsize='large'] .app footer {
 .nb-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 2px;
+  gap: 8px;
+  padding: 3px 2px;
   border-bottom: 1px solid var(--line-soft);
   min-width: 0;
 }
@@ -17334,10 +17334,11 @@ html[data-fontsize='large'] .app footer {
 
 .nb-row-label {
   flex: 0 0 auto;
-  min-width: 92px;
+  min-width: 86px;
   color: var(--label);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
+  line-height: 1.35;
 }
 
 .nb-row-label::after {
@@ -17354,18 +17355,27 @@ html[data-fontsize='large'] .app footer {
 .nb-row input,
 .nb-row textarea {
   width: 100%;
-  padding: 9px 11px;
+  min-height: 34px;
+  padding: 5px 10px;
   border: 1px solid var(--line-strong);
-  border-radius: 10px;
+  border-radius: 9px;
   background: var(--surface-2);
   color: var(--ink);
   font-family: inherit;
-  font-size: 0.88rem;
+  font-size: 0.84rem;
+}
+
+.nb-row .ui-select-btn {
+  min-height: 34px;
+  padding: 4px 10px;
+  font-size: 0.84rem;
+  border-radius: 9px;
 }
 
 .nb-row textarea {
   resize: vertical;
-  line-height: 1.6;
+  line-height: 1.55;
+  padding-top: 6px;
 }
 
 .nb-row--stack {
@@ -17380,9 +17390,33 @@ html[data-fontsize='large'] .app footer {
   font-weight: 600;
 }
 
+/* على الشاشات الواسعة الخانات القصيرة تبقى عمودين عشان الشيت مايطولش */
+@media (min-width: 620px) {
+  .nb-rows {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 18px;
+  }
+
+  .nb-row--wide {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 420px) {
   .nb-row-label {
-    min-width: 78px;
-    font-size: 0.76rem;
+    min-width: 76px;
+    font-size: 0.74rem;
   }
+}
+
+/* القايمة المخصصة بتاخد عرض الخانة اللي جواها في الفورمات */
+.auth-field .ui-select,
+.settings-field .ui-select,
+.mon-filters .ui-select,
+.team-filter-select .ui-select,
+.support-row .ui-select,
+.rights-form .ui-select,
+.booking-field .ui-select {
+  width: 100%;
 }
