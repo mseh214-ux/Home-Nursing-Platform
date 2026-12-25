@@ -1713,7 +1713,7 @@ function Admin() {
                     </td>
                     <td role="cell" className="admin-cell-client" data-label={t('العميل')}>
                       <div className="admin-cell-value admin-client-cell">
-                        <strong className="admin-client-name">{b.name}</strong>
+                        <strong className="admin-client-name">{String(b.name || '').replace(/-/g, '\u2011')}</strong>
                         <span className="admin-row-actions admin-row-actions--inline">
                           {rowActions(b)}
                         </span>
