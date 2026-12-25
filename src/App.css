@@ -17733,6 +17733,7 @@ html[data-fontsize='large'] .app footer {
 /* الزرار الدائري تحت البانل هو زرار الإغلاق الوحيد، على جهة بداية السطر:
    يمين في العربي وشمال في الإنجليزي (logical properties) */
 .chat-launcher.open {
+  display: inline-flex;
   inset-inline-start: 20px;
   inset-inline-end: auto;
   background: var(--navy);
