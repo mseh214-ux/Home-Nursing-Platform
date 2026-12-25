@@ -954,9 +954,7 @@ function Admin() {
 
   /* سحب لتحت من منطقة المحتوى = تحديث الصفحة، والسايدبار بيفضل ثابت */
   useEffect(() => {
-    const main = document.querySelector('.admin-main')
-    if (!main) return undefined
-
+    let scroller = null
     let startY = 0
     let active = false
     let dist = 0
@@ -964,19 +962,23 @@ function Admin() {
     const reset = () => {
       active = false
       dist = 0
+      scroller = null
       setPull(0)
     }
 
     const onStart = (event) => {
-      if (main.scrollTop > 0 || event.touches.length !== 1 || pullLoading) return
+      const main = event.target instanceof Element ? event.target.closest('.admin-main') : null
+      if (!main || event.touches.length !== 1 || pullLoading) return
+      if (main.scrollTop > 0) return
+      scroller = main
       startY = event.touches[0].clientY
       active = true
     }
 
     const onMove = (event) => {
-      if (!active) return
+      if (!active || !scroller) return
       dist = event.touches[0].clientY - startY
-      if (dist <= 0 || main.scrollTop > 0) {
+      if (dist <= 0 || scroller.scrollTop > 0) {
         reset()
         return
       }
@@ -987,6 +989,7 @@ function Admin() {
       if (!active) return
       const ready = dist >= 80
       active = false
+      scroller = null
       setPull(0)
       if (!ready) return
       setPullLoading(true)
@@ -995,16 +998,16 @@ function Admin() {
       })
     }
 
-    main.addEventListener('touchstart', onStart, { passive: true })
-    main.addEventListener('touchmove', onMove, { passive: true })
-    main.addEventListener('touchend', onEnd, { passive: true })
-    main.addEventListener('touchcancel', reset, { passive: true })
+    document.addEventListener('touchstart', onStart, { passive: true })
+    document.addEventListener('touchmove', onMove, { passive: true })
+    document.addEventListener('touchend', onEnd, { passive: true })
+    document.addEventListener('touchcancel', reset, { passive: true })
 
     return () => {
-      main.removeEventListener('touchstart', onStart)
-      main.removeEventListener('touchmove', onMove)
-      main.removeEventListener('touchend', onEnd)
-      main.removeEventListener('touchcancel', reset)
+      document.removeEventListener('touchstart', onStart)
+      document.removeEventListener('touchmove', onMove)
+      document.removeEventListener('touchend', onEnd)
+      document.removeEventListener('touchcancel', reset)
     }
   }, [load, pullLoading])
 
