@@ -3714,19 +3714,37 @@ a {
 
 @media (max-width: 520px) {
   /* on a phone the assistant is a bottom sheet: full width, sitting right on
-     the action bar, with its own close button in the header */
+     the action bar. It opens at 58% of the screen and grows to 85% once the
+     visitor is actually chatting, so the page stays visible behind it. */
   .chat-panel {
     inset-inline: 0;
     bottom: calc(68px + env(safe-area-inset-bottom));
     width: auto;
-    max-height: none;
-    height: calc(100dvh - 68px - env(safe-area-inset-bottom));
+    height: 58dvh;
+    max-height: 85dvh;
     border-radius: 18px 18px 0 0;
     border-bottom: none;
+    transition: height 0.24s cubic-bezier(0.22, 0.75, 0.3, 1);
+  }
+
+  .chat-panel--tall {
+    height: 85dvh;
   }
 
   .chat-launcher.open {
     display: none;
+  }
+}
+
+/* الشاشات الصغيرة (320×568) والقصيرة: هامش أوسع للكيبورد */
+@media (max-width: 360px), (max-height: 620px) {
+  .chat-panel {
+    height: 50dvh;
+    max-height: 80dvh;
+  }
+
+  .chat-panel--tall {
+    height: 80dvh;
   }
 }
 

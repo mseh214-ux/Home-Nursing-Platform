@@ -537,6 +537,9 @@ function ChatBot() {
     }
     return []
   })
+
+  /* الترحيب لوحده مش محادثة: الشيت بيكبر أول ما المستخدم يكتب أو المساعد يرد */
+  const expanded = typing || messages.some((m) => m.from === 'user')
   const bodyRef = useRef(null)
   const panelRef = useRef(null)
   const launcherRef = useRef(null)
@@ -670,7 +673,7 @@ function ChatBot() {
 
       {open && (
         <div
-          className="chat-panel"
+          className={expanded ? 'chat-panel chat-panel--tall' : 'chat-panel'}
           ref={panelRef}
           role="dialog"
           aria-label={ar ? 'مساعد ميدكير' : 'Medcare assistant'}
