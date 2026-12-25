@@ -824,6 +824,13 @@ function Admin() {
   const [search, setSearch] = useState('')
   const [detail, setDetail] = useState(null)
   const [savingId, setSavingId] = useState(null)
+  const [deleteArmed, setDeleteArmed] = useState(null)
+
+  useEffect(() => {
+    if (!deleteArmed) return undefined
+    const timer = window.setTimeout(() => setDeleteArmed(null), 5000)
+    return () => window.clearTimeout(timer)
+  }, [deleteArmed])
   const [reviews, setReviews] = useState([])
   const [reviewBusy, setReviewBusy] = useState(null)
   const [replyFor, setReplyFor] = useState('')
@@ -1136,8 +1143,12 @@ function Admin() {
   }
 
   async function removeBooking(booking) {
-    const sure = window.confirm(t('تحذف الطلب ده؟ هيروح المحذوفات، وتقدر ترجّعه في ٣٠ يوم.'))
-    if (!sure) return
+    /* تأكيد مدمج زي المحذوفات: أول ضغطة بتسلّح الزرار، والتانية بتحذف */
+    if (deleteArmed !== booking.id) {
+      setDeleteArmed(booking.id)
+      return
+    }
+    setDeleteArmed(null)
 
     setSavingId(booking.id)
     try {
@@ -1904,11 +1915,11 @@ function Admin() {
                         {rowActions(b)}
                         <button
                           type="button"
-                          className="admin-del admin-del--row"
+                          className={`admin-del admin-del--row${deleteArmed === b.id ? ' armed' : ''}`}
                           onClick={() => removeBooking(b)}
                           disabled={savingId === b.id}
                         >
-                          {t('حذف')}
+                          {deleteArmed === b.id ? t('متأكد؟ احذف') : t('حذف')}
                         </button>
                       </div>
                     </td>

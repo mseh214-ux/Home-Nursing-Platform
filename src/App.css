@@ -3413,6 +3413,7 @@ a {
 }
 
 .chat-launcher.open {
+  display: none;
   width: 54px;
   padding: 0;
   justify-content: center;
@@ -4592,6 +4593,7 @@ a {
 }
 
 .chat-launcher.open {
+  display: none;
   width: 54px;
   padding: 0;
   justify-content: center;
@@ -6825,6 +6827,8 @@ a {
   margin-top: 8px;
   min-width: 232px;
   max-width: calc(100vw - 24px);
+  max-height: min(70vh, 420px);
+  overflow-y: auto;
   padding: 8px;
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -6865,7 +6869,10 @@ a {
 }
 
 .admin-filter-clear {
+  position: sticky;
+  bottom: 0;
   margin-top: 4px;
+  background: var(--card);
   padding: 8px 10px;
   border: 0;
   border-top: 1px solid var(--line-soft);
@@ -14634,6 +14641,12 @@ html[data-fontsize='large'] .app footer {
     padding-top: 2px;
   }
   .admin-shell .acc-table td > * { min-width: 0; overflow-wrap: anywhere; }
+}
+
+.admin-shell .admin-del.armed {
+  border-color: #d92d20;
+  background: #fdecea;
+  color: #b42318;
 }
 
 .acc-open {

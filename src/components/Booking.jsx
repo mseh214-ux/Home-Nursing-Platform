@@ -210,6 +210,31 @@ const nurseOptions = [
     }
   }, [])
 
+  /* رسائل التحقق بالعربي بدل رسائل المتصفح الإنجليزي */
+  const formRef = useRef(null)
+
+  useEffect(() => {
+    const form = formRef.current
+    if (!form) return undefined
+    const message = t('من فضلك اكمل الحقل ده')
+    const onInvalid = (event) => {
+      const field = event.target
+      if (field && typeof field.setCustomValidity === 'function') field.setCustomValidity(message)
+    }
+    const onInput = (event) => {
+      const field = event.target
+      if (field && typeof field.setCustomValidity === 'function') field.setCustomValidity('')
+    }
+    form.addEventListener('invalid', onInvalid, true)
+    form.addEventListener('input', onInput, true)
+    form.addEventListener('change', onInput, true)
+    return () => {
+      form.removeEventListener('invalid', onInvalid, true)
+      form.removeEventListener('input', onInput, true)
+      form.removeEventListener('change', onInput, true)
+    }
+  }, [t])
+
   const serviceValue = serviceId ? String(serviceId) : ''
 
   /* أيام ومواعيد الحجز بتيجي من إعدادات الموقع، والقواعد دي بتتنفذ هنا
@@ -667,6 +692,7 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
           </div>
         ) : (
         <form
+          ref={formRef}
           className="booking-form"
           onSubmit={handleBooking}
           autoComplete="off"
