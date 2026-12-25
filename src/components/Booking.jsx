@@ -215,7 +215,8 @@ const nurseOptions = [
 
   useEffect(() => {
     const form = formRef.current
-    if (!form) return undefined
+    if (!form || form.dataset.arValidity === 'on') return
+    form.dataset.arValidity = 'on'
     const message = t('من فضلك اكمل الحقل ده')
     const onInvalid = (event) => {
       const field = event.target
@@ -228,12 +229,7 @@ const nurseOptions = [
     form.addEventListener('invalid', onInvalid, true)
     form.addEventListener('input', onInput, true)
     form.addEventListener('change', onInput, true)
-    return () => {
-      form.removeEventListener('invalid', onInvalid, true)
-      form.removeEventListener('input', onInput, true)
-      form.removeEventListener('change', onInput, true)
-    }
-  }, [t])
+  })
 
   const serviceValue = serviceId ? String(serviceId) : ''
 
