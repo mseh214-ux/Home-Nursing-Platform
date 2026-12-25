@@ -84,10 +84,15 @@ export default function AdminFollowup() {
 
   const pending = useMemo(() => data.rows.length, [data.rows])
 
-  /* الحجوزات اللي لسه محتاجة تأكيد أو تذكير */
-  const openBookings = bookings.filter(
-    (b) => b.status !== 'done' && b.status !== 'cancelled',
-  )
+  /* الحجوزات اللي محتاجة فعل: تأكيد/تذكير للشغالين، وطلب تقييم للي خلصوا */
+  const openBookings = bookings
+    .filter((b) => b.status !== 'cancelled')
+    .sort((a, b) => {
+      const doneA = a.status === 'done' ? 1 : 0
+      const doneB = b.status === 'done' ? 1 : 0
+      if (doneA !== doneB) return doneA - doneB
+      return new Date(b.created_at) - new Date(a.created_at)
+    })
 
   async function confirmBooking(b) {
     try {
@@ -105,7 +110,7 @@ export default function AdminFollowup() {
         <div className="mon-head">
           <div>
             <h2>{t('تأكيد وتذكير الحجوزات')}</h2>
-            <p className="mon-sub">{t('واتساب، تأكيد الحجز، وتذكير قبل الموعد.')}</p>
+            <p className="mon-sub">{t('واتساب، تأكيد الحجز، وتذكير قبل الموعد — وطلب التقييم بعد ما الخدمة تخلص.')}</p>
           </div>
         </div>
 
@@ -126,17 +131,25 @@ export default function AdminFollowup() {
                     <span>{b.scheduled_time || ''}</span>
                   </span>
                   <span className="fu-actions fu-btn-row">
-                    <a
-                      className="fu-btn"
-                      href={confirmLink(b)}
-                      target="_blank"
-                      rel="noreferrer"
-                      onClick={() => confirmBooking(b)}
-                    >
-                      {t('تأكيد الحجز')}
-                    </a>
-                    <a className="fu-btn" href={remindLink(b)} target="_blank" rel="noreferrer">{t('تذكير')}</a>
-                    <a className="fu-btn" href={`https://wa.me/${waNumber(b.phone)}`} target="_blank" rel="noreferrer">{t('واتساب')}</a>
+                    {b.status === 'done' ? (
+                      <a className="fu-btn" href={reviewAskLink(b)} target="_blank" rel="noreferrer">
+                        {t('ابعت طلب تقييم')}
+                      </a>
+                    ) : (
+                      <>
+                        <a
+                          className="fu-btn"
+                          href={confirmLink(b)}
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={() => confirmBooking(b)}
+                        >
+                          {t('تأكيد الحجز')}
+                        </a>
+                        <a className="fu-btn" href={remindLink(b)} target="_blank" rel="noreferrer">{t('تذكير')}</a>
+                        <a className="fu-btn" href={`https://wa.me/${waNumber(b.phone)}`} target="_blank" rel="noreferrer">{t('واتساب')}</a>
+                      </>
+                    )}
                   </span>
                 </div>
               </li>
