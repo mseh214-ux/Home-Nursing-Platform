@@ -1998,11 +1998,11 @@ function Admin() {
 
                 <button
                   type="button"
-                  className="admin-del"
+                  className={`admin-del${deleteArmed === b.id ? ' armed' : ''}`}
                   onClick={() => removeBooking(b)}
                   disabled={savingId === b.id}
                 >
-                  {t('حذف')}
+                  {deleteArmed === b.id ? t('متأكد؟ احذف') : t('حذف')}
                 </button>
               </div>
 
