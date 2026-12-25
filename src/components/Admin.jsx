@@ -952,7 +952,7 @@ function Admin() {
     }
   }, [applyBookingRow, removeBookingRow, refreshBookingsQuietly])
 
-  /* سحب لتحت من منطقة المحتوى = تحديث الصفحة، والسايدبار بيفضل ثابت */
+  /* سحب لتحت من أي حتة في اللوحة = تحديث حقيقي، من غير نطة الصفحة */
   useEffect(() => {
     let scroller = null
     let startY = 0
@@ -967,21 +967,26 @@ function Admin() {
     }
 
     const onStart = (event) => {
-      const main = event.target instanceof Element ? event.target.closest('.admin-main') : null
-      if (!main || event.touches.length !== 1 || pullLoading) return
-      if (main.scrollTop > 0) return
+      if (event.touches.length !== 1 || pullLoading) return
+      const shell = event.target instanceof Element ? event.target.closest('.admin-shell') : null
+      if (!shell) return
+      const main = shell.querySelector('.admin-main')
+      if (!main || main.scrollTop > 0) return
       scroller = main
       startY = event.touches[0].clientY
       active = true
+      dist = 0
     }
 
     const onMove = (event) => {
       if (!active || !scroller) return
       dist = event.touches[0].clientY - startY
-      if (dist <= 0 || scroller.scrollTop > 0) {
-        reset()
+      if (dist <= 0) {
+        setPull(0)
         return
       }
+      /* بنمنع سلوك المتصفح الافتراضي (النطة / الريفريش بتاعه) وبنعمل السحب بنفسنا */
+      if (event.cancelable) event.preventDefault()
       setPull(Math.min(1, dist / 90))
     }
 
@@ -999,7 +1004,7 @@ function Admin() {
     }
 
     document.addEventListener('touchstart', onStart, { passive: true })
-    document.addEventListener('touchmove', onMove, { passive: true })
+    document.addEventListener('touchmove', onMove, { passive: false })
     document.addEventListener('touchend', onEnd, { passive: true })
     document.addEventListener('touchcancel', reset, { passive: true })
 
@@ -1010,6 +1015,13 @@ function Admin() {
       document.removeEventListener('touchcancel', reset)
     }
   }, [load, pullLoading])
+
+  /* مفيش bounce لصفحة اللوحة: السحب كله بتاعنا */
+  useEffect(() => {
+    const root = document.documentElement
+    root.classList.add('admin-no-bounce')
+    return () => root.classList.remove('admin-no-bounce')
+  }, [])
 
   /* مفيش قفزة سكرول: لو صف اتضاف أو اتشال واللي واقف مش في أول الصفحة،
      بنرجّع نفس المكان اللي كان فيه */

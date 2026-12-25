@@ -1,3 +1,15 @@
+
+/* مفيش نطة بيضا ولا تحريك للسايدبار وقت السحب */
+html.admin-no-bounce,
+html.admin-no-bounce body {
+  overscroll-behavior: none;
+  height: 100%;
+  overflow: hidden;
+}
+
+html.admin-no-bounce .admin-shell {
+  overscroll-behavior: none;
+}
 /* Admin surfaces only. The public site keeps its existing styling. */
 /* السايدبار ثابت في مكانه: الصفحة نفسها مش بتتحرك، والمحتوى بس هو اللي بيتزحلق */
 .admin-shell {
@@ -8,8 +20,9 @@
 .admin-shell .admin-main {
   height: 100dvh;
   overflow-y: auto;
-  /* مفيش contain: عشان سحب الصفحة لتحت (pull-to-refresh) يفضل شغال */
-  overscroll-behavior-y: auto;
+  /* السحب اللي تحت بيتعمل في اللوحة نفسها، فمفيش سحب/bounce من المتصفح */
+  overscroll-behavior-y: none;
+  -webkit-overflow-scrolling: touch;
   scrollbar-gutter: stable;
 }
 
