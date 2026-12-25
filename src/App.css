@@ -17469,3 +17469,24 @@ html[data-fontsize='large'] .app footer {
   content: '—';
   color: var(--muted-soft);
 }
+
+/* جدول الحجوزات على الديسكتوب: التواريخ والأسماء ماتتكسرش في نص الكلمة */
+.admin-shell .admin-bookings-table td.admin-cell-when,
+.admin-shell .admin-bookings-table td.admin-cell-when .admin-when-line,
+.admin-shell .admin-bookings-table td.admin-cell-when .admin-when-line > span {
+  white-space: nowrap;
+}
+
+.admin-shell .admin-bookings-table td.admin-cell-client {
+  min-width: 168px;
+}
+
+.admin-shell .admin-client-name {
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+}
+
+.admin-shell .admin-bookings-table td.admin-cell-service {
+  min-width: 150px;
+}
