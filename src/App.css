@@ -17518,11 +17518,8 @@ html[data-fontsize='large'] .app footer {
 }
 
 .admin-shell .admin-bookings-table td.admin-cell-address .admin-cell-value {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
   line-height: 1.5;
+  overflow-wrap: break-word;
 }
 
 /* الطارئ: التاريخ والوقت بيبانوا كقيمة معطّلة مكتوب جنبها «الآن» */
