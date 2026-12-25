@@ -164,6 +164,8 @@
 .admin-shell .admin-table tbody tr { transition: box-shadow .16s ease, transform .16s ease; }
 .admin-shell .admin-table tbody tr.is-pressed { box-shadow: inset 0 0 0 2px var(--teal); transform: scale(.996); }
 .admin-shell .admin-table td { -webkit-tap-highlight-color: transparent; }
+.admin-cell-actions { display: none; }
+.admin-row-actions--inline { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
 .admin-shell .admin-table .admin-address { max-width: 185px; overflow-wrap: anywhere; }
 .admin-shell .admin-table td > a:first-child { font-weight: 800; }
 .admin-shell .admin-table select { max-width: 100%; border-color: var(--admin-border); color: var(--ink); }
@@ -258,7 +260,12 @@
   .admin-shell .admin-bookings-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .admin-shell .admin-bookings-table tr { display: flex; flex-direction: column; gap: 5px; padding: 10px 12px; margin-bottom: 8px; background: var(--card); border: 1px solid var(--admin-border); border-radius: 14px; box-shadow: var(--admin-shadow); }
   .admin-shell .admin-bookings-table td, .admin-shell .admin-bookings-table tr:last-child td { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; font-size: .82rem; }
-  .admin-shell .admin-bookings-table td[data-empty='true'] { display: none; }
+  .admin-shell .admin-bookings-table td.is-empty { display: none; }
+  .admin-shell .admin-bookings-table .admin-row-actions--inline { display: none; }
+  .admin-shell .admin-bookings-table td.admin-cell-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-top: 9px; margin-top: 3px; border-top: 1px solid var(--line-soft); }
+  .admin-shell .admin-bookings-table td.admin-cell-actions::before { display: none; }
+  .admin-shell .admin-bookings-table td.admin-cell-actions .admin-row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1; }
+  .admin-shell .admin-bookings-table td.admin-cell-actions .admin-del--row { margin-inline-start: auto; }
   .admin-shell .admin-bookings-table td::before { content: attr(data-label); flex: 0 0 58px; margin: 0; color: var(--muted); font-size: .7rem; font-weight: 800; }
   .admin-shell .admin-bookings-table td.admin-cell-code { align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 6px; margin-bottom: 3px; border-bottom: 1px solid var(--line-soft); }
   .admin-shell .admin-bookings-table td.admin-cell-code::before { display: none; }

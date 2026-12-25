@@ -1246,6 +1246,54 @@ function Admin() {
   const term = search.trim().toLowerCase()
   const termDigits = term.replace(/\D/g, '')
 
+  /* أزرار التواصل مع العميل: نفس المجموعة بتتعرض في عمود جنب البيانات على
+     الديسكتوب، وفي منطقة إجراءات تحت الكارت على الموبايل. */
+  const rowActions = (b) => (
+    <>
+      <a
+        className="admin-wa"
+        href={`https://wa.me/${waNumber(b.phone)}`}
+        target="_blank"
+        rel="noreferrer"
+      >
+        واتساب
+      </a>
+
+      {canConfirm(b) && (
+        <>
+          <a
+            className="admin-wa admin-confirm-ask"
+            href={confirmLink(b)}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => confirmOnWhatsApp(b)}
+          >
+            {t('تأكيد الحجز')}
+          </a>
+          <a
+            className="admin-wa admin-remind-ask"
+            href={remindLink(b)}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {t('تذكير')}
+          </a>
+        </>
+      )}
+
+      {b.status === 'done' && (
+        <a
+          className="admin-wa admin-review-ask"
+          href={reviewAskLink(b)}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {t('ابعت طلب تقييم')}
+        </a>
+      )}
+    </>
+  )
+
   /* عدد الحجوزات في كل حالة، عشان الفلتر يبان على طول */
   const statusCount = (status) =>
     (bookings || []).filter((b) => (status === 'all' ? true : b.status === status)).length
@@ -1751,47 +1799,9 @@ function Admin() {
                     <td role="cell" className="admin-cell-client" data-label={t('العميل')}>
                       <strong>{b.name}</strong>
                       <a href={`tel:${b.phone}`} dir="ltr">{b.phone}</a>
-                      <a
-                        className="admin-wa"
-                        href={`https://wa.me/${waNumber(b.phone)}`}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        واتساب
-                      </a>
-
-                      {canConfirm(b) && (
-                        <>
-                          <a
-                            className="admin-wa admin-confirm-ask"
-                            href={confirmLink(b)}
-                            target="_blank"
-                            rel="noreferrer"
-                            onClick={() => confirmOnWhatsApp(b)}
-                          >
-                            {t('تأكيد الحجز')}
-                          </a>
-                          <a
-                            className="admin-wa admin-remind-ask"
-                            href={remindLink(b)}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            {t('تذكير')}
-                          </a>
-                        </>
-                      )}
-
-                      {b.status === 'done' && (
-                        <a
-                          className="admin-wa admin-review-ask"
-                          href={reviewAskLink(b)}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          {t('ابعت طلب تقييم')}
-                        </a>
-                      )}
+                      <span className="admin-row-actions admin-row-actions--inline">
+                        {rowActions(b)}
+                      </span>
                     </td>
                     <td role="cell" className="admin-cell-service" data-label={t('الخدمة')}>
                       {serviceLabel(b.service, t)}
@@ -1806,7 +1816,7 @@ function Admin() {
                             : t('طارئ الآن')}
                       </small>
                     </td>
-                    <td role="cell" className="admin-cell-when" data-empty={b.scheduled_date ? undefined : 'true'} data-label={t('الموعد')}>
+                    <td role="cell" className={`admin-cell-when${b.scheduled_date ? '' : ' is-empty'}`} data-label={t('الموعد')}>
                       {b.scheduled_date ? (
                         <>
                           <span className="admin-when-line">
@@ -1820,11 +1830,9 @@ function Admin() {
                             </span>
                           ) : null}
                         </>
-                      ) : (
-                        <span>—</span>
-                      )}
+                      ) : null}
                     </td>
-                    <td role="cell" className="admin-address admin-cell-address" data-empty={b.address ? undefined : 'true'} data-label={t('العنوان')}>{b.address || '-'}</td>
+                    <td role="cell" className={`admin-address admin-cell-address${b.address ? '' : ' is-empty'}`} data-label={t('العنوان')}>{b.address || '-'}</td>
                     <td role="cell" className="admin-cell-status" data-label={t('الحالة')}>
                       {isUrgent(b) && (
                         <span className="urgent-flag">{t('طارئ')}</span>
@@ -1843,7 +1851,11 @@ function Admin() {
                             </option>
                           ))}
                         </select>
-
+                      </div>
+                    </td>
+                    <td role="cell" className="admin-cell-actions" data-label={t('إجراءات')}>
+                      <div className="admin-row-actions">
+                        {rowActions(b)}
                         <button
                           type="button"
                           className="admin-del admin-del--row"
