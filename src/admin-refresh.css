@@ -162,7 +162,7 @@
 }
 /* فيدباك اللمس: إطار داخلي بلون الموقع بدل الغطا الرمادي */
 .admin-shell .admin-table tbody tr { transition: box-shadow .16s ease, transform .16s ease; }
-.admin-shell .admin-table tbody tr:active { box-shadow: inset 0 0 0 2px var(--teal); transform: scale(.996); }
+.admin-shell .admin-table tbody tr.is-pressed { box-shadow: inset 0 0 0 2px var(--teal); transform: scale(.996); }
 .admin-shell .admin-table td { -webkit-tap-highlight-color: transparent; }
 .admin-shell .admin-table .admin-address { max-width: 185px; overflow-wrap: anywhere; }
 .admin-shell .admin-table td > a:first-child { font-weight: 800; }

@@ -1713,7 +1713,25 @@ function Admin() {
                 </tr>
               </thead>
 
-              <tbody role="rowgroup">
+              <tbody
+                role="rowgroup"
+                onPointerDown={(e) => {
+                  const row = e.target.closest ? e.target.closest('tr') : null
+                  if (row) row.classList.add('is-pressed')
+                }}
+                onPointerUp={(e) => {
+                  const row = e.target.closest ? e.target.closest('tr') : null
+                  if (row) row.classList.remove('is-pressed')
+                }}
+                onPointerCancel={(e) => {
+                  const row = e.target.closest ? e.target.closest('tr') : null
+                  if (row) row.classList.remove('is-pressed')
+                }}
+                onPointerLeave={(e) => {
+                  const row = e.target.closest ? e.target.closest('tr') : null
+                  if (row) row.classList.remove('is-pressed')
+                }}
+              >
                 {rows.map((b) => (
                   <tr role="row" key={b.id} className={isUrgent(b) ? 'urgent-row' : ''} data-status={b.status}>
                     <td role="cell" className="admin-cell-code" data-label={t('الكود')}>
