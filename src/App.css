@@ -17728,31 +17728,29 @@ html[data-fontsize='large'] .app footer {
   }
 }
 
-/* زرار إغلاق واحد للمساعد: اللانشر المداير بيختفي والبانل مفتوح */
-body .chat-launcher.open {
-  display: none;
-}
 
-/* زرار إغلاق المساعد الوحيد: في آخر صف الكتابة على جهة نهاية السطر (يمين عربي / شمال إنجليزي) */
-.chat-input-row .chat-close-bottom {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  margin-inline-start: 4px;
-  border: 1px solid var(--line);
+
+/* الزرار الدائري تحت البانل هو زرار الإغلاق الوحيد، على جهة بداية السطر:
+   يمين في العربي وشمال في الإنجليزي (logical properties) */
+.chat-launcher.open {
+  inset-inline-start: 20px;
+  inset-inline-end: auto;
+  background: var(--navy);
+  color: #fff;
   border-radius: 50%;
-  background: #fff;
-  color: var(--muted);
-  font-family: inherit;
-  font-size: 15px;
-  line-height: 1;
-  cursor: pointer;
 }
 
-.chat-input-row .chat-close-bottom:hover {
-  border-color: var(--teal);
-  color: var(--teal-dark);
+@media (max-width: 850px) {
+  .chat-launcher.open {
+    inset-inline-start: 14px;
+    inset-inline-end: auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .chat-launcher.open {
+    inset-inline-start: 12px;
+    inset-inline-end: auto;
+    bottom: calc(80px + env(safe-area-inset-bottom));
+  }
 }
