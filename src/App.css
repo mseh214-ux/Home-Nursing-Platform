@@ -17490,3 +17490,31 @@ html[data-fontsize='large'] .app footer {
 .admin-shell .admin-bookings-table td.admin-cell-service {
   min-width: 150px;
 }
+
+/* الموعد في سطر واحد: التاريخ والوقت جنب بعض */
+.admin-shell .admin-bookings-table td.admin-cell-when .admin-cell-value {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 7px;
+  flex-wrap: nowrap;
+}
+
+.admin-shell .admin-bookings-table td.admin-cell-when .admin-when-line + .admin-when-line::before {
+  content: '·';
+  margin-inline-end: 6px;
+  color: var(--muted-soft);
+}
+
+/* العنوان أقصى حاجة سطرين */
+.admin-shell .admin-bookings-table td.admin-cell-address {
+  min-width: 138px;
+}
+
+.admin-shell .admin-bookings-table td.admin-cell-address .admin-cell-value {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.5;
+}
