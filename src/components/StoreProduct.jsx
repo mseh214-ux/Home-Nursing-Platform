@@ -22,6 +22,8 @@ import { AvailabilityTag, CartButton } from './Store'
 function creditAuthor(raw) {
   const text = String(raw || '')
     .replace(/<[^>]+>/g, ' ')
+    .replace(/\breal name:\s*/gi, '')
+    .split(/\s+(?:pl\.wiki|commons|wikipedia)\s*:/i)[0]
     .replace(/\s+/g, ' ')
     .trim()
   if (!text) return ''
