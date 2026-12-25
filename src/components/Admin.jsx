@@ -1767,14 +1767,6 @@ function Admin() {
                           }))}
                         />
 
-                        <button
-                          type="button"
-                          className="admin-del admin-del--desktop"
-                          onClick={() => removeBooking(b)}
-                          disabled={savingId === b.id}
-                        >
-                          {t('حذف')}
-                        </button>
                       </div>
                     </td>
                     <td role="cell" className="admin-cell-actions" data-label={t('إجراءات')}>
