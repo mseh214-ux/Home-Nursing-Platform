@@ -17,6 +17,7 @@ import {
   saveCategory,
   saveProduct,
   proofLink,
+  restoreProduct,
   saveStoreSettings,
   updateOrder,
   uploadProductImage,
@@ -174,6 +175,16 @@ function AdminStore() {
     }
   }
 
+  async function restore(row) {
+    try {
+      await restoreProduct(row.id)
+      setProducts((list) => list.map((p) => (p.id === row.id ? { ...p, active: true } : p)))
+      toast.success(ar ? 'المنتج رجع للمتجر' : 'Product is back in the store', '')
+    } catch (e) {
+      toast.error(ar ? 'مش قادر أرجّع المنتج' : 'Could not restore the product', '')
+    }
+  }
+
   async function changeStatus(order, status) {
     try {
       await updateOrder(order.id, status, undefined)
@@ -310,6 +321,7 @@ function AdminStore() {
 
   const demoCount = products.filter((p) => p.is_demo).length
   const placeholderCount = products.filter((p) => p.price_is_placeholder).length
+  const hiddenCount = products.filter((p) => !p.active).length
   const shownOrders = orderFilter ? orders.filter((o) => o.status === orderFilter) : orders
 
   return (
@@ -611,6 +623,14 @@ function AdminStore() {
             )}
           </form>
 
+          {hiddenCount > 0 && (
+            <p className="store-admin-note">
+              {ar
+                ? `${hiddenCount} منتج مخفي عن المتجر. اضغط «إظهار» على أي منتج عشان يرجع تاني.`
+                : `${hiddenCount} products are hidden from the store. Press "Show" on any of them to bring it back.`}
+            </p>
+          )}
+
           {placeholderCount > 0 && (
             <p className="store-admin-note store-admin-ph-note">
               {ar
@@ -658,7 +678,11 @@ function AdminStore() {
                     <button type="button" onClick={() => setForm({ ...EMPTY_PRODUCT, ...p, price: p.price ?? '', cost_price: p.cost_price ?? '', stock: p.stock ?? 0 })}>
                       {ar ? 'تعديل' : 'Edit'}
                     </button>
-                    <button type="button" className="danger" onClick={() => hide(p)}>{ar ? 'إخفاء' : 'Hide'}</button>
+                    {p.active ? (
+                      <button type="button" className="danger" onClick={() => hide(p)}>{ar ? 'إخفاء' : 'Hide'}</button>
+                    ) : (
+                      <button type="button" onClick={() => restore(p)}>{ar ? 'إظهار' : 'Show'}</button>
+                    )}
                   </span>
                 </div>
               ))}

@@ -265,6 +265,12 @@ export async function hideProduct(id) {
   if (error) throw error
 }
 
+export async function restoreProduct(id) {
+  if (!supabase) throw new Error('store-unavailable')
+  const { error } = await supabase.rpc('admin_store_product_restore', { p_id: id })
+  if (error) throw error
+}
+
 export async function adminOrders(status) {
   if (!supabase) return []
   const { data, error } = await supabase.rpc('admin_store_orders', { p_status: status || null })
