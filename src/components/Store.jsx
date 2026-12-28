@@ -139,7 +139,12 @@ function Store() {
     { value: 'on_request', label: ar ? 'حسب الطلب' : 'On request' },
     { value: 'out_of_stock', label: ar ? 'غير متوفر' : 'Out of stock' },
   ]
-  const catOptions = categories.map((c) => ({ value: c.id, label: ar ? c.name_ar : c.name_en || c.name_ar }))
+  const catOptions = useMemo(() => {
+    const used = new Set(products.map((p) => p.category_id))
+    return categories
+      .filter((c) => used.has(c.id))
+      .map((c) => ({ value: c.id, label: ar ? c.name_ar : c.name_en || c.name_ar }))
+  }, [products, categories, ar])
   const filterCount = cats.length + states.length
 
   const onAdd = (product) => {
