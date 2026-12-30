@@ -9,10 +9,36 @@
   display: none !important;
 }
 
-/* في اللوحة فيه زرار قائمة واحد بس: بتاع الدرج. زرار الهيدر بتاع الموقع بيتشال
-   عشان ما يبقوش اتنين تحت بعض */
+/* هيدر اللوحة هو هيدر الموقع نفسه: اللوجو واللينكات واللغة والوضع الليلي
+   وزرار الحجز. اللي بيتشال بس زرار «حسابي» (Navbar بيعمله لوحده).
+   بين 851 و1180 بيكمن الهيدر في زرار القائمة، فالزرار ده لازم يفضل ظاهر،
+   وإلا الهيدر يبقى فاضي. */
 .acc-page .menu-toggle {
-  display: none !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--heading);
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* زرار «احجز الآن» بيفضل في الهيدر على اللوحة حتى على اللابتوب الصغير،
+   لأن المكان فاضي بعد ما اتشال زرار «حسابي» */
+@media (min-width: 851px) and (max-width: 1180px) {
+  .acc-page .nav-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 16px;
+    font-size: 0.92rem;
+  }
 }
 
 .acc-shell {
@@ -90,8 +116,14 @@
 }
 
 .acc-side-id small {
+  display: block;
+  max-width: 100%;
   color: var(--muted);
   font-size: 0.76rem;
+  line-height: 1.4;
+  direction: ltr;
+  text-align: start;
+  unicode-bidi: plaintext;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1592,7 +1624,7 @@
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1199.98px), (pointer: coarse) {
   .acc-shell {
     grid-template-columns: 1fr;
     /* مساحة تحت الكارت الأخير عشان زرار المساعد العايم وشريط الاتصال
