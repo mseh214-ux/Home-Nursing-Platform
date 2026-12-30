@@ -103,7 +103,7 @@ function DashboardShell({
               {avatarUrl ? <img src={avatarUrl} alt="" /> : (name || L('م', 'M')).trim().charAt(0)}
             </span>
             <span className="acc-side-id">
-              <strong>{name || L('حسابي', 'My account')}</strong>
+              <strong>{first || L('حسابي', 'My account')}</strong>
               <small dir="ltr">{email}</small>
             </span>
           </a>
