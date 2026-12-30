@@ -232,6 +232,7 @@ const nurseOptions = [
       if (field && typeof field.setCustomValidity === 'function') field.setCustomValidity(message)
     }
     const onInput = (event) => {
+      form.querySelectorAll('input,select,textarea').forEach((f) => f.setCustomValidity?.(''))
       const field = event.target
       if (field && typeof field.setCustomValidity === 'function') field.setCustomValidity('')
     }
