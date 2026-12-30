@@ -42,6 +42,7 @@ import { Analytics } from '@vercel/analytics/react'
 import { loadSiteConfig, prettyPhone, telHref, useSiteConfig, waHref } from './lib/siteSettings'
 import { loadCatalog } from './data/catalog'
 import logoMark from './assets/logo-mark.webp'
+import logoWide from './assets/logo-medcare-horizontal-light.webp'
 import { runDueAutoReplies, sweepLateReplies } from './lib/autoReply'
 import { usePageMeta } from './lib/pageMeta'
 import { PageSkeleton, SectionSkeleton } from './components/PageSkeleton'
@@ -75,12 +76,23 @@ function MaintenanceScreen({ config }) {
 
   return (
     <div className="maintenance-shell" dir={ar ? 'rtl' : 'ltr'} lang={ar ? 'ar' : 'en'}>
-      <div className="maintenance-card">
-        <img src={logoMark} alt="" aria-hidden="true" />
+      <div className="maintenance-inner">
+        <img
+          className="maintenance-logo"
+          src={logoWide}
+          alt={ar ? 'ميدكير | تمريض منزلي' : 'Medcare home healthcare'}
+          width="603"
+          height="168"
+        />
+
+        <span className="maintenance-chip">
+          <i aria-hidden="true" />
+          {ar ? 'قيد التحديث' : 'Updating'}
+        </span>
 
         <h1>{ar ? 'الموقع تحت الصيانة' : 'The site is under maintenance'}</h1>
 
-        <p>
+        <p className="maintenance-lead">
           {config.maintenance.message ||
             (ar
               ? 'الموقع بيتحدّث دلوقتي، وهنرجع نستقبل الحجوزات في أقرب وقت.'
@@ -89,15 +101,39 @@ function MaintenanceScreen({ config }) {
 
         <div className="maintenance-actions">
           <a className="maintenance-wa" href={waHref(config)} target="_blank" rel="noreferrer">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+              <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2m0 18.15c-1.53 0-3.03-.41-4.34-1.19l-.31-.18-3.22.84.86-3.14-.2-.32a8.2 8.2 0 0 1-1.26-4.36c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.27.86 5.82 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.69 8.24-8.23 8.24m4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.13-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.16 0-.43.06-.66.31-.22.25-.86.85-.86 2.07s.89 2.4 1.01 2.56c.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.11-.22-.17-.47-.29" />
+            </svg>
             {ar ? 'كلمنا على واتساب' : 'Message us on WhatsApp'}
           </a>
 
-          <a className="maintenance-call" href={telHref(config)} dir="ltr">
-            {prettyPhone(config.contact.phone)}
+          <a
+            className="maintenance-call"
+            href={telHref(config)}
+            aria-label={`${ar ? 'اتصل على' : 'Call'} ${prettyPhone(config.contact.phone)}`}
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+              <path d="M6.6 10.8c1.2 2.4 3.2 4.4 5.6 5.6l1.9-1.9c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V19c0 .6-.4 1-1 1C10.6 20 4 13.4 4 5.4c0-.6.4-1 1-1h3.1c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.4 0 .8-.2 1z" />
+            </svg>
+            <b>{prettyPhone(config.contact.phone)}</b>
           </a>
         </div>
+      </div>
 
+      <div className="maintenance-foot">
         <a className="maintenance-admin" href="/admin">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <rect x="4.5" y="10.5" width="15" height="10" rx="2.6" />
+            <path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5" />
+          </svg>
           {ar ? 'دخول الإدارة' : 'Admin sign in'}
         </a>
       </div>
