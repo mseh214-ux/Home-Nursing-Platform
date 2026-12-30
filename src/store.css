@@ -5,6 +5,7 @@
      body:has(.checkout) .chat-launcher:not(.open) {
             display: none;
      }
+     body:has(.checkout) .checkout { padding-bottom: 110px; }
 }
 
 .store-page {
