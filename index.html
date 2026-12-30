@@ -147,6 +147,18 @@
       #boot:empty {
         display: none;
       }
+      /* الشعار في شاشة الافتتاح: النسخة الغامقة بس، والفاتحة تظهر في الوضع
+         الليلي. القاعدة دي لازم تكون هنا مش في حزمة الـCSS، لأن الشاشة دي
+         بتترسم قبل الحزمة: من غيرها بيظهر شعارين جنب بعض في الهيدر. */
+      .logo .boot-logo-light {
+        display: none;
+      }
+      html[data-theme='dark'] .logo .boot-logo-light {
+        display: block;
+      }
+      html[data-theme='dark'] .logo .boot-logo-dark {
+        display: none;
+      }
       /* لون الصفحة قبل ما الـbundle يوصل، عشان ما يبانش فلاش أبيض في الوضع الليلي */
       html {
         background: #ffffff;
@@ -166,6 +178,27 @@
           if (++tries < 40) setTimeout(reveal, 100)
         }
         setTimeout(reveal, 700)
+      })()
+    </script>
+    <script>
+      /* شبكة أمان: لو التطبيق ما اشتغلش خلال 12 ثانية (حزمة ما وصلتش، أو
+         الصفحة كانت مفتوحة وقت نشر جديد فملفاتها القديمة اتغيرت)، بنعمل
+         تحميل تاني مرة واحدة بس عشان الزائر ما يفضلش واقف على السكلتون. */
+      (function () {
+        var KEY = 'medcare-boot-retry'
+        setTimeout(function () {
+          var root = document.getElementById('root')
+          var boot = document.getElementById('boot')
+          var alive = root && root.textContent.trim().length > 40
+          if (alive || !boot) return
+          try {
+            if (sessionStorage.getItem(KEY)) return
+            sessionStorage.setItem(KEY, '1')
+          } catch (e) {
+            return
+          }
+          window.location.reload()
+        }, 12000)
       })()
     </script>
   </head>
