@@ -20,6 +20,20 @@ installDisplaySync()
 installRouter()
 installPrefetch()
 
+/* لو حزمة صفحة فشلت في التحميل (نشر جديد غيّر أسماء الملفات والصفحة كانت
+   مفتوحة، أو الشبكة قطعت في نص التحميل)، بنعيد تحميل الصفحة مرة واحدة بس
+   عشان تاخد النسخة الجديدة بدل ما تفضل واقفة على السكلتون. */
+window.addEventListener('vite:preloadError', () => {
+  let retry = false
+  try {
+    retry = !sessionStorage.getItem('medcare-chunk-retry')
+    if (retry) sessionStorage.setItem('medcare-chunk-retry', '1')
+  } catch (error) {
+    retry = false
+  }
+  if (retry) window.location.reload()
+})
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App />
@@ -28,6 +42,15 @@ createRoot(document.getElementById('root')).render(
 
 /* شاشة الافتتاح بتتشال بعد أول رسم، مع حد أدنى قصير للعرض */
 scheduleSplashDismiss()
+
+/* التطبيق اشتغل: بنصفّر عدّادات إعادة التحميل عشان النشر الجاي يقدر يعمل
+   محاولة تانية من غير ما الزائر يعلق في لوب */
+try {
+  sessionStorage.removeItem('medcare-chunk-retry')
+  sessionStorage.removeItem('medcare-boot-retry')
+} catch (error) {
+  /* التخزين مقفول: مفيش حاجة نعملها */
+}
 
 
 
