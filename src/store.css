@@ -1,5 +1,11 @@
 /* Medcare Medical Store — the shop shares the site palette (navy + teal) and
    the Cairo font, so it reads as part of Medcare and not a bolted-on app. */
+@media (max-width: 1100px) {
+     /* الموبايل: زرار المساعد العايم بيغطي سعر الطلب في صفحة إتمام الحجز */
+     body:has(.checkout) .chat-launcher:not(.open) {
+            display: none;
+     }
+}
 
 .store-page {
   max-width: 1180px;
