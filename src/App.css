@@ -17852,3 +17852,14 @@ html[data-fontsize='large'] {
     inset-inline: 12px;
   }
 }
+
+/* لمس أسهل: زرار إغلاق البانر 44px (المساحة شفافة، الشكل ما بيتغيرش) */
+.banner-strip-close {
+  width: 44px;
+  height: 44px;
+}
+
+/* العنوان الإنجليزي كان بيسيب كلمة لوحدها في سطر */
+.hero h1 {
+  text-wrap: balance;
+}
