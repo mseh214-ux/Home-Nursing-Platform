@@ -1,6 +1,12 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 
 const en = {
+    "الشكاوى والدعم": "Complaints and support",
+    "ذكر": "Male",
+    "أنثى": "Female",
+    "شيفت": "Shift",
+    "لا توجد تقييمات حتى الآن.": "No reviews yet.",
+    "أيوه، من صفحة تابع طلبك بنفس كود الطلب، أو كلمنا على واتساب. الإلغاء متاح قبل الموعد بـ48 ساعة على الأقل.": "Yes, from the Track request page with the same code, or message us on WhatsApp. Cancellation is available up to 48 hours before the appointment.",
   "المتجر": "Store",
   "الإشعارات مقفولة من إعدادات المتصفح. لو حابب تشغّلها، افتح إعدادات الموقع في المتصفح واسمح بالإشعارات.": "Notifications are switched off in your browser settings. To turn them on, open this site's settings in the browser and allow notifications.",
   "رجوع للموقع": "Back to the site",
