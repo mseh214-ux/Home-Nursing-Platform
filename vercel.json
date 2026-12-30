@@ -1,5 +1,15 @@
 {
   "redirects": [
+        {
+                "source": "/contact",
+                "destination": "/#contact",
+                "permanent": false
+        },
+        {
+                "source": "/prices",
+                "destination": "/#services",
+                "permanent": false
+        },
     {
       "source": "/team",
       "destination": "/",
@@ -27,6 +37,14 @@
     }
   ],
   "rewrites": [
+        {
+                "source": "/forgot-password",
+                "destination": "/index.html"
+        },
+        {
+                "source": "/reset-password",
+                "destination": "/index.html"
+        },
     {
       "source": "/store/(.*)",
       "destination": "/index.html"
