@@ -1,6 +1,15 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 
 const en = {
+      "ابعت شكوتك أو استفسارك وهنرد عليك في أقرب وقت. هتاخد كود متابعة تشوف بيه الرد في أي وقت.": "Send your complaint or question and we will reply as soon as we can. You will get a follow-up code to check the reply at any time.",
+      "كود الطلب (اختياري)": "Booking code (optional)",
+      "اكتب شكوتك أو استفسارك": "Write your complaint or question",
+      "قولنا ايه اللي حصل وهنرجعلك في أقرب وقت.": "Tell us what happened and we will get back to you as soon as we can.",
+      "عندك كود متابعة؟": "Already have a follow-up code?",
+      "اعرض الشكوى": "Show my complaint",
+      "محتاج مساعدة أسرع؟": "Need faster help?",
+      "تقدر تكلمنا على واتساب في أي وقت.": "You can message us on WhatsApp at any time.",
+      "كود المتابعة بيظهرلك بعد ما تبعت الشكوى، شكله زي SP-XXXXX.": "The follow-up code appears once you send the complaint. It looks like SP-XXXXX.",
     "الشكاوى والدعم": "Complaints and support",
     "ذكر": "Male",
     "أنثى": "Female",
