@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react'
 import './App.css'
 import './admin-refresh.css'
+import './account.css'
 import { LangProvider, useLang } from './i18n'
 import Navbar from './components/Navbar'
 const BannerStrip = lazy(() => import('./components/Banners'))
