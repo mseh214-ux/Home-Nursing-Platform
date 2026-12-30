@@ -68,6 +68,7 @@ function DocUpload({ ar, docs, setDocs, compact }) {
         accept="image/*,application/pdf"
         multiple
         onChange={onPick}
+        aria-label={ar ? 'رفع روشتة أو تحاليل' : 'Attach a prescription or labs'}
         hidden
       />
 

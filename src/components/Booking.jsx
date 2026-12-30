@@ -1236,7 +1236,7 @@ ${notesValue || t('لا توجد تفاصيل إضافية')}
                   <div className="booking-summary-row">
                     <span>{t('المدة')}</span>
                     <strong>
-                      {[duration, isShiftService ? shift : ''].filter(Boolean).join(' · ')}
+                      {[duration ? t(duration) : '', isShiftService && shift ? t(shift) : ''].filter(Boolean).join(' · ')}
                     </strong>
                   </div>
                 )}
