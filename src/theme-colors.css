@@ -1,61 +1,56 @@
-/* Medcare - color layer only (no layout, no structure, no content changes)
-   Reference roles: deep navy hero + dark sections, #f4f7fb section backgrounds
-   instead of white, white cards, teal accents, softer gray text and borders.
-   Paste at the END of the site stylesheet (assets/index-*.css) or in a file imported after it. */
+/* Medcare - color layer only. No layout, no structure, no content changes.
+   Deep navy hero and dark blocks, #f4f7fb section backgrounds instead of white,
+   white cards, teal accents, softer gray text and borders.
+   Selectors are deliberately stronger than the site styles so the layer wins
+   regardless of the order Vite concatenates the CSS files in. */
 
-:root{
-  /* surfaces */
-  --page:#f4f7fb;          /* was #fff  */
-  --surface:#f4f7fb;       /* section background (was already #f4f7fb) */
-  --surface-2:#eaf0f7;     /* was #f8fafc */
-  --surface-3:#eef3f9;
-  --surface-4:#e6eef7;
-  --card:#ffffff;          /* cards stay white */
-  /* navy */
-  --navy:#002868;
-  --navy-deep:#001433;     /* was #001d4a - darker footer / dark blocks */
-  /* text + lines (reference neutrals) */
-  --ink:#20364c;
-  --ink-soft:#41586f;
-  --label:#2b4360;
-  --muted:#5d7089;
-  --muted-soft:#68798c;
-  --line:#e2eaf2;
-  --line-soft:#e9f0f7;
-  --line-strong:#d7e2ee;
-  /* teal accents */
-  --accent:#008890;
-  --accent-strong:#00727c;
-  --footer-line:rgba(255,255,255,.14);
-  --on-navy-soft:#c9d8e9;
+:root:root{
+  --page:#f4f7fb !important;
+  --surface:#f4f7fb !important;
+  --surface-2:#eaf0f7 !important;
+  --surface-3:#eef3f9 !important;
+  --surface-4:#e6eef7 !important;
+  --card:#ffffff !important;
+  --navy:#002868 !important;
+  --navy-deep:#001433 !important;
+  --ink:#20364c !important;
+  --ink-soft:#41586f !important;
+  --label:#2b4360 !important;
+  --muted:#5d7089 !important;
+  --muted-soft:#68798c !important;
+  --line:#e2eaf2 !important;
+  --line-soft:#e9f0f7 !important;
+  --line-strong:#d7e2ee !important;
+  --accent:#008890 !important;
+  --accent-strong:#00727c !important;
+  --footer-line:rgba(255,255,255,.14) !important;
+  --on-navy-soft:#c9d8e9 !important;
 }
 
-/* dark navy hero (colors only: same box, same padding, same content) */
-.hero{
+/* dark navy hero - same box, same padding, same content */
+html body .hero{
   background:
     radial-gradient(circle at 88% 0%, rgba(0,136,144,.42) 0, rgba(0,136,144,0) 52%),
     linear-gradient(160deg,#002868 0%,#001b45 55%,#001433 100%) !important;
 }
-.hero h1{color:#fff}
-.hero h1 span{color:#7fd6dd}
-.hero-content>p{color:#c9d8e9}
-.hero-tag{background:rgba(127,214,221,.16);color:#8fdde3}
-.hero-feature{color:#cfdceb}
-.hero-feature span{background:rgba(127,214,221,.18);color:#8fdde3}
-.hero-ring-1,.hero-ring-2{border-color:rgba(255,255,255,.16)}
-/* logo mark was navy on a light hero: keep it, render it as a soft white watermark */
-.hero-mark{filter:brightness(0) invert(1);opacity:.16}
-.hero .main-button{background:#008890;box-shadow:0 14px 30px rgba(0,0,0,.28)}
-.hero .main-button:hover{background:#00727c}
-.hero .secondary-button{border-color:rgba(255,255,255,.45);color:#fff}
-.hero .secondary-button:hover{background:#fff;color:#002868}
+html body .hero h1{color:#fff !important}
+html body .hero h1 span{color:#7fd6dd !important}
+html body .hero-content>p{color:#c9d8e9 !important}
+html body .hero-tag{background:rgba(127,214,221,.16) !important;color:#8fdde3 !important}
+html body .hero-feature{color:#cfdceb !important}
+html body .hero-feature span{background:rgba(127,214,221,.18) !important;color:#8fdde3 !important}
+html body .hero-ring-1,html body .hero-ring-2{border-color:rgba(255,255,255,.16) !important}
+/* the logo mark was navy on a light hero: render it as a soft white watermark */
+html body .hero-mark{filter:brightness(0) invert(1) !important;opacity:.16 !important}
+html body .hero .main-button{background:#008890 !important;box-shadow:0 14px 30px rgba(0,0,0,.28) !important}
+html body .hero .main-button:hover{background:#00727c !important}
+html body .hero .secondary-button{border-color:rgba(255,255,255,.45) !important;color:#fff !important}
+html body .hero .secondary-button:hover{background:#fff !important;color:#002868 !important}
 
-/* sections: light gray instead of white so the page is less white */
-.services,.about,.reviews,.app-download,.faq{background:var(--surface)}
-.services-curve{color:var(--surface)}          /* curve must match the section below */
-.review-card{background:#fff;border:1px solid var(--line)}
-.services-bottom{background:#fff;border:1px solid var(--line)}
-.services-note{background:#fff}
-
-/* footer */
-.footer{background:var(--navy-deep)}
+/* sections: light gray instead of white */
+html body .services,html body .about,html body .reviews,
+html body .app-download,html body .faq{background:#f4f7fb !important}
+html body .services-curve{color:#f4f7fb !important}
+html body .review-card{background:#fff !important;border:1px solid #e2eaf2 !important}
+html body .services-bottom{background:#fff !important;border:1px solid #e2eaf2 !important}
+html body .services-note{background:#fff !important}
