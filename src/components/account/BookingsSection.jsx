@@ -1,41 +1,91 @@
 import { useEffect, useMemo, useState } from 'react'
-import { STATUS_LABEL } from '../../lib/bookings'
+import { STATUS_LABEL, cancelBooking } from '../../lib/bookings'
 import { fetchMedicalFile } from '../../lib/medical'
+import { logActivity, serviceName } from '../../lib/accountData'
+import { toast } from '../../lib/toast'
+import { SectionIcon } from './sections'
+
+const STATUS_EN = {
+  received: 'Request received',
+  confirmed: 'Appointment confirmed',
+  on_the_way: 'Nurse on the way',
+  done: 'Service completed',
+  cancelled: 'Cancelled',
+}
 
 const TABS = [
+  { id: 'upcoming', ar: 'الجاية', en: 'Upcoming' },
+  { id: 'past', ar: 'السابقة', en: 'Past' },
   { id: 'all', ar: 'الكل', en: 'All' },
-  { id: 'open', ar: 'الجارية', en: 'Open' },
-  { id: 'done', ar: 'المكتملة', en: 'Completed' },
 ]
 
-function BookingsSection({ bookings, loading, error, ar, user }) {
-  const L = (a, e) => (ar ? a : e)
-  const [tab, setTab] = useState('all')
-  const [medical, setMedical] = useState(null)
+const OPEN = ['received', 'confirmed', 'on_the_way']
 
-  /* الحجز محتاج ملف طبي: لو المريض عنده حجز شغّال وملفه ناقص، بنقوله من هنا */
+function BookingsSection({ bookings, loading, error, ar, user, onChanged }) {
+  const L = (a, e) => (ar ? a : e)
+  const [tab, setTab] = useState('upcoming')
+  const [medical, setMedical] = useState(null)
+  const [busy, setBusy] = useState('')
+
   useEffect(() => {
     const userId = user && user.id
     if (!userId) return
     let alive = true
     fetchMedicalFile(userId)
-      .then((row) => { if (alive) setMedical(row) })
+      .then((row) => {
+        if (alive) setMedical(row)
+      })
       .catch(() => {})
-    return () => { alive = false }
-  }, [user])
+    return () => {
+      alive = false
+    }
+  }, [user && user.id])
 
-  /* a cancelled booking is gone from the customer's list entirely */
-  const live = useMemo(() => bookings.filter((b) => b.status !== 'cancelled'), [bookings])
+  const live = useMemo(() => (bookings || []).filter((b) => b.status !== 'cancelled'), [bookings])
 
   const rows = useMemo(() => {
-    if (tab === 'open') return live.filter((b) => b.status !== 'done')
-    if (tab === 'done') return live.filter((b) => b.status === 'done')
+    if (tab === 'upcoming') return live.filter((b) => OPEN.includes(b.status))
+    if (tab === 'past') return live.filter((b) => b.status === 'done')
     return live
   }, [live, tab])
 
+  const cancel = async (booking) => {
+    const ok = window.confirm(
+      L(
+        'متأكد إنك عايز تلغي الحجز؟ الإلغاء متاح قبل الموعد بـ48 ساعة على الأقل.',
+        'Cancel this booking? Cancellation is available up to 48 hours before the appointment.',
+      ),
+    )
+    if (!ok) return
+    setBusy(booking.code)
+    try {
+      await cancelBooking(booking.code, L('إلغاء من لوحة الحساب', 'Cancelled from the account dashboard'))
+      await logActivity(user && user.id, 'booking.cancel', booking.service || booking.code)
+      toast.success(L('تم إلغاء الحجز', 'Booking cancelled'))
+      if (onChanged) onChanged()
+    } catch (err) {
+      toast.error(L('مقدرناش نلغي الحجز', 'Could not cancel the booking'), err && err.message ? err.message : '')
+    } finally {
+      setBusy('')
+    }
+  }
+
+  const hint =
+    !loading && live.some((b) => OPEN.includes(b.status)) && (!medical || (medical.completeness || 0) < 60)
+
   return (
     <section className="account-card">
-      <h2>{L('حجوزاتي', 'My bookings')}</h2>
+      <div className="acc-card-head">
+        <div>
+          <p className="account-note">
+            {L('كل حجز عملته، حالته، وموعده. تقدر تتابع أو تلغي أو تحجز تاني من هنا.',
+               'Every booking you made, its status and time. Track, cancel or book again from here.')}
+          </p>
+        </div>
+        <a className="main-button acc-btn-inline" href="/booking">
+          {L('حجز جديد', 'New booking')}
+        </a>
+      </div>
 
       <div className="dash-tabs">
         {TABS.map((item) => (
@@ -45,17 +95,18 @@ function BookingsSection({ bookings, loading, error, ar, user }) {
             className={`dash-tab${tab === item.id ? ' active' : ''}`}
             onClick={() => setTab(item.id)}
           >
-            {ar ? item.ar : item.en}
+            {L(item.ar, item.en)}
           </button>
         ))}
       </div>
 
-      {!loading && live.some((b) => b.status !== 'done') && (!medical || (medical.completeness || 0) < 60) && (
+      {hint && (
         <div className="med-alert med-booking-hint">
           <strong>{L('ملفك الطبي ناقص', 'Your medical file is incomplete')}: </strong>
-          {L('عندك حجز جاي، والممرض محتاج يعرف التاريخ المرضي والحساسية والأدوية قبل الزيارة.',
-             'You have an upcoming booking and the nurse needs your history, allergies and medications before the visit.')}
-          {' '}
+          {L(
+            'عندك حجز جاي، والممرض محتاج يعرف التاريخ المرضي والحساسية والأدوية قبل الزيارة.',
+            'You have an upcoming booking and the nurse needs your history, allergies and medications before the visit.',
+          )}{' '}
           <a href="/account/medical">{L('استكمل الملف', 'Complete the file')}</a>
         </div>
       )}
@@ -69,38 +120,64 @@ function BookingsSection({ bookings, loading, error, ar, user }) {
       )}
 
       {!loading && !error && rows.length === 0 && (
-        <div className="dash-empty">
-          <p className="account-note">
-            {L('مفيش حجوزات هنا لسه. أي حجز تعمله وانت داخل بحسابك هيظهر هنا لوحده.',
-               'No bookings here yet. Any booking you make while signed in shows up here.')}
+        <div className="acc-empty">
+          <span className="acc-empty-icon"><SectionIcon name="calendar" /></span>
+          <p>
+            {tab === 'past'
+              ? L('مفيش زيارات مكتملة لسه.', 'No completed visits yet.')
+              : L('مفيش حجوزات هنا. أي حجز تعمله وانت داخل بحسابك هيظهر هنا لوحده.',
+                  'No bookings here. Any booking you make while signed in shows up here.')}
           </p>
-          <a className="main-button" href="/booking">{L('احجز خدمة', 'Book a service')}</a>
+          <a className="account-ghost" href="/booking">{L('احجز خدمة', 'Book a service')}</a>
         </div>
       )}
 
       {!loading && !error && rows.length > 0 && (
-        <ul className="dash-bookings">
-          {rows.map((b) => (
-            <li key={b.id || b.code} className="dash-booking">
-              <div className="dash-booking-head">
-                <strong>{b.service || L('خدمة', 'Service')}</strong>
-                <span className={`dash-status s-${b.status}`}>
-                  {L(STATUS_LABEL[b.status] || b.status, b.status)}
+        <ul className="acc-booking-list">
+          {rows.map((booking) => (
+            <li key={booking.id || booking.code} className="acc-booking-card">
+              <div className="acc-booking-top">
+                <div className="acc-booking-title">
+                  <strong>{serviceName(booking.service, ar)}</strong>
+                  <small dir="ltr">{booking.code}</small>
+                </div>
+                <span className={`dash-status s-${booking.status}`}>
+                  {L(STATUS_LABEL[booking.status] || booking.status, STATUS_EN[booking.status] || booking.status)}
                 </span>
               </div>
-              <p className="account-note" dir="ltr">
-                {[b.scheduled_date, b.scheduled_time].filter(Boolean).join(' · ') || '—'}
-              </p>
-              <p className="account-note">
-                {b.address || '—'}
-                {b.nurse ? ` · ${b.nurse}` : ''}
-              </p>
-              <div className="dash-booking-actions">
-                <a href={`/track?code=${encodeURIComponent(b.code || '')}`}>
+
+              <dl className="acc-rows acc-rows-tight">
+                <div>
+                  <dt>{L('الموعد', 'When')}</dt>
+                  <dd dir="ltr">
+                    {[booking.scheduled_date, booking.scheduled_time].filter(Boolean).join(' · ') || '—'}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{L('العنوان', 'Address')}</dt>
+                  <dd>{booking.address || '—'}</dd>
+                </div>
+                <div>
+                  <dt>{L('الممرض', 'Nurse')}</dt>
+                  <dd>{booking.nurse || L('هيتحدد قبل الزيارة', 'Confirmed before the visit')}</dd>
+                </div>
+              </dl>
+
+              <div className="acc-booking-actions">
+                <a className="acc-link" href={`/track?code=${encodeURIComponent(booking.code || '')}`}>
                   {L('متابعة الطلب', 'Track')}
                 </a>
-                <a href="/booking">{L('إعادة حجز', 'Book again')}</a>
-                <span className="dash-code" dir="ltr">{b.code}</span>
+                <a className="acc-link" href="/booking">{L('إعادة حجز', 'Book again')}</a>
+                {booking.status === 'received' && (
+                  <button
+                    type="button"
+                    className="acc-link danger"
+                    onClick={() => cancel(booking)}
+                    disabled={busy === booking.code}
+                  >
+                    {busy === booking.code ? L('بيلغي…', 'Cancelling…') : L('إلغاء الحجز', 'Cancel')}
+                  </button>
+                )}
               </div>
             </li>
           ))}
