@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLang } from '../i18n'
 import { usePageMeta } from '../lib/pageMeta'
+import { useTheme } from '../lib/display'
 import { getSiteConfig, waHref } from '../lib/siteSettings'
 import logo from '../assets/logo-medcare-horizontal.webp'
 import logoLight from '../assets/logo-medcare-horizontal-light.webp'
@@ -27,9 +28,8 @@ function formatWhen(value) {
 function SupportPage() {
   const { t, lang } = useLang()
   usePageMeta(lang)
-  const [dark] = useState(
-    () => document.documentElement.getAttribute('data-theme') === 'dark'
-  )
+  const { theme } = useTheme()
+  const dark = theme === 'dark'
 
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')

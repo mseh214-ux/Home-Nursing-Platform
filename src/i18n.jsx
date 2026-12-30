@@ -1302,45 +1302,102 @@ const en = {
   "قص واستخدم الصورة": "Crop and use the photo",
   "بيجهّز...": "Preparing...",
   "الصورة اتقصت واترفعت": "Photo cropped and uploaded",
+  "حسب النظام": "Match phone",
+  "حسب الجهاز": "Match phone",
 }
 
-const LangContext = createContext({ lang: 'ar', setLang: () => {}, t: (s) => s })
+const LangContext = createContext({
+  lang: 'ar',
+  langPref: 'system',
+  setLang: () => {},
+  t: (s) => s,
+})
 
-/* the saved language, read fresh from the device */
-function savedLang() {
+const LANG_KEY = 'medcare-lang'
+
+/* لغة الجهاز: أول لغة في قائمته. عربي لو بتبدأ بـ ar، وغير كده إنجليزي. */
+function deviceLang() {
   try {
-    return localStorage.getItem('lang') === 'en' ? 'en' : 'ar'
-  } catch {
+    const list =
+      navigator.languages && navigator.languages.length
+        ? navigator.languages
+        : [navigator.language || '']
+    return String(list[0] || '').toLowerCase().indexOf('ar') === 0 ? 'ar' : 'en'
+  } catch (e) {
     return 'ar'
   }
 }
 
+/* الاختيار المحفوظ: ar أو en أو system (يعني حسب لغة الجهاز).
+   النسخة القديمة كانت بتحفظ 'lang' لوحدها، و'en' فيها معناها إنه اختار
+   الإنجليزي بنفسه، فبننقل الاختيار ده للمفتاح الجديد مرة واحدة. */
+function langPref() {
+  try {
+    const saved = localStorage.getItem(LANG_KEY)
+    if (saved === 'ar' || saved === 'en') return saved
+    if (localStorage.getItem('lang') === 'en') {
+      localStorage.setItem(LANG_KEY, 'en')
+      return 'en'
+    }
+  } catch (e) {
+    /* التخزين مقفول: بنمشي على لغة الجهاز */
+  }
+  return 'system'
+}
+
+/* اللغة اللي بتتعرض دلوقتي */
+function savedLang() {
+  const pref = langPref()
+  return pref === 'ar' || pref === 'en' ? pref : deviceLang()
+}
+
 export function LangProvider({ children }) {
-  const [lang, setLang] = useState(savedLang)
+  const [lang, setLangNow] = useState(savedLang)
+  const [pref, setPref] = useState(langPref)
 
   useEffect(() => {
     document.documentElement.lang = lang
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
-    try { localStorage.setItem('lang', lang) } catch { /* ignore */ }
   }, [lang])
+
+  /* تغيير اللغة: 'system' بيرجّعها للجهاز، وأي اختيار تاني بيتحفظ */
+  const setLang = (next) => {
+    const chosen = next === 'ar' || next === 'en' ? next : 'system'
+    try {
+      if (chosen === 'system') localStorage.removeItem(LANG_KEY)
+      else localStorage.setItem(LANG_KEY, chosen)
+    } catch (e) {
+      /* التخزين مقفول: التغيير بيمشي على الصفحة دي بس */
+    }
+    setPref(chosen)
+    setLangNow(chosen === 'system' ? deviceLang() : chosen)
+  }
 
   /* Going back or forward can bring the page out of the browser cache with the
      old language still on screen, so the saved language is applied again every
-     time the page comes back. */
+     time the page comes back. ولغة الجهاز لو اتغيرت بنقراها من جديد. */
   useEffect(() => {
-    const resync = () => setLang(savedLang())
+    const resync = () => {
+      setPref(langPref())
+      setLangNow(savedLang())
+    }
+    const onDeviceLang = () => {
+      if (langPref() === 'system') resync()
+    }
     window.addEventListener('pageshow', resync)
     window.addEventListener('popstate', resync)
+    window.addEventListener('languagechange', onDeviceLang)
     return () => {
       window.removeEventListener('pageshow', resync)
       window.removeEventListener('popstate', resync)
+      window.removeEventListener('languagechange', onDeviceLang)
     }
   }, [])
 
   const t = (s) => (lang === 'ar' || s == null ? s : en[s] ?? s)
 
   return (
-    <LangContext.Provider value={{ lang, setLang, t }}>
+    <LangContext.Provider value={{ lang, langPref: pref, setLang, t }}>
       {children}
     </LangContext.Provider>
   )

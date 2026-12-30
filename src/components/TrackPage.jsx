@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLang } from '../i18n'
 import { usePageMeta } from '../lib/pageMeta'
+import { useTheme } from '../lib/display'
 import { getSiteConfig, waHref } from '../lib/siteSettings'
 import { STATUS_FLOW, STATUS_LABEL, cancelBooking, trackBooking } from '../lib/bookings'
 import { readLastRequests } from '../lib/lastRequest'
@@ -27,9 +28,8 @@ function CheckIcon() {
 function TrackPage() {
   const { t, lang } = useLang()
   usePageMeta(lang)
-  const [dark] = useState(
-    () => document.documentElement.getAttribute('data-theme') === 'dark'
-  )
+  const { theme } = useTheme()
+  const dark = theme === 'dark'
   const [code, setCode] = useState('')
   const [booking, setBooking] = useState(null)
   const [state, setState] = useState('idle')

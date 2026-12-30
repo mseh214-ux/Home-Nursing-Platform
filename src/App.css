@@ -8513,8 +8513,19 @@ a {
 }
 
 .settings-options {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+}
+
+/* الخيارات في سطر واحد أفقي كشرائح، بتقسم عرض الكارت بينها، وبتلف لسطر
+   تاني لو المساحة ضاقت أوي عشان مفيش قص ولا سكرول أفقي */
+.settings-options .shift-option {
+  flex: 1 1 auto;
+  padding: 8px 12px;
+  font-size: 0.82rem;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .settings-note {
@@ -8547,10 +8558,15 @@ a {
   font-weight: 600;
 }
 
-/* text size setting */
-html[data-fontsize='large'] .app main,
-html[data-fontsize='large'] .app footer {
-  zoom: 1.12;
+/* حجم الخط: «حسب الجهاز» = مفيش أي فرض على حجم الجذر، فالموقع بيمشي على
+   حجم خط المتصفح/التليفون. «عادي» = الحجم الأساسي المصمم عليه الموقع.
+   «كبير» = أكبر ١٢٪ من حجم الجهاز. القياسات بالـrem فبتكبر معاهم كلها. */
+html[data-fontsize='normal'] {
+  font-size: 16px;
+}
+
+html[data-fontsize='large'] {
+  font-size: 112.5%;
 }
 
 /* account pages: sign up and sign in */

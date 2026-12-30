@@ -5,6 +5,7 @@ import { useLang } from '../i18n'
 import Notifications from './Notifications'
 import NavSettings from './NavSettings'
 import { currentSession, onAuthChange } from '../lib/auth'
+import { useTheme } from '../lib/display'
 import { STORE_ENABLED } from '../lib/features'
 
 
@@ -22,20 +23,8 @@ function Navbar() {
   const navRef = useRef(null)
   const menuButtonRef = useRef(null)
   const [signedIn, setSignedIn] = useState(false)
-  const [dark, setDark] = useState(
-    () => document.documentElement.getAttribute('data-theme') === 'dark'
-  )
-
-  const applyTheme = (next) => {
-    setDark(next)
-    document.documentElement.setAttribute('data-theme', next ? 'dark' : 'light')
-    try {
-      localStorage.setItem('medcare-theme', next ? 'dark' : 'light')
-    } catch (e) {
-      /* storage blocked, theme still applies for this visit */
-    }
-  }
-
+  const { theme } = useTheme()
+  const dark = theme === 'dark'
 
   useEffect(() => {
     currentSession()

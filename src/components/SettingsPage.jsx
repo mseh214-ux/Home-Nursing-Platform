@@ -10,9 +10,11 @@ import { SunIcon, MoonIcon, GlobeIcon } from './NavSettings'
 import { toast } from '../lib/toast'
 import { readLastRequests, readLastRequest, clearLastRequests } from '../lib/lastRequest'
 import { pushSupported, currentPushSubscription, enablePatientPush, disablePush, resaveSubscription } from '../lib/push'
-import { currentSession, onAuthChange, signOutAccount, accountName } from '../lib/auth'
+import { currentSession, onAuthChange } from '../lib/auth'
+import { setThemePref, useTheme, fontPref, setFontPref } from '../lib/display'
 import { supabase } from '../lib/supabase.js'
 
+/* خيارات المجموعة في سطر واحد أفقي، بنفس شكل الشرائح المختارة في الموقع */
 function OptionGroup({ value, onChange, options }) {
   return (
     <div className="settings-options">
@@ -20,11 +22,11 @@ function OptionGroup({ value, onChange, options }) {
         <button
           type="button"
           key={o.value}
-          className={value === o.value ? 'nav-option active' : 'nav-option'}
+          className={value === o.value ? 'shift-option selected' : 'shift-option'}
+          aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
         >
-          <span className="nav-option-dot" aria-hidden="true" />
-          <span className="nav-option-text">{o.label}</span>
+          {o.label}
         </button>
       ))}
     </div>
@@ -32,16 +34,13 @@ function OptionGroup({ value, onChange, options }) {
 }
 
 function SettingsPage() {
-  const { t, lang, setLang } = useLang()
+  const { t, lang, setLang, langPref } = useLang()
   const ar = lang === 'ar'
-  const [dark, setDark] = useState(
-    () => document.documentElement.getAttribute('data-theme') === 'dark'
-  )
+  const { pref: themeChoice, theme } = useTheme()
+  const dark = theme === 'dark'
   const [installPrompt, setInstallPrompt] = useState(null)
   const [appDevices, setAppDevices] = useState(null)
-  const [large, setLarge] = useState(
-    () => document.documentElement.getAttribute('data-fontsize') === 'large'
-  )
+  const [fontChoice, setFontChoice] = useState(fontPref)
   const [pushOn, setPushOn] = useState(false)
   const [savedCount, setSavedCount] = useState(() => readLastRequests().length)
   const [session, setSession] = useState(null)
@@ -89,15 +88,9 @@ function SettingsPage() {
     }
   }
 
-  const applyFontSize = (isLarge) => {
-    setLarge(isLarge)
-    if (isLarge) document.documentElement.setAttribute('data-fontsize', 'large')
-    else document.documentElement.removeAttribute('data-fontsize')
-    try {
-      localStorage.setItem('medcare-fontsize', isLarge ? 'large' : 'normal')
-    } catch (e) {
-      /* storage blocked, size still applies for this visit */
-    }
+  const applyFontSize = (choice) => {
+    setFontChoice(choice)
+    setFontPref(choice)
   }
 
   const togglePush = async (on) => {
@@ -151,15 +144,7 @@ function SettingsPage() {
     }
   }, [])
 
-  const applyTheme = (next) => {
-    setDark(next)
-    document.documentElement.setAttribute('data-theme', next ? 'dark' : 'light')
-    try {
-      localStorage.setItem('medcare-theme', next ? 'dark' : 'light')
-    } catch (e) {
-      /* storage blocked, theme still applies for this visit */
-    }
-  }
+  const applyTheme = (choice) => setThemePref(choice)
 
   const installApp = async () => {
     if (!installPrompt) return
@@ -172,46 +157,19 @@ function SettingsPage() {
     }
   }
 
-  const signOut = async () => {
-    await signOutAccount()
-    setSession(null)
-    toast.success(t('تم تسجيل الخروج'), '')
-  }
-
   /* Every settings group is one entry here. To add a new one, add an object:
      { id, icon, title, render }, and it shows up as its own card. */
   const sections = [
-    {
-      id: 'account',
-      title: t('حسابي'),
-      render: () =>
-        session ? (
-          <>
-            <p className="settings-note">
-              {accountName(session.user)
-                ? `${accountName(session.user)} · ${session.user.email}`
-                : session.user.email}
-            </p>
-            <div className="settings-links">
-              <a href="/account">{t('صفحة الحساب')}</a>
-            </div>
-          </>
-        ) : (
-          <div className="settings-links">
-            <a href="/signup">{t('إنشاء حساب')}</a>
-            <a href="/login">{t('تسجيل الدخول')}</a>
-          </div>
-        ),
-    },
     {
       id: 'theme',
       icon: dark ? <SunIcon /> : <MoonIcon />,
       title: t('المظهر'),
       render: () => (
         <OptionGroup
-          value={dark ? 'dark' : 'light'}
-          onChange={(v) => applyTheme(v === 'dark')}
+          value={themeChoice}
+          onChange={applyTheme}
           options={[
+            { value: 'system', label: t('حسب النظام') },
             { value: 'light', label: t('نهاري') },
             { value: 'dark', label: t('ليلي') },
           ]}
@@ -224,9 +182,10 @@ function SettingsPage() {
       title: t('اللغة'),
       render: () => (
         <OptionGroup
-          value={lang}
+          value={langPref}
           onChange={setLang}
           options={[
+            { value: 'system', label: t('حسب الجهاز') },
             { value: 'ar', label: t('العربية') },
             { value: 'en', label: 'English' },
           ]}
@@ -238,9 +197,10 @@ function SettingsPage() {
       title: t('حجم الخط'),
       render: () => (
         <OptionGroup
-          value={large ? 'large' : 'normal'}
-          onChange={(v) => applyFontSize(v === 'large')}
+          value={fontChoice}
+          onChange={applyFontSize}
           options={[
+            { value: 'system', label: t('حسب الجهاز') },
             { value: 'normal', label: t('عادي') },
             { value: 'large', label: t('كبير') },
           ]}

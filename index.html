@@ -3,12 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <script>
-      /* اللغة المحفوظة تتطبق قبل الرسم، فالتحميل يظهر بلغة الصفحة نفسها */
+      /* اللغة تتطبق قبل الرسم: الاختيار المحفوظ، ولو مفيش اختيار بنمشي على
+         لغة التليفون نفسه (عربي لو أول لغة عنده عربي، وغير كده إنجليزي) */
       try {
-        if (localStorage.getItem('lang') === 'en') {
-          document.documentElement.lang = 'en'
-          document.documentElement.dir = 'ltr'
+        var langSaved = localStorage.getItem('medcare-lang')
+        if (langSaved !== 'ar' && langSaved !== 'en' && localStorage.getItem('lang') === 'en') {
+          langSaved = 'en'
         }
+        var langDevice = String(
+          (navigator.languages && navigator.languages[0]) || navigator.language || ''
+        ).toLowerCase()
+        var langPick = langSaved === 'ar' || langSaved === 'en'
+          ? langSaved
+          : (langDevice.indexOf('ar') === 0 ? 'ar' : 'en')
+        document.documentElement.lang = langPick
+        document.documentElement.dir = langPick === 'ar' ? 'rtl' : 'ltr'
       } catch (e) {}
     </script>
     <script>
@@ -45,14 +54,23 @@
     <!-- خط Cairo من الموقع نفسه: مفيش رحلة زيادة لجوجل، والملف العربي بيتحمّل قبل الرسم -->
     <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin />
     <script>
+      /* المظهر وحجم الخط قبل أول رسم: الاختيار المحفوظ، ولو مفيش اختيار
+         بنقرا نظام التليفون (الوضع الغامق/الفاتح). حجم الخط من غير أي فرض
+         بيمشي على حجم خط الجهاز، و«عادي/كبير» اختيار يدوي فوقه. */
       try {
-        if (localStorage.getItem('medcare-theme') === 'dark') {
+        var savedTheme = localStorage.getItem('medcare-theme');
+        var dark = savedTheme === 'dark';
+        if (savedTheme !== 'dark' && savedTheme !== 'light' && window.matchMedia) {
+          dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        }
+        if (dark) {
           document.documentElement.setAttribute('data-theme', 'dark');
           var mt = document.querySelector('meta[name="theme-color"]');
           if (mt) mt.setAttribute('content', '#002868');
         }
-        if (localStorage.getItem('medcare-fontsize') === 'large') {
-          document.documentElement.setAttribute('data-fontsize', 'large');
+        var savedSize = localStorage.getItem('medcare-fontsize');
+        if (savedSize === 'large' || savedSize === 'normal') {
+          document.documentElement.setAttribute('data-fontsize', savedSize);
         }
       } catch (e) {}
     </script>
