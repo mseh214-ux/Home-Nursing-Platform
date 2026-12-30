@@ -129,6 +129,8 @@ function DashboardShell({
 
       <div className="acc-main">
         <header className="acc-top">
+          {/* زرار الدرج بياخد صورة العميل نفسها اللي في السايدبار، عشان ما
+              يتلخبطش مع زرار منيو الموقع اللي جنبه في الهيدر */}
           <button
             type="button"
             className="acc-menu-btn"
@@ -136,7 +138,9 @@ function DashboardShell({
             aria-expanded={menu}
             aria-label={L('أقسام الحساب', 'Account sections')}
           >
-            <SectionIcon name="menu" />
+            <span className="acc-menu-avatar" aria-hidden="true">
+              {avatarUrl ? <img src={avatarUrl} alt="" /> : (name || L('م', 'M')).trim().charAt(0)}
+            </span>
           </button>
 
           <div className="acc-top-text">
