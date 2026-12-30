@@ -8558,6 +8558,45 @@ a {
   font-weight: 600;
 }
 
+/* صفحة الإعدادات: زرار المساعد العايم كان بيقعد فوق شرائح الاختيار على
+   الموبايل والتابلت، فبنستخدم زرار المساعد اللي جوه الصفحة بدله (نفس فكرة
+   صفحات المتجر). الشاشات الواسعة سايبة الزرار العايم زي ما هو. */
+.settings-assistant {
+  display: none;
+}
+
+@media (max-width: 1100px) {
+  .chat-launcher.chat-launcher--settings:not(.open) {
+    display: none;
+  }
+
+  .settings-assistant {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2px;
+    padding: 11px 16px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .settings-assistant:hover {
+    border-color: var(--teal);
+  }
+
+  .settings-assistant svg {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+  }
+}
+
 /* حجم الخط: «حسب الجهاز» = مفيش أي فرض على حجم الجذر، فالموقع بيمشي على
    حجم خط المتصفح/التليفون. «عادي» = الحجم الأساسي المصمم عليه الموقع.
    «كبير» = أكبر ١٢٪ من حجم الجهاز. القياسات بالـrem فبتكبر معاهم كلها. */

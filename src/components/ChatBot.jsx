@@ -686,12 +686,16 @@ function ChatBot() {
      فبنتسخدم زرار المساعد اللي جوه الصفحة بدلها */
   const onStore = path === '/store' || path.startsWith('/store/')
 
+  /* نفس الحكاية في الإعدادات: الدايرة العايمة كانت بتقعد فوق شرائح الاختيار،
+     فالصفحة فيها زرار مساعد جوه المحتوى */
+  const onSettings = path === '/settings'
+
   return (
     <>
       <button
         type="button"
         ref={launcherRef}
-        className={`${open ? 'chat-launcher open' : 'chat-launcher'}${onStore ? ' chat-launcher--store' : ''}`}
+        className={`${open ? 'chat-launcher open' : 'chat-launcher'}${onStore ? ' chat-launcher--store' : ''}${onSettings ? ' chat-launcher--settings' : ''}`}
         onClick={() => setOpen(!open)}
         aria-label={open ? (ar ? 'إغلاق المساعد' : 'Close the assistant') : (ar ? 'افتح المساعد' : 'Open the assistant')}
         aria-expanded={open}

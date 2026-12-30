@@ -1304,6 +1304,7 @@ const en = {
   "الصورة اتقصت واترفعت": "Photo cropped and uploaded",
   "حسب النظام": "Match phone",
   "حسب الجهاز": "Match phone",
+  "مساعد": "Help",
 }
 
 const LangContext = createContext({
