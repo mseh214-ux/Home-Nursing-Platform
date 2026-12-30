@@ -32,15 +32,17 @@ html[lang='en'] .boot-screen {
   display: none;
 }
 
-.boot-logo-light {
+/* الشعار: نسخة واحدة بس. السطر لازم يكون أقوى من `.logo img` في App.css
+   اللي بيخلي كل الصور block، وإلا الشعارين بيظهروا جنب بعض */
+.logo .boot-logo-light {
   display: none;
 }
 
-html[data-theme='dark'] .boot-logo-light {
+html[data-theme='dark'] .logo .boot-logo-light {
   display: block;
 }
 
-html[data-theme='dark'] .boot-logo-dark {
+html[data-theme='dark'] .logo .boot-logo-dark {
   display: none;
 }
 
