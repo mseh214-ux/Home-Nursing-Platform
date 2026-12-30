@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { toast } from '../lib/toast'
 import { fetchProfile, saveProfile, uploadAvatar } from '../lib/profile'
+import { logActivity } from '../lib/accountData'
 import AvatarCrop from './account/AvatarCrop'
 
 import { GOVERNORATES } from '../data/egypt'
@@ -100,6 +101,7 @@ function ProfileCard({ user, ar }) {
     try {
       const clean = { ...form, full_name: form.full_name.trim() }
       await saveProfile(userId, { ...clean, email: user.email })
+      logActivity(userId, 'profile.update', clean.full_name || null)
       setProfile(clean)
       setEditing(false)
       toast.success(L('تم حفظ بياناتك', 'Profile saved'))
@@ -140,6 +142,7 @@ function ProfileCard({ user, ar }) {
       const next = { ...form, avatar_url: url }
       setForm(next)
       await saveProfile(userId, { ...next, email: user.email })
+      logActivity(userId, 'profile.photo', null)
       setProfile(next)
       toast.success(L('تم تحديث الصورة', 'Photo updated'))
     } catch (err) {
