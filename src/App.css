@@ -18070,3 +18070,19 @@ html[data-fontsize='large'] {
 .hero h1 {
   text-wrap: balance;
 }
+
+/* الزرار العايم بيفضل في مكانه طول الصفحة، وأول ما الفوتر يبان بيتشال بلطف
+   عشان ما يغطيش «العودة للأعلى» ولا لينكات الفوتر ولا زرار دخول الإدارة
+   (زي ما بنعمل في صفحة الإعدادات اللي بتخفي الزرار وتستخدم زرار داخلي) */
+.chat-launcher.chat-launcher--over-footer {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(10px);
+}
+
+/* ---- أرقام التقييم على الموبايل: تفضل في سطر واحد ---- */
+@media (max-width: 550px) {
+  .stat-box { padding: 14px 8px; }
+  .stat-box h3 { font-size: 19px; white-space: nowrap; }
+}

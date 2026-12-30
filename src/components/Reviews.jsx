@@ -27,7 +27,7 @@ function Reviews() {
   const [menuFor, setMenuFor] = useState('')
   const [editing, setEditing] = useState(null)
   const [busyId, setBusyId] = useState('')
-  const [rating, setRating] = useState(5)
+  const [rating, setRating] = useState(0)
   const [comment, setComment] = useState('')
 
   const averageRating = reviews.length
@@ -92,6 +92,13 @@ function Reviews() {
     e.preventDefault()
 
     if (sending) return
+
+    /* التقييم مبقاش متحدد مسبقًا: الزائر لازم يدوس على نجمة بنفسه، ولو بعت من
+       غير ما يختار بنقوله إيه الناقص بدل ما نسجّل خمس نجوم مكانه */
+    if (!rating) {
+      toast.error(t('اختار تقييم الأول'), t('دوس على النجوم اللي فوق عشان تحدد تقييمك.'))
+      return
+    }
 
     if (!name.trim() || !comment.trim()) return
 
@@ -292,7 +299,7 @@ function Reviews() {
           <div className="reviews-list">
             <div className="reviews-stats">
   <div className="stat-box">
-    <h3>⭐ {averageRating} / 5</h3>
+    <h3>⭐ {averageRating} {t('من 5')}</h3>
     <p>{t('متوسط التقييم')}</p>
   </div>
 

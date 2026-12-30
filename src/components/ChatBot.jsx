@@ -546,6 +546,25 @@ function ChatBot() {
   const launcherRef = useRef(null)
   const greeted = useRef(false)
 
+  /* الزرار العايم كان بيقعد فوق «العودة للأعلى» ولينكات الفوتر على الموبايل،
+     فأول ما الفوتر يبان بنخفيه زي ما عملنا في المتجر والإعدادات */
+  const [overFooter, setOverFooter] = useState(false)
+
+  useEffect(() => {
+    const footer = document.querySelector('footer')
+    if (!footer || typeof IntersectionObserver === 'undefined') return undefined
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => setOverFooter(entry.isIntersecting))
+      },
+      { rootMargin: '0px', threshold: 0 }
+    )
+
+    observer.observe(footer)
+    return () => observer.disconnect()
+  }, [])
+
   const welcome = ar
     ? 'أهلًا بيك في ميدكير، أنا المساعد الآلي. أقدر أجاوبك عن الخدمات وطريقة الحجز والمدة والتواصل.\nمش بديل عن الطبيب أو الإسعاف، ومش بوصف أدوية ولا بحدد تشخيص.'
     : 'Welcome to Medcare, I am the automated assistant. I can answer about services, booking, durations and contact.\nI am not a substitute for a doctor or emergency services, and I do not prescribe medicines or diagnose.'
@@ -695,8 +714,10 @@ function ChatBot() {
       <button
         type="button"
         ref={launcherRef}
-        className={`${open ? 'chat-launcher open' : 'chat-launcher'}${onStore ? ' chat-launcher--store' : ''}${onSettings ? ' chat-launcher--settings' : ''}`}
+        className={`${open ? 'chat-launcher open' : 'chat-launcher'}${onStore ? ' chat-launcher--store' : ''}${onSettings ? ' chat-launcher--settings' : ''}${overFooter && !open ? ' chat-launcher--over-footer' : ''}`}
         onClick={() => setOpen(!open)}
+        aria-hidden={overFooter && !open ? 'true' : undefined}
+        tabIndex={overFooter && !open ? -1 : 0}
         aria-label={open ? (ar ? 'إغلاق المساعد' : 'Close the assistant') : (ar ? 'افتح المساعد' : 'Open the assistant')}
         aria-expanded={open}
       >

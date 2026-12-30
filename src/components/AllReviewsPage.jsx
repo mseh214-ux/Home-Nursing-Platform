@@ -47,11 +47,11 @@ function AllReviewsPage() {
           <span>{t('آراء عملائنا')}</span>
           <h1>{t('كل التقييمات')}</h1>
 
-          <p>
-            {reviews.length
-              ? `${t('متوسط التقييم')} ${average} / 5 — ${countLabel(reviews.length, t)}`
-              : t('لا توجد تقييمات حتى الآن.')}
-          </p>
+          {reviews.length > 0 && (
+            <p>
+              {`${t('متوسط التقييم')} ${average} ${t('من 5')} — ${countLabel(reviews.length, t)}`}
+            </p>
+          )}
 
           <a className="reviews-back" href="/">← {t('رجوع للرئيسية')}</a>
         </div>

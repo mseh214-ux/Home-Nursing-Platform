@@ -31,7 +31,7 @@ function Services() {
 
       <div className="services-grid services-grid--flat">
 
-        {services.map((service) => {
+        {services.map((service, index) => {
           const isSoon = isSoonService(service)
           const body = (
             <span className="service-head">
@@ -40,7 +40,7 @@ function Services() {
               </span>
 
               <span className="service-number">
-                {String(service.id).padStart(2, '0')}
+                {String(index + 1).padStart(2, '0')}
               </span>
 
               <span className="service-title-row">
