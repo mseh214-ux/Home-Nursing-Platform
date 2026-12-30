@@ -4,6 +4,7 @@ import { useLang } from '../i18n'
 import { currentSession, isAdminAccount } from '../lib/auth'
 import { inAppShell } from '../lib/appShell'
 import { prettyPhone, socialLinks, telHref, useSiteConfig, waHref } from '../lib/siteSettings'
+import { STORE_ENABLED } from '../lib/features'
 
 function Footer() {
   const { t } = useLang()
@@ -54,7 +55,7 @@ function Footer() {
           <a href="/#services">{t('خدماتنا')}</a>
           <a href="/#about">{t('من نحن')}</a>
           <a href="/booking">{t('احجز الآن')}</a>
-          <a href="/store">{t('المتجر')}</a>
+          {STORE_ENABLED && <a href="/store">{t('المتجر')}</a>}
           <a href="/privacy">{t('سياسة الخصوصية')}</a>
           {!hideApp && (
             <a href="/medcare.apk" download="Medcare.apk">{t('تحميل التطبيق')}</a>

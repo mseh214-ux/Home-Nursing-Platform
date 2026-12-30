@@ -44,7 +44,8 @@ import logoMark from './assets/logo-mark.webp'
 import { runDueAutoReplies, sweepLateReplies } from './lib/autoReply'
 import { usePageMeta } from './lib/pageMeta'
 import { PageSkeleton, SectionSkeleton } from './components/PageSkeleton'
-import { usePathname } from './lib/router'
+import { usePathname, navigate } from './lib/router'
+import { STORE_ENABLED } from './lib/features'
 import { logVisit } from './lib/visits'
 import { dismissSplash } from './lib/splash'
 
@@ -115,10 +116,20 @@ function App() {
 
   const path = usePathname()
 
+  /* المتجر مقفول من المفتاح (src/lib/features.js): أي مسار من مساراته بيرجع
+     للرئيسية، وصفحات المتجر نفسها مش بتترسم خالص */
+  const storeHidden = !STORE_ENABLED && (path === '/store' || path.startsWith('/store/'))
+
   /* كل صفحة بتتفتح بتتسجل مرة، سواء بتحميل مباشر أو بتنقّل داخل الموقع */
   useEffect(() => {
     logVisit(path)
   }, [path])
+
+  /* المسار القديم بيتشال من العنوان بدل ما يفضل /store والرئيسية معروضة */
+  useEffect(() => {
+    if (storeHidden) navigate('/', { replace: true })
+  }, [storeHidden])
+
   const isAdminPage = path === '/admin' || path.startsWith('/admin/')
   const serviceMatch = path.match(/^\/services\/([^/]+)$/)
   const isBookingPage = path === '/booking'
@@ -163,6 +174,14 @@ function App() {
           <Admin />
         </Suspense>
         <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (storeHidden) {
+    return (
+      <LangProvider>
+        <Shell />
       </LangProvider>
     )
   }

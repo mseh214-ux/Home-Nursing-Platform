@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { usePathname } from './router'
+import { STORE_ENABLED } from './features'
 
 /* عنوان الصفحة ووصف الميتا بيتبعوا اللغة المختارة على كل صفحة */
 const PAGE_META = {
@@ -48,8 +49,11 @@ const PAGE_META = {
 export function usePageMeta(lang) {
   const path = usePathname()
 
+  /* المتجر مقفول: مساراته بتعرض الرئيسية، فبتاخد عنوان الرئيسية */
+  const key = !STORE_ENABLED && (path === '/store' || path.startsWith('/store/')) ? '/' : path
+
   useEffect(() => {
-    const entry = PAGE_META[path]
+    const entry = PAGE_META[key]
     if (!entry) return
     const [title, description] = entry[lang === 'en' ? 'en' : 'ar']
     document.title = title
@@ -60,6 +64,6 @@ export function usePageMeta(lang) {
       document.head.appendChild(tag)
     }
     tag.setAttribute('content', description)
-  }, [lang, path])
+  }, [lang, key])
 }
 

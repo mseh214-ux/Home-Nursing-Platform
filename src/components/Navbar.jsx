@@ -5,6 +5,7 @@ import { useLang } from '../i18n'
 import Notifications from './Notifications'
 import NavSettings from './NavSettings'
 import { currentSession, onAuthChange } from '../lib/auth'
+import { STORE_ENABLED } from '../lib/features'
 
 
 
@@ -222,12 +223,14 @@ function Navbar() {
           className={active === 'services' ? 'nav-link-active' : ''}
           aria-current={active === 'services' ? 'true' : undefined}
         >{t('خدماتنا')}</a>
-        <a
-          href="/store"
-          className={active === 'store' ? 'nav-link-active' : ''}
-          aria-current={active === 'store' ? 'page' : undefined}
-          onClick={closeMenu}
-        >{t('المتجر')}</a>
+        {STORE_ENABLED && (
+          <a
+            href="/store"
+            className={active === 'store' ? 'nav-link-active' : ''}
+            aria-current={active === 'store' ? 'page' : undefined}
+            onClick={closeMenu}
+          >{t('المتجر')}</a>
+        )}
         <a
           href="/#about"
           onClick={(event) => goToSection(event, 'about')}

@@ -34,6 +34,7 @@ import {
 import FilterMenu from './FilterMenu'
 import AdminBanners from './AdminBanners'
 import AdminStore from './AdminStore'
+import { STORE_ENABLED } from '../lib/features'
 import AdminSettings from './AdminSettings'
 import AdminMonitoring from './AdminMonitoring'
 import AdminTrash from './AdminTrash'
@@ -724,7 +725,9 @@ const ADMIN_SECTIONS = [
   { key: 'monitoring', href: '/admin/monitoring', label: 'المراقبة' },
   { key: 'trash', href: '/admin/trash', label: 'المحذوفات' },
   { key: 'notifications', href: '/admin/notifications', label: 'إشعارات' },
-]
+  /* قسم المتجر بيتشال من القائمة ومن مساره مع المفتاح (src/lib/features.js)،
+     فأي دخول على /admin/store بيرجع لقسم الرئيسية */
+].filter((item) => STORE_ENABLED || item.key !== 'store')
 
 function adminSection(pathname) {
   const path = String(pathname || window.location.pathname || '/admin').replace(/\/+$/, '')
@@ -2446,7 +2449,7 @@ function Admin() {
           </>
         )}
 
-        {section === 'store' && <AdminStore />}
+        {STORE_ENABLED && section === 'store' && <AdminStore />}
         {section === 'banners' && <AdminBanners />}
 
         {section === 'settings' && <AdminSettings />}
