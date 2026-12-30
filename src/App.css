@@ -13640,8 +13640,7 @@ html[data-fontsize='large'] {
   margin-top: 32px;
 }
 
-.maintenance-wa,
-.maintenance-call {
+.maintenance-wa {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -13666,38 +13665,13 @@ html[data-fontsize='large'] {
   box-shadow: 0 16px 34px rgba(0, 114, 124, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
-.maintenance-call {
-  border: 1px solid rgba(127, 214, 221, 0.4);
-  background: rgba(255, 255, 255, 0.045);
-  color: #eaf2fa;
-}
-
-.maintenance-call:hover {
-  transform: translateY(-1px);
-  border-color: rgba(127, 214, 221, 0.7);
-  background: rgba(127, 214, 221, 0.12);
-}
-
-.maintenance-wa svg,
-.maintenance-call svg {
+.maintenance-wa svg {
   width: 20px;
   height: 20px;
   flex: none;
 }
 
-.maintenance-call svg {
-  opacity: 0.85;
-}
-
-.maintenance-call b {
-  direction: ltr;
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  unicode-bidi: isolate;
-}
-
 .maintenance-wa:focus-visible,
-.maintenance-call:focus-visible,
 .maintenance-admin:focus-visible {
   outline: 2px solid #7fd6dd;
   outline-offset: 3px;
@@ -13761,8 +13735,7 @@ html[data-fontsize='large'] {
     gap: 18px;
   }
 
-  .maintenance-wa,
-  .maintenance-call {
+  .maintenance-wa {
     min-width: 290px;
     padding: 16px 34px;
     font-size: 1.05rem;
@@ -13801,8 +13774,7 @@ html[data-fontsize='large'] {
     gap: 14px;
   }
 
-  .maintenance-wa,
-  .maintenance-call {
+  .maintenance-wa {
     width: 100%;
     max-width: 330px;
     min-width: 0;
@@ -13843,8 +13815,7 @@ html[data-fontsize='large'] {
     gap: 10px;
   }
 
-  .maintenance-wa,
-  .maintenance-call {
+  .maintenance-wa {
     padding: 12px 26px;
   }
 
@@ -13856,7 +13827,6 @@ html[data-fontsize='large'] {
 
 @media (prefers-reduced-motion: reduce) {
   .maintenance-wa,
-  .maintenance-call,
   .maintenance-admin {
     transition: none;
   }
