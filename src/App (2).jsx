@@ -1,0 +1,508 @@
+import { lazy, Suspense, useEffect } from 'react'
+import './App.css'
+import './admin-refresh.css'
+import './account.css'
+import { LangProvider, useLang } from './i18n'
+import Navbar from './components/Navbar'
+const BannerStrip = lazy(() => import('./components/Banners'))
+const LastRequest = lazy(() => import('./components/LastRequest'))
+import Hero from './components/Hero'
+const Services = lazy(() => import('./components/Services'))
+const About = lazy(() => import('./components/About'))
+const BookingPage = lazy(() => import('./components/BookingPage'))
+const Footer = lazy(() => import('./components/Footer'))
+const Reviews = lazy(() => import('./components/Reviews'))
+const AppDownload = lazy(() => import('./components/AppDownload'))
+const Faq = lazy(() => import('./components/Faq'))
+const Admin = lazy(() => import('./components/Admin'))
+const NursePortal = lazy(() => import('./components/NursePortal'))
+const NurseSetup = lazy(() => import('./components/NurseSetup'))
+const BottomBar = lazy(() => import('./components/BottomBar'))
+const ChatBot = lazy(() => import('./components/ChatBot'))
+import Toaster from './components/Toaster'
+const ServicePage = lazy(() => import('./components/ServicePage'))
+const TrackPage = lazy(() => import('./components/TrackPage'))
+const ReviewPage = lazy(() => import('./components/ReviewPage'))
+const AllReviewsPage = lazy(() => import('./components/AllReviewsPage'))
+const RightsPage = lazy(() => import('./components/RightsPage'))
+const SettingsPage = lazy(() => import('./components/SettingsPage'))
+const AuthPage = lazy(() => import('./components/AuthPage'))
+const PasswordReset = lazy(() => import('./components/PasswordReset'))
+const PrivacyPage = lazy(() => import('./components/PrivacyPage'))
+const NotFoundPage = lazy(() => import('./components/NotFoundPage'))
+const AccountPage = lazy(() => import('./components/AccountPage'))
+const SupportPage = lazy(() => import('./components/SupportPage'))
+const TeamPage = lazy(() => import('./components/TeamPage'))
+const TeamMemberPage = lazy(() => import('./components/TeamMemberPage'))
+const Store = lazy(() => import('./components/Store'))
+const StoreProduct = lazy(() => import('./components/StoreProduct'))
+const StoreCart = lazy(() => import('./components/StoreCart'))
+import './store.css'
+import { Analytics } from '@vercel/analytics/react'
+import { loadSiteConfig, prettyPhone, telHref, useSiteConfig, waHref } from './lib/siteSettings'
+import { loadCatalog } from './data/catalog'
+import logoMark from './assets/logo-mark.webp'
+import { runDueAutoReplies, sweepLateReplies } from './lib/autoReply'
+import { usePageMeta } from './lib/pageMeta'
+import { PageSkeleton, SectionSkeleton } from './components/PageSkeleton'
+import { usePathname, navigate } from './lib/router'
+import { STORE_ENABLED } from './lib/features'
+import { logVisit } from './lib/visits'
+import { dismissSplash } from './lib/splash'
+
+/* The rights page is left exactly as it is; the way back sits in the gap
+   above its hero so the page never starts without a route home. */
+function RightsBackBar() {
+  const { lang } = useLang()
+  const ar = lang !== 'en'
+  return (
+    <div className="rights-back-bar" dir={ar ? 'rtl' : 'ltr'}>
+      <a className="dash-back" href="/">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M9.3 6.3 8 7.6l4.4 4.4L8 16.4l1.3 1.3L15 12z" fill="currentColor" />
+        </svg>
+        {ar ? 'رجوع للرئيسية' : 'Back to home'}
+      </a>
+    </div>
+  )
+}
+
+/* وضع الصيانة: الزوار بيشوفوا رسالة بدل الموقع، ولوحة الإدارة بتفضل شغالة.
+   الإعداد بيتقري من صفحة إعدادات الموقع، والافتراضي إنه مقفول. */
+function MaintenanceScreen({ config }) {
+  const { lang } = useLang()
+  const ar = lang !== 'en'
+
+  return (
+    <div className="maintenance-shell" dir={ar ? 'rtl' : 'ltr'} lang={ar ? 'ar' : 'en'}>
+      <div className="maintenance-card">
+        <img src={logoMark} alt="" aria-hidden="true" />
+
+        <h1>{ar ? 'الموقع تحت الصيانة' : 'The site is under maintenance'}</h1>
+
+        <p>
+          {config.maintenance.message ||
+            (ar
+              ? 'الموقع بيتحدّث دلوقتي، وهنرجع نستقبل الحجوزات في أقرب وقت.'
+              : 'The site is being updated. Bookings will be back shortly.')}
+        </p>
+
+        <div className="maintenance-actions">
+          <a className="maintenance-wa" href={waHref(config)} target="_blank" rel="noreferrer">
+            {ar ? 'كلمنا على واتساب' : 'Message us on WhatsApp'}
+          </a>
+
+          <a className="maintenance-call" href={telHref(config)} dir="ltr">
+            {prettyPhone(config.contact.phone)}
+          </a>
+        </div>
+
+        <a className="maintenance-admin" href="/admin">
+          {ar ? 'دخول الإدارة' : 'Admin sign in'}
+        </a>
+      </div>
+    </div>
+  )
+}
+
+function App() {
+  const siteConfig = useSiteConfig()
+
+  useEffect(() => {
+    runDueAutoReplies()
+    sweepLateReplies()
+    loadSiteConfig()
+    loadCatalog()
+  }, [])
+
+  const path = usePathname()
+
+  /* المتجر مقفول من المفتاح (src/lib/features.js): أي مسار من مساراته بيرجع
+     للرئيسية، وصفحات المتجر نفسها مش بتترسم خالص */
+  const storeHidden = !STORE_ENABLED && (path === '/store' || path.startsWith('/store/'))
+
+  /* كل صفحة بتتفتح بتتسجل مرة، سواء بتحميل مباشر أو بتنقّل داخل الموقع */
+  useEffect(() => {
+    logVisit(path)
+  }, [path])
+
+  /* المسار القديم بيتشال من العنوان بدل ما يفضل /store والرئيسية معروضة */
+  useEffect(() => {
+    if (storeHidden) navigate('/', { replace: true })
+  }, [storeHidden])
+
+  const isAdminPage = path === '/admin' || path.startsWith('/admin/')
+  const serviceMatch = path.match(/^\/services\/([^/]+)$/)
+  const isBookingPage = path === '/booking'
+  const isTrackPage = path === '/track'
+  const isSupportPage = path === '/support'
+  const isReviewPage = path === '/review'
+  const isAllReviewsPage = path === '/reviews'
+  const isRightsPage = path === '/rights'
+  const isSettingsPage = path === '/settings'
+  const isSignupPage = path === '/signup'
+  const isLoginPage = path === '/login'
+  const isForgotPage = path === '/forgot-password'
+  const isResetPage = path === '/reset-password'
+  const isPrivacyPage = path === '/privacy'
+  const isTeamPage = path === '/team'
+  const teamMemberMatch = path.match(/^\/team\/([^/]+)$/)
+  const isAccountPage = /^\/account(\/[a-z-]+)?$/.test(path)
+  const isStorePage = path === '/store' || path === '/store/'
+  const isStoreCartPage = path === '/store/cart'
+  const storeProductMatch = path.match(/^\/store\/([^/]+)$/)
+  const isNurseSetup = path === '/nurse/setup'
+  const isNursePage = path === '/nurse' || (path.startsWith('/nurse/') && !isNurseSetup)
+
+  /* الصيانة أهم من شاشة الافتتاح: بتتشال فورًا عشان ما تتغطاش */
+  if (siteConfig.maintenance.on && !isAdminPage) {
+    dismissSplash(true)
+  }
+
+  if (siteConfig.maintenance.on && !isAdminPage) {
+    return (
+      <LangProvider>
+        <MaintenanceScreen config={siteConfig} />
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (isAdminPage) {
+    return (
+      <LangProvider>
+        <Suspense fallback={<PageSkeleton />}>
+          <Admin />
+        </Suspense>
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (storeHidden) {
+    return (
+      <LangProvider>
+        <Shell />
+      </LangProvider>
+    )
+  }
+
+  if (isStorePage) {
+    return (
+      <LangProvider>
+        <Suspense fallback={<PageSkeleton />}>
+          <Store />
+        </Suspense>
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (isStoreCartPage) {
+    return (
+      <LangProvider>
+        <Suspense fallback={<PageSkeleton />}>
+          <StoreCart />
+        </Suspense>
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (storeProductMatch && storeProductMatch[1] !== 'cart') {
+    return (
+      <LangProvider>
+        <Suspense fallback={<PageSkeleton />}>
+          <StoreProduct slug={storeProductMatch[1]} />
+        </Suspense>
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (isAllReviewsPage) {
+    return (
+      <LangProvider>
+        <Suspense fallback={<PageSkeleton />}>
+          <AllReviewsPage />
+        </Suspense>
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (isReviewPage) {
+    return (
+      <LangProvider>
+        <Suspense fallback={<PageSkeleton />}>
+          <ReviewPage />
+        </Suspense>
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (isNurseSetup) {
+    return (
+      <LangProvider>
+        <Suspense fallback={<PageSkeleton />}>
+          <NurseSetup />
+        </Suspense>
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (isNursePage) {
+    return (
+      <LangProvider>
+        <Suspense fallback={<PageSkeleton />}>
+          <NursePortal />
+        </Suspense>
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (isAccountPage) {
+    return (
+      <LangProvider>
+        <Suspense fallback={<PageSkeleton />}>
+          <AccountPage />
+        </Suspense>
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (teamMemberMatch) {
+    let memberSlug = teamMemberMatch[1]
+    try {
+      memberSlug = decodeURIComponent(memberSlug)
+    } catch (e) {
+      /* اللينك ممكن يكون متشفر بشكل غلط، بنستخدمه زي ما هو */
+    }
+    return (
+      <LangProvider>
+        <Suspense fallback={<PageSkeleton />}>
+          <TeamMemberPage slug={memberSlug} />
+        </Suspense>
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (isTeamPage) {
+    return (
+      <LangProvider>
+        <Suspense fallback={<PageSkeleton />}>
+          <TeamPage />
+        </Suspense>
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (isPrivacyPage) {
+    return (
+      <LangProvider>
+        <Suspense fallback={<PageSkeleton />}>
+          <PrivacyPage />
+        </Suspense>
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (isForgotPage || isResetPage) {
+    return (
+      <LangProvider>
+        <Suspense fallback={<PageSkeleton />}>
+          <PasswordReset mode={isResetPage ? 'reset' : 'request'} />
+        </Suspense>
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (isSignupPage || isLoginPage) {
+    return (
+      <LangProvider>
+        <Suspense fallback={<PageSkeleton />}>
+          <AuthPage mode={isSignupPage ? 'signup' : 'login'} />
+        </Suspense>
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (isSettingsPage) {
+    return (
+      <LangProvider>
+        <Suspense fallback={<PageSkeleton />}>
+          <SettingsPage />
+        </Suspense>
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (isRightsPage) {
+    return (
+      <LangProvider>
+        <div className="rights-shell">
+          <Suspense fallback={<PageSkeleton />}>
+            <RightsPage />
+          </Suspense>
+          <RightsBackBar />
+        </div>
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (isTrackPage) {
+    return (
+      <LangProvider>
+        <Suspense fallback={<PageSkeleton />}>
+          <TrackPage />
+        </Suspense>
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (isSupportPage) {
+    return (
+      <LangProvider>
+        <Suspense fallback={<PageSkeleton />}>
+          <SupportPage />
+        </Suspense>
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (isBookingPage) {
+    return (
+      <LangProvider>
+        <Suspense fallback={<PageSkeleton />}>
+          <BookingPage />
+        </Suspense>
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (serviceMatch) {
+    return (
+      <LangProvider>
+        <Suspense fallback={<PageSkeleton />}>
+          <ServicePage slug={serviceMatch[1]} />
+        </Suspense>
+        <Toaster />
+      </LangProvider>
+    )
+  }
+
+  if (path === '' || path === '/') {
+    return (
+      <LangProvider>
+        <Shell />
+      </LangProvider>
+    )
+  }
+
+  return (
+    <LangProvider>
+      <Suspense fallback={<PageSkeleton />}>
+        <NotFoundPage />
+      </Suspense>
+      <Toaster />
+    </LangProvider>
+  )
+}
+
+
+/* الشاشة المولّدة وقت البناء بتتشال أول ما يبقى في المحتوى حقيقي جوه #root،
+   مش بمجرد أول إطار — عشان ما تتشالش قبل ما React يرسم حاجة ويبان فراغ. */
+function BootClear() {
+  useEffect(() => {
+    const boot = document.getElementById('boot')
+    if (!boot) return undefined
+    let frames = 0
+    let raf = 0
+    const tick = () => {
+      const root = document.getElementById('root')
+      const filled = root && root.textContent.trim().length > 40
+      if (filled || frames > 120) {
+        boot.remove()
+        return
+      }
+      frames += 1
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [])
+  return null
+}
+
+function Shell() {
+  const { lang } = useLang()
+  usePageMeta(lang)
+
+  return (
+    <div className="app" dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang}>
+      <Navbar />
+      {/* الهيرو مش lazy ومش جوه أي boundary: أول حاجة بتترسم فورًا.
+          كل قسم تحتيه ليه boundary لوحده بهيكل خفيف، فقسم بطيء ما يفضّيش الصفحة. */}
+      <main>
+        <Suspense fallback={<SectionSkeleton />}>
+          <BannerStrip />
+        </Suspense>
+        <Suspense fallback={<SectionSkeleton />}>
+          <LastRequest />
+        </Suspense>
+        <Hero />
+        <Suspense fallback={<SectionSkeleton />}>
+          <Services />
+        </Suspense>
+        <Suspense fallback={<SectionSkeleton />}>
+          <About />
+        </Suspense>
+        <Suspense fallback={<SectionSkeleton />}>
+          <Reviews />
+        </Suspense>
+        <Suspense fallback={<SectionSkeleton />}>
+          <AppDownload />
+        </Suspense>
+        <Suspense fallback={<SectionSkeleton />}>
+          <Faq />
+        </Suspense>
+      </main>
+      <Suspense fallback={<SectionSkeleton />}>
+        <Footer />
+      </Suspense>
+      <Suspense fallback={null}>
+        <BottomBar />
+      </Suspense>
+      <Suspense fallback={null}>
+        <ChatBot />
+      </Suspense>
+      <Toaster />
+      <Analytics />
+    </div>
+  )
+}
+
+function AppWithBoot() {
+  return (
+    <>
+      <BootClear />
+      <App />
+    </>
+  )
+}
+
+export default AppWithBoot
