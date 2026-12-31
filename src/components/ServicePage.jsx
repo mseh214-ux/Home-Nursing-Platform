@@ -7,6 +7,7 @@ import BottomBar from './BottomBar'
 import ChatBot from './ChatBot'
 import { toast } from '../lib/toast'
 import DocUpload from './DocUpload'
+import Accordion from './Accordion'
 import { getSiteConfig, useServiceAvailability, waNumber } from '../lib/siteSettings'
 
 function ServicePage({ slug }) {
@@ -269,33 +270,43 @@ function ServicePage({ slug }) {
 
           <div className="service-page-faq">
             <h2>{ar ? 'أسئلة شائعة' : 'Frequently asked questions'}</h2>
-            <dl>
-              {(isSoonService(service)
+            <Accordion
+              items={(isSoonService(service)
                 ? (pick(service.faq) || DEFAULT_FAQ).filter(
                     (item) => !/أحجز|الحجز|أغيّر الموعد|السعر|book|booking|change the time|price/i.test(item.q)
                   )
                 : (pick(service.faq) || DEFAULT_FAQ)
-              ).map((item, i) => (
-                <div key={i}>
-                  <dt>{item.q}</dt>
-                  <dd>{item.a}</dd>
-                </div>
-              ))}
-            </dl>
+              ).map((item, i) => ({
+                key: i,
+                title: item.q,
+                body: <p>{item.a}</p>,
+              }))}
+            />
           </div>
 
           <div className="service-page-others">
-            <h2>{ar ? 'خدمات تانية' : 'Other services'}</h2>
-            <ul>
-              {others.map((item) => (
-                <li key={item.id}>
-                  <a href={`/services/${item.slug}`}>
-                    <span className="service-page-others-icon" aria-hidden="true">{item.icon}</span>
-                    <span>{ar ? t(item.title) : item.titleEn || t(item.title)}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <Accordion
+              headingLevel={2}
+              itemClassName="acc-item--section"
+              items={[
+                {
+                  key: 'others',
+                  title: ar ? 'خدمات تانية' : 'Other services',
+                  body: (
+                    <ul>
+                      {others.map((item) => (
+                        <li key={item.id}>
+                          <a href={`/services/${item.slug}`}>
+                            <span className="service-page-others-icon" aria-hidden="true">{item.icon}</span>
+                            <span>{ar ? t(item.title) : item.titleEn || t(item.title)}</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  ),
+                },
+              ]}
+            />
           </div>
         </div>
       </section>

@@ -18371,3 +18371,252 @@ html[data-fontsize='large'] {
     padding-bottom: calc(20px + env(safe-area-inset-bottom));
   }
 }
+
+/* ===================== الأكورديون (أسئلة شائعة + خدمات تانية) =====================
+   السؤال ظاهر لوحده، والضغط عليه بيفتح الإجابة. الارتفاع بيتحرك بـ grid
+   (0fr → 1fr) عشان مفيش قفزة في الصفحة وقت الفتح والقفل. */
+
+.acc {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+}
+
+.acc-h {
+  margin: 0;
+  font: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+.acc-item {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  transition: border-color 0.2s ease;
+}
+
+.acc-item.is-open {
+  border-color: rgba(0, 137, 144, 0.38);
+}
+
+.acc-q {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--heading);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.acc-q:hover .acc-icon {
+  background: rgba(0, 137, 144, 0.2);
+}
+
+.acc-q:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.acc-q-text {
+  flex: 1 1 auto;
+}
+
+/* علامة الفتح والقفل: دايرة فيها + بتتحول لـ − وبتلف شوية */
+.acc-icon {
+  position: relative;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--teal-tint);
+  transition: background-color 0.2s ease, transform 0.28s ease;
+}
+
+.acc-icon::before,
+.acc-icon::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 2px;
+  background: var(--teal);
+  transform: translate(-50%, -50%);
+  transition: transform 0.28s ease, opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.acc-icon::before {
+  width: 12px;
+  height: 2px;
+}
+
+.acc-icon::after {
+  width: 2px;
+  height: 12px;
+}
+
+.acc-item.is-open .acc-icon {
+  background: var(--teal);
+  transform: rotate(180deg);
+}
+
+.acc-item.is-open .acc-icon::before,
+.acc-item.is-open .acc-icon::after {
+  background: #fff;
+}
+
+.acc-item.is-open .acc-icon::after {
+  transform: translate(-50%, -50%) scaleY(0);
+  opacity: 0;
+}
+
+.acc-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.28s ease;
+}
+
+.acc-item.is-open .acc-panel {
+  grid-template-rows: 1fr;
+}
+
+.acc-panel-inner {
+  overflow: hidden;
+}
+
+.acc-body {
+  padding: 0 16px 16px;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  line-height: 1.85;
+}
+
+.acc-body p {
+  margin: 0;
+}
+
+.acc-body a:focus-visible,
+.acc-body button:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acc-panel,
+  .acc-icon,
+  .acc-icon::before,
+  .acc-icon::after {
+    transition: none;
+  }
+}
+
+/* الرئيسية: كروت الأسئلة الشائعة */
+.faq-list .acc {
+  gap: 12px;
+}
+
+.faq-list .acc-item {
+  background: #fff;
+  border: 1px solid rgba(0, 137, 144, 0.16);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0, 40, 104, 0.05);
+}
+
+.faq-list .acc-q {
+  padding: 15px 18px;
+  font-size: 1rem;
+  color: var(--navy);
+}
+
+.faq-list .acc-body {
+  padding: 0 18px 16px;
+  font-size: 0.96rem;
+  line-height: 1.9;
+}
+
+/* صفحة الخدمة: نفس كروت الصفحة */
+.service-page-faq .acc-item {
+  background: var(--card);
+}
+
+.service-page-faq .acc-body {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+/* صفحة الخدمة: «خدمات تانية» — العنوان نفسه هو الزرار */
+.service-page-others .acc-h {
+  margin: 0;
+}
+
+.acc-item--section .acc-q {
+  padding: 16px 18px;
+  font-size: 1.1rem;
+  border-radius: 12px;
+}
+
+.acc-item--section .acc-body {
+  padding: 0 18px 18px;
+}
+
+/* صفحة الحقوق */
+.rights-faq .acc-item {
+  border-color: var(--line-soft);
+  border-radius: 14px;
+}
+
+.rights-faq .acc-q {
+  padding: 14px 16px;
+  font-weight: 600;
+}
+
+.rights-faq .acc-body {
+  padding: 0 16px 14px;
+  font-size: 0.92rem;
+  line-height: 1.85;
+}
+
+@media (max-width: 720px) {
+  .faq-list .acc-q {
+    padding: 12px 14px;
+    font-size: 15px;
+  }
+
+  .faq-list .acc-body {
+    padding: 0 14px 14px;
+  }
+
+  .acc-q {
+    padding: 13px 14px;
+    font-size: 0.92rem;
+  }
+
+  .acc-body {
+    padding: 0 14px 14px;
+  }
+
+  .acc-item--section .acc-q {
+    padding: 15px 14px;
+    font-size: 1.05rem;
+  }
+
+  .acc-item--section .acc-body {
+    padding: 0 14px 16px;
+  }
+}

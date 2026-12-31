@@ -7,6 +7,7 @@ import BottomBar from './BottomBar'
 import ChatBot from './ChatBot'
 import { getSiteConfig, waNumber } from '../lib/siteSettings'
 import Select from './Select'
+import Accordion from './Accordion'
 
 
 
@@ -353,12 +354,13 @@ function RightsPage() {
         <section className="rights-section rights-faq">
           <h2>{t('أسئلة شائعة')}</h2>
 
-          {FAQ.map((item) => (
-            <details key={item.q}>
-              <summary>{t(item.q)}</summary>
-              <p>{t(item.a)}</p>
-            </details>
-          ))}
+          <Accordion
+            items={FAQ.map((item) => ({
+              key: item.q,
+              title: t(item.q),
+              body: <p>{t(item.a)}</p>,
+            }))}
+          />
         </section>
       </main>
 

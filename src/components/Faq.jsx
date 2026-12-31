@@ -1,4 +1,5 @@
 import { useLang } from '../i18n'
+import Accordion from './Accordion'
 
 const ITEMS = [
   {
@@ -46,15 +47,13 @@ function Faq() {
       </div>
 
       <div className="faq-list">
-        {ITEMS.map((item) => (
-          <details className="faq-item" key={item.q}>
-            <summary>
-              <span>{t(item.q)}</span>
-              <i aria-hidden="true">+</i>
-            </summary>
-            <p>{t(item.a)}</p>
-          </details>
-        ))}
+        <Accordion
+          items={ITEMS.map((item) => ({
+            key: item.q,
+            title: t(item.q),
+            body: <p>{t(item.a)}</p>,
+          }))}
+        />
       </div>
     </section>
   )
