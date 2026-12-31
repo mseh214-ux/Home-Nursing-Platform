@@ -5,9 +5,9 @@ import { supabase } from './supabase.js'
    والأدمن بس هو اللي بيشوف كل الشكاوى. */
 
 export const COMPLAINT_KINDS = [
-  { value: 'complaint', label: 'شكوى' },
-  { value: 'inquiry', label: 'استفسار' },
-  { value: 'support', label: 'دعم' },
+  { value: 'complaint', label: 'شكوى', en: 'Complaint' },
+  { value: 'inquiry', label: 'استفسار', en: 'Question' },
+  { value: 'support', label: 'دعم', en: 'Support' },
 ]
 
 export const COMPLAINT_STATUS = ['new', 'replying', 'replied', 'closed']
@@ -19,9 +19,23 @@ export const COMPLAINT_STATUS_LABEL = {
   closed: 'مغلق',
 }
 
-export function kindLabel(kind) {
+export const COMPLAINT_STATUS_LABEL_EN = {
+  new: 'New',
+  replying: 'Being answered',
+  replied: 'Answered',
+  closed: 'Closed',
+}
+
+/* الحالة بالعربي أو بالإنجليزي حسب لغة الواجهة */
+export function statusLabel(status, ar = true) {
+  const key = COMPLAINT_STATUS_LABEL[status] ? status : 'new'
+  return ar ? COMPLAINT_STATUS_LABEL[key] : COMPLAINT_STATUS_LABEL_EN[key]
+}
+
+export function kindLabel(kind, ar = true) {
   const hit = COMPLAINT_KINDS.find((item) => item.value === kind)
-  return hit ? hit.label : 'شكوى'
+  if (!hit) return ar ? 'شكوى' : 'Complaint'
+  return ar ? hit.label : hit.en
 }
 
 export async function createComplaint({ name, phone, kind, bookingCode, message }) {

@@ -7,7 +7,7 @@ import { toast } from '../lib/toast'
 import { enableComplaintPush, pushSupported } from '../lib/push'
 import {
   COMPLAINT_KINDS,
-  COMPLAINT_STATUS_LABEL,
+  statusLabel,
   createComplaint,
   getComplaint,
   kindLabel,
@@ -24,6 +24,7 @@ function formatWhen(value) {
 
 function SupportPage() {
   const { t, lang } = useLang()
+  const ar = lang === 'ar'
   usePageMeta(lang)
 
   const [name, setName] = useState('')
@@ -167,7 +168,7 @@ function SupportPage() {
               <Select value={kind} onChange={(v) => setKind(v)}>
                 {COMPLAINT_KINDS.map((item) => (
                   <option key={item.value} value={item.value}>
-                    {t(item.label)}
+                    {ar ? item.label : item.en}
                   </option>
                 ))}
               </Select>
@@ -300,14 +301,14 @@ function SupportPage() {
                       : 'track-badge'
                   }
                 >
-                  {t(COMPLAINT_STATUS_LABEL[complaint.status] || COMPLAINT_STATUS_LABEL.new)}
+                  {statusLabel(complaint.status, ar)}
                 </span>
               </div>
 
               <dl className="track-facts">
                 <div>
                   <dt>{t('نوع الطلب')}</dt>
-                  <dd>{t(kindLabel(complaint.kind))}</dd>
+                  <dd>{kindLabel(complaint.kind, ar)}</dd>
                 </div>
                 {complaint.booking_code && (
                   <div>

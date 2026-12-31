@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { toast } from '../../lib/toast'
 import {
   COMPLAINT_KINDS,
-  COMPLAINT_STATUS_LABEL,
+  statusLabel,
   createComplaint,
   getComplaint,
   kindLabel,
@@ -106,7 +106,7 @@ function SupportSection({ user, ar, phone }) {
           <span>{L('نوع الرسالة', 'Type')}</span>
           <select value={kind} onChange={(event) => setKind(event.target.value)}>
             {COMPLAINT_KINDS.map((item) => (
-              <option key={item.value} value={item.value}>{item.label}</option>
+              <option key={item.value} value={item.value}>{L(item.label, item.en)}</option>
             ))}
           </select>
         </label>
@@ -164,9 +164,9 @@ function SupportSection({ user, ar, phone }) {
           <div className="acc-person-top">
             <strong dir="ltr">{found.code}</strong>
             <span className={`acc-chip${found.status === 'closed' ? '' : ' ok'}`}>
-              {COMPLAINT_STATUS_LABEL[found.status] || COMPLAINT_STATUS_LABEL.new}
+              {statusLabel(found.status, ar)}
             </span>
-            <span className="acc-chip">{kindLabel(found.kind)}</span>
+            <span className="acc-chip">{kindLabel(found.kind, ar)}</span>
           </div>
           <p className="account-note" dir="ltr">{fmt(found.created_at)}</p>
           <p>{found.message}</p>
