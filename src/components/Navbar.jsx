@@ -7,6 +7,7 @@ import NavSettings from './NavSettings'
 import { currentSession, onAuthChange } from '../lib/auth'
 import { useTheme } from '../lib/display'
 import { STORE_ENABLED } from '../lib/features'
+import { navigate, usePathname } from '../lib/router'
 
 
 
@@ -25,6 +26,23 @@ function Navbar() {
   const [signedIn, setSignedIn] = useState(false)
   const { theme } = useTheme()
   const dark = theme === 'dark'
+
+  /* على الموبايل البار العلوي بيتشال من كل صفحة غير الرئيسية (App.css)،
+     وبيفضل زرار رجوع صغير فوق المحتوى. صفحة الحساب ليها هيدرها الخاص،
+     وصفحة الحقوق ليها شريط رجوع جوه الصفحة، فالاتنين من غير الزرار ده. */
+  const here = usePathname()
+  const showMobileBack = here !== '/' && here !== '/rights' && !here.startsWith('/account')
+
+  const goBack = () => {
+    /* لو الزائر اتنقل جوه الموقع، الرجوع بيرجّعه للصفحة اللي قبلها بنفس
+       موضع السكرول. لو فتح الصفحة على طول (من واتساب أو جوجل) بيروح للرئيسية. */
+    const state = window.history.state
+    if (state && typeof state.medcareScroll === 'number' && window.history.length > 1) {
+      window.history.back()
+      return
+    }
+    navigate('/')
+  }
 
   useEffect(() => {
     currentSession()
@@ -173,6 +191,15 @@ function Navbar() {
 
   return (
     <header className="navbar">
+
+      {showMobileBack && (
+        <button type="button" className="mobile-back" onClick={goBack}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M9.3 6.3 8 7.6l4.4 4.4L8 16.4l1.3 1.3L15 12z" fill="currentColor" />
+          </svg>
+          <span>{t('رجوع')}</span>
+        </button>
+      )}
 
       {/* على لوحة الحساب اللوجو بيتشال ويتحول لسهم رجوع للرئيسية،
           وباقي الموقع بيفضل بلوجو ميدكير زي ما هو */}

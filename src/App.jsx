@@ -156,7 +156,11 @@ function App() {
      الرئيسية بس (App.css). الصفحة بتعرّف نفسها هنا عشان القاعدة تبقى واحدة
      في كل الصفحات بدل ما تتكرر في كل كومبوننت. */
   useLayoutEffect(() => {
-    document.documentElement.dataset.page = path === '/' ? 'home' : 'inner'
+    let kind = 'inner'
+    if (path === '/') kind = 'home'
+    /* لوحة الحساب هيدرها هو هيدر الموقع نفسه، فمش بتدخل في قاعدة الإخفاء */
+    else if (path === '/account' || path.startsWith('/account/')) kind = 'account'
+    document.documentElement.dataset.page = kind
   }, [path])
 
   /* المسار القديم بيتشال من العنوان بدل ما يفضل /store والرئيسية معروضة */

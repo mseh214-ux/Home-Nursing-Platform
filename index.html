@@ -30,8 +30,10 @@
          يبانوش لحظة وبعدين يختفوا. التنقّل جوه الموقع بيحدّثها من App.jsx. */
       try {
         var pagePath = location.pathname.replace(/\/+$/, '')
-        document.documentElement.dataset.page =
-          pagePath === '' || pagePath === '/' ? 'home' : 'inner'
+        var pageKind = 'inner'
+        if (pagePath === '' || pagePath === '/') pageKind = 'home'
+        else if (pagePath === '/account' || pagePath.indexOf('/account/') === 0) pageKind = 'account'
+        document.documentElement.dataset.page = pageKind
       } catch (e) {}
     </script>
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png" />
