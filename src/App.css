@@ -18086,3 +18086,346 @@ html[data-fontsize='large'] {
   .stat-box { padding: 14px 8px; }
   .stat-box h3 { font-size: 19px; white-space: nowrap; }
 }
+
+/* =========================================================
+   لوحة الإدارة — الصفحة الرئيسية كأداة شغل
+   صف أرقام مضغوط فوق، وبعده الحجوزات (أهم حاجة) على الشمال
+   ووصول سريع على اليمين. مفيش هيرو ولا لوجو كبير.
+========================================================= */
+
+.adm-home {
+  display: grid;
+  gap: 12px;
+}
+
+/* الأرقام: خلية واحدة لكل رقم، نفس المقاس والوزن، والشبكة مستوية */
+.adm-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* فاصل ظاهر بين كل خليتين مهما كان لون الخلفية، عشان الخلايا تبان
+   أربعة متساوية مش بلوك واحد */
+.adm-stat + .adm-stat {
+  border-inline-start: 1px solid var(--line);
+}
+
+.adm-stat {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 10px 12px;
+  background: var(--card);
+  color: inherit;
+  text-decoration: none;
+  min-width: 0;
+}
+
+.adm-stat:hover {
+  background: var(--surface-2);
+}
+
+.adm-stat-num {
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+}
+
+.adm-stat-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+  line-height: 1.25;
+}
+
+/* اللي محتاج إجراء: لون وعلامة صغيرة، من غير ما الرقم يكبر */
+.adm-stat.is-due {
+  background: var(--teal-tint-soft);
+}
+
+.adm-stat.is-due .adm-stat-num {
+  color: var(--teal-dark);
+}
+
+.adm-stat.is-due .adm-stat-label {
+  color: var(--teal-darker);
+}
+
+.adm-stat.is-due .adm-stat-label::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--teal);
+  margin-inline-end: 5px;
+  vertical-align: middle;
+}
+
+/* جسم الصفحة: الحجوزات على الشمال ووصول سريع على اليمين */
+.adm-home-body {
+  display: grid;
+  gap: 12px;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .adm-home-body {
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  }
+}
+
+.adm-home-main,
+.adm-home-side {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.adm-panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  min-width: 0;
+}
+
+.adm-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.adm-panel-head h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--navy);
+}
+
+.adm-panel-head a {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--teal-dark);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.adm-panel-head a:hover {
+  color: var(--navy);
+}
+
+.adm-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.adm-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line-soft);
+  min-width: 0;
+}
+
+.adm-list li:first-child {
+  border-top: 0;
+}
+
+.adm-row-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  margin-inline-end: auto;
+}
+
+.adm-row-main strong {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.adm-row-main small {
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.adm-when {
+  font-size: 0.74rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.adm-chip {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--teal-darker);
+  background: var(--teal-tint);
+  border-radius: 999px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+
+.adm-chip-urgent {
+  color: #a63a3a;
+  background: #fdecec;
+}
+
+.adm-row-action {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #ffffff;
+  background: var(--wa);
+  border-radius: 8px;
+  padding: 6px 10px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.adm-row-action:hover {
+  background: var(--wa-dark);
+}
+
+.adm-empty {
+  margin: 2px 0 4px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+/* وصول سريع: قايمة صفوف مضغوطة، مش كروت */
+.adm-quick-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.adm-quick-list a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 2px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.adm-quick-list li:first-child a {
+  border-top: 0;
+}
+
+.adm-quick-list a:hover {
+  color: var(--teal-dark);
+}
+
+.adm-quick-icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--teal-tint);
+  color: var(--teal-dark);
+  flex: 0 0 auto;
+}
+
+.adm-quick-icon svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+
+.adm-quick-arrow {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.adm-note {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  .adm-stat {
+    padding: 9px 10px;
+  }
+
+  .adm-stat-num {
+    font-size: 1.2rem;
+  }
+
+  .adm-stat-label {
+    font-size: 0.66rem;
+  }
+
+  .adm-panel {
+    padding: 11px 12px;
+  }
+
+  .adm-row-main strong {
+    font-size: 0.85rem;
+  }
+}
+
+/* تاريخ النهاردة تحت عنوان الصفحة الرئيسية: سطر واحد هادي */
+.admin-head-date {
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.adm-action-short {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  /* على الموبايل الزرار بياخد أقل عرض، والسطر التاني بيلف بدل ما يتقطع */
+  .adm-action-long {
+    display: none;
+  }
+
+  .adm-action-short {
+    display: inline;
+  }
+}
+
+/* الصفحة الرئيسية: الهيدر شريط أدوات رفيع بخط تحته، مش عنوان طاير في الفراغ */
+.admin-head.is-home {
+  align-items: flex-end;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+@media (min-width: 900px) {
+  .adm-stat-num {
+    font-size: 1.55rem;
+  }
+}
