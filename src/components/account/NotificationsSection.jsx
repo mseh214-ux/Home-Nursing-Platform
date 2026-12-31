@@ -34,7 +34,7 @@ function whenText(value, ar) {
   return date.toLocaleDateString(ar ? 'ar-EG-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-function NotificationsSection({ bookings, replies, tickets, ar, onReadChange }) {
+function NotificationsSection({ bookings, replies, ar, onReadChange }) {
   const L = (a, e) => (ar ? a : e)
   const [tab, setTab] = useState('all')
   const [read, setRead] = useState(() => notifReadIds())
@@ -68,22 +68,10 @@ function NotificationsSection({ bookings, replies, tickets, ar, onReadChange }) 
       })
     })
 
-    ;(tickets || []).forEach((t) => {
-      list.push({
-        id: `ticket-${t.id}`,
-        kind: 'support',
-        title: L('تذكرة دعم', 'Support ticket'),
-        body: t.subject || t.body || '',
-        when: t.created_at,
-        href: '/account/support',
-        action: L('شوف التذكرة', 'Open the ticket'),
-      })
-    })
-
     return list
       .filter((item) => item.when)
       .sort((a, b) => String(b.when).localeCompare(String(a.when)))
-  }, [bookings, replies, tickets, ar])
+  }, [bookings, replies, ar])
 
   const unread = items.filter((item) => !read.includes(item.id))
   const rows = useMemo(() => {

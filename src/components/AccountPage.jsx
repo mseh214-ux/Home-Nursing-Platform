@@ -18,7 +18,6 @@ import { myBookings } from '../lib/bookings'
 import { fetchProfile } from '../lib/profile'
 import { fetchMedicalFile } from '../lib/medical'
 import { listMyReplies } from '../lib/myReviews'
-import { myTickets } from '../lib/support'
 import { unreadNotifications } from '../lib/accountData'
 import ProfileCard from './ProfileCard'
 import DashboardShell from './account/DashboardShell'
@@ -51,7 +50,6 @@ function AccountPage() {
   const [bookingsError, setBookingsError] = useState(false)
   const [medical, setMedical] = useState(null)
   const [replies, setReplies] = useState([])
-  const [tickets, setTickets] = useState([])
   const [unread, setUnread] = useState(0)
   const [reloadKey, setReloadKey] = useState(0)
 
@@ -119,9 +117,6 @@ function AccountPage() {
     listMyReplies()
       .then((rows) => alive && setReplies(rows))
       .catch(() => {})
-    myTickets(userId)
-      .then((rows) => alive && setTickets(rows))
-      .catch(() => {})
 
     return () => {
       alive = false
@@ -129,8 +124,8 @@ function AccountPage() {
   }, [userId, reloadKey])
 
   useEffect(() => {
-    setUnread(unreadNotifications({ bookings, replies, tickets }))
-  }, [bookings, replies, tickets])
+    setUnread(unreadNotifications({ bookings, replies }))
+  }, [bookings, replies])
 
   const signOut = async () => {
     await signOutAccount()
@@ -209,7 +204,6 @@ function AccountPage() {
           <NotificationsSection
             bookings={bookings}
             replies={replies}
-            tickets={tickets}
             ar={ar}
             onReadChange={setUnread}
           />
@@ -219,7 +213,7 @@ function AccountPage() {
       case 'support':
         return <SupportSection user={user} ar={ar} phone={profile && profile.phone} />
       case 'activity':
-        return <ActivitySection user={user} bookings={bookings} tickets={tickets} ar={ar} />
+        return <ActivitySection user={user} bookings={bookings} ar={ar} />
       default:
         return null
     }

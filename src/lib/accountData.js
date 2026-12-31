@@ -273,13 +273,12 @@ export function markNotifsRead(ids) {
 
 /* معرّفات الإشعارات بتتكوّن من الصفوف الحقيقية نفسها، فالشاشة اللي فيها
    الشارات والمركز بيعرضوا نفس العدد بالظبط */
-export function notificationIds({ bookings, replies, tickets }) {
+export function notificationIds({ bookings, replies }) {
   const ids = []
   ;(bookings || []).forEach((b) => {
     if (b.status && b.status !== 'cancelled') ids.push(`booking-${b.id || b.code}-${b.status}`)
   })
   ;(replies || []).forEach((r) => ids.push(`review-${r.id}-${r.admin_reply_at}`))
-  ;(tickets || []).forEach((t) => ids.push(`ticket-${t.id}`))
   return ids
 }
 

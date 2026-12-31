@@ -53,7 +53,7 @@ function timeLabel(value, ar) {
   return date.toLocaleTimeString(ar ? 'ar-EG-u-nu-latn' : 'en-GB', { hour: '2-digit', minute: '2-digit' })
 }
 
-function ActivitySection({ user, bookings, tickets, ar }) {
+function ActivitySection({ user, bookings, ar }) {
   const L = (a, e) => (ar ? a : e)
   const userId = user && user.id
   const [rows, setRows] = useState([])
@@ -96,17 +96,6 @@ function ActivitySection({ user, bookings, tickets, ar }) {
       }
     })
 
-    ;(tickets || []).forEach((t) => {
-      list.push({
-        id: `t-${t.id}`,
-        kind: 'support',
-        icon: 'help',
-        title: L('تذكرة دعم', 'Support ticket'),
-        detail: t.subject || '',
-        when: t.created_at,
-      })
-    })
-
     ;(rows || []).forEach((row) => {
       const meta = ACTIONS[row.action] || { ar: row.action, en: row.action, icon: 'clock', kind: 'account' }
       list.push({
@@ -122,7 +111,7 @@ function ActivitySection({ user, bookings, tickets, ar }) {
     return list
       .filter((item) => item.when)
       .sort((a, b) => String(b.when).localeCompare(String(a.when)))
-  }, [bookings, tickets, rows, ar])
+  }, [bookings, rows, ar])
 
   const filtered = useMemo(() => {
     if (tab === 'all') return items
