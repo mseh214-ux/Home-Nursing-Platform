@@ -1568,6 +1568,11 @@ function Admin() {
 
   const section = adminSection(path)
 
+  /* تاريخ النهاردة بأرقام لاتينية، زي باقي التواريخ في اللوحة */
+  const todayLabel = new Date()
+    .toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' })
+    .replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+
   const current = ADMIN_SECTIONS.find((item) => item.key === section) || ADMIN_SECTIONS[0]
 
   const titles = {
@@ -1658,11 +1663,15 @@ function Admin() {
       </nav>
 
       <div className="admin-main">
-        <header className="admin-head">
+        <header className={section === 'home' ? 'admin-head is-home' : 'admin-head'}>
           <div className="admin-heading">
-            <div className="admin-eyebrow"><span aria-hidden="true" />{t('إدارة ميدكير')}</div>
+            {section !== 'home' && (
+              <div className="admin-eyebrow"><span aria-hidden="true" />{t('إدارة ميدكير')}</div>
+            )}
             <h2>{titles[section] || t(current.label)}</h2>
-            {subtitles[section] && <p>{subtitles[section]}</p>}
+            {section === 'home' ? (
+              <p className="admin-head-date">{todayLabel}</p>
+            ) : subtitles[section] && <p>{subtitles[section]}</p>}
           </div>
 
           <div className="admin-head-actions">
@@ -1677,56 +1686,136 @@ function Admin() {
 
 
         {section === 'home' && (
-          <div className="admin-home-section">
-            <div className="admin-overview">
-              <div className="admin-overview-content">
-                <div className="admin-overview-badge"><span aria-hidden="true" />{t('نظرة عامة')}</div>
-                <h3>{t('إدارة خدمات ميدكير')}</h3>
-                <p>{t('تابع الحجوزات والتقييمات، ووصل لإعدادات الموقع من مكان واحد.')}</p>
-                <a href="/admin/bookings" className="admin-overview-cta"><span aria-hidden="true">{NAV_ICONS.bookings}</span>{t('عرض الحجوزات')}</a>
-              </div>
-              <div className="admin-overview-art" aria-hidden="true"><img src={logoMark} alt="" /></div>
+          <div className="adm-home">
+            {/* الأرقام المهمة: صف واحد مضغوط. كل خلية بنفس المقاس والوزن،
+                واللي محتاج إجراء بس بياخد لون وعلامة — مش حجم أكبر */}
+            <div className="adm-stats" role="list">
+              <a className={`adm-stat${confirmQueue.length > 0 ? ' is-due' : ''}`} href="/admin/bookings" role="listitem">
+                <span className="adm-stat-num">{confirmQueue.length}</span>
+                <span className="adm-stat-label">{t('مستنية تأكيد')}</span>
+              </a>
+              <a className={`adm-stat${complaintNew > 0 ? ' is-due' : ''}`} href="/admin/complaints" role="listitem">
+                <span className="adm-stat-num">{complaintNew}</span>
+                <span className="adm-stat-label">{t('شكاوى جديدة')}</span>
+              </a>
+              <a className="adm-stat" href="/admin/bookings" role="listitem">
+                <span className="adm-stat-num">{bookings.length}</span>
+                <span className="adm-stat-label">{t('إجمالي الحجوزات')}</span>
+              </a>
+              <a className="adm-stat" href="/admin/visits" role="listitem">
+                <span className="adm-stat-num">{visits ? visits.today : '—'}</span>
+                <span className="adm-stat-label">{t('زوار النهاردة')}</span>
+              </a>
             </div>
 
-            <div className="admin-home-grid">
-              {[
-                { icon: 'bookings', href: '/admin/bookings', value: bookings.length, label: 'إجمالي الحجوزات', meta: newCount > 0 && `${newCount} ${t('جديد')}` },
-                { icon: 'followup', href: '/admin/bookings', value: confirmQueue.length, label: 'حجز مستني تأكيد' },
-                { icon: 'reviews', href: '/admin/reviews', value: reviews.length, label: 'التقييمات' },
-                { icon: 'visits', href: '/admin/visits', value: visits ? visits.today : '—', label: 'زوار النهاردة', meta: `${visits ? visits.total : 0} ${t('الإجمالي')}` },
-              ].map(({ icon, href, value, label, meta }) => (
-                <a key={icon} className={`admin-tile admin-tile-${icon}`} href={href}>
-                  <div className="admin-tile-top">
-                    <span className="admin-tile-icon" aria-hidden="true">{NAV_ICONS[icon]}</span>
-                    {meta && <small>{meta}</small>}
-                  </div>
-                  <strong dir="auto">{value}</strong>
-                  <span className="admin-tile-label">{t(label)}</span>
-                </a>
-              ))}
-            </div>
+            <div className="adm-home-body">
+              <div className="adm-home-main">
+                <section className="adm-panel">
+                  <header className="adm-panel-head">
+                    <h3>{t('حجوزات مستنية تأكيد')}</h3>
+                    <a href="/admin/bookings">{t('كل الحجوزات')}</a>
+                  </header>
+                  {confirmQueue.length === 0 ? (
+                    <p className="adm-empty">{t('مفيش حجز مستني تأكيد دلوقتي.')}</p>
+                  ) : (
+                    <ul className="adm-list">
+                      {confirmQueue.slice(0, 4).map((b) => (
+                        <li key={b.id || b.code}>
+                          <span className="adm-row-main">
+                            <strong>{b.name || '—'}</strong>
+                            <small>{serviceLabel(b.service, t)}</small>
+                            <small className="adm-when">{b.scheduled_date ? appointmentText(b) : formatWhen(b.created_at)}</small>
+                          </span>
+                          {isUrgent(b) && <span className="adm-chip adm-chip-urgent">{t('طارئ')}</span>}
+                          <a className="adm-row-action" href={confirmLink(b)} target="_blank" rel="noreferrer">
+                            <span className="adm-action-long">{t('تأكيد واتساب')}</span>
+                            <span className="adm-action-short">{t('تأكيد')}</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
 
-            <section className="admin-quick">
-              <h3>{t('وصول سريع')}</h3>
-              <div className="admin-quick-grid">
-                {['settings', 'team', 'reports'].map((key) => {
-                  const item = ADMIN_SECTIONS.find((entry) => entry.key === key)
-                  return (
-                    <a key={key} href={item.href}>
-                      <span className="admin-quick-icon" aria-hidden="true">{NAV_ICONS[key]}</span>
-                      <span>{t(item.label)}</span>
-                      <span className="admin-quick-arrow" aria-hidden="true">{lang === 'ar' ? '←' : '→'}</span>
-                    </a>
-                  )
-                })}
+                <section className="adm-panel">
+                  <header className="adm-panel-head">
+                    <h3>{t('آخر الحجوزات')}</h3>
+                    <a href="/admin/bookings">{t('عرض الكل')}</a>
+                  </header>
+                  {bookings.length === 0 ? (
+                    <p className="adm-empty">{t('مفيش حجوزات لسه.')}</p>
+                  ) : (
+                    <ul className="adm-list">
+                      {[...bookings]
+                        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+                        .slice(0, 6)
+                        .map((b) => (
+                          <li key={b.id || b.code}>
+                            <span className="adm-row-main">
+                              <strong>{b.name || '—'}</strong>
+                              <small>{serviceLabel(b.service, t)} · <span dir="ltr">{b.code}</span></small>
+                            </span>
+                            <span className="adm-when">{formatWhen(b.created_at)}</span>
+                            <span className="adm-chip">{t(STATUS_LABEL[b.status] || STATUS_LABEL.received)}</span>
+                          </li>
+                        ))}
+                    </ul>
+                  )}
+                </section>
               </div>
-            </section>
 
-            {pushOff && (
-              <p className="admin-push-off">
-                {t('الإشعارات مقفولة من إعدادات المتصفح. لو حابب تشغّلها، افتح إعدادات الموقع في المتصفح واسمح بالإشعارات.')}
-              </p>
-            )}
+              <aside className="adm-home-side">
+                <section className="adm-panel">
+                  <header className="adm-panel-head">
+                    <h3>{t('وصول سريع')}</h3>
+                  </header>
+                  <ul className="adm-quick-list">
+                    {['bookings', 'followup', 'complaints', 'team', 'reports', 'settings'].map((key) => {
+                      const item = ADMIN_SECTIONS.find((entry) => entry.key === key)
+                      if (!item) return null
+                      return (
+                        <li key={key}>
+                          <a href={item.href}>
+                            <span className="adm-quick-icon" aria-hidden="true">{NAV_ICONS[key]}</span>
+                            <span>{t(item.label)}</span>
+                            <span className="adm-quick-arrow" aria-hidden="true">{lang === 'ar' ? '←' : '→'}</span>
+                          </a>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </section>
+
+                {complaintNew > 0 && (
+                  <section className="adm-panel">
+                    <header className="adm-panel-head">
+                      <h3>{t('شكاوى جديدة')}</h3>
+                      <a href="/admin/complaints">{t('عرض الكل')}</a>
+                    </header>
+                    <ul className="adm-list">
+                      {complaints
+                        .filter((c) => c.status === 'new')
+                        .slice(0, 3)
+                        .map((c) => (
+                          <li key={c.id || c.code}>
+                            <span className="adm-row-main">
+                              <strong>{c.name || c.code || '—'}</strong>
+                              <small>{t(kindLabel(c.kind))} · <span dir="ltr">{c.code}</span></small>
+                            </span>
+                            <span className="adm-chip">{t('جديدة')}</span>
+                          </li>
+                        ))}
+                    </ul>
+                  </section>
+                )}
+
+                {pushOff && (
+                  <p className="adm-note">
+                    {t('الإشعارات مقفولة من إعدادات المتصفح. لو حابب تشغّلها، افتح إعدادات الموقع في المتصفح واسمح بالإشعارات.')}
+                  </p>
+                )}
+              </aside>
+            </div>
           </div>
         )}
 
