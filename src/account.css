@@ -9,6 +9,42 @@
   display: none !important;
 }
 
+/* لوحة الحساب: سهم رجوع للرئيسية مكان لوجو الموقع.
+   اللوجو بيرجع زي ما هو في كل الصفحات التانية. */
+.nav-back {
+  display: none;
+}
+
+.acc-page .navbar .logo {
+  display: none;
+}
+
+.acc-page .navbar .nav-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--heading);
+  text-decoration: none;
+}
+
+.acc-page .navbar .nav-back svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  transform: scaleX(-1);
+}
+
+.acc-page[dir='rtl'] .navbar .nav-back svg {
+  transform: none;
+}
+
 /* صفحة الحساب قبل الدخول (شاشة «اعمل حساب أو ادخل»): دي صفحة دخول،
    فمفيش زرار دخول في الهيدر ومفيش جرس إشعارات لزائر مش مسجل */
 .acc-gate .nav-call,
@@ -297,6 +333,7 @@
 
 .acc-top-text {
   min-width: 0;
+  margin-inline-end: auto;
 }
 
 .acc-crumb {

@@ -174,6 +174,19 @@ function Navbar() {
   return (
     <header className="navbar">
 
+      {/* على لوحة الحساب اللوجو بيتشال ويتحول لسهم رجوع للرئيسية،
+          وباقي الموقع بيفضل بلوجو ميدكير زي ما هو */}
+      <a
+        href="/"
+        className="nav-back"
+        onClick={closeMenu}
+        aria-label={t('رجوع للرئيسية')}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M9.3 6.3 8 7.6l4.4 4.4L8 16.4l1.3 1.3L15 12z" fill="currentColor" />
+        </svg>
+      </a>
+
       <a
         href="/#home"
         className="logo"

@@ -147,22 +147,6 @@ function DashboardShell({
             <h1 className="acc-title">{ar ? current.ar : current.en}</h1>
           </div>
 
-          <button
-            type="button"
-            className="acc-assist"
-            onClick={() => {
-              const launcher = document.querySelector('.chat-launcher')
-              if (launcher) launcher.click()
-            }}
-            aria-label={L('مساعد ميدكير', 'Medcare assistant')}
-          >
-            <SectionIcon name="help" />
-          </button>
-
-          <a className="acc-home" href="/">
-            <SectionIcon name="home" />
-            <span>{L('الموقع', 'Site')}</span>
-          </a>
         </header>
 
         <div className="acc-content">{children}</div>
