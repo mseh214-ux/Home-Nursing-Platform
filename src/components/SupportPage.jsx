@@ -13,6 +13,7 @@ import {
   kindLabel,
 } from '../lib/complaints'
 import Select from './Select'
+import PageHeader from './PageHeader'
 
 function formatWhen(value) {
   if (!value) return ''
@@ -120,14 +121,7 @@ function SupportPage() {
 
   return (
     <div className="track-page support-page" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-      <header className="support-bar">
-        <a className="support-bar__back" href="/" aria-label={t('رجوع للرئيسية')}>
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M9.3 6.3 8 7.6l4.4 4.4L8 16.4l1.3 1.3L15 12z" fill="currentColor" />
-          </svg>
-        </a>
-        <h1 className="support-bar__title">{t('الشكاوى والدعم')}</h1>
-      </header>
+      <PageHeader title={t('الشكاوى والدعم')} />
 
       <main className="track-main">
         <p className="track-sub">

@@ -51,23 +51,6 @@ import { STORE_ENABLED } from './lib/features'
 import { logVisit } from './lib/visits'
 import { dismissSplash } from './lib/splash'
 
-/* The rights page is left exactly as it is; the way back sits in the gap
-   above its hero so the page never starts without a route home. */
-function RightsBackBar() {
-  const { lang } = useLang()
-  const ar = lang !== 'en'
-  return (
-    <div className="rights-back-bar" dir={ar ? 'rtl' : 'ltr'}>
-      <a className="dash-back" href="/">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M9.3 6.3 8 7.6l4.4 4.4L8 16.4l1.3 1.3L15 12z" fill="currentColor" />
-        </svg>
-        {ar ? 'رجوع للرئيسية' : 'Back to home'}
-      </a>
-    </div>
-  )
-}
-
 /* وضع الصيانة: الزوار بيشوفوا رسالة بدل الموقع، ولوحة الإدارة بتفضل شغالة.
    الإعداد بيتقري من صفحة إعدادات الموقع، والافتراضي إنه مقفول. */
 function MaintenanceScreen({ config }) {
@@ -391,7 +374,6 @@ function App() {
           <Suspense fallback={<PageSkeleton />}>
             <RightsPage />
           </Suspense>
-          <RightsBackBar />
         </div>
         <Toaster />
       </LangProvider>

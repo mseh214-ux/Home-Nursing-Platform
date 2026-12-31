@@ -3,10 +3,10 @@ import { useLang } from '../i18n'
 import { usePageMeta } from '../lib/pageMeta'
 import { getSiteConfig, prettyPhone, waHref } from '../lib/siteSettings'
 import Navbar from './Navbar'
-import BackHome from './BackHome'
 import Footer from './Footer'
 import BottomBar from './BottomBar'
 import ChatBot from './ChatBot'
+import PageHeader from './PageHeader'
 
 const SECTIONS = [
   {
@@ -197,11 +197,10 @@ function PrivacyPage() {
   return (
     <div className="app" dir={ar ? 'rtl' : 'ltr'} lang={lang}>
       <Navbar />
+      <PageHeader title={t('سياسة الخصوصية')} />
 
       <main className="rights-page">
-        <BackHome />
         <section className="rights-hero">
-          <span className="rights-eyebrow">{t('سياسة الخصوصية')}</span>
           <h1>{L(['بياناتك في إيد أمينة', 'Your data, handled with care'])}</h1>
           <p>
             {L([

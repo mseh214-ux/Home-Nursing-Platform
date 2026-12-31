@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { useLang } from '../i18n'
 import { getSiteConfig, waHref } from '../lib/siteSettings'
 import Navbar from './Navbar'
-import BackHome from './BackHome'
 import Footer from './Footer'
 import BottomBar from './BottomBar'
 import ChatBot from './ChatBot'
@@ -13,6 +12,7 @@ import { pushSupported, currentPushSubscription, enablePatientPush, disablePush,
 import { currentSession, onAuthChange } from '../lib/auth'
 import { setThemePref, useTheme, fontPref, setFontPref } from '../lib/display'
 import { supabase } from '../lib/supabase.js'
+import PageHeader from './PageHeader'
 
 /* خيارات المجموعة في سطر واحد أفقي، بنفس شكل الشرائح المختارة في الموقع */
 function OptionGroup({ value, onChange, options }) {
@@ -302,10 +302,9 @@ function SettingsPage() {
   return (
     <div className="app" dir={ar ? 'rtl' : 'ltr'} lang={lang}>
       <Navbar />
+      <PageHeader title={t('الإعدادات')} />
 
       <main className="settings-page">
-        <BackHome />
-        <h1>{t('الإعدادات')}</h1>
 
         {sections.map((section) => (
           <section className="settings-card" key={section.id}>

@@ -2,11 +2,11 @@ import { useEffect } from 'react'
 import { useLang } from '../i18n'
 import { usePageMeta } from '../lib/pageMeta'
 import Navbar from './Navbar'
-import BackHome from './BackHome'
 import Reviews from './Reviews'
 import Footer from './Footer'
 import BottomBar from './BottomBar'
 import ChatBot from './ChatBot'
+import PageHeader from './PageHeader'
 
 /* the link customers get on WhatsApp once the service is done: straight to the form */
 function ReviewPage() {
@@ -21,13 +21,10 @@ function ReviewPage() {
   return (
     <div className="app" dir={ar ? 'rtl' : 'ltr'} lang={lang}>
       <Navbar />
+      <PageHeader title={ar ? 'قيّم خدمتك' : 'Rate your service'} />
       <main>
 
       <h1 className="visually-hidden">{ar ? 'قيّم خدمتك' : 'Rate your service'}</h1>
-
-      <div className="back-home-wrap">
-        <BackHome />
-      </div>
 
       <Reviews />
 

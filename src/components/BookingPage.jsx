@@ -8,6 +8,7 @@ import { takeBookingPick } from '../lib/bookingPick'
 import Footer from './Footer'
 import BottomBar from './BottomBar'
 import ChatBot from './ChatBot'
+import PageHeader from './PageHeader'
 
 function BookingPage() {
   const services = getServices()
@@ -29,6 +30,7 @@ function BookingPage() {
   return (
     <div className="app" dir={ar ? 'rtl' : 'ltr'} lang={lang}>
       <Navbar />
+      <PageHeader title={ar ? 'احجز خدمتك' : 'Book your service'} />
       <main>
 
       <h1 className="visually-hidden">{ar ? 'احجز خدمتك التمريضية' : 'Book your nursing service'}</h1>

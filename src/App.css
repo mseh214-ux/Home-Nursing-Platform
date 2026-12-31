@@ -7812,7 +7812,7 @@ a {
 .rights-page {
   max-width: 1080px;
   margin: 0 auto;
-  padding: 96px 20px 72px;
+  padding: 28px 20px 72px;
 }
 
 .rights-page-big {
@@ -8482,7 +8482,7 @@ a {
 .settings-page {
   max-width: 640px;
   margin: 0 auto;
-  padding: 96px 20px 72px;
+  padding: 24px 20px 72px;
 }
 
 .settings-page h1 {
@@ -18618,5 +18618,97 @@ html[data-fontsize='large'] {
 
   .acc-item--section .acc-body {
     padding: 0 14px 16px;
+  }
+}
+
+/* ===================== الهيدر الموحّد للصفحات الداخلية =====================
+   نفس مقاس صفحة الشكاوى والدعم: بار أبيض، العنوان في النص، وزرار رجوع
+   صغير على الشمال. كل صفحة داخلية بتستخدمه بدل زرار الرجوع القديم. */
+
+.page-head {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 58px;
+  margin: 0;
+  padding: 10px 70px;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+
+.page-head__back {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-3);
+  color: var(--teal);
+  transition: 0.2s ease;
+}
+
+.page-head__back:hover {
+  background: var(--teal-tint);
+  border-color: var(--teal-line);
+}
+
+.page-head__back:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.page-head__back svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* في الإنجليزي السهم بيتقلب عشان يفضل معناه «رجوع» */
+.page-head[dir='ltr'] .page-head__back svg {
+  transform: scaleX(-1);
+}
+
+.page-head__title {
+  margin: 0;
+  max-width: 100%;
+  font-size: 1.06rem;
+  font-weight: 800;
+  color: var(--heading);
+  line-height: 1.35;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* زرار الرجوع القديم في الناف بار ما يظهرش في صفحة عندها الهيدر الموحّد */
+body.has-page-head .mobile-back {
+  display: none;
+}
+
+/* وعلى الموبايل البار العلوي كله بيتشال من الصفحات اللي عندها الهيدر الموحّد،
+   عشان يفضل بار واحد بس فوق المحتوى (زي باقي الصفحات الداخلية) */
+@media (max-width: 850px) {
+  body.has-page-head .navbar {
+    display: none !important;
+  }
+}
+
+@media (max-width: 850px) {
+  .page-head {
+    position: sticky;
+    top: 0;
+    padding: 10px 60px;
+  }
+
+  .page-head__title {
+    font-size: 1rem;
   }
 }

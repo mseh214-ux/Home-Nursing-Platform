@@ -8,6 +8,7 @@ import ChatBot from './ChatBot'
 import { getSiteConfig, waNumber } from '../lib/siteSettings'
 import Select from './Select'
 import Accordion from './Accordion'
+import PageHeader from './PageHeader'
 
 
 
@@ -283,10 +284,10 @@ function RightsPage() {
   return (
     <div className="app" dir={ar ? 'rtl' : 'ltr'} lang={lang}>
       <Navbar />
+      <PageHeader title={t('حقوق وواجبات المريض')} />
 
       <main className={big ? 'rights-page rights-page-big' : 'rights-page'}>
         <section className="rights-hero">
-          <span className="rights-eyebrow">{t('حقوق وواجبات المريض')}</span>
           <h1>{t('حقوقك ورعايتك أولويتنا')}</h1>
           <p>
             {t('نؤمن في ميدكير أن لكل مريض الحق في الحصول على رعاية صحية آمنة ومحترمة تحفظ كرامته وخصوصيته، ونحرص على توضيح حقوقه وواجباته لضمان أفضل تجربة رعاية منزلية.')}

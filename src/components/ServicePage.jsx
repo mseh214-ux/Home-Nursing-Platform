@@ -9,6 +9,7 @@ import { toast } from '../lib/toast'
 import DocUpload from './DocUpload'
 import Accordion from './Accordion'
 import { getSiteConfig, useServiceAvailability, waNumber } from '../lib/siteSettings'
+import PageHeader from './PageHeader'
 
 function ServicePage({ slug }) {
   const services = useServices()
@@ -135,6 +136,7 @@ function ServicePage({ slug }) {
   return (
     <div className="app" dir={ar ? 'rtl' : 'ltr'} lang={lang}>
       <Navbar />
+      <PageHeader title={ar ? 'خدماتنا' : 'Our services'} />
       <main>
 
       <section className="service-page section">

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLang } from '../i18n'
 import Navbar from './Navbar'
-import BackHome from './BackHome'
+import PageHeader from './PageHeader'
 import Footer from './Footer'
 import BottomBar from './BottomBar'
 import ChatBot from './ChatBot'
@@ -230,8 +230,11 @@ function AccountPage() {
       <Navbar />
 
       {ready && !user && (
+        <PageHeader title={ar ? 'حسابي' : 'My account'} />
+      )}
+
+      {ready && !user && (
         <main className="account-page">
-          <BackHome />
           {blocked && (
             <section className="account-card acc-blocked">
               <h2>{ar ? 'الحساب ده موقوف' : 'This account is stopped'}</h2>

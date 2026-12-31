@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useLang } from '../i18n'
 import { usePageMeta } from '../lib/pageMeta'
-import { useTheme } from '../lib/display'
 import { getSiteConfig, waHref } from '../lib/siteSettings'
 import { STATUS_FLOW, STATUS_LABEL, cancelBooking, trackBooking } from '../lib/bookings'
 import { readLastRequests } from '../lib/lastRequest'
-import logo from '../assets/logo-medcare-horizontal.webp'
-import logoLight from '../assets/logo-medcare-horizontal-light.webp'
 import Countdown from './Countdown'
 import { serviceLabel } from '../lib/serviceLabel'
+import PageHeader from './PageHeader'
 
 function CheckIcon() {
   return (
@@ -28,8 +26,6 @@ function CheckIcon() {
 function TrackPage() {
   const { t, lang } = useLang()
   usePageMeta(lang)
-  const { theme } = useTheme()
-  const dark = theme === 'dark'
   const [code, setCode] = useState('')
   const [booking, setBooking] = useState(null)
   const [state, setState] = useState('idle')
@@ -99,15 +95,9 @@ function TrackPage() {
 
   return (
     <div className="track-page" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-      <header className="track-top">
-        <a href="/" className="track-logo">
-          <img src={dark ? logoLight : logo} alt="Medcare" />
-        </a>
-        <a href="/" className="track-back">{t('الرئيسية')}</a>
-      </header>
+      <PageHeader title={t('تابع حالة طلبك')} />
 
       <main className="track-main">
-        <h1>{t('تابع حالة طلبك')}</h1>
         <p className="track-sub">
           {t('اكتب كود الطلب اللي ظهرلك بعد الحجز، وهتشوف حالة طلبك.')}
         </p>

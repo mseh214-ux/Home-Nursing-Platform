@@ -7,6 +7,7 @@ import BottomBar from './BottomBar'
 import ChatBot from './ChatBot'
 import { listReviews, reviewDate } from '../lib/reviews'
 import logoMark from '../assets/logo-mark.webp'
+import PageHeader from './PageHeader'
 
 /* every review on one page; the home page shows only the newest two */
 function AllReviewsPage() {
@@ -41,11 +42,11 @@ function AllReviewsPage() {
   return (
     <div className="page-shell" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
       <Navbar />
+      <PageHeader title={t('كل التقييمات')} />
 
       <main className="reviews-page">
         <div className="reviews-page-head">
           <span>{t('آراء عملائنا')}</span>
-          <h1>{t('كل التقييمات')}</h1>
 
           {reviews.length > 0 && (
             <p>
@@ -53,7 +54,6 @@ function AllReviewsPage() {
             </p>
           )}
 
-          <a className="reviews-back" href="/">← {t('رجوع للرئيسية')}</a>
         </div>
 
         {loading ? (
