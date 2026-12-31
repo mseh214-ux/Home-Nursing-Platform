@@ -8845,6 +8845,12 @@ html[data-fontsize='large'] {
   gap: 10px;
 }
 
+/* نص الزرار في نص المربع زي باقي أزرار الموقع (main-button افتراضيًا محاذي
+   للبداية، وهنا المربع بعرض الكارت فكان النص لازق في اليمين) */
+.account-actions .main-button {
+  text-align: center;
+}
+
 .account-ghost {
   padding: 12px;
   border: 1px solid var(--line-strong);
