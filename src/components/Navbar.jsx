@@ -259,7 +259,9 @@ function Navbar() {
           onClick={closeMenu}
         >{t('احجز الآن')}</a>
 
-        {!(signedIn && active === 'account') && (
+        {/* صفحة الحساب هي صفحة الدخول أصلاً، فزرار الدخول مش بيتعرض عليها
+            لا للزائر ولا للمسجل (المسجل عنده اللوحة نفسها) */}
+        {active !== 'account' && (
           <a
             href={signedIn ? '/account' : '/login'}
             className="nav-call"

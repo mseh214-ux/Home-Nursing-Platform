@@ -229,7 +229,11 @@ function AccountPage() {
   const current = section || SECTIONS[0]
 
   return (
-    <div className={`app${ready && user ? ' acc-page' : ''}`} dir={ar ? 'rtl' : 'ltr'} lang={lang}>
+    <div
+      className={`app${ready && user ? ' acc-page' : ''}${ready && !user ? ' acc-gate' : ''}`}
+      dir={ar ? 'rtl' : 'ltr'}
+      lang={lang}
+    >
       <Navbar />
 
       {ready && !user && (
