@@ -88,7 +88,6 @@ function AccountPage() {
       setProfile(null)
       setMedical(null)
       setReplies([])
-      setTickets([])
       return
     }
     let alive = true
