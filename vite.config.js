@@ -21,21 +21,9 @@ export default defineConfig({
   plugins: [react(), seoPages()],
   /* manifest بيربط كل أصل بالملف اللي طلع في البناء، فالـHTML المولّد
      بيشاور على الصور الصح مهما اتغير الـhash */
-  build: {
-    manifest: true,
-    /* ريكت وسوبابيز في ملفين ثابتين بدل ما يتقسموا على حزم صغيرة كتير،
-       فالموبايل بيعمل طلبات أقل على نت بطيء */
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (!id.includes('node_modules')) return undefined
-          if (id.includes('@supabase')) return 'supabase'
-          if (id.includes('react')) return 'react'
-          return 'vendor'
-        },
-      },
-    },
-  },
+  /* التقسيم الافتراضي أحسن: كل صفحة بتحمّل اللي تحتاجه بس. تجميع الحزم في
+     ملفات كبيرة زوّد حجم الجافاسكريبت على الرئيسية من 302 لـ546 كيلو، فاتشال. */
+  build: { manifest: true },
   /* وقت البناء بيتحط في الكود، فمراقبة النظام تقدر تقول النسخة الشغالة إمتى */
   define: {
     __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
