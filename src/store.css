@@ -6,8 +6,12 @@
             display: none;
      }
      body:has(.checkout) .checkout { padding-bottom: 110px; }
-     .footer-col a, .footer-contact-row a { min-height: 44px; display: inline-flex; align-items: center; }
-     .footer-col a { display: flex; }
+     /* أهداف اللمس 44px للينكات دي على التابلت بس؛ على الموبايل الفوتر عمود
+        واحد ومسافاته أضيق (شوف App.css) */
+     @media (min-width: 551px) {
+       .footer-col a, .footer-contact-row a { min-height: 44px; display: inline-flex; align-items: center; }
+       .footer-col a { display: flex; }
+     }
 }
 
 .store-page {

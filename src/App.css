@@ -18169,3 +18169,90 @@ html[data-fontsize='large'] {
   .support-bar__title { font-size: 1rem; }
   .support-page .track-main { margin-top: 14px; }
 }
+
+/* ---- فوتر الموبايل: عمود واحد، مسافات متساوية وقريبة، وكل بند على سطر واحد ----
+   قبل كده كان عمودين جانب بعض: العنوان فوق القيمة في كل بند تواصل، والخط
+   الفاصل كان بيتقطع نصين بين العمودين، والمسافة بين اللينكات 56 بكسل. */
+@media (max-width: 700px) {
+  .footer-container {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .footer-col {
+    border-top: 1px solid var(--footer-line);
+    padding-top: 14px;
+  }
+
+  .footer-col h3 {
+    margin-bottom: 10px;
+  }
+
+  .footer-col a {
+    display: block;
+    min-height: 0;
+    line-height: 1.5;
+    margin-bottom: 6px;
+  }
+
+  .footer-contact-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: baseline;
+    gap: 6px;
+    margin-bottom: 6px;
+    font-size: 14px;
+  }
+
+  .footer-contact-row .footer-label {
+    display: inline;
+    font-size: 14px;
+    flex: 0 0 auto;
+  }
+
+  .footer-contact-row a {
+    display: inline;
+    min-height: 0;
+    margin-bottom: 0;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+}
+
+/* التابلت: العمودين بيفضلوا، بس بند التواصل بيتلم على سطر واحد زي الديسكتوب */
+@media (min-width: 701px) and (max-width: 850px) {
+  .footer-contact-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    margin-bottom: 8px;
+    font-size: 13.5px;
+  }
+
+  .footer-contact-row .footer-label,
+  .footer-contact-row a {
+    font-size: 13.5px;
+  }
+
+  .footer-contact-row .footer-label {
+    display: inline;
+    font-size: 14px;
+  }
+
+  .footer-contact-row a {
+    display: inline;
+    min-height: 0;
+    margin-bottom: 0;
+  }
+
+  .footer-col h3 {
+    margin-bottom: 12px;
+  }
+
+  .footer-col a {
+    min-height: 0;
+    line-height: 1.6;
+    margin-bottom: 8px;
+  }
+}
