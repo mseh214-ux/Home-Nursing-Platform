@@ -45,7 +45,7 @@ import logoMark from './assets/logo-mark.webp'
 import logoWide from './assets/logo-medcare-horizontal-light.webp'
 import { runDueAutoReplies, sweepLateReplies } from './lib/autoReply'
 import { usePageMeta } from './lib/pageMeta'
-import { PageSkeleton, SectionSkeleton } from './components/PageSkeleton'
+import { PageSkeleton } from './components/PageSkeleton'
 import { usePathname, navigate } from './lib/router'
 import { STORE_ENABLED } from './lib/features'
 import { logVisit } from './lib/visits'
@@ -484,30 +484,30 @@ function Shell() {
       {/* الهيرو مش lazy ومش جوه أي boundary: أول حاجة بتترسم فورًا.
           كل قسم تحتيه ليه boundary لوحده بهيكل خفيف، فقسم بطيء ما يفضّيش الصفحة. */}
       <main>
-        <Suspense fallback={<SectionSkeleton />}>
+        <Suspense fallback={null}>
           <BannerStrip />
         </Suspense>
-        <Suspense fallback={<SectionSkeleton />}>
+        <Suspense fallback={null}>
           <LastRequest />
         </Suspense>
         <Hero />
-        <Suspense fallback={<SectionSkeleton />}>
+        <Suspense fallback={null}>
           <Services />
         </Suspense>
-        <Suspense fallback={<SectionSkeleton />}>
+        <Suspense fallback={null}>
           <About />
         </Suspense>
-        <Suspense fallback={<SectionSkeleton />}>
+        <Suspense fallback={null}>
           <Reviews />
         </Suspense>
-        <Suspense fallback={<SectionSkeleton />}>
+        <Suspense fallback={null}>
           <AppDownload />
         </Suspense>
-        <Suspense fallback={<SectionSkeleton />}>
+        <Suspense fallback={null}>
           <Faq />
         </Suspense>
       </main>
-      <Suspense fallback={<SectionSkeleton />}>
+      <Suspense fallback={null}>
         <Footer />
       </Suspense>
       <Suspense fallback={null}>

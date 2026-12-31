@@ -169,7 +169,7 @@
     </style>
     <script>
       /* شاشة التحميل بتظهر من هنا (مش من الـbundle) عشان تشتغل حتى لو الـJS اتأخر:
-         بعد 700ms لو المستند لسه مش جاهز، والـbundle مسؤول بس عن إخفائها. */
+         بعد 400ms لو المستند لسه مش جاهز، والـbundle مسؤول بس عن إخفائها. */
       (function () {
         var tries = 0
         function reveal() {
@@ -177,7 +177,7 @@
           if (el) { el.classList.add('is-slow'); return }
           if (++tries < 40) setTimeout(reveal, 100)
         }
-        setTimeout(reveal, 700)
+        setTimeout(reveal, 400)
       })()
     </script>
     <script>
@@ -201,6 +201,8 @@
         }, 12000)
       })()
     </script>
+    <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/cairo-latin.woff2" as="font" type="font/woff2" crossorigin>
   </head>
   <body>
     <div id="splash" role="status" aria-label="ميدكير">
