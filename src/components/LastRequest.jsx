@@ -21,6 +21,8 @@ function LastRequest() {
     let cancelled = false
 
     const load = () => {
+      /* التاب في الخلفية؟ منسألش الشبكة ولا نصحي الـJS */
+      if (document.hidden) return
       Promise.all(codes.map((code) => trackBooking(code).catch(() => null))).then((rows) => {
         if (cancelled) return
         setItems(

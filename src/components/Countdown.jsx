@@ -24,7 +24,8 @@ function Countdown({ date, time }) {
   const [now, setNow] = useState(() => Date.now())
 
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 30000)
+    /* العدّاد مش محتاج يتحرك والتاب مش قدام المستخدم */
+    const id = setInterval(() => { if (!document.hidden) setNow(Date.now()) }, 30000)
     return () => clearInterval(id)
   }, [])
 

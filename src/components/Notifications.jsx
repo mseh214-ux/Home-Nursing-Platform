@@ -79,6 +79,7 @@ function Notifications() {
     let cancelled = false
 
     const load = () => {
+      if (document.hidden) return
       Promise.all(codes.map((code) => trackBooking(code).catch(() => null))).then((rows) => {
         if (cancelled) return
         setLiveRows(
@@ -100,6 +101,7 @@ function Notifications() {
     let cancelled = false
 
     const load = () => {
+      if (document.hidden) return
       listMyReplies().then((rows) => {
         if (!cancelled) setReplies(rows)
       })

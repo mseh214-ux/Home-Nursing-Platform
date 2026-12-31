@@ -21,7 +21,21 @@ export default defineConfig({
   plugins: [react(), seoPages()],
   /* manifest بيربط كل أصل بالملف اللي طلع في البناء، فالـHTML المولّد
      بيشاور على الصور الصح مهما اتغير الـhash */
-  build: { manifest: true },
+  build: {
+    manifest: true,
+    /* ريكت وسوبابيز في ملفين ثابتين بدل ما يتقسموا على حزم صغيرة كتير،
+       فالموبايل بيعمل طلبات أقل على نت بطيء */
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined
+          if (id.includes('@supabase')) return 'supabase'
+          if (id.includes('react')) return 'react'
+          return 'vendor'
+        },
+      },
+    },
+  },
   /* وقت البناء بيتحط في الكود، فمراقبة النظام تقدر تقول النسخة الشغالة إمتى */
   define: {
     __BUILD_TIME__: JSON.stringify(new Date().toISOString()),

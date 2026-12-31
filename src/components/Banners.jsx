@@ -58,6 +58,7 @@ export default function BannerStrip() {
     if (shown.length < 2) return undefined
 
     const timer = setInterval(() => {
+      if (document.hidden) return
       setIndex((value) => (value + 1) % shown.length)
     }, ROTATE_MS)
 
