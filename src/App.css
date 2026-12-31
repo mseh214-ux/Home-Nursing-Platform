@@ -18170,52 +18170,92 @@ html[data-fontsize='large'] {
   .support-page .track-main { margin-top: 14px; }
 }
 
-/* ---- فوتر الموبايل: عمود واحد، مسافات متساوية وقريبة، وكل بند على سطر واحد ----
-   قبل كده كان عمودين جانب بعض: العنوان فوق القيمة في كل بند تواصل، والخط
-   الفاصل كان بيتقطع نصين بين العمودين، والمسافة بين اللينكات 56 بكسل. */
+/* ---- فوتر الموبايل: عمودين جنب بعض زي الديسكتوب، والبراند فوقهم بعرض كامل ----
+   العمودين متقاسمين العرض بنسبة، وخط فاصل واحد تحت البراند بدل خطين مقطوعين.
+   كل بند تواصل على سطر واحد بخط أصغر شوية عشان يشيل الإيميل كامل. */
 @media (max-width: 700px) {
+  /* البادنج السفلي بيتساب للقاعدة اللي بتعمل مساحة لشريط الاتصال الثابت */
+  .footer {
+    padding-top: 30px;
+    padding-inline: 16px;
+  }
+
   .footer-container {
-    grid-template-columns: 1fr;
-    gap: 16px;
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+    gap: 12px 14px;
+  }
+
+  .footer-brand {
+    grid-column: 1 / -1;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--footer-line);
+  }
+
+  .footer-logo {
+    margin-bottom: 8px;
+  }
+
+  .footer-logo img {
+    height: 54px;
+  }
+
+  .footer-brand p {
+    max-width: none;
+    font-size: 13px;
+    line-height: 1.65;
   }
 
   .footer-col {
-    border-top: 1px solid var(--footer-line);
-    padding-top: 14px;
+    border-top: 0;
+    padding-top: 0;
   }
 
   .footer-col h3 {
-    margin-bottom: 10px;
+    margin-bottom: 8px;
+    font-size: 15px;
   }
 
   .footer-col a {
     display: block;
     min-height: 0;
-    line-height: 1.5;
-    margin-bottom: 6px;
+    line-height: 1.45;
+    margin-bottom: 5px;
+    font-size: 14px;
   }
 
-  .footer-contact-row {
+  .footer .footer-contact-row {
     display: flex;
     flex-wrap: nowrap;
     align-items: baseline;
-    gap: 6px;
-    margin-bottom: 6px;
-    font-size: 14px;
+    gap: 4px;
+    margin-bottom: 5px;
+    font-size: var(--fc, 12px);
+    white-space: nowrap;
   }
 
-  .footer-contact-row .footer-label {
+  .footer .footer-contact-row .footer-label {
     display: inline;
-    font-size: 14px;
     flex: 0 0 auto;
+    font-size: inherit;
   }
 
-  .footer-contact-row a {
+  .footer .footer-contact-row a {
     display: inline;
     min-height: 0;
     margin-bottom: 0;
-    font-size: 14px;
+    font-size: inherit;
     white-space: nowrap;
+  }
+}
+
+/* الموبايلات الضيقة (360 وأقل): نفس العمودين، والخط أصغر شوية عشان الإيميل يفضل سطر واحد */
+@media (max-width: 374px) {
+  .footer-container {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  }
+
+  .footer .footer-contact-row {
+    font-size: 11px;
   }
 }
 
