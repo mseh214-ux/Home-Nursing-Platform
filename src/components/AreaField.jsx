@@ -17,7 +17,7 @@ function AreaField({ governorate, value, onChange, label, placeholder, chooseLab
       <span>{label}</span>
 
       {areas.length === 0 ? (
-        <input type="text" value={value} onChange={(v) => onChange(v)} placeholder={placeholder} />
+        <input type="text" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
       ) : (
         <>
           <Select value={shown} onChange={pick}>
@@ -32,7 +32,7 @@ function AreaField({ governorate, value, onChange, label, placeholder, chooseLab
             <input
               type="text"
               value={value.trim()}
-              onChange={(v) => onChange(v)}
+              onChange={(e) => onChange(e.target.value)}
               placeholder={placeholder}
             />
           )}

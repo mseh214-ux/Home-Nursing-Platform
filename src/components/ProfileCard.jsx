@@ -230,12 +230,12 @@ function ProfileCard({ user, ar }) {
         <form className="profile-form" onSubmit={submit} noValidate>
           <label className="auth-field">
             <span>{L('الاسم بالكامل', 'Full name')}</span>
-            <input type="text" value={form.full_name} onChange={(v) => set('full_name')({ target: { value: v } })} autoComplete="name" required />
+            <input type="text" value={form.full_name} onChange={set('full_name')} autoComplete="name" required />
           </label>
 
           <label className="auth-field">
             <span>{L('تاريخ الميلاد', 'Date of birth')}</span>
-            <input type="date" value={form.birth_date} onChange={(v) => set('birth_date')({ target: { value: v } })} />
+            <input type="date" value={form.birth_date} onChange={set('birth_date')} />
           </label>
 
           <label className="auth-field">
@@ -250,12 +250,12 @@ function ProfileCard({ user, ar }) {
 
           <label className="auth-field">
             <span>{L('رقم الهاتف الأساسي', 'Primary phone')}</span>
-            <input type="tel" inputMode="numeric" value={form.phone} onChange={(v) => set('phone')({ target: { value: v } })} autoComplete="tel" />
+            <input type="tel" inputMode="numeric" value={form.phone} onChange={set('phone')} autoComplete="tel" />
           </label>
 
           <label className="auth-field">
             <span>{L('رقم بديل للطوارئ (اختياري)', 'Emergency phone (optional)')}</span>
-            <input type="tel" inputMode="numeric" value={form.emergency_phone} onChange={(v) => set('emergency_phone')({ target: { value: v } })} />
+            <input type="tel" inputMode="numeric" value={form.emergency_phone} onChange={set('emergency_phone')} />
           </label>
 
           <label className="auth-field">
@@ -285,7 +285,7 @@ function ProfileCard({ user, ar }) {
 
           <label className="auth-field profile-wide">
             <span>{L('العنوان بالتفصيل (اختياري)', 'Full address (optional)')}</span>
-            <textarea rows={3} value={form.address} onChange={(v) => set('address')({ target: { value: v } })} />
+            <textarea rows={3} value={form.address} onChange={set('address')} />
           </label>
 
           <div className="profile-actions">

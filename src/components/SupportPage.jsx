@@ -1,10 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLang } from '../i18n'
 import { usePageMeta } from '../lib/pageMeta'
-import { useTheme } from '../lib/display'
 import { getSiteConfig, waHref } from '../lib/siteSettings'
-import logo from '../assets/logo-medcare-horizontal.webp'
-import logoLight from '../assets/logo-medcare-horizontal-light.webp'
 import logoMark from '../assets/logo-mark.webp'
 import { toast } from '../lib/toast'
 import { enableComplaintPush, pushSupported } from '../lib/push'
@@ -28,8 +25,6 @@ function formatWhen(value) {
 function SupportPage() {
   const { t, lang } = useLang()
   usePageMeta(lang)
-  const { theme } = useTheme()
-  const dark = theme === 'dark'
 
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
@@ -124,15 +119,16 @@ function SupportPage() {
 
   return (
     <div className="track-page support-page" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-      <header className="track-top">
-        <a href="/" className="track-logo">
-          <img src={dark ? logoLight : logo} alt="Medcare" />
+      <header className="support-bar">
+        <a className="support-bar__back" href="/" aria-label={t('رجوع للرئيسية')}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M9.3 6.3 8 7.6l4.4 4.4L8 16.4l1.3 1.3L15 12z" fill="currentColor" />
+          </svg>
         </a>
-        <a href="/" className="track-back">{t('الرئيسية')}</a>
+        <h1 className="support-bar__title">{t('الشكاوى والدعم')}</h1>
       </header>
 
       <main className="track-main">
-        <h1>{t('الشكاوى والدعم')}</h1>
         <p className="track-sub">
           {t('ابعت شكوتك أو استفسارك وهنرد عليك في أقرب وقت. هتاخد كود متابعة تشوف بيه الرد في أي وقت.')}
         </p>
@@ -144,7 +140,7 @@ function SupportPage() {
               <input
                 type="text"
                 value={name}
-                onChange={(v) => setName(v)}
+                onChange={(e) => setName(e.target.value)}
                 placeholder={t('اكتب اسمك')}
                 maxLength={80}
                 required
@@ -156,7 +152,7 @@ function SupportPage() {
               <input
                 type="tel"
                 value={phone}
-                onChange={(v) => setPhone(v)}
+                onChange={(e) => setPhone(e.target.value)}
                 placeholder="01xxxxxxxxx"
                 dir="ltr"
                 maxLength={20}
@@ -182,7 +178,7 @@ function SupportPage() {
               <input
                 type="text"
                 value={bookingCode}
-                onChange={(v) => setBookingCode(v.toUpperCase())}
+                onChange={(e) => setBookingCode(e.target.value.toUpperCase())}
                 placeholder="MC-XXXXX"
                 dir="ltr"
                 maxLength={20}
@@ -194,7 +190,7 @@ function SupportPage() {
             <span>{t('اكتب شكوتك أو استفسارك')}</span>
             <textarea
               value={message}
-              onChange={(v) => setMessage(v)}
+              onChange={(e) => setMessage(e.target.value)}
               placeholder={t('قولنا ايه اللي حصل وهنرجعلك في أقرب وقت.')}
               rows={5}
               maxLength={2000}
@@ -270,7 +266,7 @@ function SupportPage() {
             <input
               type="text"
               value={lookup}
-              onChange={(v) => setLookup(v.toUpperCase())}
+              onChange={(e) => setLookup(e.target.value.toUpperCase())}
               placeholder="SP-XXXXX"
               dir="ltr"
               aria-label={t('كود المتابعة')}

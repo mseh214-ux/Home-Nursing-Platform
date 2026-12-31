@@ -129,7 +129,7 @@ export default function TeamPage() {
               <input
                 type="search"
                 value={query}
-                onChange={(v) => setQuery(v)}
+                onChange={(e) => setQuery(e.target.value)}
                 placeholder={ar ? 'ابحث باسم الممرض/ة' : 'Search by name'}
               />
             </label>

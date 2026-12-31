@@ -18086,3 +18086,86 @@ html[data-fontsize='large'] {
   .stat-box { padding: 14px 8px; }
   .stat-box h3 { font-size: 19px; white-space: nowrap; }
 }
+
+/* ---- بار رفيع خاص بصفحة الشكاوى والدعم ----
+   رجوع + اسم الصفحة، ومكان فاضي على الشمال لعناصر الصفحة اللي تتضاف بعدين.
+   مش هيدر الموقع، ومش بيلمس أي حاجة برّاه. */
+/* الصفحة نفسها بقت من غير حشو جانبي، والبار بياخد العرض كله،
+   والحشو اتنقل للمحتوى عشان ما يبانش أي شريط أبيض على الجناب */
+.support-page {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.support-page .track-main {
+  padding-left: 18px;
+  padding-right: 18px;
+}
+
+@media (min-width: 700px) {
+  .support-page .track-main {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+.support-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  margin: 0;
+  /* على الديسكتوب البار بيفضل بعرض الشاشة، بس محتواه بيقف على نفس عمود
+     الفورم (620 بكسل) عشان ما يبانش معلق في الطرف */
+  padding: 10px max(18px, calc((100% - 620px) / 2));
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+
+.support-bar__back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-3);
+  color: var(--teal);
+  flex: 0 0 auto;
+  transition: 0.2s ease;
+}
+
+.support-bar__back:hover {
+  background: var(--teal);
+  color: #fff;
+  border-color: var(--teal);
+}
+
+.support-bar__back svg {
+  width: 22px;
+  height: 22px;
+}
+
+.support-bar__title {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: 1.06rem;
+  font-weight: 800;
+  color: var(--heading);
+  line-height: 1.3;
+}
+
+
+@media (max-width: 550px) {
+  .support-bar {
+    min-height: 54px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .support-bar__title { font-size: 1rem; }
+  .support-page .track-main { margin-top: 14px; }
+}
