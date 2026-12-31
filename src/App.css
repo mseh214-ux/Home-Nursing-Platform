@@ -18302,3 +18302,22 @@ html[data-fontsize='large'] {
     margin-bottom: 8px;
   }
 }
+
+/* =========================
+   INNER PAGES ON MOBILE
+========================= */
+/* على الموبايل البار العلوي (اللوجو والإشعارات وحسابي والقائمة) والشريط السفلي
+   (اتصل الآن / احجز عبر واتساب) وزرار المساعد العايم بيظهروا في الرئيسية بس.
+   كل صفحة تانية بتقف على محتواها لوحده. الديسكتوب زي ما هو في كل الصفحات. */
+@media (max-width: 850px) {
+  html[data-page='inner'] .navbar,
+  html[data-page='inner'] .bottom-bar,
+  html[data-page='inner'] .chat-launcher {
+    display: none;
+  }
+
+  /* الشريط السفلي مش موجود، فالمسافة اللي كان محتاجها الفوتر مالهاش لازمة */
+  html[data-page='inner'] .footer {
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+}

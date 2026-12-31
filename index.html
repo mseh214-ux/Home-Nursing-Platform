@@ -24,6 +24,16 @@
       /* شاشة تحميل: بتظهر في كل تحميل للصفحة، وبتقيس وقتها من أول لحظة */
       window.__splashStart = performance.now()
     </script>
+    <script>
+      /* البار العلوي والشريط السفلي وزرار المساعد على الموبايل بيظهروا في
+         الرئيسية بس (App.css). بنحدد نوع الصفحة هنا قبل أول رسم عشان ما
+         يبانوش لحظة وبعدين يختفوا. التنقّل جوه الموقع بيحدّثها من App.jsx. */
+      try {
+        var pagePath = location.pathname.replace(/\/+$/, '')
+        document.documentElement.dataset.page =
+          pagePath === '' || pagePath === '/' ? 'home' : 'inner'
+      } catch (e) {}
+    </script>
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="manifest" href="/manifest.webmanifest" />

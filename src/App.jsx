@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import './App.css'
 import './admin-refresh.css'
 import './account.css'
@@ -150,6 +150,13 @@ function App() {
   /* كل صفحة بتتفتح بتتسجل مرة، سواء بتحميل مباشر أو بتنقّل داخل الموقع */
   useEffect(() => {
     logVisit(path)
+  }, [path])
+
+  /* على الموبايل البار العلوي والشريط السفلي وزرار المساعد بيظهروا في
+     الرئيسية بس (App.css). الصفحة بتعرّف نفسها هنا عشان القاعدة تبقى واحدة
+     في كل الصفحات بدل ما تتكرر في كل كومبوننت. */
+  useLayoutEffect(() => {
+    document.documentElement.dataset.page = path === '/' ? 'home' : 'inner'
   }, [path])
 
   /* المسار القديم بيتشال من العنوان بدل ما يفضل /store والرئيسية معروضة */
