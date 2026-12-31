@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import './App.css'
 import './admin-refresh.css'
 import './account.css'
@@ -474,6 +474,41 @@ function BootClear() {
   return null
 }
 
+/* قسم تحت الطية ما بيتبنيش غير لما يقرّب من الشاشة: بيوفر شغل في أول تحميل
+   (وبالتالي LCP أسرع)، وأول ما المستخدم ينزل بيظهر عادي. الحاوية بتاخد
+   ارتفاع مبدئي بسيط عشان مايحصلش زق للمحتوى اللي فوقها. */
+function InView({ children, minHeight = 320 }) {
+  const ref = useRef(null)
+  const [show, setShow] = useState(false)
+
+  useEffect(() => {
+    if (show) return undefined
+    const el = ref.current
+    if (!el) return undefined
+    if (typeof IntersectionObserver === 'undefined') {
+      setShow(true)
+      return undefined
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShow(true)
+          io.disconnect()
+        }
+      },
+      { rootMargin: '400px 0px' },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [show])
+
+  return (
+    <div ref={ref} className="inview-slot" style={show ? undefined : { minHeight }}>
+      {show ? children : null}
+    </div>
+  )
+}
+
 function Shell() {
   const { lang } = useLang()
   usePageMeta(lang)
@@ -497,15 +532,21 @@ function Shell() {
         <Suspense fallback={null}>
           <About />
         </Suspense>
-        <Suspense fallback={null}>
-          <Reviews />
-        </Suspense>
-        <Suspense fallback={null}>
-          <AppDownload />
-        </Suspense>
-        <Suspense fallback={null}>
-          <Faq />
-        </Suspense>
+        <InView minHeight={520}>
+          <Suspense fallback={null}>
+            <Reviews />
+          </Suspense>
+        </InView>
+        <InView minHeight={320}>
+          <Suspense fallback={null}>
+            <AppDownload />
+          </Suspense>
+        </InView>
+        <InView minHeight={320}>
+          <Suspense fallback={null}>
+            <Faq />
+          </Suspense>
+        </InView>
       </main>
       <Suspense fallback={null}>
         <Footer />
